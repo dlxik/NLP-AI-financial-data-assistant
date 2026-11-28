@@ -38,7 +38,7 @@
 
 ## Phần chờ đầu vào tại Phase Gate
 
-- Cần TV4 bàn giao 30 câu Pilot và Gold tính độc lập để chạy chấm thật.
+- TV4 đã bàn giao 30 câu Pilot và Gold export ngày 29/11/2026. TV5 đã nạp và thử bộ chấm trên Gold này; xem `docs/reports/linh_phase1_gold_audit.md`. Chưa có prediction B0/LLM thật để chấm accuracy.
 - Cần TV3 chốt ba điểm của Output Contract: khóa ghép bảng, đơn vị tỷ lệ và cách ghi lỗi
   parse/sandbox. Bản v1 hiện chọn khóa `(ticker, period)`, tỷ lệ dạng ratio và xem đầu ra
   parse hỏng là prediction không hợp lệ.
