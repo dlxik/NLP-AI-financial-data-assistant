@@ -16,7 +16,10 @@ test nằm trong `tests/` theo phân hệ; tài liệu TV1 chuyển vào `docs/d
 - `node benchmark/phase1/validate.mjs`: đạt kiểm tra nội bộ 30 câu, 27 ô,
   6 cặp đối lập. Máy tích hợp không có 5 PDF gốc nên bước hash PDF là `0/5`.
 - `node benchmark/phase1/validate.mjs --gate`: chưa đạt cổng Giai đoạn 1;
-  30 phiếu tự kiểm của Hiền và mẫu TV5 vẫn để trống theo dữ liệu hiện có.
+  Hiền đã duyệt kết quả kiểm chứng qua trợ lý cho 30/30 câu, nhưng trường
+  tự đọc nguồn/tự tính tay của Hiền và kiểm tra độc lập TV5 vẫn chưa xác nhận.
+  Việc duyệt qua trợ lý được ghi riêng trong `benchmark/phase1/HIEN_APPROVAL.md`
+  và `review_register.json`, không tương đương kiểm tra độc lập của TV5.
 
 Các test trên kiểm tra từng phân hệ riêng; chưa chứng minh luồng ETL → B0/LLM →
 chấm benchmark chạy được trên dữ liệu thật.
@@ -58,6 +61,20 @@ chấm benchmark chạy được trên dữ liệu thật.
    đơn vị và mã trước khi kết nối với TV5; không đổi Gold gốc âm thầm.
 
 ### TV4 — Hiền: Benchmark và Gold
+
+**Cập nhật xử lý 29/11/2026:** Đã có `benchmark/phase1/export-evaluation.mjs`
+và bản xuất `benchmark/phase1/evaluation/gold.json` (30 GoldCase dự thảo),
+chuyển `pct` → `ratio` và hai mã cảnh báo tương ứng. 6 test Node của adapter
+đã đạt; Gold gốc không đổi. Chưa chạy bộ chấm Python trên máy xử lý, chưa chốt
+candidate token, kỳ của warning, định dạng kết quả xếp hạng với TV3/TV5.
+Xem `benchmark/phase1/evaluation/README.md`. Các nhận định “chưa có bản chuyển
+đổi được duyệt” bên dưới vẫn đúng: bản xuất mới là đề xuất, chưa được nhóm duyệt.
+
+Trạng thái xử lý review: **chờ quyết định chung về bộ mã và ROE**. Bộ Gold hiện
+tại vẫn giữ `FPT, HPG, VNM, VCB, CTG` và ROE tổng như bản Hiền đã duyệt;
+không đổi tên mã hoặc lấy ROE cổ đông mẹ thay vào mà giữ nguyên số cũ.
+Khi chốt khác bản hiện tại, phải tính lại các câu bị ảnh hưởng từ ô nguồn,
+kiểm tra lại các cặp xếp hạng/lọc và ghi một lần duyệt mới cho phiên bản mới.
 
 1. Pilot 30 câu đã có trên `main`; việc push nhầm không làm mất nội dung. Hồ sơ
    ghi Hiền đã duyệt kiểm chứng do trợ lý thực hiện. Các trường Hiền tự đọc nguồn,

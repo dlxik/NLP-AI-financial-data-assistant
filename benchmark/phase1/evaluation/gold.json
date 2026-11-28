@@ -1,0 +1,665 @@
+[
+  {
+    "question_id": "P01",
+    "status": "ok",
+    "answer_type": "single",
+    "metric": "net_revenue",
+    "ticker": "HPG",
+    "period": "2024Q4",
+    "value": 34490282626689,
+    "unit": "VND",
+    "rows": [],
+    "required_warning_codes": [],
+    "required_candidates": [],
+    "abs_tol": 1,
+    "rel_tol": 0,
+    "row_key_fields": [
+      "ticker",
+      "period"
+    ],
+    "family": "REV_Q"
+  },
+  {
+    "question_id": "P02",
+    "status": "ok",
+    "answer_type": "single",
+    "metric": "net_revenue",
+    "ticker": "FPT",
+    "period": "2024Q4",
+    "value": 17607817805892,
+    "unit": "VND",
+    "rows": [],
+    "required_warning_codes": [],
+    "required_candidates": [],
+    "abs_tol": 1,
+    "rel_tol": 0,
+    "row_key_fields": [
+      "ticker",
+      "period"
+    ],
+    "family": "REV_Q"
+  },
+  {
+    "question_id": "P03",
+    "status": "ok",
+    "answer_type": "single",
+    "metric": "net_revenue",
+    "ticker": "VNM",
+    "period": "2024Q4",
+    "value": 15477073125441,
+    "unit": "VND",
+    "rows": [],
+    "required_warning_codes": [],
+    "required_candidates": [],
+    "abs_tol": 1,
+    "rel_tol": 0,
+    "row_key_fields": [
+      "ticker",
+      "period"
+    ],
+    "family": "REV_Q"
+  },
+  {
+    "question_id": "P04",
+    "status": "ok",
+    "answer_type": "single",
+    "metric": "net_revenue_yoy",
+    "ticker": "HPG",
+    "period": "2024Q4",
+    "value": 0.0030967399,
+    "unit": "ratio",
+    "rows": [],
+    "required_warning_codes": [],
+    "required_candidates": [],
+    "abs_tol": 0.000001,
+    "rel_tol": 0,
+    "row_key_fields": [
+      "ticker",
+      "period"
+    ],
+    "family": "REV_YOY"
+  },
+  {
+    "question_id": "P05",
+    "status": "ok",
+    "answer_type": "single",
+    "metric": "net_revenue_yoy",
+    "ticker": "FPT",
+    "period": "2024Q4",
+    "value": 0.1985924536,
+    "unit": "ratio",
+    "rows": [],
+    "required_warning_codes": [],
+    "required_candidates": [],
+    "abs_tol": 0.000001,
+    "rel_tol": 0,
+    "row_key_fields": [
+      "ticker",
+      "period"
+    ],
+    "family": "REV_YOY"
+  },
+  {
+    "question_id": "P06",
+    "status": "ok",
+    "answer_type": "single",
+    "metric": "net_revenue_yoy",
+    "ticker": "VNM",
+    "period": "2024Q4",
+    "value": -0.0090684705,
+    "unit": "ratio",
+    "rows": [],
+    "required_warning_codes": [],
+    "required_candidates": [],
+    "abs_tol": 0.000001,
+    "rel_tol": 0,
+    "row_key_fields": [
+      "ticker",
+      "period"
+    ],
+    "family": "REV_YOY"
+  },
+  {
+    "question_id": "P07",
+    "status": "ok",
+    "answer_type": "single",
+    "metric": "net_revenue",
+    "ticker": "HPG",
+    "period": "FY2024",
+    "value": 138855112131887,
+    "unit": "VND",
+    "rows": [],
+    "required_warning_codes": [],
+    "required_candidates": [],
+    "abs_tol": 1,
+    "rel_tol": 0,
+    "row_key_fields": [
+      "ticker",
+      "period"
+    ],
+    "family": "REV_YTD"
+  },
+  {
+    "question_id": "P08",
+    "status": "ok",
+    "answer_type": "single",
+    "metric": "net_revenue",
+    "ticker": "FPT",
+    "period": "FY2024",
+    "value": 62848794351368,
+    "unit": "VND",
+    "rows": [],
+    "required_warning_codes": [],
+    "required_candidates": [],
+    "abs_tol": 1,
+    "rel_tol": 0,
+    "row_key_fields": [
+      "ticker",
+      "period"
+    ],
+    "family": "REV_YTD"
+  },
+  {
+    "question_id": "P09",
+    "status": "ok",
+    "answer_type": "single",
+    "metric": "net_revenue",
+    "ticker": "VNM",
+    "period": "FY2024",
+    "value": 61782609528445,
+    "unit": "VND",
+    "rows": [],
+    "required_warning_codes": [],
+    "required_candidates": [],
+    "abs_tol": 1,
+    "rel_tol": 0,
+    "row_key_fields": [
+      "ticker",
+      "period"
+    ],
+    "family": "REV_YTD"
+  },
+  {
+    "question_id": "P10",
+    "status": "ok",
+    "answer_type": "single",
+    "metric": "net_revenue_yoy",
+    "ticker": "HPG",
+    "period": "FY2024",
+    "value": 0.1673104467,
+    "unit": "ratio",
+    "rows": [],
+    "required_warning_codes": [],
+    "required_candidates": [],
+    "abs_tol": 0.000001,
+    "rel_tol": 0,
+    "row_key_fields": [
+      "ticker",
+      "period"
+    ],
+    "family": "REV_YOY"
+  },
+  {
+    "question_id": "P11",
+    "status": "ok",
+    "answer_type": "single",
+    "metric": "net_revenue_yoy",
+    "ticker": "FPT",
+    "period": "FY2024",
+    "value": 0.19443750820000003,
+    "unit": "ratio",
+    "rows": [],
+    "required_warning_codes": [],
+    "required_candidates": [],
+    "abs_tol": 0.000001,
+    "rel_tol": 0,
+    "row_key_fields": [
+      "ticker",
+      "period"
+    ],
+    "family": "REV_YOY"
+  },
+  {
+    "question_id": "P12",
+    "status": "ok",
+    "answer_type": "single",
+    "metric": "net_revenue_yoy",
+    "ticker": "VNM",
+    "period": "FY2024",
+    "value": 0.023416971499999998,
+    "unit": "ratio",
+    "rows": [],
+    "required_warning_codes": [],
+    "required_candidates": [],
+    "abs_tol": 0.000001,
+    "rel_tol": 0,
+    "row_key_fields": [
+      "ticker",
+      "period"
+    ],
+    "family": "REV_YOY"
+  },
+  {
+    "question_id": "P13",
+    "status": "ok",
+    "answer_type": "single",
+    "metric": "roe_total",
+    "ticker": "HPG",
+    "period": "TTM@2024-12-31",
+    "value": 0.1105371238,
+    "unit": "ratio",
+    "rows": [],
+    "required_warning_codes": [],
+    "required_candidates": [],
+    "abs_tol": 0.000001,
+    "rel_tol": 0,
+    "row_key_fields": [
+      "ticker",
+      "period"
+    ],
+    "family": "ROE_TTM"
+  },
+  {
+    "question_id": "P14",
+    "status": "ok",
+    "answer_type": "single",
+    "metric": "roe_total",
+    "ticker": "FPT",
+    "period": "TTM@2024-12-31",
+    "value": 0.2866310803,
+    "unit": "ratio",
+    "rows": [],
+    "required_warning_codes": [],
+    "required_candidates": [],
+    "abs_tol": 0.000001,
+    "rel_tol": 0,
+    "row_key_fields": [
+      "ticker",
+      "period"
+    ],
+    "family": "ROE_TTM"
+  },
+  {
+    "question_id": "P15",
+    "status": "ok",
+    "answer_type": "single",
+    "metric": "roe_total",
+    "ticker": "VNM",
+    "period": "TTM@2024-12-31",
+    "value": 0.2655301553,
+    "unit": "ratio",
+    "rows": [],
+    "required_warning_codes": [],
+    "required_candidates": [],
+    "abs_tol": 0.000001,
+    "rel_tol": 0,
+    "row_key_fields": [
+      "ticker",
+      "period"
+    ],
+    "family": "ROE_TTM"
+  },
+  {
+    "question_id": "P16",
+    "status": "ok",
+    "answer_type": "single",
+    "metric": "roe_total",
+    "ticker": "VCB",
+    "period": "TTM@2024-12-31",
+    "value": 0.18740152810000002,
+    "unit": "ratio",
+    "rows": [],
+    "required_warning_codes": [],
+    "required_candidates": [],
+    "abs_tol": 0.000001,
+    "rel_tol": 0,
+    "row_key_fields": [
+      "ticker",
+      "period"
+    ],
+    "family": "ROE_TTM"
+  },
+  {
+    "question_id": "P17",
+    "status": "ok",
+    "answer_type": "single",
+    "metric": "roe_total",
+    "ticker": "CTG",
+    "period": "TTM@2024-12-31",
+    "value": 0.1847246924,
+    "unit": "ratio",
+    "rows": [],
+    "required_warning_codes": [],
+    "required_candidates": [],
+    "abs_tol": 0.000001,
+    "rel_tol": 0,
+    "row_key_fields": [
+      "ticker",
+      "period"
+    ],
+    "family": "ROE_TTM"
+  },
+  {
+    "question_id": "P18",
+    "status": "needs_clarification",
+    "answer_type": "action",
+    "metric": "net_revenue",
+    "ticker": "VCB",
+    "period": "FY2024",
+    "value": null,
+    "unit": null,
+    "rows": [],
+    "required_warning_codes": [
+      "bank_no_net_revenue"
+    ],
+    "required_candidates": [
+      "net_interest_income",
+      "total_operating_income"
+    ],
+    "abs_tol": 1,
+    "rel_tol": 0,
+    "row_key_fields": [
+      "ticker",
+      "period"
+    ],
+    "family": "BANK_REVENUE"
+  },
+  {
+    "question_id": "P19",
+    "status": "needs_clarification",
+    "answer_type": "action",
+    "metric": "net_revenue",
+    "ticker": "CTG",
+    "period": "FY2024",
+    "value": null,
+    "unit": null,
+    "rows": [],
+    "required_warning_codes": [
+      "bank_no_net_revenue"
+    ],
+    "required_candidates": [
+      "net_interest_income",
+      "total_operating_income"
+    ],
+    "abs_tol": 1,
+    "rel_tol": 0,
+    "row_key_fields": [
+      "ticker",
+      "period"
+    ],
+    "family": "BANK_REVENUE"
+  },
+  {
+    "question_id": "P20",
+    "status": "needs_clarification",
+    "answer_type": "action",
+    "metric": "net_revenue",
+    "ticker": "HPG",
+    "period": "2024",
+    "value": null,
+    "unit": null,
+    "rows": [],
+    "required_warning_codes": [],
+    "required_candidates": [
+      "2024Q4",
+      "FY2024"
+    ],
+    "abs_tol": 1,
+    "rel_tol": 0,
+    "row_key_fields": [
+      "ticker",
+      "period"
+    ],
+    "family": "AMBIG_PERIOD"
+  },
+  {
+    "question_id": "P21",
+    "status": "needs_clarification",
+    "answer_type": "action",
+    "metric": "net_revenue",
+    "ticker": "FPT",
+    "period": null,
+    "value": null,
+    "unit": null,
+    "rows": [],
+    "required_warning_codes": [],
+    "required_candidates": [
+      "absolute_VND",
+      "relative_ratio"
+    ],
+    "abs_tol": 1,
+    "rel_tol": 0,
+    "row_key_fields": [
+      "ticker",
+      "period"
+    ],
+    "family": "AMBIG_MEASURE"
+  },
+  {
+    "question_id": "P22",
+    "status": "needs_clarification",
+    "answer_type": "action",
+    "metric": "roe_total",
+    "ticker": "VCB",
+    "period": null,
+    "value": null,
+    "unit": null,
+    "rows": [],
+    "required_warning_codes": [],
+    "required_candidates": [
+      "period",
+      "roe_basis"
+    ],
+    "abs_tol": 1,
+    "rel_tol": 0,
+    "row_key_fields": [
+      "ticker",
+      "period"
+    ],
+    "family": "AMBIG_PERIOD"
+  },
+  {
+    "question_id": "P23",
+    "status": "ok",
+    "answer_type": "single",
+    "metric": "net_revenue_delta",
+    "ticker": "HPG",
+    "period": "2024Q4",
+    "value": 106477698934,
+    "unit": "VND",
+    "rows": [],
+    "required_warning_codes": [],
+    "required_candidates": [],
+    "abs_tol": 1,
+    "rel_tol": 0,
+    "row_key_fields": [
+      "ticker",
+      "period"
+    ],
+    "family": "REV_ABSOLUTE"
+  },
+  {
+    "question_id": "P24",
+    "status": "ok",
+    "answer_type": "table",
+    "metric": "net_revenue",
+    "ticker": null,
+    "period": "2024Q4",
+    "value": null,
+    "unit": "VND",
+    "rows": [
+      {
+        "ticker": "HPG",
+        "period": "2024Q4",
+        "status": "ok",
+        "metric": "net_revenue",
+        "value": 34490282626689,
+        "unit": "VND"
+      },
+      {
+        "ticker": "FPT",
+        "period": "2024Q4",
+        "status": "ok",
+        "metric": "net_revenue",
+        "value": 17607817805892,
+        "unit": "VND"
+      },
+      {
+        "ticker": "VNM",
+        "period": "2024Q4",
+        "status": "ok",
+        "metric": "net_revenue",
+        "value": 15477073125441,
+        "unit": "VND"
+      }
+    ],
+    "required_warning_codes": [],
+    "required_candidates": [],
+    "abs_tol": 1,
+    "rel_tol": 0,
+    "row_key_fields": [
+      "ticker",
+      "period"
+    ],
+    "family": "MULTI_TABLE"
+  },
+  {
+    "question_id": "P25",
+    "status": "ok",
+    "answer_type": "single",
+    "metric": "net_revenue",
+    "ticker": "HPG",
+    "period": "2024Q4",
+    "value": 34490282626689,
+    "unit": "VND",
+    "rows": [],
+    "required_warning_codes": [],
+    "required_candidates": [],
+    "abs_tol": 1,
+    "rel_tol": 0,
+    "row_key_fields": [
+      "ticker",
+      "period"
+    ],
+    "family": "RANK_ABSOLUTE"
+  },
+  {
+    "question_id": "P26",
+    "status": "ok",
+    "answer_type": "single",
+    "metric": "net_revenue_yoy",
+    "ticker": "FPT",
+    "period": "2024Q4",
+    "value": 0.1985924536,
+    "unit": "ratio",
+    "rows": [],
+    "required_warning_codes": [],
+    "required_candidates": [],
+    "abs_tol": 0.000001,
+    "rel_tol": 0,
+    "row_key_fields": [
+      "ticker",
+      "period"
+    ],
+    "family": "RANK_GROWTH"
+  },
+  {
+    "question_id": "P27",
+    "status": "empty_valid",
+    "answer_type": "table",
+    "metric": "net_revenue_yoy",
+    "ticker": null,
+    "period": "2024Q4",
+    "value": null,
+    "unit": "ratio",
+    "rows": [],
+    "required_warning_codes": [],
+    "required_candidates": [],
+    "abs_tol": 1,
+    "rel_tol": 0,
+    "row_key_fields": [
+      "ticker",
+      "period"
+    ],
+    "family": "FILTER_EMPTY"
+  },
+  {
+    "question_id": "P28",
+    "status": "missing_data",
+    "answer_type": "action",
+    "metric": "roe_total",
+    "ticker": "VNM",
+    "period": "2023-12-31",
+    "value": null,
+    "unit": null,
+    "rows": [],
+    "required_warning_codes": [
+      "missing_input"
+    ],
+    "required_candidates": [],
+    "abs_tol": 1,
+    "rel_tol": 0,
+    "row_key_fields": [
+      "ticker",
+      "period"
+    ],
+    "family": "MISSING_EQUITY"
+  },
+  {
+    "question_id": "P29",
+    "status": "ok",
+    "answer_type": "table",
+    "metric": "roe_total",
+    "ticker": null,
+    "period": "TTM@2024-12-31",
+    "value": null,
+    "unit": "ratio",
+    "rows": [
+      {
+        "ticker": "VCB",
+        "period": "TTM@2024-12-31",
+        "status": "ok",
+        "metric": "roe_total",
+        "value": 0.18740152810000002,
+        "unit": "ratio"
+      },
+      {
+        "ticker": "CTG",
+        "period": "TTM@2024-12-31",
+        "status": "ok",
+        "metric": "roe_total",
+        "value": 0.1847246924,
+        "unit": "ratio"
+      }
+    ],
+    "required_warning_codes": [],
+    "required_candidates": [],
+    "abs_tol": 0.000001,
+    "rel_tol": 0,
+    "row_key_fields": [
+      "ticker",
+      "period"
+    ],
+    "family": "MULTI_ROE"
+  },
+  {
+    "question_id": "P30",
+    "status": "ok",
+    "answer_type": "single",
+    "metric": "net_revenue",
+    "ticker": "HPG",
+    "period": "9M2024",
+    "value": 104364829505198,
+    "unit": "VND",
+    "rows": [],
+    "required_warning_codes": [],
+    "required_candidates": [],
+    "abs_tol": 1,
+    "rel_tol": 0,
+    "row_key_fields": [
+      "ticker",
+      "period"
+    ],
+    "family": "REV_YTD"
+  }
+]

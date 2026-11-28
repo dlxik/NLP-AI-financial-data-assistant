@@ -1,0 +1,13 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {convertGold} from './export-evaluation.mjs';
+const read=n=>JSON.parse(fs.readFileSync(new URL(n,import.meta.url),'utf8'));
+const questions=read('pilot_questions.json'),gold=read('pilot_gold.json');
+const result=convertGold(questions,gold),get=id=>result.find(r=>r.question_id===id);
+test('preserves source and exports all IDs',()=>{const before=JSON.stringify(gold);convertGold(questions,gold);assert.equal(JSON.stringify(gold),before);assert.equal(result.length,30);assert.deepEqual(result.map(r=>r.question_id),gold.map(r=>r.question_id));});
+test('ratio scale and tolerance are converted together',()=>{assert.equal(get('P05').value,0.1985924536);assert.equal(get('P05').unit,'ratio');assert.equal(get('P05').abs_tol,1e-6);assert.equal(get('P05').rel_tol,0);assert.equal(get('P01').value,34490282626689);});
+test('does not relabel total ROE as parent ROE',()=>{assert.equal(get('P14').metric,'roe_total');assert.equal(get('P14').period,'TTM@2024-12-31');assert(get('P29').rows.every(r=>r.metric==='roe_total'&&r.unit==='ratio'));});
+test('tables, empty and missing remain distinct',()=>{assert.equal(get('P24').rows.length,3);assert.equal(get('P27').status,'empty_valid');assert.equal(get('P27').answer_type,'table');assert.deepEqual(get('P27').rows,[]);assert.equal(get('P28').status,'missing_data');assert.equal(get('P28').period,'2023-12-31');assert.deepEqual(get('P28').required_warning_codes,['missing_input']);});
+test('clarifications have explicit candidates and bank warning',()=>{assert.deepEqual(get('P18').required_warning_codes,['bank_no_net_revenue']);assert.deepEqual(get('P20').required_candidates,['2024Q4','FY2024']);for(const r of result.filter(x=>x.status==='needs_clarification'))assert(r.required_candidates.length);});
+test('fails on unmapped warnings, units and missing IDs',()=>{const bad=structuredClone(gold);bad[17].required_warning.code='UNKNOWN';assert.throws(()=>convertGold(questions,bad),/Unmapped/);const units=structuredClone(gold);units[0].rows[0].unit='USD';assert.throws(()=>convertGold(questions,units),/unit/);assert.throws(()=>convertGold(questions,gold.slice(1)),/IDs/);});

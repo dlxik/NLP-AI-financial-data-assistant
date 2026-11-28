@@ -1,0 +1,22 @@
+{
+  "status": "draft_mapping_not_team_frozen",
+  "tickers": [
+    "HPG",
+    "FPT",
+    "VNM",
+    "VCB",
+    "CTG"
+  ],
+  "roe_basis": "total_including_nci",
+  "source_content_sha256": {
+    "pilot_questions.json": "ee8c39af92ea5c87ba6c08d82f19435fc5865d9cd12fd5623f62751998a3e27d",
+    "pilot_gold.json": "7fecf07e912f11892233ddf3e7df37594c684ed380ee473d1b69a2d95be00be7"
+  },
+  "percentage_conversion": "pct / 100 = ratio; abs_tol / 100; rel_tol = 0",
+  "period_conversion": "unchanged; FY and TTM labels retained to avoid changing semantics",
+  "warning_mapping": {
+    "BANK_REVENUE_UNDEFINED": "bank_no_net_revenue",
+    "MISSING_OPENING_EQUITY": "missing_input"
+  },
+  "note": "GoldCase schema export, not model predictions or a completed pilot run. Clarification candidate tokens are a proposal for TV3/TV5."
+}
