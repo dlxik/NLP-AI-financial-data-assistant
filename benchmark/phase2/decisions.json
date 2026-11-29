@@ -1,0 +1,15 @@
+{
+  "recorded_date": "2026-11-29",
+  "approved_by": "Hien via conversation",
+  "pilot_tickers": ["FPT", "HPG", "MWG", "VCB", "TCB"],
+  "roe_basis": "parent_shareholders",
+  "roe_formula": "sum(NPAT_PARENT over 4 quarters) / ((EQUITY_PARENT[t-4] + EQUITY_PARENT[t]) / 2)",
+  "ending_equity_fallback": false,
+  "ratio_unit": "ratio",
+  "private_directory": "benchmark/test/phase2",
+  "storage_decision": "User chose local project directory excluded from Git. This does not restrict local filesystem access.",
+  "phase1_gold": "Historical total-equity Gold remains unchanged; it is not valid parent-shareholder Gold.",
+  "snapshot_id": null,
+  "phase_gate_1": "not_evidenced",
+  "phase2_acceptance": "pending"
+}

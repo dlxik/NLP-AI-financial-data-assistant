@@ -23,7 +23,7 @@
 1. Chốt `family_id`, `template_group_id`, `pair_id` và `source_scenario_id` trước khi chia. Mọi paraphrase, thay ticker/kỳ từ cùng template, hai vế đối lập và biến thể của cùng tình huống nguồn đi cùng một nhóm.
 2. Phân chia theo nhóm/họ độc lập, không chia ngẫu nhiên từng câu. Có thể bắt đầu đề xuất Dev 40/Test 80 nhưng ưu tiên không rò rỉ hơn đúng tỷ lệ. Chỉ báo cáo con số cuối khi thực hiện xong.
 3. 30 câu pilot đã công khai: không đưa chúng hoặc biến thể gần vào Test chính. Ghi nhóm nào đã lộ qua pilot để loại trừ. Nếu toàn bộ mẫu của một họ đã dùng để phát triển, dùng họ đó ở Dev/chẩn đoán, không gọi là Test mù của họ mới.
-4. TV4 lập danh sách Test ở kho riêng có quyền truy cập. Chỉ gửi Dev cho TV2/TV3. Hash và số lượng không thay thế phân quyền. Không lưu Test trong repo công khai, kể cả nhờ `.gitignore`.
+4. Chỉ gửi Dev cho TV2/TV3. Hiền chọn ngày 29/11/2026: lưu Test cục bộ ở `benchmark/test/phase2/`, được Git ignore; không commit Test/Gold Test hoặc script tái tạo câu Test. Lựa chọn này thay khuyến nghị kho riêng trước đó. Ignore/hash không thay thế phân quyền máy; không chia sẻ toàn bộ thư mục dự án cho TV2/TV3.
 5. TV5 gán nhãn hành động độc lập trước khi xem nhãn TV4; thống nhất ngưỡng Cohen's kappa và cách giải quyết bất đồng trước nghiệm thu. Không tự điền một ngưỡng chưa được nhóm duyệt.
 6. Câu phát sinh sau khi đã nhìn lỗi Dev vào tập chẩn đoán. Không thêm chúng vào Test chính đã khóa.
 

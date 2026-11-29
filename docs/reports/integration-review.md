@@ -70,8 +70,10 @@ candidate token, kỳ của warning, định dạng kết quả xếp hạng v�
 Xem `benchmark/phase1/evaluation/README.md`. Các nhận định “chưa có bản chuyển
 đổi được duyệt” bên dưới vẫn đúng: bản xuất mới là đề xuất, chưa được nhóm duyệt.
 
-Trạng thái xử lý review: **chờ quyết định chung về bộ mã và ROE**. Bộ Gold hiện
-tại vẫn giữ `FPT, HPG, VNM, VCB, CTG` và ROE tổng như bản Hiền đã duyệt;
+**Cập nhật từ Hiền ngày 29/11/2026:** chọn bộ `FPT, HPG, MWG, VCB, TCB` và ROE
+cổ đông mẹ theo Chi/Cúc. Xem `benchmark/phase2/decisions.json`. Chờ tính lại Gold
+và kiểm tra trên dữ liệu bàn giao; chưa nghiệm thu Phase Gate. Bộ Gold lịch sử
+vẫn giữ `FPT, HPG, VNM, VCB, CTG` và ROE tổng như bản Hiền đã duyệt;
 không đổi tên mã hoặc lấy ROE cổ đông mẹ thay vào mà giữ nguyên số cũ.
 Khi chốt khác bản hiện tại, phải tính lại các câu bị ảnh hưởng từ ô nguồn,
 kiểm tra lại các cặp xếp hạng/lọc và ghi một lần duyệt mới cho phiên bản mới.
