@@ -106,3 +106,15 @@ kiểm tra lại các cặp xếp hạng/lọc và ghi một lần duyệt mới
    B0 và Gold TV4 vào schema chấm chung.
 4. TV5 chấm pilot, tự kiểm mẫu nguồn và chạy tấn công bộ chấm; sau đó mới xét
    Phase Gate Giai đoạn 1.
+
+## Cập nhật TV4 — 29/11/2026, bộ Giai đoạn 2 v1
+
+Hiền đã chọn FPT/HPG/MWG/VCB/TCB và ROE cổ đông mẹ. Đã chuẩn bị 100 câu
+(58 Dev công khai, 42 Test cục bộ được ignore) kèm Gold sơ bộ từ 5 PDF/80 ô nguồn
+và bảng giả lập có nhãn. Khóa hash danh sách Test là bản nháp do trợ lý tạo;
+review độc lập TV5, kiểm rò rỉ ngữ nghĩa và Snapshot v1.0 vẫn chờ nghiệm thu.
+Xem benchmark/phase2/README.md và audit-summary.json; không suy ra Phase Gate đã đạt.
+
+Nghi vấn doanh thu FY2024 HPG trên nhánh Linh được trợ lý đọc lại ảnh trang PDF 6:
+đúng là 138.855.112.131.387 VND, bản chép cũ cao hơn 500 VND. Đã sửa nguồn sinh,
+tái tạo Gold/bản xuất phụ thuộc và chạy validator. Không tự ghi xác nhận của Hiền/TV5.

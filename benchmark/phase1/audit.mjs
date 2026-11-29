@@ -10,7 +10,7 @@ const root=path.dirname(fileURLToPath(import.meta.url));
 const read=n=>JSON.parse(fs.readFileSync(path.join(root,n),'utf8'));
 const hash=n=>createHash('sha256').update(fs.readFileSync(path.join(root,n))).digest('hex');
 const observed={
- HPG_q24:'34490282626689',HPG_q23:'34383804927755',HPG_fy24:'138855112131887',HPG_fy23:'118953027893654',HPG_pat:'12020020984285',HPG_eq0:'102836419239379',HPG_eq1:'114647455346716',
+ HPG_q24:'34490282626689',HPG_q23:'34383804927755',HPG_fy24:'138855112131387',HPG_fy23:'118953027893654',HPG_pat:'12020020984285',HPG_eq0:'102836419239379',HPG_eq1:'114647455346716',
  FPT_q24:'17607817805892',FPT_q23:'14690412703323',FPT_fy24:'62848794351368',FPT_fy23:'52617900827385',FPT_pat:'9420078521864',FPT_eq0:'29933011216233',FPT_eq1:'35796626418970',
  VNM_q24:'15477073125441',VNM_q23:'15618710944490',VNM_fy24:'61782609528445',VNM_fy23:'60368951511505',VNM_pat:'9452892989948',VNM_eq0:'35025743765470',VNM_eq1:'36174402829663',
  VCB_pat:'33853117',VCB_eq0:'165080490',VCB_eq1:'196209168',CTG_pat:'25475009',CTG_eq0:'125871820',CTG_eq1:'149944138'
@@ -54,6 +54,6 @@ assert.equal(gm.get('P21').interpretations[1].value.toFixed(8),decimal(f.n,f.d))
 const fixtures=read('input_fixtures.json');assert(!fixtures.find(f=>f.id==='withhold_vnm_opening_equity').allowed_cell_ids.includes('VNM_eq0'));
 assert.equal(qs.find(q=>q.id==='P28').fixture_id,'withhold_vnm_opening_equity');
 const artifacts=['source_cells.json','pilot_questions.json','pilot_gold.json','contrast_pairs.json','input_fixtures.json','sources/manifest.json'];
-const output={visual_review_date:'2026-11-23',reviewer:'Codex assistant (same conversation; not independent human TV5)',calculation:'BigInt exact rational; half-up to 8 decimals, display to 4',artifact_sha256:Object.fromEntries(artifacts.map(n=>[n,hash(n)])),pdf_sha256:Object.fromEntries(manifest.map(m=>[m.id,hash(m.file)])),cell_checks:cellChecks,question_checks:results,numeric_corrections:0,full_phase_gate_approved:false};
+const output={visual_review_date:'2026-11-23',source_corrections:[{date:'2026-11-29',cell_id:'HPG_fy24',old_value:'138855112131887',corrected_value:'138855112131387',method:'assistant reread rendered PDF page 6',human_verified_by:null}],reviewer:'Codex assistant (same conversation; not independent human TV5)',calculation:'BigInt exact rational; half-up to 8 decimals, display to 4',artifact_sha256:Object.fromEntries(artifacts.map(n=>[n,hash(n)])),pdf_sha256:Object.fromEntries(manifest.map(m=>[m.id,hash(m.file)])),cell_checks:cellChecks,question_checks:results,numeric_corrections:1,full_phase_gate_approved:false};
 fs.writeFileSync(path.join(root,'assistant_audit.json'),JSON.stringify(output,null,2)+'\n');
-console.log(`PASS: ${cellChecks.length} reread source values; ${results.length} question/action checks; ${results.reduce((n,r)=>n+r.rows.length,0)} exact numeric results; 5 PDF hashes. No numeric corrections.`);
+console.log(`PASS: ${cellChecks.length} reread source values; ${results.length} question/action checks; ${results.reduce((n,r)=>n+r.rows.length,0)} exact numeric results; 5 PDF hashes. Includes documented HPG FY2024 source correction.`);

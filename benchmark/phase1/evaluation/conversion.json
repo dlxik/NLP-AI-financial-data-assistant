@@ -10,7 +10,7 @@
   "roe_basis": "total_including_nci",
   "source_content_sha256": {
     "pilot_questions.json": "ee8c39af92ea5c87ba6c08d82f19435fc5865d9cd12fd5623f62751998a3e27d",
-    "pilot_gold.json": "7fecf07e912f11892233ddf3e7df37594c684ed380ee473d1b69a2d95be00be7"
+    "pilot_gold.json": "78f2a85716096a260b3c3edbe5410881e6c21025155b359700eae31ea05796f2"
   },
   "percentage_conversion": "pct / 100 = ratio; abs_tol / 100; rel_tol = 0",
   "period_conversion": "unchanged; FY and TTM labels retained to avoid changing semantics",

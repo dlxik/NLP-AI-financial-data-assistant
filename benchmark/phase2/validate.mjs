@@ -65,7 +65,7 @@ export function lockTest(directory,dev,exposed=[]){
   return manifest;
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
-  const dev=JSON.parse(fs.readFileSync(new URL('../dev/phase2/cases.json',import.meta.url),'utf8'));
+  const dev=[...JSON.parse(fs.readFileSync(new URL('../dev/phase2/cases.json',import.meta.url),'utf8')), ...JSON.parse(fs.readFileSync(new URL('../dev/phase2/real-cases.json',import.meta.url),'utf8'))];
   if(process.argv[2]==='lock'){
     // Fixed ignored local destination. Never print hidden questions or Gold.
     const directory=fileURLToPath(new URL('../test/phase2/',import.meta.url));

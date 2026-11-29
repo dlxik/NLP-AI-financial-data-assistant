@@ -1,0 +1,2206 @@
+[
+  {
+    "id": "D2R01",
+    "split": "dev",
+    "family_id": "roe_parent",
+    "template_group_id": "roe_parent",
+    "source_scenario_id": "dev_roe_parent_FPT",
+    "pair_id": null,
+    "data_origin": "real",
+    "question_date": "2026-11-29",
+    "tickers": [
+      "FPT"
+    ],
+    "period": "FY2024",
+    "question": "ROE cổ đông mẹ FPT năm 2024 bằng bao nhiêu? Dùng LNST mẹ cả năm và bình quân vốn mẹ đầu/cuối năm. Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+    "inputs": {
+      "npat_parent24": 7849035065588,
+      "equity24": 35796626418970,
+      "equity23": 29933011216233,
+      "nci_equity24": 5933691775223,
+      "nci_equity23": 4958854855687
+    },
+    "source_cell_ids": [
+      "FPT_npat_parent24",
+      "FPT_equity24",
+      "FPT_equity23",
+      "FPT_nci_equity24",
+      "FPT_nci_equity23"
+    ],
+    "source_refs": [
+      {
+        "document_id": "FPT_Q4",
+        "document_sha256": "e840b0c6aec6af70d1a225ee9e173e7f038f15746612bf744d5727274c2aab90",
+        "url": "https://file.fpts.com.vn/FileStore2/File/2025/01/24/20250124_-_FPT_-_BCTC_hop_nhat_Quy_4_nam_2024.pdf",
+        "page": 8,
+        "cell": "61; FY2024",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      },
+      {
+        "document_id": "FPT_Q4",
+        "document_sha256": "e840b0c6aec6af70d1a225ee9e173e7f038f15746612bf744d5727274c2aab90",
+        "url": "https://file.fpts.com.vn/FileStore2/File/2025/01/24/20250124_-_FPT_-_BCTC_hop_nhat_Quy_4_nam_2024.pdf",
+        "page": 7,
+        "cell": "400; 2024-12-31",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      },
+      {
+        "document_id": "FPT_Q4",
+        "document_sha256": "e840b0c6aec6af70d1a225ee9e173e7f038f15746612bf744d5727274c2aab90",
+        "url": "https://file.fpts.com.vn/FileStore2/File/2025/01/24/20250124_-_FPT_-_BCTC_hop_nhat_Quy_4_nam_2024.pdf",
+        "page": 7,
+        "cell": "400; 2023-12-31",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      },
+      {
+        "document_id": "FPT_Q4",
+        "document_sha256": "e840b0c6aec6af70d1a225ee9e173e7f038f15746612bf744d5727274c2aab90",
+        "url": "https://file.fpts.com.vn/FileStore2/File/2025/01/24/20250124_-_FPT_-_BCTC_hop_nhat_Quy_4_nam_2024.pdf",
+        "page": 7,
+        "cell": "429; 2024-12-31",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      },
+      {
+        "document_id": "FPT_Q4",
+        "document_sha256": "e840b0c6aec6af70d1a225ee9e173e7f038f15746612bf744d5727274c2aab90",
+        "url": "https://file.fpts.com.vn/FileStore2/File/2025/01/24/20250124_-_FPT_-_BCTC_hop_nhat_Quy_4_nam_2024.pdf",
+        "page": 7,
+        "cell": "429; 2023-12-31",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      }
+    ],
+    "gold": {
+      "status": "ok",
+      "value": 0.28626737567000143,
+      "unit": "ratio",
+      "formula": "npat_parent24 / ((equity24 - nci_equity24 + equity23 - nci_equity23) / 2)",
+      "abs_tol": 1e-8,
+      "rel_tol": 0
+    },
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D2R02",
+    "split": "dev",
+    "family_id": "lookup_parent_profit",
+    "template_group_id": "lookup_parent_profit",
+    "source_scenario_id": "dev_lookup_parent_profit_FPT",
+    "pair_id": null,
+    "data_origin": "real",
+    "question_date": "2026-11-29",
+    "tickers": [
+      "FPT"
+    ],
+    "period": "FY2024",
+    "question": "LNST thuộc cổ đông mẹ FPT năm 2024 là bao nhiêu? Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+    "inputs": {
+      "npat_parent24": 7849035065588
+    },
+    "source_cell_ids": [
+      "FPT_npat_parent24"
+    ],
+    "source_refs": [
+      {
+        "document_id": "FPT_Q4",
+        "document_sha256": "e840b0c6aec6af70d1a225ee9e173e7f038f15746612bf744d5727274c2aab90",
+        "url": "https://file.fpts.com.vn/FileStore2/File/2025/01/24/20250124_-_FPT_-_BCTC_hop_nhat_Quy_4_nam_2024.pdf",
+        "page": 8,
+        "cell": "61; FY2024",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      }
+    ],
+    "gold": {
+      "status": "ok",
+      "value": 7849035065588,
+      "unit": "VND",
+      "formula": "npat_parent24",
+      "abs_tol": 1,
+      "rel_tol": 0
+    },
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D2R03",
+    "split": "dev",
+    "family_id": "roe_parent",
+    "template_group_id": "roe_parent",
+    "source_scenario_id": "dev_roe_parent_HPG",
+    "pair_id": null,
+    "data_origin": "real",
+    "question_date": "2026-11-29",
+    "tickers": [
+      "HPG"
+    ],
+    "period": "FY2024",
+    "question": "ROE cổ đông mẹ HPG năm 2024 bằng bao nhiêu? Dùng LNST mẹ cả năm và bình quân vốn mẹ đầu/cuối năm. Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+    "inputs": {
+      "npat_parent24": 12010960895869,
+      "equity24": 114647455346716,
+      "equity23": 102836419239379,
+      "nci_equity24": 292832827678,
+      "nci_equity23": 65769846491
+    },
+    "source_cell_ids": [
+      "HPG_npat_parent24",
+      "HPG_equity24",
+      "HPG_equity23",
+      "HPG_nci_equity24",
+      "HPG_nci_equity23"
+    ],
+    "source_refs": [
+      {
+        "document_id": "HPG_Q4",
+        "document_sha256": "ea32528aa5b353b4d93b261596e03fe0be5bff36ebc4e708d51a456abc3b2af7",
+        "url": "https://file.hoaphat.com.vn/hoaphat-com-vn/2025/02/bao-cao-tai-chinh-hop-nhat-quy-4-2024.pdf",
+        "page": 6,
+        "cell": "61; FY2024",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      },
+      {
+        "document_id": "HPG_Q4",
+        "document_sha256": "ea32528aa5b353b4d93b261596e03fe0be5bff36ebc4e708d51a456abc3b2af7",
+        "url": "https://file.hoaphat.com.vn/hoaphat-com-vn/2025/02/bao-cao-tai-chinh-hop-nhat-quy-4-2024.pdf",
+        "page": 5,
+        "cell": "400; 2024-12-31",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      },
+      {
+        "document_id": "HPG_Q4",
+        "document_sha256": "ea32528aa5b353b4d93b261596e03fe0be5bff36ebc4e708d51a456abc3b2af7",
+        "url": "https://file.hoaphat.com.vn/hoaphat-com-vn/2025/02/bao-cao-tai-chinh-hop-nhat-quy-4-2024.pdf",
+        "page": 5,
+        "cell": "400; 2023-12-31",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      },
+      {
+        "document_id": "HPG_Q4",
+        "document_sha256": "ea32528aa5b353b4d93b261596e03fe0be5bff36ebc4e708d51a456abc3b2af7",
+        "url": "https://file.hoaphat.com.vn/hoaphat-com-vn/2025/02/bao-cao-tai-chinh-hop-nhat-quy-4-2024.pdf",
+        "page": 5,
+        "cell": "429; 2024-12-31",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      },
+      {
+        "document_id": "HPG_Q4",
+        "document_sha256": "ea32528aa5b353b4d93b261596e03fe0be5bff36ebc4e708d51a456abc3b2af7",
+        "url": "https://file.hoaphat.com.vn/hoaphat-com-vn/2025/02/bao-cao-tai-chinh-hop-nhat-quy-4-2024.pdf",
+        "page": 5,
+        "cell": "429; 2023-12-31",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      }
+    ],
+    "gold": {
+      "status": "ok",
+      "value": 0.11063623124203698,
+      "unit": "ratio",
+      "formula": "npat_parent24 / ((equity24 - nci_equity24 + equity23 - nci_equity23) / 2)",
+      "abs_tol": 1e-8,
+      "rel_tol": 0
+    },
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D2R04",
+    "split": "dev",
+    "family_id": "lookup_parent_profit",
+    "template_group_id": "lookup_parent_profit",
+    "source_scenario_id": "dev_lookup_parent_profit_HPG",
+    "pair_id": null,
+    "data_origin": "real",
+    "question_date": "2026-11-29",
+    "tickers": [
+      "HPG"
+    ],
+    "period": "FY2024",
+    "question": "LNST thuộc cổ đông mẹ HPG năm 2024 là bao nhiêu? Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+    "inputs": {
+      "npat_parent24": 12010960895869
+    },
+    "source_cell_ids": [
+      "HPG_npat_parent24"
+    ],
+    "source_refs": [
+      {
+        "document_id": "HPG_Q4",
+        "document_sha256": "ea32528aa5b353b4d93b261596e03fe0be5bff36ebc4e708d51a456abc3b2af7",
+        "url": "https://file.hoaphat.com.vn/hoaphat-com-vn/2025/02/bao-cao-tai-chinh-hop-nhat-quy-4-2024.pdf",
+        "page": 6,
+        "cell": "61; FY2024",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      }
+    ],
+    "gold": {
+      "status": "ok",
+      "value": 12010960895869,
+      "unit": "VND",
+      "formula": "npat_parent24",
+      "abs_tol": 1,
+      "rel_tol": 0
+    },
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D2R05",
+    "split": "dev",
+    "family_id": "roe_parent",
+    "template_group_id": "roe_parent",
+    "source_scenario_id": "dev_roe_parent_MWG",
+    "pair_id": null,
+    "data_origin": "real",
+    "question_date": "2026-11-29",
+    "tickers": [
+      "MWG"
+    ],
+    "period": "FY2024",
+    "question": "ROE cổ đông mẹ MWG năm 2024 bằng bao nhiêu? Dùng LNST mẹ cả năm và bình quân vốn mẹ đầu/cuối năm. Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+    "inputs": {
+      "npat_parent24": 3721868441661,
+      "equity24": 28121576823855,
+      "equity23": 23359557967338,
+      "nci_equity24": 364020651398,
+      "nci_equity23": 13401030472
+    },
+    "source_cell_ids": [
+      "MWG_npat_parent24",
+      "MWG_equity24",
+      "MWG_equity23",
+      "MWG_nci_equity24",
+      "MWG_nci_equity23"
+    ],
+    "source_refs": [
+      {
+        "document_id": "MWG_Q4",
+        "document_sha256": "70ec317e9e633c740b8e5daefea5c533b2475910b5c4c1e22d00ed5e196550d4",
+        "url": "https://cdnv2.tgdd.vn/mwgvn/investorrelations/files/posts/2025/1/0/68/e7/68e773cfe4c0619427cf23736f7a8aa8.pdf",
+        "page": 8,
+        "cell": "61; FY2024",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      },
+      {
+        "document_id": "MWG_Q4",
+        "document_sha256": "70ec317e9e633c740b8e5daefea5c533b2475910b5c4c1e22d00ed5e196550d4",
+        "url": "https://cdnv2.tgdd.vn/mwgvn/investorrelations/files/posts/2025/1/0/68/e7/68e773cfe4c0619427cf23736f7a8aa8.pdf",
+        "page": 6,
+        "cell": "400; 2024-12-31",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      },
+      {
+        "document_id": "MWG_Q4",
+        "document_sha256": "70ec317e9e633c740b8e5daefea5c533b2475910b5c4c1e22d00ed5e196550d4",
+        "url": "https://cdnv2.tgdd.vn/mwgvn/investorrelations/files/posts/2025/1/0/68/e7/68e773cfe4c0619427cf23736f7a8aa8.pdf",
+        "page": 6,
+        "cell": "400; 2023-12-31",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      },
+      {
+        "document_id": "MWG_Q4",
+        "document_sha256": "70ec317e9e633c740b8e5daefea5c533b2475910b5c4c1e22d00ed5e196550d4",
+        "url": "https://cdnv2.tgdd.vn/mwgvn/investorrelations/files/posts/2025/1/0/68/e7/68e773cfe4c0619427cf23736f7a8aa8.pdf",
+        "page": 6,
+        "cell": "429; 2024-12-31",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      },
+      {
+        "document_id": "MWG_Q4",
+        "document_sha256": "70ec317e9e633c740b8e5daefea5c533b2475910b5c4c1e22d00ed5e196550d4",
+        "url": "https://cdnv2.tgdd.vn/mwgvn/investorrelations/files/posts/2025/1/0/68/e7/68e773cfe4c0619427cf23736f7a8aa8.pdf",
+        "page": 6,
+        "cell": "429; 2023-12-31",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      }
+    ],
+    "gold": {
+      "status": "ok",
+      "value": 0.14565941358112425,
+      "unit": "ratio",
+      "formula": "npat_parent24 / ((equity24 - nci_equity24 + equity23 - nci_equity23) / 2)",
+      "abs_tol": 1e-8,
+      "rel_tol": 0
+    },
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D2R06",
+    "split": "dev",
+    "family_id": "lookup_parent_profit",
+    "template_group_id": "lookup_parent_profit",
+    "source_scenario_id": "dev_lookup_parent_profit_MWG",
+    "pair_id": null,
+    "data_origin": "real",
+    "question_date": "2026-11-29",
+    "tickers": [
+      "MWG"
+    ],
+    "period": "FY2024",
+    "question": "LNST thuộc cổ đông mẹ MWG năm 2024 là bao nhiêu? Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+    "inputs": {
+      "npat_parent24": 3721868441661
+    },
+    "source_cell_ids": [
+      "MWG_npat_parent24"
+    ],
+    "source_refs": [
+      {
+        "document_id": "MWG_Q4",
+        "document_sha256": "70ec317e9e633c740b8e5daefea5c533b2475910b5c4c1e22d00ed5e196550d4",
+        "url": "https://cdnv2.tgdd.vn/mwgvn/investorrelations/files/posts/2025/1/0/68/e7/68e773cfe4c0619427cf23736f7a8aa8.pdf",
+        "page": 8,
+        "cell": "61; FY2024",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      }
+    ],
+    "gold": {
+      "status": "ok",
+      "value": 3721868441661,
+      "unit": "VND",
+      "formula": "npat_parent24",
+      "abs_tol": 1,
+      "rel_tol": 0
+    },
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D2R07",
+    "split": "dev",
+    "family_id": "roe_parent",
+    "template_group_id": "roe_parent",
+    "source_scenario_id": "dev_roe_parent_VCB",
+    "pair_id": null,
+    "data_origin": "real",
+    "question_date": "2026-11-29",
+    "tickers": [
+      "VCB"
+    ],
+    "period": "FY2024",
+    "question": "ROE cổ đông mẹ VCB năm 2024 bằng bao nhiêu? Dùng LNST mẹ cả năm và bình quân vốn mẹ đầu/cuối năm. Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+    "inputs": {
+      "npat_parent24": 33831386000000,
+      "equity24": 196209168000000,
+      "equity23": 165080490000000,
+      "nci_equity24": 96261000000,
+      "nci_equity23": 93990000000
+    },
+    "source_cell_ids": [
+      "VCB_npat_parent24",
+      "VCB_equity24",
+      "VCB_equity23",
+      "VCB_nci_equity24",
+      "VCB_nci_equity23"
+    ],
+    "source_refs": [
+      {
+        "document_id": "VCB_FY",
+        "document_sha256": "2f1c19900827b939f4beef52d4ebc83d33651302fc0a220d42ee8b5f9eccdaa4",
+        "url": "https://www.vietcombank.com.vn/-/media/Project/VCB-Sites/VCB/Nha-Dau-tu/Files/BC-dinh-ky/BC-thuong-nien/2024/EN_VCB-Annual-Report-2024_Full_250426_FN_compressed.pdf",
+        "page": 67,
+        "cell": "XV; FY2024",
+        "report_version": "annual_audited_2023_restated",
+        "scope": "consolidated",
+        "basis": "VAS"
+      },
+      {
+        "document_id": "VCB_FY",
+        "document_sha256": "2f1c19900827b939f4beef52d4ebc83d33651302fc0a220d42ee8b5f9eccdaa4",
+        "url": "https://www.vietcombank.com.vn/-/media/Project/VCB-Sites/VCB/Nha-Dau-tu/Files/BC-dinh-ky/BC-thuong-nien/2024/EN_VCB-Annual-Report-2024_Full_250426_FN_compressed.pdf",
+        "page": 66,
+        "cell": "TOTAL OWNERS EQUITY; 2024-12-31",
+        "report_version": "annual_audited_2023_restated",
+        "scope": "consolidated",
+        "basis": "VAS"
+      },
+      {
+        "document_id": "VCB_FY",
+        "document_sha256": "2f1c19900827b939f4beef52d4ebc83d33651302fc0a220d42ee8b5f9eccdaa4",
+        "url": "https://www.vietcombank.com.vn/-/media/Project/VCB-Sites/VCB/Nha-Dau-tu/Files/BC-dinh-ky/BC-thuong-nien/2024/EN_VCB-Annual-Report-2024_Full_250426_FN_compressed.pdf",
+        "page": 66,
+        "cell": "TOTAL OWNERS EQUITY; 2023-12-31",
+        "report_version": "annual_audited_2023_restated",
+        "scope": "consolidated",
+        "basis": "VAS"
+      },
+      {
+        "document_id": "VCB_FY",
+        "document_sha256": "2f1c19900827b939f4beef52d4ebc83d33651302fc0a220d42ee8b5f9eccdaa4",
+        "url": "https://www.vietcombank.com.vn/-/media/Project/VCB-Sites/VCB/Nha-Dau-tu/Files/BC-dinh-ky/BC-thuong-nien/2024/EN_VCB-Annual-Report-2024_Full_250426_FN_compressed.pdf",
+        "page": 66,
+        "cell": "Non-controlling interest; 2024-12-31",
+        "report_version": "annual_audited_2023_restated",
+        "scope": "consolidated",
+        "basis": "VAS"
+      },
+      {
+        "document_id": "VCB_FY",
+        "document_sha256": "2f1c19900827b939f4beef52d4ebc83d33651302fc0a220d42ee8b5f9eccdaa4",
+        "url": "https://www.vietcombank.com.vn/-/media/Project/VCB-Sites/VCB/Nha-Dau-tu/Files/BC-dinh-ky/BC-thuong-nien/2024/EN_VCB-Annual-Report-2024_Full_250426_FN_compressed.pdf",
+        "page": 66,
+        "cell": "Non-controlling interest; 2023-12-31",
+        "report_version": "annual_audited_2023_restated",
+        "scope": "consolidated",
+        "basis": "VAS"
+      }
+    ],
+    "gold": {
+      "status": "ok",
+      "value": 0.1873799033959643,
+      "unit": "ratio",
+      "formula": "npat_parent24 / ((equity24 - nci_equity24 + equity23 - nci_equity23) / 2)",
+      "abs_tol": 1e-8,
+      "rel_tol": 0
+    },
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D2R08",
+    "split": "dev",
+    "family_id": "lookup_parent_profit",
+    "template_group_id": "lookup_parent_profit",
+    "source_scenario_id": "dev_lookup_parent_profit_VCB",
+    "pair_id": null,
+    "data_origin": "real",
+    "question_date": "2026-11-29",
+    "tickers": [
+      "VCB"
+    ],
+    "period": "FY2024",
+    "question": "LNST thuộc cổ đông mẹ VCB năm 2024 là bao nhiêu? Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+    "inputs": {
+      "npat_parent24": 33831386000000
+    },
+    "source_cell_ids": [
+      "VCB_npat_parent24"
+    ],
+    "source_refs": [
+      {
+        "document_id": "VCB_FY",
+        "document_sha256": "2f1c19900827b939f4beef52d4ebc83d33651302fc0a220d42ee8b5f9eccdaa4",
+        "url": "https://www.vietcombank.com.vn/-/media/Project/VCB-Sites/VCB/Nha-Dau-tu/Files/BC-dinh-ky/BC-thuong-nien/2024/EN_VCB-Annual-Report-2024_Full_250426_FN_compressed.pdf",
+        "page": 67,
+        "cell": "XV; FY2024",
+        "report_version": "annual_audited_2023_restated",
+        "scope": "consolidated",
+        "basis": "VAS"
+      }
+    ],
+    "gold": {
+      "status": "ok",
+      "value": 33831386000000,
+      "unit": "VND",
+      "formula": "npat_parent24",
+      "abs_tol": 1,
+      "rel_tol": 0
+    },
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D2R09",
+    "split": "dev",
+    "family_id": "roe_parent",
+    "template_group_id": "roe_parent",
+    "source_scenario_id": "dev_roe_parent_TCB",
+    "pair_id": null,
+    "data_origin": "real",
+    "question_date": "2026-11-29",
+    "tickers": [
+      "TCB"
+    ],
+    "period": "FY2024",
+    "question": "ROE cổ đông mẹ TCB năm 2024 bằng bao nhiêu? Dùng LNST mẹ cả năm và bình quân vốn mẹ đầu/cuối năm. Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+    "inputs": {
+      "npat_parent24": 21522928000000,
+      "equity24": 147939621000000,
+      "equity23": 131616065000000,
+      "nci_equity24": 2520466000000,
+      "nci_equity23": 1316833000000
+    },
+    "source_cell_ids": [
+      "TCB_npat_parent24",
+      "TCB_equity24",
+      "TCB_equity23",
+      "TCB_nci_equity24",
+      "TCB_nci_equity23"
+    ],
+    "source_refs": [
+      {
+        "document_id": "TCB_FY",
+        "document_sha256": "fd8537f52dad35c2e34bd81312223035bc4e9d4e0e34ac05f00a21f4d4d1ef34",
+        "url": "https://techcombank.com/content/dam/techcombank/public-site/documents/bao-cao-thuong-nien-nam-2024-vie.pdf",
+        "page": 100,
+        "cell": "Loi nhuan thuan cua co dong cua Ngan hang; FY2024",
+        "report_version": "annual_audited_2023_income_restated",
+        "scope": "consolidated",
+        "basis": "VAS"
+      },
+      {
+        "document_id": "TCB_FY",
+        "document_sha256": "fd8537f52dad35c2e34bd81312223035bc4e9d4e0e34ac05f00a21f4d4d1ef34",
+        "url": "https://techcombank.com/content/dam/techcombank/public-site/documents/bao-cao-thuong-nien-nam-2024-vie.pdf",
+        "page": 99,
+        "cell": "TONG VON CHU SO HUU; 2024-12-31",
+        "report_version": "annual_audited_2023_income_restated",
+        "scope": "consolidated",
+        "basis": "VAS"
+      },
+      {
+        "document_id": "TCB_FY",
+        "document_sha256": "fd8537f52dad35c2e34bd81312223035bc4e9d4e0e34ac05f00a21f4d4d1ef34",
+        "url": "https://techcombank.com/content/dam/techcombank/public-site/documents/bao-cao-thuong-nien-nam-2024-vie.pdf",
+        "page": 99,
+        "cell": "TONG VON CHU SO HUU; 2023-12-31",
+        "report_version": "annual_audited_2023_income_restated",
+        "scope": "consolidated",
+        "basis": "VAS"
+      },
+      {
+        "document_id": "TCB_FY",
+        "document_sha256": "fd8537f52dad35c2e34bd81312223035bc4e9d4e0e34ac05f00a21f4d4d1ef34",
+        "url": "https://techcombank.com/content/dam/techcombank/public-site/documents/bao-cao-thuong-nien-nam-2024-vie.pdf",
+        "page": 99,
+        "cell": "Loi ich co dong khong kiem soat; 2024-12-31",
+        "report_version": "annual_audited_2023_income_restated",
+        "scope": "consolidated",
+        "basis": "VAS"
+      },
+      {
+        "document_id": "TCB_FY",
+        "document_sha256": "fd8537f52dad35c2e34bd81312223035bc4e9d4e0e34ac05f00a21f4d4d1ef34",
+        "url": "https://techcombank.com/content/dam/techcombank/public-site/documents/bao-cao-thuong-nien-nam-2024-vie.pdf",
+        "page": 99,
+        "cell": "Loi ich co dong khong kiem soat; 2023-12-31",
+        "report_version": "annual_audited_2023_income_restated",
+        "scope": "consolidated",
+        "basis": "VAS"
+      }
+    ],
+    "gold": {
+      "status": "ok",
+      "value": 0.1561225439781787,
+      "unit": "ratio",
+      "formula": "npat_parent24 / ((equity24 - nci_equity24 + equity23 - nci_equity23) / 2)",
+      "abs_tol": 1e-8,
+      "rel_tol": 0
+    },
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D2R10",
+    "split": "dev",
+    "family_id": "lookup_parent_profit",
+    "template_group_id": "lookup_parent_profit",
+    "source_scenario_id": "dev_lookup_parent_profit_TCB",
+    "pair_id": null,
+    "data_origin": "real",
+    "question_date": "2026-11-29",
+    "tickers": [
+      "TCB"
+    ],
+    "period": "FY2024",
+    "question": "LNST thuộc cổ đông mẹ TCB năm 2024 là bao nhiêu? Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+    "inputs": {
+      "npat_parent24": 21522928000000
+    },
+    "source_cell_ids": [
+      "TCB_npat_parent24"
+    ],
+    "source_refs": [
+      {
+        "document_id": "TCB_FY",
+        "document_sha256": "fd8537f52dad35c2e34bd81312223035bc4e9d4e0e34ac05f00a21f4d4d1ef34",
+        "url": "https://techcombank.com/content/dam/techcombank/public-site/documents/bao-cao-thuong-nien-nam-2024-vie.pdf",
+        "page": 100,
+        "cell": "Loi nhuan thuan cua co dong cua Ngan hang; FY2024",
+        "report_version": "annual_audited_2023_income_restated",
+        "scope": "consolidated",
+        "basis": "VAS"
+      }
+    ],
+    "gold": {
+      "status": "ok",
+      "value": 21522928000000,
+      "unit": "VND",
+      "formula": "npat_parent24",
+      "abs_tol": 1,
+      "rel_tol": 0
+    },
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D2R11",
+    "split": "dev",
+    "family_id": "lookup_revenue",
+    "template_group_id": "lookup_revenue",
+    "source_scenario_id": "dev_lookup_revenue_FPT",
+    "pair_id": null,
+    "data_origin": "real",
+    "question_date": "2026-11-29",
+    "tickers": [
+      "FPT"
+    ],
+    "period": "FY2024",
+    "question": "Doanh thu thuần FPT cả năm 2024 là bao nhiêu? Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+    "inputs": {
+      "revenue24": 62848794351368
+    },
+    "source_cell_ids": [
+      "FPT_revenue24"
+    ],
+    "source_refs": [
+      {
+        "document_id": "FPT_Q4",
+        "document_sha256": "e840b0c6aec6af70d1a225ee9e173e7f038f15746612bf744d5727274c2aab90",
+        "url": "https://file.fpts.com.vn/FileStore2/File/2025/01/24/20250124_-_FPT_-_BCTC_hop_nhat_Quy_4_nam_2024.pdf",
+        "page": 8,
+        "cell": "10; FY2024",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      }
+    ],
+    "gold": {
+      "status": "ok",
+      "value": 62848794351368,
+      "unit": "VND",
+      "formula": "revenue24",
+      "abs_tol": 1,
+      "rel_tol": 0
+    },
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D2R12",
+    "split": "dev",
+    "family_id": "gross_margin",
+    "template_group_id": "gross_margin",
+    "source_scenario_id": "dev_gross_margin_FPT",
+    "pair_id": null,
+    "data_origin": "real",
+    "question_date": "2026-11-29",
+    "tickers": [
+      "FPT"
+    ],
+    "period": "FY2024",
+    "question": "Biên lợi nhuận gộp FPT năm 2024 bằng bao nhiêu? Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+    "inputs": {
+      "gross_profit24": 23799752019317,
+      "revenue24": 62848794351368
+    },
+    "source_cell_ids": [
+      "FPT_gross_profit24",
+      "FPT_revenue24"
+    ],
+    "source_refs": [
+      {
+        "document_id": "FPT_Q4",
+        "document_sha256": "e840b0c6aec6af70d1a225ee9e173e7f038f15746612bf744d5727274c2aab90",
+        "url": "https://file.fpts.com.vn/FileStore2/File/2025/01/24/20250124_-_FPT_-_BCTC_hop_nhat_Quy_4_nam_2024.pdf",
+        "page": 8,
+        "cell": "20; FY2024",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      },
+      {
+        "document_id": "FPT_Q4",
+        "document_sha256": "e840b0c6aec6af70d1a225ee9e173e7f038f15746612bf744d5727274c2aab90",
+        "url": "https://file.fpts.com.vn/FileStore2/File/2025/01/24/20250124_-_FPT_-_BCTC_hop_nhat_Quy_4_nam_2024.pdf",
+        "page": 8,
+        "cell": "10; FY2024",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      }
+    ],
+    "gold": {
+      "status": "ok",
+      "value": 0.3786827140431686,
+      "unit": "ratio",
+      "formula": "gross_profit24 / revenue24",
+      "abs_tol": 1e-8,
+      "rel_tol": 0
+    },
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D2R13",
+    "split": "dev",
+    "family_id": "net_margin",
+    "template_group_id": "net_margin",
+    "source_scenario_id": "dev_net_margin_FPT",
+    "pair_id": null,
+    "data_origin": "real",
+    "question_date": "2026-11-29",
+    "tickers": [
+      "FPT"
+    ],
+    "period": "FY2024",
+    "question": "Biên lợi nhuận ròng FPT năm 2024 bằng bao nhiêu? Dùng LNST toàn bộ chia doanh thu thuần. Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+    "inputs": {
+      "npat24": 9420078521864,
+      "revenue24": 62848794351368
+    },
+    "source_cell_ids": [
+      "FPT_npat24",
+      "FPT_revenue24"
+    ],
+    "source_refs": [
+      {
+        "document_id": "FPT_Q4",
+        "document_sha256": "e840b0c6aec6af70d1a225ee9e173e7f038f15746612bf744d5727274c2aab90",
+        "url": "https://file.fpts.com.vn/FileStore2/File/2025/01/24/20250124_-_FPT_-_BCTC_hop_nhat_Quy_4_nam_2024.pdf",
+        "page": 8,
+        "cell": "60; FY2024",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      },
+      {
+        "document_id": "FPT_Q4",
+        "document_sha256": "e840b0c6aec6af70d1a225ee9e173e7f038f15746612bf744d5727274c2aab90",
+        "url": "https://file.fpts.com.vn/FileStore2/File/2025/01/24/20250124_-_FPT_-_BCTC_hop_nhat_Quy_4_nam_2024.pdf",
+        "page": 8,
+        "cell": "10; FY2024",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      }
+    ],
+    "gold": {
+      "status": "ok",
+      "value": 0.14988479284422354,
+      "unit": "ratio",
+      "formula": "npat24 / revenue24",
+      "abs_tol": 1e-8,
+      "rel_tol": 0
+    },
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D2R14",
+    "split": "dev",
+    "family_id": "liabilities_equity",
+    "template_group_id": "liabilities_equity",
+    "source_scenario_id": "dev_liabilities_equity_FPT",
+    "pair_id": null,
+    "data_origin": "real",
+    "question_date": "2026-11-29",
+    "tickers": [
+      "FPT"
+    ],
+    "period": "2024Q4",
+    "question": "Nợ phải trả trên tổng vốn chủ FPT tại 31/12/2024 bằng bao nhiêu lần? Không dùng nợ vay hoặc vốn mẹ. Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+    "inputs": {
+      "liabilities24": 36216611816559,
+      "equity24": 35796626418970
+    },
+    "source_cell_ids": [
+      "FPT_liabilities24",
+      "FPT_equity24"
+    ],
+    "source_refs": [
+      {
+        "document_id": "FPT_Q4",
+        "document_sha256": "e840b0c6aec6af70d1a225ee9e173e7f038f15746612bf744d5727274c2aab90",
+        "url": "https://file.fpts.com.vn/FileStore2/File/2025/01/24/20250124_-_FPT_-_BCTC_hop_nhat_Quy_4_nam_2024.pdf",
+        "page": 6,
+        "cell": "300; 2024-12-31",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      },
+      {
+        "document_id": "FPT_Q4",
+        "document_sha256": "e840b0c6aec6af70d1a225ee9e173e7f038f15746612bf744d5727274c2aab90",
+        "url": "https://file.fpts.com.vn/FileStore2/File/2025/01/24/20250124_-_FPT_-_BCTC_hop_nhat_Quy_4_nam_2024.pdf",
+        "page": 7,
+        "cell": "400; 2024-12-31",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      }
+    ],
+    "gold": {
+      "status": "ok",
+      "value": 1.011732541292395,
+      "unit": "times",
+      "formula": "liabilities24 / equity24",
+      "abs_tol": 1e-8,
+      "rel_tol": 0
+    },
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D2R15",
+    "split": "dev",
+    "family_id": "lookup_revenue",
+    "template_group_id": "lookup_revenue",
+    "source_scenario_id": "dev_lookup_revenue_FPT",
+    "pair_id": null,
+    "data_origin": "real",
+    "question_date": "2026-11-29",
+    "tickers": [
+      "FPT"
+    ],
+    "period": "FY2023",
+    "question": "Doanh thu thuần FPT cả năm 2023 là bao nhiêu? Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+    "inputs": {
+      "revenue23": 52617900827385
+    },
+    "source_cell_ids": [
+      "FPT_revenue23"
+    ],
+    "source_refs": [
+      {
+        "document_id": "FPT_Q4",
+        "document_sha256": "e840b0c6aec6af70d1a225ee9e173e7f038f15746612bf744d5727274c2aab90",
+        "url": "https://file.fpts.com.vn/FileStore2/File/2025/01/24/20250124_-_FPT_-_BCTC_hop_nhat_Quy_4_nam_2024.pdf",
+        "page": 8,
+        "cell": "10; FY2023",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      }
+    ],
+    "gold": {
+      "status": "ok",
+      "value": 52617900827385,
+      "unit": "VND",
+      "formula": "revenue23",
+      "abs_tol": 1,
+      "rel_tol": 0
+    },
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D2R16",
+    "split": "dev",
+    "family_id": "gross_margin",
+    "template_group_id": "gross_margin",
+    "source_scenario_id": "dev_gross_margin_FPT",
+    "pair_id": null,
+    "data_origin": "real",
+    "question_date": "2026-11-29",
+    "tickers": [
+      "FPT"
+    ],
+    "period": "FY2023",
+    "question": "Biên lợi nhuận gộp FPT năm 2023 bằng bao nhiêu? Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+    "inputs": {
+      "gross_profit23": 20319553444682,
+      "revenue23": 52617900827385
+    },
+    "source_cell_ids": [
+      "FPT_gross_profit23",
+      "FPT_revenue23"
+    ],
+    "source_refs": [
+      {
+        "document_id": "FPT_Q4",
+        "document_sha256": "e840b0c6aec6af70d1a225ee9e173e7f038f15746612bf744d5727274c2aab90",
+        "url": "https://file.fpts.com.vn/FileStore2/File/2025/01/24/20250124_-_FPT_-_BCTC_hop_nhat_Quy_4_nam_2024.pdf",
+        "page": 8,
+        "cell": "20; FY2023",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      },
+      {
+        "document_id": "FPT_Q4",
+        "document_sha256": "e840b0c6aec6af70d1a225ee9e173e7f038f15746612bf744d5727274c2aab90",
+        "url": "https://file.fpts.com.vn/FileStore2/File/2025/01/24/20250124_-_FPT_-_BCTC_hop_nhat_Quy_4_nam_2024.pdf",
+        "page": 8,
+        "cell": "10; FY2023",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      }
+    ],
+    "gold": {
+      "status": "ok",
+      "value": 0.38617187544864356,
+      "unit": "ratio",
+      "formula": "gross_profit23 / revenue23",
+      "abs_tol": 1e-8,
+      "rel_tol": 0
+    },
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D2R17",
+    "split": "dev",
+    "family_id": "net_margin",
+    "template_group_id": "net_margin",
+    "source_scenario_id": "dev_net_margin_FPT",
+    "pair_id": null,
+    "data_origin": "real",
+    "question_date": "2026-11-29",
+    "tickers": [
+      "FPT"
+    ],
+    "period": "FY2023",
+    "question": "Biên lợi nhuận ròng FPT năm 2023 bằng bao nhiêu? Dùng LNST toàn bộ chia doanh thu thuần. Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+    "inputs": {
+      "npat23": 7788049739616,
+      "revenue23": 52617900827385
+    },
+    "source_cell_ids": [
+      "FPT_npat23",
+      "FPT_revenue23"
+    ],
+    "source_refs": [
+      {
+        "document_id": "FPT_Q4",
+        "document_sha256": "e840b0c6aec6af70d1a225ee9e173e7f038f15746612bf744d5727274c2aab90",
+        "url": "https://file.fpts.com.vn/FileStore2/File/2025/01/24/20250124_-_FPT_-_BCTC_hop_nhat_Quy_4_nam_2024.pdf",
+        "page": 8,
+        "cell": "60; FY2023",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      },
+      {
+        "document_id": "FPT_Q4",
+        "document_sha256": "e840b0c6aec6af70d1a225ee9e173e7f038f15746612bf744d5727274c2aab90",
+        "url": "https://file.fpts.com.vn/FileStore2/File/2025/01/24/20250124_-_FPT_-_BCTC_hop_nhat_Quy_4_nam_2024.pdf",
+        "page": 8,
+        "cell": "10; FY2023",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      }
+    ],
+    "gold": {
+      "status": "ok",
+      "value": 0.1480114108916087,
+      "unit": "ratio",
+      "formula": "npat23 / revenue23",
+      "abs_tol": 1e-8,
+      "rel_tol": 0
+    },
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D2R18",
+    "split": "dev",
+    "family_id": "liabilities_equity",
+    "template_group_id": "liabilities_equity",
+    "source_scenario_id": "dev_liabilities_equity_FPT",
+    "pair_id": null,
+    "data_origin": "real",
+    "question_date": "2026-11-29",
+    "tickers": [
+      "FPT"
+    ],
+    "period": "2023Q4",
+    "question": "Nợ phải trả trên tổng vốn chủ FPT tại 31/12/2023 bằng bao nhiêu lần? Không dùng nợ vay hoặc vốn mẹ. Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+    "inputs": {
+      "liabilities23": 30349816316666,
+      "equity23": 29933011216233
+    },
+    "source_cell_ids": [
+      "FPT_liabilities23",
+      "FPT_equity23"
+    ],
+    "source_refs": [
+      {
+        "document_id": "FPT_Q4",
+        "document_sha256": "e840b0c6aec6af70d1a225ee9e173e7f038f15746612bf744d5727274c2aab90",
+        "url": "https://file.fpts.com.vn/FileStore2/File/2025/01/24/20250124_-_FPT_-_BCTC_hop_nhat_Quy_4_nam_2024.pdf",
+        "page": 6,
+        "cell": "300; 2023-12-31",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      },
+      {
+        "document_id": "FPT_Q4",
+        "document_sha256": "e840b0c6aec6af70d1a225ee9e173e7f038f15746612bf744d5727274c2aab90",
+        "url": "https://file.fpts.com.vn/FileStore2/File/2025/01/24/20250124_-_FPT_-_BCTC_hop_nhat_Quy_4_nam_2024.pdf",
+        "page": 7,
+        "cell": "400; 2023-12-31",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      }
+    ],
+    "gold": {
+      "status": "ok",
+      "value": 1.0139245964070251,
+      "unit": "times",
+      "formula": "liabilities23 / equity23",
+      "abs_tol": 1e-8,
+      "rel_tol": 0
+    },
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D2R19",
+    "split": "dev",
+    "family_id": "lookup_revenue",
+    "template_group_id": "lookup_revenue",
+    "source_scenario_id": "dev_lookup_revenue_HPG",
+    "pair_id": null,
+    "data_origin": "real",
+    "question_date": "2026-11-29",
+    "tickers": [
+      "HPG"
+    ],
+    "period": "FY2024",
+    "question": "Doanh thu thuần HPG cả năm 2024 là bao nhiêu? Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+    "inputs": {
+      "revenue24": 138855112131387
+    },
+    "source_cell_ids": [
+      "HPG_revenue24"
+    ],
+    "source_refs": [
+      {
+        "document_id": "HPG_Q4",
+        "document_sha256": "ea32528aa5b353b4d93b261596e03fe0be5bff36ebc4e708d51a456abc3b2af7",
+        "url": "https://file.hoaphat.com.vn/hoaphat-com-vn/2025/02/bao-cao-tai-chinh-hop-nhat-quy-4-2024.pdf",
+        "page": 6,
+        "cell": "10; FY2024",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      }
+    ],
+    "gold": {
+      "status": "ok",
+      "value": 138855112131387,
+      "unit": "VND",
+      "formula": "revenue24",
+      "abs_tol": 1,
+      "rel_tol": 0
+    },
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D2R20",
+    "split": "dev",
+    "family_id": "gross_margin",
+    "template_group_id": "gross_margin",
+    "source_scenario_id": "dev_gross_margin_HPG",
+    "pair_id": null,
+    "data_origin": "real",
+    "question_date": "2026-11-29",
+    "tickers": [
+      "HPG"
+    ],
+    "period": "FY2024",
+    "question": "Biên lợi nhuận gộp HPG năm 2024 bằng bao nhiêu? Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+    "inputs": {
+      "gross_profit24": 18497549127684,
+      "revenue24": 138855112131387
+    },
+    "source_cell_ids": [
+      "HPG_gross_profit24",
+      "HPG_revenue24"
+    ],
+    "source_refs": [
+      {
+        "document_id": "HPG_Q4",
+        "document_sha256": "ea32528aa5b353b4d93b261596e03fe0be5bff36ebc4e708d51a456abc3b2af7",
+        "url": "https://file.hoaphat.com.vn/hoaphat-com-vn/2025/02/bao-cao-tai-chinh-hop-nhat-quy-4-2024.pdf",
+        "page": 6,
+        "cell": "20; FY2024",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      },
+      {
+        "document_id": "HPG_Q4",
+        "document_sha256": "ea32528aa5b353b4d93b261596e03fe0be5bff36ebc4e708d51a456abc3b2af7",
+        "url": "https://file.hoaphat.com.vn/hoaphat-com-vn/2025/02/bao-cao-tai-chinh-hop-nhat-quy-4-2024.pdf",
+        "page": 6,
+        "cell": "10; FY2024",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      }
+    ],
+    "gold": {
+      "status": "ok",
+      "value": 0.1332147505680692,
+      "unit": "ratio",
+      "formula": "gross_profit24 / revenue24",
+      "abs_tol": 1e-8,
+      "rel_tol": 0
+    },
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D2R21",
+    "split": "dev",
+    "family_id": "net_margin",
+    "template_group_id": "net_margin",
+    "source_scenario_id": "dev_net_margin_HPG",
+    "pair_id": null,
+    "data_origin": "real",
+    "question_date": "2026-11-29",
+    "tickers": [
+      "HPG"
+    ],
+    "period": "FY2024",
+    "question": "Biên lợi nhuận ròng HPG năm 2024 bằng bao nhiêu? Dùng LNST toàn bộ chia doanh thu thuần. Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+    "inputs": {
+      "npat24": 12020020984285,
+      "revenue24": 138855112131387
+    },
+    "source_cell_ids": [
+      "HPG_npat24",
+      "HPG_revenue24"
+    ],
+    "source_refs": [
+      {
+        "document_id": "HPG_Q4",
+        "document_sha256": "ea32528aa5b353b4d93b261596e03fe0be5bff36ebc4e708d51a456abc3b2af7",
+        "url": "https://file.hoaphat.com.vn/hoaphat-com-vn/2025/02/bao-cao-tai-chinh-hop-nhat-quy-4-2024.pdf",
+        "page": 6,
+        "cell": "60; FY2024",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      },
+      {
+        "document_id": "HPG_Q4",
+        "document_sha256": "ea32528aa5b353b4d93b261596e03fe0be5bff36ebc4e708d51a456abc3b2af7",
+        "url": "https://file.hoaphat.com.vn/hoaphat-com-vn/2025/02/bao-cao-tai-chinh-hop-nhat-quy-4-2024.pdf",
+        "page": 6,
+        "cell": "10; FY2024",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      }
+    ],
+    "gold": {
+      "status": "ok",
+      "value": 0.08656520310834115,
+      "unit": "ratio",
+      "formula": "npat24 / revenue24",
+      "abs_tol": 1e-8,
+      "rel_tol": 0
+    },
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D2R22",
+    "split": "dev",
+    "family_id": "liabilities_equity",
+    "template_group_id": "liabilities_equity",
+    "source_scenario_id": "dev_liabilities_equity_HPG",
+    "pair_id": null,
+    "data_origin": "real",
+    "question_date": "2026-11-29",
+    "tickers": [
+      "HPG"
+    ],
+    "period": "2024Q4",
+    "question": "Nợ phải trả trên tổng vốn chủ HPG tại 31/12/2024 bằng bao nhiêu lần? Không dùng nợ vay hoặc vốn mẹ. Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+    "inputs": {
+      "liabilities24": 109842249570293,
+      "equity24": 114647455346716
+    },
+    "source_cell_ids": [
+      "HPG_liabilities24",
+      "HPG_equity24"
+    ],
+    "source_refs": [
+      {
+        "document_id": "HPG_Q4",
+        "document_sha256": "ea32528aa5b353b4d93b261596e03fe0be5bff36ebc4e708d51a456abc3b2af7",
+        "url": "https://file.hoaphat.com.vn/hoaphat-com-vn/2025/02/bao-cao-tai-chinh-hop-nhat-quy-4-2024.pdf",
+        "page": 4,
+        "cell": "300; 2024-12-31",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      },
+      {
+        "document_id": "HPG_Q4",
+        "document_sha256": "ea32528aa5b353b4d93b261596e03fe0be5bff36ebc4e708d51a456abc3b2af7",
+        "url": "https://file.hoaphat.com.vn/hoaphat-com-vn/2025/02/bao-cao-tai-chinh-hop-nhat-quy-4-2024.pdf",
+        "page": 5,
+        "cell": "400; 2024-12-31",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      }
+    ],
+    "gold": {
+      "status": "ok",
+      "value": 0.9580871135613858,
+      "unit": "times",
+      "formula": "liabilities24 / equity24",
+      "abs_tol": 1e-8,
+      "rel_tol": 0
+    },
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D2R23",
+    "split": "dev",
+    "family_id": "lookup_revenue",
+    "template_group_id": "lookup_revenue",
+    "source_scenario_id": "dev_lookup_revenue_HPG",
+    "pair_id": null,
+    "data_origin": "real",
+    "question_date": "2026-11-29",
+    "tickers": [
+      "HPG"
+    ],
+    "period": "FY2023",
+    "question": "Doanh thu thuần HPG cả năm 2023 là bao nhiêu? Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+    "inputs": {
+      "revenue23": 118953027893654
+    },
+    "source_cell_ids": [
+      "HPG_revenue23"
+    ],
+    "source_refs": [
+      {
+        "document_id": "HPG_Q4",
+        "document_sha256": "ea32528aa5b353b4d93b261596e03fe0be5bff36ebc4e708d51a456abc3b2af7",
+        "url": "https://file.hoaphat.com.vn/hoaphat-com-vn/2025/02/bao-cao-tai-chinh-hop-nhat-quy-4-2024.pdf",
+        "page": 6,
+        "cell": "10; FY2023",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      }
+    ],
+    "gold": {
+      "status": "ok",
+      "value": 118953027893654,
+      "unit": "VND",
+      "formula": "revenue23",
+      "abs_tol": 1,
+      "rel_tol": 0
+    },
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D2R24",
+    "split": "dev",
+    "family_id": "gross_margin",
+    "template_group_id": "gross_margin",
+    "source_scenario_id": "dev_gross_margin_HPG",
+    "pair_id": null,
+    "data_origin": "real",
+    "question_date": "2026-11-29",
+    "tickers": [
+      "HPG"
+    ],
+    "period": "FY2023",
+    "question": "Biên lợi nhuận gộp HPG năm 2023 bằng bao nhiêu? Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+    "inputs": {
+      "gross_profit23": 12937840695572,
+      "revenue23": 118953027893654
+    },
+    "source_cell_ids": [
+      "HPG_gross_profit23",
+      "HPG_revenue23"
+    ],
+    "source_refs": [
+      {
+        "document_id": "HPG_Q4",
+        "document_sha256": "ea32528aa5b353b4d93b261596e03fe0be5bff36ebc4e708d51a456abc3b2af7",
+        "url": "https://file.hoaphat.com.vn/hoaphat-com-vn/2025/02/bao-cao-tai-chinh-hop-nhat-quy-4-2024.pdf",
+        "page": 6,
+        "cell": "20; FY2023",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      },
+      {
+        "document_id": "HPG_Q4",
+        "document_sha256": "ea32528aa5b353b4d93b261596e03fe0be5bff36ebc4e708d51a456abc3b2af7",
+        "url": "https://file.hoaphat.com.vn/hoaphat-com-vn/2025/02/bao-cao-tai-chinh-hop-nhat-quy-4-2024.pdf",
+        "page": 6,
+        "cell": "10; FY2023",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      }
+    ],
+    "gold": {
+      "status": "ok",
+      "value": 0.10876428221010605,
+      "unit": "ratio",
+      "formula": "gross_profit23 / revenue23",
+      "abs_tol": 1e-8,
+      "rel_tol": 0
+    },
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D2R25",
+    "split": "dev",
+    "family_id": "net_margin",
+    "template_group_id": "net_margin",
+    "source_scenario_id": "dev_net_margin_HPG",
+    "pair_id": null,
+    "data_origin": "real",
+    "question_date": "2026-11-29",
+    "tickers": [
+      "HPG"
+    ],
+    "period": "FY2023",
+    "question": "Biên lợi nhuận ròng HPG năm 2023 bằng bao nhiêu? Dùng LNST toàn bộ chia doanh thu thuần. Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+    "inputs": {
+      "npat23": 6800388351081,
+      "revenue23": 118953027893654
+    },
+    "source_cell_ids": [
+      "HPG_npat23",
+      "HPG_revenue23"
+    ],
+    "source_refs": [
+      {
+        "document_id": "HPG_Q4",
+        "document_sha256": "ea32528aa5b353b4d93b261596e03fe0be5bff36ebc4e708d51a456abc3b2af7",
+        "url": "https://file.hoaphat.com.vn/hoaphat-com-vn/2025/02/bao-cao-tai-chinh-hop-nhat-quy-4-2024.pdf",
+        "page": 6,
+        "cell": "60; FY2023",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      },
+      {
+        "document_id": "HPG_Q4",
+        "document_sha256": "ea32528aa5b353b4d93b261596e03fe0be5bff36ebc4e708d51a456abc3b2af7",
+        "url": "https://file.hoaphat.com.vn/hoaphat-com-vn/2025/02/bao-cao-tai-chinh-hop-nhat-quy-4-2024.pdf",
+        "page": 6,
+        "cell": "10; FY2023",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      }
+    ],
+    "gold": {
+      "status": "ok",
+      "value": 0.057168686426045924,
+      "unit": "ratio",
+      "formula": "npat23 / revenue23",
+      "abs_tol": 1e-8,
+      "rel_tol": 0
+    },
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D2R26",
+    "split": "dev",
+    "family_id": "liabilities_equity",
+    "template_group_id": "liabilities_equity",
+    "source_scenario_id": "dev_liabilities_equity_HPG",
+    "pair_id": null,
+    "data_origin": "real",
+    "question_date": "2026-11-29",
+    "tickers": [
+      "HPG"
+    ],
+    "period": "2023Q4",
+    "question": "Nợ phải trả trên tổng vốn chủ HPG tại 31/12/2023 bằng bao nhiêu lần? Không dùng nợ vay hoặc vốn mẹ. Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+    "inputs": {
+      "liabilities23": 84946167324422,
+      "equity23": 102836419239379
+    },
+    "source_cell_ids": [
+      "HPG_liabilities23",
+      "HPG_equity23"
+    ],
+    "source_refs": [
+      {
+        "document_id": "HPG_Q4",
+        "document_sha256": "ea32528aa5b353b4d93b261596e03fe0be5bff36ebc4e708d51a456abc3b2af7",
+        "url": "https://file.hoaphat.com.vn/hoaphat-com-vn/2025/02/bao-cao-tai-chinh-hop-nhat-quy-4-2024.pdf",
+        "page": 4,
+        "cell": "300; 2023-12-31",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      },
+      {
+        "document_id": "HPG_Q4",
+        "document_sha256": "ea32528aa5b353b4d93b261596e03fe0be5bff36ebc4e708d51a456abc3b2af7",
+        "url": "https://file.hoaphat.com.vn/hoaphat-com-vn/2025/02/bao-cao-tai-chinh-hop-nhat-quy-4-2024.pdf",
+        "page": 5,
+        "cell": "400; 2023-12-31",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      }
+    ],
+    "gold": {
+      "status": "ok",
+      "value": 0.8260319442539836,
+      "unit": "times",
+      "formula": "liabilities23 / equity23",
+      "abs_tol": 1e-8,
+      "rel_tol": 0
+    },
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D2R27",
+    "split": "dev",
+    "family_id": "lookup_revenue",
+    "template_group_id": "lookup_revenue",
+    "source_scenario_id": "dev_lookup_revenue_MWG",
+    "pair_id": null,
+    "data_origin": "real",
+    "question_date": "2026-11-29",
+    "tickers": [
+      "MWG"
+    ],
+    "period": "FY2024",
+    "question": "Doanh thu thuần MWG cả năm 2024 là bao nhiêu? Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+    "inputs": {
+      "revenue24": 134341152848802
+    },
+    "source_cell_ids": [
+      "MWG_revenue24"
+    ],
+    "source_refs": [
+      {
+        "document_id": "MWG_Q4",
+        "document_sha256": "70ec317e9e633c740b8e5daefea5c533b2475910b5c4c1e22d00ed5e196550d4",
+        "url": "https://cdnv2.tgdd.vn/mwgvn/investorrelations/files/posts/2025/1/0/68/e7/68e773cfe4c0619427cf23736f7a8aa8.pdf",
+        "page": 7,
+        "cell": "10; FY2024",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      }
+    ],
+    "gold": {
+      "status": "ok",
+      "value": 134341152848802,
+      "unit": "VND",
+      "formula": "revenue24",
+      "abs_tol": 1,
+      "rel_tol": 0
+    },
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D2R28",
+    "split": "dev",
+    "family_id": "gross_margin",
+    "template_group_id": "gross_margin",
+    "source_scenario_id": "dev_gross_margin_MWG",
+    "pair_id": null,
+    "data_origin": "real",
+    "question_date": "2026-11-29",
+    "tickers": [
+      "MWG"
+    ],
+    "period": "FY2024",
+    "question": "Biên lợi nhuận gộp MWG năm 2024 bằng bao nhiêu? Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+    "inputs": {
+      "gross_profit24": 27499210077021,
+      "revenue24": 134341152848802
+    },
+    "source_cell_ids": [
+      "MWG_gross_profit24",
+      "MWG_revenue24"
+    ],
+    "source_refs": [
+      {
+        "document_id": "MWG_Q4",
+        "document_sha256": "70ec317e9e633c740b8e5daefea5c533b2475910b5c4c1e22d00ed5e196550d4",
+        "url": "https://cdnv2.tgdd.vn/mwgvn/investorrelations/files/posts/2025/1/0/68/e7/68e773cfe4c0619427cf23736f7a8aa8.pdf",
+        "page": 7,
+        "cell": "20; FY2024",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      },
+      {
+        "document_id": "MWG_Q4",
+        "document_sha256": "70ec317e9e633c740b8e5daefea5c533b2475910b5c4c1e22d00ed5e196550d4",
+        "url": "https://cdnv2.tgdd.vn/mwgvn/investorrelations/files/posts/2025/1/0/68/e7/68e773cfe4c0619427cf23736f7a8aa8.pdf",
+        "page": 7,
+        "cell": "10; FY2024",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      }
+    ],
+    "gold": {
+      "status": "ok",
+      "value": 0.20469684451770898,
+      "unit": "ratio",
+      "formula": "gross_profit24 / revenue24",
+      "abs_tol": 1e-8,
+      "rel_tol": 0
+    },
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D2R29",
+    "split": "dev",
+    "family_id": "net_margin",
+    "template_group_id": "net_margin",
+    "source_scenario_id": "dev_net_margin_MWG",
+    "pair_id": null,
+    "data_origin": "real",
+    "question_date": "2026-11-29",
+    "tickers": [
+      "MWG"
+    ],
+    "period": "FY2024",
+    "question": "Biên lợi nhuận ròng MWG năm 2024 bằng bao nhiêu? Dùng LNST toàn bộ chia doanh thu thuần. Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+    "inputs": {
+      "npat24": 3733288228720,
+      "revenue24": 134341152848802
+    },
+    "source_cell_ids": [
+      "MWG_npat24",
+      "MWG_revenue24"
+    ],
+    "source_refs": [
+      {
+        "document_id": "MWG_Q4",
+        "document_sha256": "70ec317e9e633c740b8e5daefea5c533b2475910b5c4c1e22d00ed5e196550d4",
+        "url": "https://cdnv2.tgdd.vn/mwgvn/investorrelations/files/posts/2025/1/0/68/e7/68e773cfe4c0619427cf23736f7a8aa8.pdf",
+        "page": 8,
+        "cell": "60; FY2024",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      },
+      {
+        "document_id": "MWG_Q4",
+        "document_sha256": "70ec317e9e633c740b8e5daefea5c533b2475910b5c4c1e22d00ed5e196550d4",
+        "url": "https://cdnv2.tgdd.vn/mwgvn/investorrelations/files/posts/2025/1/0/68/e7/68e773cfe4c0619427cf23736f7a8aa8.pdf",
+        "page": 7,
+        "cell": "10; FY2024",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      }
+    ],
+    "gold": {
+      "status": "ok",
+      "value": 0.027789609881655054,
+      "unit": "ratio",
+      "formula": "npat24 / revenue24",
+      "abs_tol": 1e-8,
+      "rel_tol": 0
+    },
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D2R30",
+    "split": "dev",
+    "family_id": "liabilities_equity",
+    "template_group_id": "liabilities_equity",
+    "source_scenario_id": "dev_liabilities_equity_MWG",
+    "pair_id": null,
+    "data_origin": "real",
+    "question_date": "2026-11-29",
+    "tickers": [
+      "MWG"
+    ],
+    "period": "2024Q4",
+    "question": "Nợ phải trả trên tổng vốn chủ MWG tại 31/12/2024 bằng bao nhiêu lần? Không dùng nợ vay hoặc vốn mẹ. Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+    "inputs": {
+      "liabilities24": 42097132906207,
+      "equity24": 28121576823855
+    },
+    "source_cell_ids": [
+      "MWG_liabilities24",
+      "MWG_equity24"
+    ],
+    "source_refs": [
+      {
+        "document_id": "MWG_Q4",
+        "document_sha256": "70ec317e9e633c740b8e5daefea5c533b2475910b5c4c1e22d00ed5e196550d4",
+        "url": "https://cdnv2.tgdd.vn/mwgvn/investorrelations/files/posts/2025/1/0/68/e7/68e773cfe4c0619427cf23736f7a8aa8.pdf",
+        "page": 6,
+        "cell": "300; 2024-12-31",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      },
+      {
+        "document_id": "MWG_Q4",
+        "document_sha256": "70ec317e9e633c740b8e5daefea5c533b2475910b5c4c1e22d00ed5e196550d4",
+        "url": "https://cdnv2.tgdd.vn/mwgvn/investorrelations/files/posts/2025/1/0/68/e7/68e773cfe4c0619427cf23736f7a8aa8.pdf",
+        "page": 6,
+        "cell": "400; 2024-12-31",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      }
+    ],
+    "gold": {
+      "status": "ok",
+      "value": 1.4969691482768064,
+      "unit": "times",
+      "formula": "liabilities24 / equity24",
+      "abs_tol": 1e-8,
+      "rel_tol": 0
+    },
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D2R31",
+    "split": "dev",
+    "family_id": "lookup_revenue",
+    "template_group_id": "lookup_revenue",
+    "source_scenario_id": "dev_lookup_revenue_MWG",
+    "pair_id": null,
+    "data_origin": "real",
+    "question_date": "2026-11-29",
+    "tickers": [
+      "MWG"
+    ],
+    "period": "FY2023",
+    "question": "Doanh thu thuần MWG cả năm 2023 là bao nhiêu? Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+    "inputs": {
+      "revenue23": 118279788455442
+    },
+    "source_cell_ids": [
+      "MWG_revenue23"
+    ],
+    "source_refs": [
+      {
+        "document_id": "MWG_Q4",
+        "document_sha256": "70ec317e9e633c740b8e5daefea5c533b2475910b5c4c1e22d00ed5e196550d4",
+        "url": "https://cdnv2.tgdd.vn/mwgvn/investorrelations/files/posts/2025/1/0/68/e7/68e773cfe4c0619427cf23736f7a8aa8.pdf",
+        "page": 7,
+        "cell": "10; FY2023",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      }
+    ],
+    "gold": {
+      "status": "ok",
+      "value": 118279788455442,
+      "unit": "VND",
+      "formula": "revenue23",
+      "abs_tol": 1,
+      "rel_tol": 0
+    },
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D2R32",
+    "split": "dev",
+    "family_id": "gross_margin",
+    "template_group_id": "gross_margin",
+    "source_scenario_id": "dev_gross_margin_MWG",
+    "pair_id": null,
+    "data_origin": "real",
+    "question_date": "2026-11-29",
+    "tickers": [
+      "MWG"
+    ],
+    "period": "FY2023",
+    "question": "Biên lợi nhuận gộp MWG năm 2023 bằng bao nhiêu? Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+    "inputs": {
+      "gross_profit23": 22520613163730,
+      "revenue23": 118279788455442
+    },
+    "source_cell_ids": [
+      "MWG_gross_profit23",
+      "MWG_revenue23"
+    ],
+    "source_refs": [
+      {
+        "document_id": "MWG_Q4",
+        "document_sha256": "70ec317e9e633c740b8e5daefea5c533b2475910b5c4c1e22d00ed5e196550d4",
+        "url": "https://cdnv2.tgdd.vn/mwgvn/investorrelations/files/posts/2025/1/0/68/e7/68e773cfe4c0619427cf23736f7a8aa8.pdf",
+        "page": 7,
+        "cell": "20; FY2023",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      },
+      {
+        "document_id": "MWG_Q4",
+        "document_sha256": "70ec317e9e633c740b8e5daefea5c533b2475910b5c4c1e22d00ed5e196550d4",
+        "url": "https://cdnv2.tgdd.vn/mwgvn/investorrelations/files/posts/2025/1/0/68/e7/68e773cfe4c0619427cf23736f7a8aa8.pdf",
+        "page": 7,
+        "cell": "10; FY2023",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      }
+    ],
+    "gold": {
+      "status": "ok",
+      "value": 0.1904011958240346,
+      "unit": "ratio",
+      "formula": "gross_profit23 / revenue23",
+      "abs_tol": 1e-8,
+      "rel_tol": 0
+    },
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D2R33",
+    "split": "dev",
+    "family_id": "net_margin",
+    "template_group_id": "net_margin",
+    "source_scenario_id": "dev_net_margin_MWG",
+    "pair_id": null,
+    "data_origin": "real",
+    "question_date": "2026-11-29",
+    "tickers": [
+      "MWG"
+    ],
+    "period": "FY2023",
+    "question": "Biên lợi nhuận ròng MWG năm 2023 bằng bao nhiêu? Dùng LNST toàn bộ chia doanh thu thuần. Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+    "inputs": {
+      "npat23": 167829154939,
+      "revenue23": 118279788455442
+    },
+    "source_cell_ids": [
+      "MWG_npat23",
+      "MWG_revenue23"
+    ],
+    "source_refs": [
+      {
+        "document_id": "MWG_Q4",
+        "document_sha256": "70ec317e9e633c740b8e5daefea5c533b2475910b5c4c1e22d00ed5e196550d4",
+        "url": "https://cdnv2.tgdd.vn/mwgvn/investorrelations/files/posts/2025/1/0/68/e7/68e773cfe4c0619427cf23736f7a8aa8.pdf",
+        "page": 8,
+        "cell": "60; FY2023",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      },
+      {
+        "document_id": "MWG_Q4",
+        "document_sha256": "70ec317e9e633c740b8e5daefea5c533b2475910b5c4c1e22d00ed5e196550d4",
+        "url": "https://cdnv2.tgdd.vn/mwgvn/investorrelations/files/posts/2025/1/0/68/e7/68e773cfe4c0619427cf23736f7a8aa8.pdf",
+        "page": 7,
+        "cell": "10; FY2023",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      }
+    ],
+    "gold": {
+      "status": "ok",
+      "value": 0.0014189165970839056,
+      "unit": "ratio",
+      "formula": "npat23 / revenue23",
+      "abs_tol": 1e-8,
+      "rel_tol": 0
+    },
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D2R34",
+    "split": "dev",
+    "family_id": "liabilities_equity",
+    "template_group_id": "liabilities_equity",
+    "source_scenario_id": "dev_liabilities_equity_MWG",
+    "pair_id": null,
+    "data_origin": "real",
+    "question_date": "2026-11-29",
+    "tickers": [
+      "MWG"
+    ],
+    "period": "2023Q4",
+    "question": "Nợ phải trả trên tổng vốn chủ MWG tại 31/12/2023 bằng bao nhiêu lần? Không dùng nợ vay hoặc vốn mẹ. Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+    "inputs": {
+      "liabilities23": 36751679245386,
+      "equity23": 23359557967338
+    },
+    "source_cell_ids": [
+      "MWG_liabilities23",
+      "MWG_equity23"
+    ],
+    "source_refs": [
+      {
+        "document_id": "MWG_Q4",
+        "document_sha256": "70ec317e9e633c740b8e5daefea5c533b2475910b5c4c1e22d00ed5e196550d4",
+        "url": "https://cdnv2.tgdd.vn/mwgvn/investorrelations/files/posts/2025/1/0/68/e7/68e773cfe4c0619427cf23736f7a8aa8.pdf",
+        "page": 6,
+        "cell": "300; 2023-12-31",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      },
+      {
+        "document_id": "MWG_Q4",
+        "document_sha256": "70ec317e9e633c740b8e5daefea5c533b2475910b5c4c1e22d00ed5e196550d4",
+        "url": "https://cdnv2.tgdd.vn/mwgvn/investorrelations/files/posts/2025/1/0/68/e7/68e773cfe4c0619427cf23736f7a8aa8.pdf",
+        "page": 6,
+        "cell": "400; 2023-12-31",
+        "report_version": "quarterly_unaudited",
+        "scope": "consolidated",
+        "basis": "VAS"
+      }
+    ],
+    "gold": {
+      "status": "ok",
+      "value": 1.5733037113447628,
+      "unit": "times",
+      "formula": "liabilities23 / equity23",
+      "abs_tol": 1e-8,
+      "rel_tol": 0
+    },
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D2R35",
+    "split": "dev",
+    "family_id": "lookup_bank_nii",
+    "template_group_id": "lookup_bank_nii",
+    "source_scenario_id": "dev_lookup_bank_nii_VCB",
+    "pair_id": null,
+    "data_origin": "real",
+    "question_date": "2026-11-29",
+    "tickers": [
+      "VCB"
+    ],
+    "period": "FY2024",
+    "question": "Thu nhập lãi thuần VCB năm 2024 là bao nhiêu? Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+    "inputs": {
+      "bank_nii24": 55405735000000
+    },
+    "source_cell_ids": [
+      "VCB_bank_nii24"
+    ],
+    "source_refs": [
+      {
+        "document_id": "VCB_FY",
+        "document_sha256": "2f1c19900827b939f4beef52d4ebc83d33651302fc0a220d42ee8b5f9eccdaa4",
+        "url": "https://www.vietcombank.com.vn/-/media/Project/VCB-Sites/VCB/Nha-Dau-tu/Files/BC-dinh-ky/BC-thuong-nien/2024/EN_VCB-Annual-Report-2024_Full_250426_FN_compressed.pdf",
+        "page": 67,
+        "cell": "I; FY2024",
+        "report_version": "annual_audited_2023_restated",
+        "scope": "consolidated",
+        "basis": "VAS"
+      }
+    ],
+    "gold": {
+      "status": "ok",
+      "value": 55405735000000,
+      "unit": "VND",
+      "formula": "bank_nii24",
+      "abs_tol": 1,
+      "rel_tol": 0
+    },
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D2R36",
+    "split": "dev",
+    "family_id": "lookup_bank_toi",
+    "template_group_id": "lookup_bank_toi",
+    "source_scenario_id": "dev_lookup_bank_toi_VCB",
+    "pair_id": null,
+    "data_origin": "real",
+    "question_date": "2026-11-29",
+    "tickers": [
+      "VCB"
+    ],
+    "period": "FY2024",
+    "question": "Tổng thu nhập hoạt động VCB năm 2024 là bao nhiêu? Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+    "inputs": {
+      "bank_toi24": 68578496000000
+    },
+    "source_cell_ids": [
+      "VCB_bank_toi24"
+    ],
+    "source_refs": [
+      {
+        "document_id": "VCB_FY",
+        "document_sha256": "2f1c19900827b939f4beef52d4ebc83d33651302fc0a220d42ee8b5f9eccdaa4",
+        "url": "https://www.vietcombank.com.vn/-/media/Project/VCB-Sites/VCB/Nha-Dau-tu/Files/BC-dinh-ky/BC-thuong-nien/2024/EN_VCB-Annual-Report-2024_Full_250426_FN_compressed.pdf",
+        "page": 67,
+        "cell": "TOTAL OPERATING INCOME; FY2024",
+        "report_version": "annual_audited_2023_restated",
+        "scope": "consolidated",
+        "basis": "VAS"
+      }
+    ],
+    "gold": {
+      "status": "ok",
+      "value": 68578496000000,
+      "unit": "VND",
+      "formula": "bank_toi24",
+      "abs_tol": 1,
+      "rel_tol": 0
+    },
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D2R37",
+    "split": "dev",
+    "family_id": "lookup_bank_nii",
+    "template_group_id": "lookup_bank_nii",
+    "source_scenario_id": "dev_lookup_bank_nii_TCB",
+    "pair_id": null,
+    "data_origin": "real",
+    "question_date": "2026-11-29",
+    "tickers": [
+      "TCB"
+    ],
+    "period": "FY2024",
+    "question": "Thu nhập lãi thuần TCB năm 2024 là bao nhiêu? Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+    "inputs": {
+      "bank_nii24": 35507963000000
+    },
+    "source_cell_ids": [
+      "TCB_bank_nii24"
+    ],
+    "source_refs": [
+      {
+        "document_id": "TCB_FY",
+        "document_sha256": "fd8537f52dad35c2e34bd81312223035bc4e9d4e0e34ac05f00a21f4d4d1ef34",
+        "url": "https://techcombank.com/content/dam/techcombank/public-site/documents/bao-cao-thuong-nien-nam-2024-vie.pdf",
+        "page": 100,
+        "cell": "Thu nhap lai thuan; FY2024",
+        "report_version": "annual_audited_2023_income_restated",
+        "scope": "consolidated",
+        "basis": "VAS"
+      }
+    ],
+    "gold": {
+      "status": "ok",
+      "value": 35507963000000,
+      "unit": "VND",
+      "formula": "bank_nii24",
+      "abs_tol": 1,
+      "rel_tol": 0
+    },
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D2R38",
+    "split": "dev",
+    "family_id": "lookup_bank_toi",
+    "template_group_id": "lookup_bank_toi",
+    "source_scenario_id": "dev_lookup_bank_toi_TCB",
+    "pair_id": null,
+    "data_origin": "real",
+    "question_date": "2026-11-29",
+    "tickers": [
+      "TCB"
+    ],
+    "period": "FY2024",
+    "question": "Tổng thu nhập hoạt động TCB năm 2024 là bao nhiêu? Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+    "inputs": {
+      "bank_toi24": 46990397000000
+    },
+    "source_cell_ids": [
+      "TCB_bank_toi24"
+    ],
+    "source_refs": [
+      {
+        "document_id": "TCB_FY",
+        "document_sha256": "fd8537f52dad35c2e34bd81312223035bc4e9d4e0e34ac05f00a21f4d4d1ef34",
+        "url": "https://techcombank.com/content/dam/techcombank/public-site/documents/bao-cao-thuong-nien-nam-2024-vie.pdf",
+        "page": 100,
+        "cell": "Tong thu nhap hoat dong; FY2024",
+        "report_version": "annual_audited_2023_income_restated",
+        "scope": "consolidated",
+        "basis": "VAS"
+      }
+    ],
+    "gold": {
+      "status": "ok",
+      "value": 46990397000000,
+      "unit": "VND",
+      "formula": "bank_toi24",
+      "abs_tol": 1,
+      "rel_tol": 0
+    },
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  }
+]

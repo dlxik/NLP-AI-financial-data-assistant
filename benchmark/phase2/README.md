@@ -1,79 +1,86 @@
-# TV4 — chuẩn bị Giai đoạn 2
+# TV4 — bộ Benchmark Giai đoạn 2 v1
 
-Ngày 29/11/2026: **chưa hoàn thành Giai đoạn 2**, chưa khóa Test chính.
+Cập nhật 29/11/2026 trên branch `hien`: đã soạn **100 câu và Gold sơ bộ**,
+chia **58 Dev / 42 Test**, khóa hash danh sách Test bản nháp tại máy Hiền.
+**Chưa nghiệm thu Phase Gate 2**: còn review độc lập của TV5 và đối chiếu Snapshot v1.0 của nhóm.
 
-Hiền chọn FPT, HPG, MWG, VCB, TCB; ROE cổ đông mẹ: tổng LNST cổ đông mẹ 4 quý
-chia bình quân vốn cổ đông mẹ đầu/cuối cửa sổ, không fallback số cuối kỳ.
-[decisions.json](decisions.json) ghi quyết định của Hiền, không phải nghiệm thu toàn nhóm.
-Gold ROE tổng ở Phase 1 vẫn là bản lịch sử, không dùng làm Gold ROE cổ đông mẹ.
+## Phạm vi đã thực hiện
 
-## Đã làm
+- Hiền chốt FPT, HPG, MWG, VCB, TCB và ROE cổ đông mẹ.
+- 5 PDF nguồn cố định, 80 ô được trợ lý đọc từ ảnh: trang/dòng/cột, đơn vị,
+  phiên bản và SHA256 ở `sources.json`, `source-cells.json`.
+- 20 câu Dev giả lập có nhãn rõ, 6 cặp đối lập; 38 câu Dev từ PDF thật.
+- 42 câu Test từ dữ liệu thật và Gold sơ bộ lưu cục bộ, không đưa lên Git.
+- 78 Gold số từ dữ liệu thật được tính lại bằng bộ số hữu tỷ BigInt độc lập
+  với script sinh câu; Gold hành động có lý do và nhãn mơ hồ.
+- Không gọi Semantic Layer của TV2 để sinh Gold, không ghi thay xác nhận người thật.
 
-- [20 câu Dev giả lập](../dev/phase2/cases.json), Gold độc lập với code TV2,
-  đủ đầu vào, công thức, đơn vị, trạng thái và cảnh báo theo mã/kỳ.
-  SYN_* là doanh nghiệp giả, không phải số liệu của 5 mã pilot.
-- 6 cặp đối lập: Q3/9M; tăng tương đối/điểm phần trăm; top doanh thu/top tăng trưởng;
-  rỗng/thiếu mẫu số; ROE vốn dương/âm; YoY/QoQ. Có nhãn mơ hồ,
-  ngân hàng, mẫu số 0, thiếu vốn đầu kỳ, YTD→quý và số dư stock.
-- Kiểm tra provenance, cặp, trùng ID, rò rỉ Dev/Test theo family/template/tình huống
-  nguồn/pair/câu giống nhau; đối chiếu cả pilot công khai.
-- Khóa SHA256, không ghi đè; yêu cầu review rò rỉ gắn đúng hash.
-  Khóa danh sách không đồng nghĩa nghiệm thu Gold.
-- 6 test Node, tính lại đáp án số và thử ca lỗi bộ kiểm tra/khóa.
+Dev dùng 5 mã pilot, các câu cơ bản và cặp đối lập. Test là nhóm bài toán kết hợp
+phép toán; họ/template/tình huống đã tách khỏi Dev và pilot. Những họ có quan hệ
+ngữ nghĩa gần nhau trong Test được giữ cùng split. Đây là kiểm tra khả năng kết hợp
+trên chỉ số cơ sở và tài liệu có thể đã thấy, **không** phải kiểm tra mã/doanh nghiệp,
+chỉ số hay dữ liệu hoàn toàn chưa thấy. TV5 cần rà lại ranh giới họ theo ngữ nghĩa;
+không coi khác family_id là đủ chứng minh không rò rỉ.
 
-Hai đơn vị pct/percentage_point là cố ý theo câu hỏi so sánh số học, không thay
-Output Contract. Đây là schema fixture nguồn, **chưa phải GoldCase cho scorer**.
-TV2 chỉ hỗ trợ biến đổi điểm phần trăm cho tỷ lệ; D203 là ca số học mở rộng cần
-ghi khả năng biểu đạt lúc bàn giao. Không báo accuracy từ các fixture này.
+## Bàn giao Dev
 
-## Chạy kiểm tra
+- `benchmark/dev/phase2/cases.json`: 20 câu giả lập; không coi SYN_* là mã thật.
+- `benchmark/dev/phase2/real-cases.json`: 38 câu từ PDF với đầu vào, Gold,
+  công thức, source_cell_ids và source_refs.
+- Mỗi câu là fixture trên đầu vào được cấp. Không tự chọn báo cáo mới nhất.
+- Schema hiện là gói benchmark của TV4; cần adapter nếu đưa trực tiếp vào
+  GoldCase/runner TV3–TV5. Không công bố accuracy từ việc tự so Gold với Gold.
+- Tỷ lệ là ratio; điểm phần trăm là pp trong phần số thật. Bộ giả lập giữ pct,
+  percentage_point theo câu hỏi. D203 là phép số học mở rộng, TV2 chưa hỗ trợ
+  biến đổi tương đối trên tỷ lệ; cần ghi giới hạn biểu đạt khi chạy B0.
+
+Nguồn hiện có số năm 2024 và so sánh 2023; TTM tại cuối 2024 được tính từ số cả năm.
+Đây là bộ bằng chứng TV4, không thay thế Snapshot VN30 >=5 năm của TV1.
+Ngày công bố lịch sử chưa được xác minh: không dùng bộ này để tuyên bố kiểm thử
+point-in-time hoặc chọn latest đã hoàn tất. Phiên bản khác nhau giữa doanh nghiệp
+được chỉ rõ trong từng câu; không ghép số từ nhiều phiên bản cho một phép tính.
+
+## Kiểm tra và tái tạo
 
 ```powershell
+node benchmark/phase2/build-evidence.mjs
 node benchmark/phase2/build-dev.mjs
+node benchmark/phase2/build-real-dev.mjs
 node benchmark/phase2/validate.mjs
-node --test benchmark/phase2/validate.test.mjs
+node benchmark/phase2/audit-benchmark.mjs
+node --test benchmark/phase2/validate.test.mjs benchmark/phase2/audit-benchmark.test.mjs benchmark/phase1/export-evaluation.test.mjs
 ```
 
-## Lưu và khóa Test
+build-evidence cần PDF cục bộ đúng đường dẫn trong sources.json. Các PDF không được
+commit. audit-benchmark cần cả thư mục Test riêng tại máy Hiền; clone công khai
+chỉ chạy validator Dev và unit test. Không đưa Test lên Git để làm CI chạy được.
+Báo cáo công khai `audit-summary.json` chỉ có số lượng/trạng thái tổng hợp.
 
-Theo lựa chọn của Hiền, dùng `benchmark/test/phase2/` cục bộ, đã Git ignore.
-Không lưu câu Test trong script công khai, không `git add -f`. Ignore không xóa file
-đã tracked và không ngăn người có quyền đọc máy. Trước push:
+## Test riêng và khóa
 
-```powershell
-git check-ignore -v benchmark/test/phase2/cases.json benchmark/test/phase2/lock.json
-git ls-files benchmark/test
-```
+Theo lựa chọn của Hiền, `benchmark/test/phase2/` nằm trong dự án nhưng bị ignore.
+Câu hỏi, Gold, script sinh Test và ghi chú review đều ở đó. Không dùng git add -f,
+không gửi toàn bộ thư mục máy cho TV2/TV3. Ignore không phải phân quyền hệ điều hành.
 
-Thư mục hiện chỉ có ghi chú trạng thái, **không có Test giả để đủ số lượng**.
-Khi có câu thật, lưu cases.json theo schema Dev với split=test, họ độc lập.
-source_refs của số thật phải có document_sha256, page (1-based), cell; bổ sung URL,
-phiên bản, kỳ, đơn vị, scope để tra lại. Không dùng biến thể đổi mã/kỳ của pilot.
+`questions.lock.json` là khóa nháp do trợ lý tạo: hash của questions.json, cases.json
+và gold.json. Chạy audit-benchmark để phát hiện thay đổi. Trạng thái human/TV5 còn null.
+Không gọi đây là niêm phong Gold được nhóm nghiệm thu. Khi sửa câu phải tạo phiên bản
+mới và xem lại tác động split; không ghi đè khóa cũ.
 
-Người thực sự review ngữ nghĩa ghi review.json gồm family_separation_reviewed_by,
-pilot_variants_excluded=true và cases_sha256 của chính file cases.json.
-Không điền thay người chưa review. Khóa bằng:
+Công cụ `node benchmark/phase2/validate.mjs lock` vẫn dành cho bước khóa có review
+độc lập: review.json phải ghi người thực sự review họ, pilot_variants_excluded=true
+và cases_sha256 khớp file. Chưa tạo review này thay Hiền/TV5.
 
-```powershell
-node benchmark/phase2/validate.mjs lock
-```
+## Việc cần trước nghiệm thu
 
-Lệnh yêu cầu Dev+Test ≥100, kiểm tra cấu trúc/nhãn nhóm; không tự chứng minh hết
-paraphrase, độ đúng PDF hay độc lập người review. Sửa sau khóa làm hash khác:
-phải lập phiên bản mới và review lại, không ghi đè khóa.
+1. TV5 đọc/gán nhãn độc lập, rà mẫu PDF và ranh giới họ, tính kappa, xử lý bất đồng.
+2. Đối chiếu câu/Gold với Snapshot v1.0 đã khóa của TV1 và quy tắc đã thống nhất.
+3. Chốt adapter/đơn vị/token cảnh báo với runner và scorer; chạy Dev thực tế.
+4. Khóa có review và niêm phong Gold chính thức. Phase Gate 1/2 chưa được tự ký.
 
-## Còn thiếu để hoàn tất
+## Sửa lỗi nguồn pilot
 
-1. Bằng chứng Phase Gate 1: kiểm nguồn Gold, tấn công bộ chấm, chạy pilot thật.
-2. Snapshot/PDF đúng bộ mã, phiên bản/ngày công bố, danh mục chỉ số chính thức.
-   data/pilot và data/snapshots hiện chỉ có .gitkeep.
-3. Tra/tính lại pilot đổi VNM→MWG, CTG→TCB và toàn bộ ROE cổ đông mẹ;
-   không đổi nhãn roe_total thành roe_ttm rồi giữ số cũ.
-4. Câu nguồn thật để đạt ≥100, chia theo họ và Gold độc lập từ PDF; đối chiếu
-   snapshot đã khóa. 20 câu hiện tại chỉ là phần chuẩn bị, không cộng pilot cũ vào.
-5. TV5 gán nhãn độc lập, kiểm mẫu, tính kappa/xử lý bất đồng, rồi nghiệm thu Gold.
-
-origin/linh tại 279ffa5 có báo cáo/test tích hợp 30 GoldCase và sửa warning phải đủ
-ticker+kỳ; đã đọc báo cáo, chưa merge và chưa chạy Python tại máy này. Báo cáo nêu
-nghi vấn FY2024 HPG lệch 500 VND (...387 so với ...887), cần kiểm ảnh PDF trước tái
-sử dụng; chưa coi là lỗi xác nhận. Không đánh dấu thay Hiền/TV5 đã tự kiểm hoặc ký.
+Đã đọc lại ảnh trang PDF 6 HPG: doanh thu FY2024 là **138.855.112.131.387 VND**,
+không phải ...887. Sửa build.mjs và audit.mjs, tái tạo P07/P10/P20/P30 cùng bản xuất.
+Đây là sửa chép số 500 VND; không đổi ROE tổng của pilot lịch sử thành ROE mẹ.
+Xem `SOURCE_CORRECTION_2026-11-29.md`. Các xác nhận người thật không được tự nâng cấp.

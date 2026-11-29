@@ -218,8 +218,8 @@
         "period": "FY2024",
         "metric": "net_revenue",
         "unit": "VND",
-        "value": 138855112131887,
-        "display_value": "138855112131887",
+        "value": 138855112131387,
+        "display_value": "138855112131387",
         "operation": "lookup",
         "formula": "a",
         "source_cell_ids": [
@@ -228,7 +228,7 @@
         "operands": [
           {
             "id": "HPG_fy24",
-            "value": "138855112131887",
+            "value": "138855112131387",
             "unit": "VND"
           }
         ],
@@ -325,7 +325,7 @@
         "operands": [
           {
             "id": "HPG_fy24",
-            "value": "138855112131887",
+            "value": "138855112131387",
             "unit": "VND"
           },
           {
@@ -690,7 +690,7 @@
       {
         "label": "FY",
         "resolved_question": "P07",
-        "value": 138855112131887,
+        "value": 138855112131387,
         "unit": "VND"
       }
     ]
@@ -1259,8 +1259,8 @@
         "period": "9M2024",
         "metric": "net_revenue",
         "unit": "VND",
-        "value": 104364829505198,
-        "display_value": "104364829505198",
+        "value": 104364829504698,
+        "display_value": "104364829504698",
         "operation": "subtract",
         "formula": "a - b",
         "source_cell_ids": [
@@ -1270,7 +1270,7 @@
         "operands": [
           {
             "id": "HPG_fy24",
-            "value": "138855112131887",
+            "value": "138855112131387",
             "unit": "VND"
           },
           {
