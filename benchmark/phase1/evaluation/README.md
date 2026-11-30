@@ -1,6 +1,6 @@
 # Bản xuất Gold cho bộ chấm TV5 — dự thảo tích hợp
 
-Ngày: 29/11/2026. `gold.json` xuất từ 30 câu/Gold đã duyệt của Hiền; không phải kết quả dự đoán của B0/LLM. `conversion.json` ghi hash nội dung nguồn và các ánh xạ. Bộ mã vẫn là FPT, HPG, VNM, VCB, CTG; chưa có quyết định đổi sang bộ TV1.
+Ngày: 29/11/2026. `gold.json` xuất từ 30 câu/Gold đã duyệt của Hiền; không phải kết quả dự đoán của B0/LLM. `conversion.json` ghi hash nội dung nguồn và các ánh xạ. **Cập nhật 30/11/2026:** bộ mã FPT, HPG, VNM, VCB, CTG đã được Chi/TV1 và Cúc/TV2 chốt làm bộ pilot chung; TV1 đã [bàn giao 27 ô + 5 PDF đã kiểm hash](../../../docs/data/tv1_pilot_handoff.md). Bản xuất dưới đây vẫn là dự thảo, chưa phải hợp đồng đóng băng.
 
 ## Tạo và kiểm tra
 
@@ -36,7 +36,7 @@ python scripts/score_results.py --gold benchmark/phase1/evaluation/gold.json --p
 | `MISSING_OPENING_EQUITY` | `missing_input` |
 | Họ câu | `family` |
 
-Giữ `roe_total` khác `roe_ttm` của TV2. Giữ kỳ `FY2024`, `9M2024`, `TTM@2024-12-31`: không ánh xạ tất cả thành quý IV vì sẽ làm mất phân biệt quý/lũy kế/TTM. TV3/TV5 cần chốt cách biểu diễn các kỳ đó khi nối B0. Adapter báo lỗi với đơn vị/mã cảnh báo chưa biết thay vì bỏ qua.
+Giữ `roe_total` (tổng LNST / tổng VCSH) khác `roe_ttm` (LNST/VCSH cổ đông mẹ) của TV2; từ 30/11/2026 cả hai cùng có trong danh mục TV2, `roe_total` đánh dấu `official=False`. Giữ kỳ `FY2024`, `9M2024`, `TTM@2024-12-31`: không ánh xạ tất cả thành quý IV vì sẽ làm mất phân biệt quý/lũy kế/TTM. TV3/TV5 cần chốt cách biểu diễn các kỳ đó khi nối B0. Adapter báo lỗi với đơn vị/mã cảnh báo chưa biết thay vì bỏ qua.
 
 ## Những điểm cần Linh/Lanh chốt
 

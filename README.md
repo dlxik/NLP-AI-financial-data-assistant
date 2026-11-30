@@ -101,7 +101,7 @@ ans.to_dict()       # JSON cho output contract / bộ chấm
 
 Gold pilot được trợ lý hỗ trợ chép và tính từ báo cáo gốc; Hiền đã duyệt kết quả kiểm chứng của trợ lý. Bước TV5 kiểm tra độc lập và nghiệm thu cổng giai đoạn vẫn còn chờ. Các PDF nguồn không nằm trong Git; URL và SHA256 được ghi trong manifest.
 
-Pilot TV4 dùng `FPT`, `HPG`, `VNM`, `VCB`, `CTG`; danh sách pilot TV1 dùng `FPT`, `HPG`, `MWG`, `VCB`, `TCB`. Quyết định bộ mã pilot chung và ánh xạ schema dữ liệu/Gold cần được chốt trước khi chạy đánh giá thật. Xem [báo cáo tích hợp](docs/reports/integration-review.md).
+Bộ mã pilot đã thống nhất (30/11/2026): `FPT`, `HPG`, `VNM`, `VCB`, `CTG` — khớp 30 câu của TV4. TV1 đã bàn giao [27 ô số + 5 PDF nguồn đã kiểm hash](docs/data/tv1_pilot_handoff.md) và [adapter schema](src/fin_assistant/etl/semantic_adapter.py) để nạp trực tiếp vào `FactStore` của TV2. Xem [báo cáo tích hợp](docs/reports/integration-review.md).
 
 ## Bộ chấm TV5
 

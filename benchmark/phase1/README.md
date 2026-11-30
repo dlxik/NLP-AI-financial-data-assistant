@@ -8,7 +8,7 @@ Ngày chuẩn bị: 22–23/11/2026. Vai trò và 5 mã đã được Hiền xá
 
 ## Mở theo thứ tự
 
-**Tích hợp 29/11/2026:** [Bản xuất Gold cho TV5](evaluation/README.md) có 30 câu theo schema chấm dự thảo. Giữ bộ mã/ROE cũ tới khi có quyết định mới; không làm mất hiệu lực duyệt Gold gốc.
+**Tích hợp 29/11/2026:** [Bản xuất Gold cho TV5](evaluation/README.md) có 30 câu theo schema chấm dự thảo. **Cập nhật 30/11/2026:** bộ mã/ROE đã chốt giữ nguyên như bản gốc (`FPT, HPG, VNM, VCB, CTG`; `roe_total` là tổng LNST/tổng VCSH); TV1 đã đối chiếu hash 5 PDF nguồn và bàn giao [snapshot 27 ô](../../docs/data/tv1_pilot_handoff.md). Duyệt Gold gốc không bị làm mất hiệu lực.
 
 **Mới:** [Kết quả kiểm chứng ngày 23/11/2026](VERIFICATION.md) — đã đọc lại ô nguồn và tính lại bằng số học chính xác, không phát hiện lỗi số.
 

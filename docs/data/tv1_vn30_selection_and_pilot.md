@@ -35,9 +35,14 @@ Tiêu chí theo `kehoach.md`: **3 mã phi tài chính khác ngành + 2 mã ngân
 |---|---|---|---|---|---|---|
 | 1 | **`FPT`** | CTCP FPT | `non_financial` | Công nghệ thông tin & Viễn thông | Tăng trưởng ổn định, báo cáo tiếng Việt & Anh đầy đủ, rõ ràng. | `https://fpt.com.vn/en/investor/reports/financial-report` |
 | 2 | **`HPG`** | CTCP Tập đoàn Hòa Phát | `non_financial` | Sản xuất công nghiệp / Thép & Vật liệu | Doanh nghiệp sản xuất chu kỳ, có biến động mạnh biên lợi nhuận & doanh thu quý qua các chu kỳ -> kiểm thử tốt ca YoY/ROE. | `https://www.hoaphat.com.vn/bao-cao-tai-chinh` |
-| 3 | **`MWG`** | CTCP Đầu tư Thế Giới Di Động | `non_financial` | Bán lẻ tiêu dùng | Ngành bán lẻ biên lợi nhuận mỏng, từng có giai đoạn suy giảm mạnh lợi nhuận 2023 -> kiểm thử tốt ca biên ROE TTM & mẫu số nhỏ. | `https://mwg.vn` (Mục Quan hệ nhà đầu tư) |
-| 4 | **`VCB`** | Ngân hàng TMCP Ngoại thương Việt Nam | `bank` | Ngân hàng (TMCP Nhà nước chi phối) | Ngân hàng đầu ngành theo TT49/2014/TT-NHNN, chuẩn mực đối chiếu ca *"doanh thu thuần của ngân hàng"* & ROE TTM ngân hàng. | `https://www.vietcombank.com.vn` (Mục Nhà đầu tư) |
-| 5 | **`TCB`** | Ngân hàng TMCP Kỹ thương Việt Nam | `bank` | Ngân hàng (TMCP Tư nhân) | Đại diện nhóm ngân hàng tư nhân quy mô lớn, cơ cấu thu nhập ngoài lãi cao (dễ kiểm chứng sự khác biệt NII vs TOI). | `https://techcombank.com` (Mục Quan hệ nhà đầu tư) |
+| 3 | **`VNM`** | CTCP Sữa Việt Nam | `non_financial` | Thực phẩm & Đồ uống | Doanh nghiệp tiêu dùng ổn định, biên lợi nhuận cao; BCTC tiếng Việt/Anh đầy đủ, đối chiếu được doanh thu quý/lũy kế và ROE tổng. | `https://www.vinamilk.com.vn/en/investor-relations` |
+| 4 | **`VCB`** | Ngân hàng TMCP Ngoại thương Việt Nam | `bank` | Ngân hàng (TMCP Nhà nước chi phối) | Ngân hàng đầu ngành theo TT49/2014/TT-NHNN, chuẩn mực đối chiếu ca *"doanh thu thuần của ngân hàng"* & ROE tổng ngân hàng. | `https://www.vietcombank.com.vn` (Mục Nhà đầu tư) |
+| 5 | **`CTG`** | Ngân hàng TMCP Công Thương Việt Nam | `bank` | Ngân hàng (TMCP Nhà nước chi phối) | Ngân hàng lớn khác chuẩn TT49, cần để kiểm chứng ca ngân hàng ở 2 mã; có báo cáo hợp nhất quý IV đối chiếu được. | `https://investor.vietinbank.vn` |
+
+> **Điều chỉnh 30/11/2026:** bộ pilot ban đầu (`FPT, HPG, MWG, VCB, TCB`) được đổi
+> thành `FPT, HPG, VNM, VCB, CTG` để khớp 30 câu và 5 PDF nguồn của TV4. `MWG`, `TCB`
+> vẫn nằm trong 26 mã `KEEP` nhưng không còn cờ `is_pilot`. Xem
+> [gói bàn giao pilot](tv1_pilot_handoff.md).
 
 ---
 

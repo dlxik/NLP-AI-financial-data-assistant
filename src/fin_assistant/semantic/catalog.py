@@ -180,6 +180,16 @@ METRICS: dict[str, MetricDef] = {
         MetricDef("roe_ttm", "ROE 4 quý gần nhất (TTM)", "derived", "ratio_ttm", GROUPS, "ratio",
                   "Σ LNST cổ đông mẹ 4 quý / VCSH cổ đông mẹ bình quân",
                   numerator="npat_parent", denominator="equity_parent"),
+        # Quy ước pilot của TV4 (Giấy ủy quyền của Cúc, 30/11/2026): tử/mẫu đều là
+        # **toàn bộ** (gồm lợi ích cổ đông không kiểm soát). Giữ riêng, không đổi
+        # định nghĩa `roe_ttm` chính thức của danh mục 14 chỉ số.
+        MetricDef(
+            "roe_total",
+            "ROE TTM trên tổng vốn chủ (gồm lợi ích không kiểm soát)",
+            "derived", "ratio_ttm", GROUPS, "ratio",
+            "Σ LNST toàn bộ 4 quý / Tổng VCSH bình quân (gồm lợi ích CĐ không kiểm soát)",
+            numerator="npat", denominator="BS.EQUITY_TOTAL", official=False,
+        ),
         MetricDef("roa_ttm", "ROA 4 quý gần nhất (TTM)", "derived", "ratio_ttm", GROUPS, "ratio",
                   "Σ LNST toàn bộ 4 quý / Tổng tài sản bình quân",
                   numerator="npat", denominator="total_assets"),
