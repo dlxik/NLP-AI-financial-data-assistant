@@ -128,3 +128,74 @@ class OpenAICompatibleClient:
                 if attempt < config.max_retries:
                     time.sleep(min(2.0**attempt, 4.0))
         raise RuntimeError(f"LLM API call failed after retries: {last_err}")
+
+
+class GeminiClient:
+    """Client HTTP dùng thư viện chuẩn cho Google Gemini ``generateContent`` REST API."""
+
+    DEFAULT_BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
+
+    def generate(self, system_prompt: str, user_prompt: str, config: LLMConfig) -> LLMResponse:
+        api_key = os.environ.get(config.api_key_env, "").strip()
+        if not api_key:
+            raise EnvironmentError(
+                f"Missing API key in environment variable '{config.api_key_env}'"
+            )
+
+        base = (config.base_url or self.DEFAULT_BASE_URL).rstrip("/")
+        url = f"{base}/models/{config.model}:generateContent?key={api_key}"
+        gen_cfg: dict[str, object] = {
+            "temperature": config.temperature,
+            "maxOutputTokens": config.max_tokens,
+        }
+        if config.seed is not None:
+            gen_cfg["seed"] = config.seed
+        body: dict[str, object] = {
+            "systemInstruction": {"parts": [{"text": system_prompt}]},
+            "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
+            "generationConfig": gen_cfg,
+        }
+        data = json.dumps(body).encode("utf-8")
+        headers = {"Content-Type": "application/json"}
+
+        last_err: Exception | None = None
+        for attempt in range(config.max_retries + 1):
+            t0 = time.perf_counter()
+            req = urllib.request.Request(url, data=data, headers=headers, method="POST")
+            try:
+                with urllib.request.urlopen(req, timeout=config.timeout_sec) as resp:
+                    raw = json.loads(resp.read().decode("utf-8"))
+                latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+                candidates = raw.get("candidates") or []
+                parts = candidates[0]["content"]["parts"] if candidates else []
+                text = "".join(str(p.get("text", "")) for p in parts)
+                usage = raw.get("usageMetadata") or {}
+                p_tok = int(usage.get("promptTokenCount", 0))
+                c_tok = int(usage.get("candidatesTokenCount", 0))
+                t_tok = int(usage.get("totalTokenCount", p_tok + c_tok))
+                model_ver = str(raw.get("modelVersion", config.api_version or config.model))
+                return LLMResponse(
+                    text=text,
+                    model_version=model_ver,
+                    prompt_tokens=p_tok,
+                    completion_tokens=c_tok,
+                    total_tokens=t_tok,
+                    latency_ms=latency_ms,
+                )
+            except (urllib.error.URLError, TimeoutError, KeyError, IndexError) as exc:
+                last_err = exc
+                if attempt < config.max_retries:
+                    time.sleep(min(2.0**attempt, 4.0))
+        raise RuntimeError(f"Gemini API call failed after retries: {last_err}")
+
+
+def create_llm_client(config: LLMConfig) -> LLMClient:
+    """Khởi tạo client tương ứng với ``config.provider``."""
+    provider = config.provider.strip().lower()
+    if provider == "mock":
+        raise ValueError("MockLLMClient requires explicit responder or canned_responses")
+    if provider in ("openai", "openai_compatible"):
+        return OpenAICompatibleClient()
+    if provider == "gemini":
+        return GeminiClient()
+    raise ValueError(f"Unsupported LLM provider: {config.provider!r}")

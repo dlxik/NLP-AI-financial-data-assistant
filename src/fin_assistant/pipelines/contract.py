@@ -13,6 +13,8 @@ from typing import Any
 
 
 CONTRACT_VERSION = "0.1"
+DEFAULT_ROW_KEY_FIELDS: tuple[str, str] = ("ticker", "period")
+CANONICAL_UNITS: frozenset[str] = frozenset({"VND", "ratio", "pp", "times"})
 
 
 class Status(str, Enum):
@@ -40,7 +42,7 @@ class AnswerType(str, Enum):
 
 
 class WarnCode(str, Enum):
-    """16 mã cảnh báo chuẩn hóa dùng chung giữa TV2, TV3 và TV5."""
+    """19 mã cảnh báo chuẩn hóa dùng chung giữa TV2, TV3 và TV5."""
 
     MISSING_INPUT = "missing_input"
     NOT_YET_PUBLISHED = "not_yet_published"
@@ -58,6 +60,9 @@ class WarnCode(str, Enum):
     MIXED_PERIODS = "mixed_periods"
     PARTIAL_COVERAGE = "partial_coverage"
     EXCLUDED_NOT_MEANINGFUL = "excluded_not_meaningful"
+    ASSUMPTION = "assumption"
+    AMBIGUOUS_QUESTION = "ambiguous_question"
+    UNSUPPORTED_QUERY = "unsupported_query"
 
 
 # Cảnh báo cấp bảng không gắn với duy nhất 1 ô số/mã đơn lẻ.
@@ -596,11 +601,40 @@ def validate_output_contract(payload: dict[str, Any] | PipelineOutput) -> list[s
         if not isinstance(candidates, list) or not [c for c in candidates if isinstance(c, str) and c.strip()]:
             errors.append("status 'needs_clarification' requires non-empty candidates list")
 
-    elif status in _REASON_REQUIRED_STATUSES:
-        has_row_reason = any(r.warnings for r in rows)
-        if not warnings and not has_row_reason and not message.strip():
-            errors.append(
-                f"status '{status.value}' requires specific warnings or explanatory message"
-            )
+        elif status in _REASON_REQUIRED_STATUSES:
+            has_row_reason = any(r.warnings for r in rows)
+            if not warnings and not has_row_reason and not message.strip():
+                errors.append(
+                    f"status '{status.value}' requires specific warnings or explanatory message"
+                )
 
     return errors
+
+
+def make_invalid_prediction_record(
+    *,
+    question_id: str,
+    pipeline: str,
+    error_type: str,
+    error_message: str,
+    question_date: str | None = None,
+    execution_meta: ExecutionMeta | dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Tạo bản ghi lỗi chuẩn khi LLM hỏng JSON hoặc Sandbox lỗi để TV5 vẫn tính vào mẫu số N."""
+    meta_dict = (
+        execution_meta.to_dict()
+        if isinstance(execution_meta, ExecutionMeta)
+        else execution_meta
+    )
+    return {
+        "contract_version": CONTRACT_VERSION,
+        "question_id": question_id,
+        "question_date": question_date,
+        "pipeline": pipeline,
+        "status": None,
+        "answer_type": None,
+        "metric": None,
+        "error_type": error_type,
+        "error_message": error_message,
+        "execution_meta": meta_dict,
+    }
