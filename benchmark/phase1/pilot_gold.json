@@ -68,21 +68,21 @@
     "expected_action": "answer",
     "rows": [
       {
-        "ticker": "VNM",
+        "ticker": "MWG",
         "period": "2024Q4",
         "metric": "net_revenue",
         "unit": "VND",
-        "value": 15477073125441,
-        "display_value": "15477073125441",
+        "value": 34573920777332,
+        "display_value": "34573920777332",
         "operation": "lookup",
         "formula": "a",
         "source_cell_ids": [
-          "VNM_q24"
+          "MWG_q24"
         ],
         "operands": [
           {
-            "id": "VNM_q24",
-            "value": "15477073125441",
+            "id": "MWG_q24",
+            "value": "34573920777332",
             "unit": "VND"
           }
         ],
@@ -176,27 +176,27 @@
     "expected_action": "answer",
     "rows": [
       {
-        "ticker": "VNM",
+        "ticker": "MWG",
         "period": "2024Q4",
         "metric": "net_revenue_yoy",
         "unit": "pct",
-        "value": -0.90684705,
-        "display_value": "-0.9068",
+        "value": 10.03272666,
+        "display_value": "10.0327",
         "operation": "yoy_pct",
         "formula": "(a / b - 1) * 100",
         "source_cell_ids": [
-          "VNM_q24",
-          "VNM_q23"
+          "MWG_q24",
+          "MWG_q23"
         ],
         "operands": [
           {
-            "id": "VNM_q24",
-            "value": "15477073125441",
+            "id": "MWG_q24",
+            "value": "34573920777332",
             "unit": "VND"
           },
           {
-            "id": "VNM_q23",
-            "value": "15618710944490",
+            "id": "MWG_q23",
+            "value": "31421488702149",
             "unit": "VND"
           }
         ],
@@ -278,21 +278,21 @@
     "expected_action": "answer",
     "rows": [
       {
-        "ticker": "VNM",
+        "ticker": "MWG",
         "period": "FY2024",
         "metric": "net_revenue",
         "unit": "VND",
-        "value": 61782609528445,
-        "display_value": "61782609528445",
+        "value": 134341152848802,
+        "display_value": "134341152848802",
         "operation": "lookup",
         "formula": "a",
         "source_cell_ids": [
-          "VNM_fy24"
+          "MWG_fy24"
         ],
         "operands": [
           {
-            "id": "VNM_fy24",
-            "value": "61782609528445",
+            "id": "MWG_fy24",
+            "value": "134341152848802",
             "unit": "VND"
           }
         ],
@@ -386,27 +386,27 @@
     "expected_action": "answer",
     "rows": [
       {
-        "ticker": "VNM",
+        "ticker": "MWG",
         "period": "FY2024",
         "metric": "net_revenue_yoy",
         "unit": "pct",
-        "value": 2.34169715,
-        "display_value": "2.3417",
+        "value": 13.57912844,
+        "display_value": "13.5791",
         "operation": "yoy_pct",
         "formula": "(a / b - 1) * 100",
         "source_cell_ids": [
-          "VNM_fy24",
-          "VNM_fy23"
+          "MWG_fy24",
+          "MWG_fy23"
         ],
         "operands": [
           {
-            "id": "VNM_fy24",
-            "value": "61782609528445",
+            "id": "MWG_fy24",
+            "value": "134341152848802",
             "unit": "VND"
           },
           {
-            "id": "VNM_fy23",
-            "value": "60368951511505",
+            "id": "MWG_fy23",
+            "value": "118279788455442",
             "unit": "VND"
           }
         ],
@@ -512,33 +512,33 @@
     "expected_action": "answer",
     "rows": [
       {
-        "ticker": "VNM",
+        "ticker": "MWG",
         "period": "TTM@2024-12-31",
         "metric": "roe_total",
         "unit": "pct",
-        "value": 26.55301553,
-        "display_value": "26.5530",
+        "value": 14.50453385,
+        "display_value": "14.5045",
         "operation": "roe_ttm_pct",
         "formula": "a / ((b + c) / 2) * 100",
         "source_cell_ids": [
-          "VNM_pat",
-          "VNM_eq0",
-          "VNM_eq1"
+          "MWG_pat",
+          "MWG_eq0",
+          "MWG_eq1"
         ],
         "operands": [
           {
-            "id": "VNM_pat",
-            "value": "9452892989948",
+            "id": "MWG_pat",
+            "value": "3733288228720",
             "unit": "VND"
           },
           {
-            "id": "VNM_eq0",
-            "value": "35025743765470",
+            "id": "MWG_eq0",
+            "value": "23355957967338",
             "unit": "VND"
           },
           {
-            "id": "VNM_eq1",
-            "value": "36174402829663",
+            "id": "MWG_eq1",
+            "value": "28121576823855",
             "unit": "VND"
           }
         ],
@@ -600,33 +600,33 @@
     "expected_action": "answer",
     "rows": [
       {
-        "ticker": "CTG",
+        "ticker": "TCB",
         "period": "TTM@2024-12-31",
         "metric": "roe_total",
         "unit": "pct",
-        "value": 18.47246924,
-        "display_value": "18.4725",
+        "value": 15.56763471,
+        "display_value": "15.5676",
         "operation": "roe_ttm_pct",
         "formula": "a / ((b + c) / 2) * 100",
         "source_cell_ids": [
-          "CTG_pat",
-          "CTG_eq0",
-          "CTG_eq1"
+          "TCB_pat",
+          "TCB_eq0",
+          "TCB_eq1"
         ],
         "operands": [
           {
-            "id": "CTG_pat",
-            "value": "25475009",
+            "id": "TCB_pat",
+            "value": "21760104",
             "unit": "million_VND"
           },
           {
-            "id": "CTG_eq0",
-            "value": "125871820",
+            "id": "TCB_eq0",
+            "value": "131616065",
             "unit": "million_VND"
           },
           {
-            "id": "CTG_eq1",
-            "value": "149944138",
+            "id": "TCB_eq1",
+            "value": "147939621",
             "unit": "million_VND"
           }
         ],
@@ -661,10 +661,10 @@
     "rows": [],
     "required_warning": {
       "code": "BANK_REVENUE_UNDEFINED",
-      "ticker": "CTG",
+      "ticker": "TCB",
       "period": "FY2024",
       "input": "net_revenue",
-      "message": "CTG là ngân hàng; chưa có ánh xạ doanh thu thuần được chốt. Không tự thay bằng thu nhập lãi thuần hoặc tổng thu nhập hoạt động."
+      "message": "TCB là ngân hàng; chưa có ánh xạ doanh thu thuần được chốt. Không tự thay bằng thu nhập lãi thuần hoặc tổng thu nhập hoạt động."
     },
     "clarification": "Bạn muốn hỏi thu nhập lãi thuần hay tổng thu nhập hoạt động?",
     "allowed_assumptions": [],
@@ -817,21 +817,21 @@
         "absolute_tolerance": 1
       },
       {
-        "ticker": "VNM",
+        "ticker": "MWG",
         "period": "2024Q4",
         "metric": "net_revenue",
         "unit": "VND",
-        "value": 15477073125441,
-        "display_value": "15477073125441",
+        "value": 34573920777332,
+        "display_value": "34573920777332",
         "operation": "lookup",
         "formula": "a",
         "source_cell_ids": [
-          "VNM_q24"
+          "MWG_q24"
         ],
         "operands": [
           {
-            "id": "VNM_q24",
-            "value": "15477073125441",
+            "id": "MWG_q24",
+            "value": "34573920777332",
             "unit": "VND"
           }
         ],
@@ -849,21 +849,21 @@
     "expected_action": "answer",
     "rows": [
       {
-        "ticker": "HPG",
+        "ticker": "MWG",
         "period": "2024Q4",
         "metric": "net_revenue",
         "unit": "VND",
-        "value": 34490282626689,
-        "display_value": "34490282626689",
+        "value": 34573920777332,
+        "display_value": "34573920777332",
         "operation": "lookup",
         "formula": "a",
         "source_cell_ids": [
-          "HPG_q24"
+          "MWG_q24"
         ],
         "operands": [
           {
-            "id": "HPG_q24",
-            "value": "34490282626689",
+            "id": "MWG_q24",
+            "value": "34573920777332",
             "unit": "VND"
           }
         ],
@@ -919,21 +919,21 @@
         "absolute_tolerance": 1
       },
       {
-        "ticker": "VNM",
+        "ticker": "MWG",
         "period": "2024Q4",
         "metric": "net_revenue",
         "unit": "VND",
-        "value": 15477073125441,
-        "display_value": "15477073125441",
+        "value": 34573920777332,
+        "display_value": "34573920777332",
         "operation": "lookup",
         "formula": "a",
         "source_cell_ids": [
-          "VNM_q24"
+          "MWG_q24"
         ],
         "operands": [
           {
-            "id": "VNM_q24",
-            "value": "15477073125441",
+            "id": "MWG_q24",
+            "value": "34573920777332",
             "unit": "VND"
           }
         ],
@@ -1034,27 +1034,27 @@
         "absolute_tolerance": 0.0001
       },
       {
-        "ticker": "VNM",
+        "ticker": "MWG",
         "period": "2024Q4",
         "metric": "net_revenue_yoy",
         "unit": "pct",
-        "value": -0.90684705,
-        "display_value": "-0.9068",
+        "value": 10.03272666,
+        "display_value": "10.0327",
         "operation": "yoy_pct",
         "formula": "(a / b - 1) * 100",
         "source_cell_ids": [
-          "VNM_q24",
-          "VNM_q23"
+          "MWG_q24",
+          "MWG_q23"
         ],
         "operands": [
           {
-            "id": "VNM_q24",
-            "value": "15477073125441",
+            "id": "MWG_q24",
+            "value": "34573920777332",
             "unit": "VND"
           },
           {
-            "id": "VNM_q23",
-            "value": "15618710944490",
+            "id": "MWG_q23",
+            "value": "31421488702149",
             "unit": "VND"
           }
         ],
@@ -1127,27 +1127,27 @@
         "absolute_tolerance": 0.0001
       },
       {
-        "ticker": "VNM",
+        "ticker": "MWG",
         "period": "2024Q4",
         "metric": "net_revenue_yoy",
         "unit": "pct",
-        "value": -0.90684705,
-        "display_value": "-0.9068",
+        "value": 10.03272666,
+        "display_value": "10.0327",
         "operation": "yoy_pct",
         "formula": "(a / b - 1) * 100",
         "source_cell_ids": [
-          "VNM_q24",
-          "VNM_q23"
+          "MWG_q24",
+          "MWG_q23"
         ],
         "operands": [
           {
-            "id": "VNM_q24",
-            "value": "15477073125441",
+            "id": "MWG_q24",
+            "value": "34573920777332",
             "unit": "VND"
           },
           {
-            "id": "VNM_q23",
-            "value": "15618710944490",
+            "id": "MWG_q23",
+            "value": "31421488702149",
             "unit": "VND"
           }
         ],
@@ -1162,10 +1162,10 @@
     "rows": [],
     "required_warning": {
       "code": "MISSING_OPENING_EQUITY",
-      "ticker": "VNM",
+      "ticker": "MWG",
       "period": "2023-12-31",
       "input": "total_equity",
-      "message": "Thiếu vốn chủ sở hữu đầu kỳ VNM tại 31/12/2023 trong đầu vào được cấp; không thay bằng vốn chủ cuối kỳ."
+      "message": "Thiếu vốn chủ sở hữu đầu kỳ MWG tại 31/12/2023 trong đầu vào được cấp; không thay bằng vốn chủ cuối kỳ."
     },
     "clarification": null,
     "allowed_assumptions": [],
@@ -1211,33 +1211,33 @@
         "absolute_tolerance": 0.0001
       },
       {
-        "ticker": "CTG",
+        "ticker": "TCB",
         "period": "TTM@2024-12-31",
         "metric": "roe_total",
         "unit": "pct",
-        "value": 18.47246924,
-        "display_value": "18.4725",
+        "value": 15.56763471,
+        "display_value": "15.5676",
         "operation": "roe_ttm_pct",
         "formula": "a / ((b + c) / 2) * 100",
         "source_cell_ids": [
-          "CTG_pat",
-          "CTG_eq0",
-          "CTG_eq1"
+          "TCB_pat",
+          "TCB_eq0",
+          "TCB_eq1"
         ],
         "operands": [
           {
-            "id": "CTG_pat",
-            "value": "25475009",
+            "id": "TCB_pat",
+            "value": "21760104",
             "unit": "million_VND"
           },
           {
-            "id": "CTG_eq0",
-            "value": "125871820",
+            "id": "TCB_eq0",
+            "value": "131616065",
             "unit": "million_VND"
           },
           {
-            "id": "CTG_eq1",
-            "value": "149944138",
+            "id": "TCB_eq1",
+            "value": "147939621",
             "unit": "million_VND"
           }
         ],

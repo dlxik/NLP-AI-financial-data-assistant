@@ -2,7 +2,7 @@
 
 - **Người thực hiện:** Chi (TV1 — Data & ETL Engineer)
 - **Phiên bản:** `v0.1-pilot` (Tuần 1 — Giai đoạn 1)
-- **Phạm vi:** Chuẩn hóa dữ liệu BCTC dạng long format (`fact_financials`) cho 5 mã pilot (`CTG`, `FPT`, `HPG`, `VCB`, `VNM`) và làm nền cho Snapshot v1.0 ở Giai đoạn 2.
+- **Phạm vi:** Chuẩn hóa dữ liệu BCTC dạng long format (`fact_financials`) cho 5 mã pilot (`TCB`, `FPT`, `HPG`, `VCB`, `MWG`) và làm nền cho Snapshot v1.0 ở Giai đoạn 2.
 
 ---
 
@@ -13,7 +13,7 @@ Mỗi dòng biểu diễn **một giá trị của một khoản mục tài chí
 | Tên cột | Kiểu dữ liệu | Bắt buộc | Mô tả & Quy ước |
 |---|---|---|---|
 | `fact_id` | `string` | Có | Khóa định danh duy nhất của dòng dữ liệu (deterministic hash từ `ticker|statement_type|item_code|fiscal_year|fiscal_quarter|period_type|consolidation_scope|report_version`). |
-| `ticker` | `string` | Có | Mã cổ phiếu viết hoa (`CTG`, `FPT`, `HPG`, `VCB`, `VNM`...). |
+| `ticker` | `string` | Có | Mã cổ phiếu viết hoa (`TCB`, `FPT`, `HPG`, `VCB`, `MWG`...). |
 | `entity_group` | `string` | Có | Phân loại chuẩn BCTC: `non_financial` \| `bank`. |
 | `statement_type` | `string` | Có | Loại báo cáo: `IS` (KQKD), `BS` (CĐKT), `CF` (LCTT). |
 | `item_code` | `string` | Có | Mã chỉ tiêu chuẩn hóa nội bộ (xem Bảng 2). |
@@ -88,7 +88,7 @@ Việc tính `roe_total` (tổng LNST / bình quân tổng VCSH) dùng `net_inco
 Một số BCTC (hoặc bản soát xét bán niên / kiểm toán năm) chỉ công bố số lũy kế (`YTD` 6 tháng, 9 tháng hoặc `FY` 12 tháng). Quy đổi sang quý đơn lẻ `Q` chỉ được phép thực hiện khi thỏa **tất cả 5 điều kiện**:
 1. **`item_type == "flow"`**: Chỉ áp dụng cho khoản mục lưu lượng (`IS`, `CF`). **Cấm tuyệt đối** trừ kỳ đối với khoản mục thời điểm (`stock` trên `BS`).
 2. **Cùng `ticker`, `item_code`, `fiscal_year`, `consolidation_scope`, `unit`**.
-3. **Niên độ tài chính khớp**: Hiện cả 5 mã pilot (`CTG`, `FPT`, `HPG`, `VCB`, `VNM`) đều có năm tài chính kết thúc `31/12`.
+3. **Niên độ tài chính khớp**: Hiện cả 5 mã pilot (`TCB`, `FPT`, `HPG`, `VCB`, `MWG`) đều có năm tài chính kết thúc `31/12`.
 4. **Tương thích phiên bản (`report_version`)**: Không tự ý lấy số kiểm toán năm (`audited`) trừ đi số tự lập 9 tháng (`original`) nếu giữa 2 kỳ có điều chỉnh hồi tố làm lệch chuẩn mà không gắn cờ cảnh báo; tốt nhất ghi rõ trong `derived_from` cả `source_report_id` của hai vế.
 5. **Công thức chuẩn**:
    - `Q1 = YTD(Q1)` (hoặc dùng trực tiếp `Q1`)

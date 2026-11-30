@@ -29,7 +29,7 @@ Thứ tự tách là cố định. Đoạn đã khớp bị tiêu thụ để m�
 
 | Bước | Thành phần | Ví dụ nhận diện |
 |---|---|---|
-| 1 | **Mã** | Mã viết hoa (`VNM`); mã viết thường chỉ khi cả câu viết thường; tên gọi trong cột `aliases` của bảng công ty ("Vinamilk") |
+| 1 | **Mã** | Mã viết hoa (`MWG`); mã viết thường chỉ khi cả câu viết thường; tên gọi trong cột `aliases` của bảng công ty ("Th? Gi?i Di ??ng") |
 | 2 | **Top-N, nhóm mã** | "top 5", "3 công ty"; "các ngân hàng" → `bank`; "VN30", "công ty nào" → `all` |
 | 3 | **Kỳ** | "quý 3/2024", "Q3 2024", "quý III năm 2024", "quý tư", "2024Q3"; "9 tháng đầu năm", "6 tháng", "bán niên", "lũy kế"; "năm 2024"; "4 quý gần nhất", "TTM"; "gần nhất", "hiện nay" |
 | 4 | **Điều kiện lọc** | "trên / lớn hơn / vượt", "ít nhất / tối thiểu / từ", "dưới / nhỏ hơn", "tối đa / không quá" + số + đơn vị (%, tỷ, nghìn tỷ, triệu, lần); "… nào … âm/dương" |
@@ -94,9 +94,9 @@ Các câu B0 từ chối được tính vào **tỷ lệ không trả lời** (g
   "status": "ok | missing_data | not_meaningful | needs_clarification | not_applicable | empty_valid",
   "interpretation": "Chỉ số: … · Đối tượng: … · Kỳ: … (tính tới ngày hỏi …) · Phép: …",
   "assumptions": ["…"], "candidates": ["bank_nii", "…"], "reason": null,
-  "query":  { "op": "lookup", "metric": "net_revenue", "tickers": ["VNM"], "period": "2024Q3", "transform": "yoy", "…": "…" },
+  "query":  { "op": "lookup", "metric": "net_revenue", "tickers": ["MWG"], "period": "2024Q3", "transform": "yoy", "…": "…" },
   "result": { "…": "MetricResult.to_dict() hoặc MultiResult.to_dict(), có inputs[*].source_ref" },
-  "text": "Tăng trưởng doanh thu thuần so với cùng kỳ Q3/2024 của VNM: 25,00%\nGiả định: …\nThông tin chỉ nhằm mục đích tham khảo…"
+  "text": "Tăng trưởng doanh thu thuần so với cùng kỳ Q3/2024 của MWG: 25,00%\nGiả định: …\nThông tin chỉ nhằm mục đích tham khảo…"
 }
 ```
 

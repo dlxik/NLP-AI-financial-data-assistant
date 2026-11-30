@@ -9,14 +9,14 @@ import pandas as pd
 
 from .pilot_etl import DEFAULT_VN30_PATH, get_pilot_tickers, load_vn30_reference
 
-# Bộ mã pilot thống nhất (Chi/TV1 + Cúc/TV2, 30/11/2026): 3 phi tài chính + 2 ngân hàng,
-# khớp với 30 câu của TV4 và 5 PDF nguồn đã đối chiếu hash.
+# Bộ mã pilot đã chốt (Chi/TV1, 30/11/2026): 3 phi tài chính + 2 ngân hàng.
+# Đây là bộ TV1; 30 câu của TV4 hiện vẫn dùng FPT/HPG/VNM/VCB/CTG — chờ Hiền đối chiếu lại.
 IR_PORTALS: dict[str, str] = {
-    "CTG": "https://investor.vietinbank.vn",
     "FPT": "https://fpt.com.vn/en/investor/reports/financial-report",
     "HPG": "https://www.hoaphat.com.vn/bao-cao-tai-chinh",
+    "MWG": "https://mwg.vn",
+    "TCB": "https://techcombank.com",
     "VCB": "https://www.vietcombank.com.vn",
-    "VNM": "https://www.vinamilk.com.vn/en/investor-relations",
 }
 
 

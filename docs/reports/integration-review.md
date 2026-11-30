@@ -5,13 +5,14 @@
 Chi (TV1) đã bàn giao theo ủy quyền toàn quyền của Cúc (TV2). Chi tiết tại
 [`docs/data/tv1_pilot_handoff.md`](../data/tv1_pilot_handoff.md).
 
-- **Bộ mã:** thống nhất về `FPT, HPG, VNM, VCB, CTG` (bộ của TV4). `MWG`, `TCB` bỏ cờ
-  `is_pilot`; manifest PDF, VN30 CSV và test ETL đã đổi theo.
+- **Bộ mã:** chốt `FPT, HPG, MWG, VCB, TCB` — đây là bộ TV1; TV4 đã đổi 30 câu, Gold,
+  27 ô nguồn và manifest PDF theo bộ này ngày 30/11. `VNM`, `CTG` vẫn là mã `KEEP`
+  nhưng không có cờ `is_pilot`.
 - **Schema:** `fin_assistant.etl.semantic_adapter.build_fact_store(...)` chuyển
   `fact_financials` (TV1) sang `FactStore` (TV2): ánh xạ `item_code`, `scope`,
   `report_version` chữ → int, `FY` → `YTD`/`Q4`. Có test trên snapshot pilot thật.
 - **Dữ liệu:** 27 ô nguồn của TV4 được dựng thành
-  `data/reference/pilot_fact_financials_v0.1.csv` (đã commit, tạo lại được từ
+  `data/reference/tv4_evidence_fact_financials_v0.1.csv` (đã commit, tạo lại được từ
   `python -m fin_assistant.etl.pilot_snapshot`).
 - **PDF:** đã tải 5 PDF nguồn về `data/raw/pdfs/<TICKER>/` (không commit) và đối chiếu
   **5/5 SHA-256 khớp**; biên bản tại `data/reference/pilot_pdf_verification.json`.
@@ -53,13 +54,13 @@ chấm benchmark chạy được trên dữ liệu thật.
 
 ### TV1 — Chi: ETL và dữ liệu
 
-> **Cập nhật 30/11/2026:** cả 3 mục dưới đây đã có phương án xử lý — xem phần đầu
-> báo cáo và `docs/data/tv1_pilot_handoff.md`. Mục 3 chỉ giải quyết cho 5 PDF pilot
-> (27 ô số); Snapshot 5 năm GĐ2 vẫn chưa có.
+> **Cập nhật 30/11/2026:** mục 1 đã giải quyết bằng cách TV4 đổi sang bộ của TV1;
+> mục 2 đã có adapter được test trên snapshot thật; mục 3 đã có 5 PDF pilot đối chiếu
+> hash (27 ô số). Snapshot 5 năm GĐ2 vẫn chưa có.
 
-1. Pilot TV1 chọn `FPT, HPG, MWG, TCB, VCB`; bộ 30 câu của TV4 dùng
-   `FPT, HPG, VNM, VCB, CTG`. Hai bộ đều có 3 phi tài chính và 2 ngân hàng,
-   nhưng khác 2 mã. Cần chọn một bộ pilot chung hoặc mở rộng dữ liệu đủ cho cả 7 mã.
+1. ~~Pilot TV1 chọn `FPT, HPG, MWG, TCB, VCB`; bộ 30 câu của TV4 dùng
+   `FPT, HPG, VNM, VCB, CTG`, khác 2 mã.~~ **Đã chốt 30/11/2026:** TV4 đổi sang bộ
+   `FPT, HPG, MWG, VCB, TCB`; 30 câu/Gold được sinh lại từ số liệu thật của MWG/TCB.
 2. Schema TV1 dùng `consolidation_scope`, `entity_group`, `report_version` dạng
    chữ (`original/reviewed/audited/restated`) và mã khoản mục như `net_revenue`.
    `FactStore` TV2 yêu cầu `scope`, bảng công ty có `group`, version dạng số nguyên,
@@ -103,11 +104,12 @@ candidate token, kỳ của warning, định dạng kết quả xếp hạng v�
 Xem `benchmark/phase1/evaluation/README.md`. Các nhận định “chưa có bản chuyển
 đổi được duyệt” bên dưới vẫn đúng: bản xuất mới là đề xuất, chưa được nhóm duyệt.
 
-Trạng thái xử lý review: **chờ quyết định chung về bộ mã và ROE**. Bộ Gold hiện
-tại vẫn giữ `FPT, HPG, VNM, VCB, CTG` và ROE tổng như bản Hiền đã duyệt;
-không đổi tên mã hoặc lấy ROE cổ đông mẹ thay vào mà giữ nguyên số cũ.
-Khi chốt khác bản hiện tại, phải tính lại các câu bị ảnh hưởng từ ô nguồn,
-kiểm tra lại các cặp xếp hạng/lọc và ghi một lần duyệt mới cho phiên bản mới.
+Trạng thái xử lý review: **bộ mã và ROE đã chốt 30/11/2026**. Bộ Gold đã được sinh
+lại theo `FPT, HPG, MWG, VCB, TCB` và ROE tổng (`roe_total`); `roe_ttm` (cổ đông mẹ)
+không thay thế. Các câu bị ảnh hưởng đã tính lại từ ô nguồn, cặp xếp hạng/lọc đã kiểm
+tra lại (`validate.mjs` đạt), hash duyệt trong `HIEN_APPROVAL.md` và
+`review_register.json` đã cập nhật. Tuyệt không tự đánh dấu `hien_checked_source` hay
+mẫu TV5 là đã xong — `validate.mjs --gate` vẫn báo `GATE NOT APPROVED`.
 
 1. Pilot 30 câu đã có trên `main`; việc push nhầm không làm mất nội dung. Hồ sơ
    ghi Hiền đã duyệt kiểm chứng do trợ lý thực hiện. Các trường Hiền tự đọc nguồn,
@@ -131,7 +133,7 @@ kiểm tra lại các cặp xếp hạng/lọc và ghi một lần duyệt mới
 ## Thứ tự kết nối tiếp theo
 
 1. ~~Nhóm chốt 5 mã pilot và định nghĩa ROE; TV4 xác nhận Gold tương ứng.~~
-   **Đã chốt 30/11/2026** bởi Chi/Cúc: bộ `FPT, HPG, VNM, VCB, CTG`; `roe_total`
+   **Đã chốt 30/11/2026** bởi Chi/Cúc: bộ `FPT, HPG, MWG, VCB, TCB`; `roe_total`
    giữ nguyên như Gold TV4, `roe_ttm` không đổi.
 2. ~~TV1/TV2 chốt hợp đồng `fact_financials`, version và mã khoản mục; tạo adapter
    có test trên Snapshot mẫu và đối chiếu PDF.~~ **Đã xong:** `semantic_adapter.py`

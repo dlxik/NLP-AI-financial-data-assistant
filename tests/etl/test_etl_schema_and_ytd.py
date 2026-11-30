@@ -44,7 +44,7 @@ def test_vn30_constituents_count_and_classification() -> None:
     assert len(banks) == 11
 
     pilots = get_pilot_tickers(vn30)
-    assert pilots == ["CTG", "FPT", "HPG", "VCB", "VNM"]
+    assert pilots == ["FPT", "HPG", "MWG", "TCB", "VCB"]
     pilot_rows = vn30[vn30["ticker"].isin(pilots)]
     assert (pilot_rows["entity_group"] == "non_financial").sum() == 3
     assert (pilot_rows["entity_group"] == "bank").sum() == 2
@@ -241,8 +241,8 @@ def test_ytd_to_quarter_derivation_flow_only_and_lineage() -> None:
 
 
 def test_pilot_pdf_manifest_covers_5y_quarters() -> None:
-    manifest = generate_pilot_pdf_manifest(["CTG", "FPT", "HPG", "VCB", "VNM"])
+    manifest = generate_pilot_pdf_manifest(["FPT", "HPG", "MWG", "TCB", "VCB"])
     # 2021..2025 (5*4=20) + 2026 Q1..Q3 (3) = 23 quarters per ticker -> 115 rows
     assert len(manifest) == 115
-    assert set(manifest["ticker"]) == {"CTG", "FPT", "HPG", "VCB", "VNM"}
+    assert set(manifest["ticker"]) == {"FPT", "HPG", "MWG", "TCB", "VCB"}
     assert {"pdf_url", "expected_sha256"} <= set(manifest.columns)

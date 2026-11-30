@@ -3,19 +3,19 @@
   "reviewer": "Codex assistant (same conversation; not independent human TV5)",
   "calculation": "BigInt exact rational; half-up to 8 decimals, display to 4",
   "artifact_sha256": {
-    "source_cells.json": "a143afa02e198e2523baff86bded50a89df1a51aa3ab81615cba13f7151c56a8",
-    "pilot_questions.json": "9d0572a7d3c8d12b02b46cac107246ff13e76544d20d4790f98ae04a4f30fd3d",
-    "pilot_gold.json": "113d4e261c1280904bbec5863b9155b51f7cb1a40235b7ff698beaeb4c3b4e04",
-    "contrast_pairs.json": "a8e51ca3b7f4acc6dc021d567d5ab51107ce044f69c529c98980abf1c41ce7d5",
-    "input_fixtures.json": "019eaa91ef2c645b29287a9f4f1abcd8df446f7534645b8f160451fb018f9a22",
-    "sources/manifest.json": "b3f35bba1fdd450dd4a8b7ef1e755bbea5c776b5b4ca591a418058c3da095374"
+    "source_cells.json": "b5ac58ac20c9020a82227d523ae6f341bb509510d0b23177540e128f25d93899",
+    "pilot_questions.json": "6655bc4ca41a58f97e800cab9981c666772f7c6dc2e8351ae95d022a8192c906",
+    "pilot_gold.json": "d0fe2a6ef624a422ef2e9fac652b6898c2d7e0c1c6387607321f306d8b8fc3fc",
+    "contrast_pairs.json": "deed1ad73ecadcb13fe3852d4042547dda1a768bbe4142ed9559a0f0eaa8a928",
+    "input_fixtures.json": "abf56f89479ee5aa06ea9e46d2577757944231a728dbe1fc1de7b41e168324e2",
+    "sources/manifest.json": "c39ebf654d3148224cc4cc8bb00199a1bf59510811aa46ace23149dd5d691e51"
   },
   "pdf_sha256": {
     "HPG_Q4": "ea32528aa5b353b4d93b261596e03fe0be5bff36ebc4e708d51a456abc3b2af7",
     "FPT_Q4": "e840b0c6aec6af70d1a225ee9e173e7f038f15746612bf744d5727274c2aab90",
-    "VNM_Q4": "5edd44832a8fb39a67fe4b8f485abc3f1ff26ee359825a0d3cb4c6262ae1895d",
+    "MWG_Q4": "d7db02e60dd281bd4cfa9210cffbc8a383da92a5e964788bd822d70c431eb919",
     "VCB_FY": "2f1c19900827b939f4beef52d4ebc83d33651302fc0a220d42ee8b5f9eccdaa4",
-    "CTG_Q4": "4ce6c7aa1d95f46d912e317eb2ef3fe79bd2450fa4812e2409e182ff5a7cf279"
+    "TCB_Q4": "9d63c3df8567e8db0e90128b069630e7ea5b48a56a8f008a54a4a150942a1765"
   },
   "cell_checks": [
     {
@@ -103,45 +103,45 @@
       "result": "pass"
     },
     {
-      "cell_id": "VNM_q24",
-      "value": "15477073125441",
-      "pdf_page": 8,
+      "cell_id": "MWG_q24",
+      "value": "34573920777332",
+      "pdf_page": 89,
       "result": "pass"
     },
     {
-      "cell_id": "VNM_q23",
-      "value": "15618710944490",
-      "pdf_page": 8,
+      "cell_id": "MWG_q23",
+      "value": "31421488702149",
+      "pdf_page": 89,
       "result": "pass"
     },
     {
-      "cell_id": "VNM_fy24",
-      "value": "61782609528445",
-      "pdf_page": 8,
+      "cell_id": "MWG_fy24",
+      "value": "134341152848802",
+      "pdf_page": 89,
       "result": "pass"
     },
     {
-      "cell_id": "VNM_fy23",
-      "value": "60368951511505",
-      "pdf_page": 8,
+      "cell_id": "MWG_fy23",
+      "value": "118279788455442",
+      "pdf_page": 89,
       "result": "pass"
     },
     {
-      "cell_id": "VNM_pat",
-      "value": "9452892989948",
-      "pdf_page": 9,
+      "cell_id": "MWG_pat",
+      "value": "3733288228720",
+      "pdf_page": 90,
       "result": "pass"
     },
     {
-      "cell_id": "VNM_eq0",
-      "value": "35025743765470",
-      "pdf_page": 7,
+      "cell_id": "MWG_eq0",
+      "value": "23355957967338",
+      "pdf_page": 88,
       "result": "pass"
     },
     {
-      "cell_id": "VNM_eq1",
-      "value": "36174402829663",
-      "pdf_page": 7,
+      "cell_id": "MWG_eq1",
+      "value": "28121576823855",
+      "pdf_page": 88,
       "result": "pass"
     },
     {
@@ -163,21 +163,21 @@
       "result": "pass"
     },
     {
-      "cell_id": "CTG_pat",
-      "value": "25475009",
-      "pdf_page": 7,
+      "cell_id": "TCB_pat",
+      "value": "21760104",
+      "pdf_page": 8,
       "result": "pass"
     },
     {
-      "cell_id": "CTG_eq0",
-      "value": "125871820",
-      "pdf_page": 4,
+      "cell_id": "TCB_eq0",
+      "value": "131616065",
+      "pdf_page": 6,
       "result": "pass"
     },
     {
-      "cell_id": "CTG_eq1",
-      "value": "149944138",
-      "pdf_page": 4,
+      "cell_id": "TCB_eq1",
+      "value": "147939621",
+      "pdf_page": 6,
       "result": "pass"
     }
   ],
@@ -215,9 +215,9 @@
       "expected_action": "answer",
       "rows": [
         {
-          "ticker": "VNM",
+          "ticker": "MWG",
           "period": "2024Q4",
-          "recomputed": "15477073125441.00000000",
+          "recomputed": "34573920777332.00000000",
           "unit": "VND",
           "result": "pass"
         }
@@ -257,9 +257,9 @@
       "expected_action": "answer",
       "rows": [
         {
-          "ticker": "VNM",
+          "ticker": "MWG",
           "period": "2024Q4",
-          "recomputed": "-0.90684705",
+          "recomputed": "10.03272666",
           "unit": "pct",
           "result": "pass"
         }
@@ -299,9 +299,9 @@
       "expected_action": "answer",
       "rows": [
         {
-          "ticker": "VNM",
+          "ticker": "MWG",
           "period": "FY2024",
-          "recomputed": "61782609528445.00000000",
+          "recomputed": "134341152848802.00000000",
           "unit": "VND",
           "result": "pass"
         }
@@ -341,9 +341,9 @@
       "expected_action": "answer",
       "rows": [
         {
-          "ticker": "VNM",
+          "ticker": "MWG",
           "period": "FY2024",
-          "recomputed": "2.34169715",
+          "recomputed": "13.57912844",
           "unit": "pct",
           "result": "pass"
         }
@@ -383,9 +383,9 @@
       "expected_action": "answer",
       "rows": [
         {
-          "ticker": "VNM",
+          "ticker": "MWG",
           "period": "TTM@2024-12-31",
-          "recomputed": "26.55301553",
+          "recomputed": "14.50453385",
           "unit": "pct",
           "result": "pass"
         }
@@ -411,9 +411,9 @@
       "expected_action": "answer",
       "rows": [
         {
-          "ticker": "CTG",
+          "ticker": "TCB",
           "period": "TTM@2024-12-31",
-          "recomputed": "18.47246924",
+          "recomputed": "15.56763471",
           "unit": "pct",
           "result": "pass"
         }
@@ -483,9 +483,9 @@
           "result": "pass"
         },
         {
-          "ticker": "VNM",
+          "ticker": "MWG",
           "period": "2024Q4",
-          "recomputed": "15477073125441.00000000",
+          "recomputed": "34573920777332.00000000",
           "unit": "VND",
           "result": "pass"
         }
@@ -497,9 +497,9 @@
       "expected_action": "answer",
       "rows": [
         {
-          "ticker": "HPG",
+          "ticker": "MWG",
           "period": "2024Q4",
-          "recomputed": "34490282626689.00000000",
+          "recomputed": "34573920777332.00000000",
           "unit": "VND",
           "result": "pass"
         }
@@ -544,9 +544,9 @@
           "result": "pass"
         },
         {
-          "ticker": "CTG",
+          "ticker": "TCB",
           "period": "TTM@2024-12-31",
-          "recomputed": "18.47246924",
+          "recomputed": "15.56763471",
           "unit": "pct",
           "result": "pass"
         }

@@ -28,18 +28,18 @@
     "sha256": "e840b0c6aec6af70d1a225ee9e173e7f038f15746612bf744d5727274c2aab90"
   },
   {
-    "id": "VNM_Q4",
-    "ticker": "VNM",
-    "file": "sources/VNM_2024_VAS.pdf",
-    "url": "https://cdn.24hmoney.vn/upload/file/2025-1/2025-02-25/no-name-1740468308.pdf",
-    "version": "quarterly_unaudited",
-    "hosting": "issuer_document_on_mirror",
+    "id": "MWG_Q4",
+    "ticker": "MWG",
+    "file": "sources/MWG_2024Q4.pdf",
+    "url": "https://cdnv2.tgdd.vn/mwgvn/investorrelations/files/posts/2025/4/0/0f/a3/0fa382bf41923f80607007ebcf9500ed.pdf",
+    "version": "annual_audited",
+    "hosting": "issuer",
     "scope": "consolidated",
     "basis": "VAS",
     "retrieved_date": "2026-11-22",
     "publication_date": null,
     "publication_note": "Ngày tải không phải ngày công bố. Chưa kiểm chứng ngày công bố lịch sử.",
-    "sha256": "5edd44832a8fb39a67fe4b8f485abc3f1ff26ee359825a0d3cb4c6262ae1895d"
+    "sha256": "d7db02e60dd281bd4cfa9210cffbc8a383da92a5e964788bd822d70c431eb919"
   },
   {
     "id": "VCB_FY",
@@ -56,10 +56,10 @@
     "sha256": "2f1c19900827b939f4beef52d4ebc83d33651302fc0a220d42ee8b5f9eccdaa4"
   },
   {
-    "id": "CTG_Q4",
-    "ticker": "CTG",
-    "file": "sources/CTG_2024Q4.pdf",
-    "url": "https://investor.vietinbank.vn/documents/20126/214683/Consolidated%2BFinancial%2BStatements%2B4Q2024.pdf/ad2420ea-a354-17c8-17e5-81c59671ddb3?t=1763311366556",
+    "id": "TCB_Q4",
+    "ticker": "TCB",
+    "file": "sources/TCB_2024Q4.pdf",
+    "url": "https://techcombank.com/content/dam/techcombank/public-site/documents/techcombank-vas-bao-cao-tai-chinh-hop-nhat-4q24-scan.pdf",
     "version": "quarterly_unaudited",
     "hosting": "issuer",
     "scope": "consolidated",
@@ -67,6 +67,6 @@
     "retrieved_date": "2026-11-22",
     "publication_date": null,
     "publication_note": "Ngày tải không phải ngày công bố. Chưa kiểm chứng ngày công bố lịch sử.",
-    "sha256": "4ce6c7aa1d95f46d912e317eb2ef3fe79bd2450fa4812e2409e182ff5a7cf279"
+    "sha256": "9d63c3df8567e8db0e90128b069630e7ea5b48a56a8f008a54a4a150942a1765"
   }
 ]

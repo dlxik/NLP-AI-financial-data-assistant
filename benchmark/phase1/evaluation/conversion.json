@@ -3,14 +3,14 @@
   "tickers": [
     "HPG",
     "FPT",
-    "VNM",
+    "MWG",
     "VCB",
-    "CTG"
+    "TCB"
   ],
   "roe_basis": "total_including_nci",
   "source_content_sha256": {
-    "pilot_questions.json": "ee8c39af92ea5c87ba6c08d82f19435fc5865d9cd12fd5623f62751998a3e27d",
-    "pilot_gold.json": "7fecf07e912f11892233ddf3e7df37594c684ed380ee473d1b69a2d95be00be7"
+    "pilot_questions.json": "29be7c09344556206e70c3cc0146da578e9a1c7636fe45988f49eb53f12b3c31",
+    "pilot_gold.json": "4a75685122ae4e8a26245f0ff1fc2cd9ceb1b27390fab7e8f763580ebafa459b"
   },
   "percentage_conversion": "pct / 100 = ratio; abs_tol / 100; rel_tol = 0",
   "period_conversion": "unchanged; FY and TTM labels retained to avoid changing semantics",

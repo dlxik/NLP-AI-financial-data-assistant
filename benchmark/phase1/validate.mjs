@@ -8,7 +8,7 @@ const read=n=>JSON.parse(fs.readFileSync(path.join(root,n),'utf8'));
 const q=read('pilot_questions.json'),g=read('pilot_gold.json'),c=read('source_cells.json'),p=read('contrast_pairs.json'),m=read('sources/manifest.json'),reviews=read('review_register.json'),fixtures=read('input_fixtures.json');
 const cm=new Map(c.map(x=>[x.id,x])),gm=new Map(g.map(x=>[x.question_id,x]));
 assert.equal(q.length,30);assert.equal(g.length,30);assert.equal(new Set(q.map(x=>x.id)).size,30);assert.equal(gm.size,30);assert.equal(cm.size,c.length);
-assert.deepEqual([...new Set(q.flatMap(x=>x.tickers))].sort(),['CTG','FPT','HPG','VCB','VNM']);
+assert.deepEqual([...new Set(q.flatMap(x=>x.tickers))].sort(),['FPT','HPG','MWG','TCB','VCB']);
 let checkedRows=0;
 for(const x of q){
  const gold=gm.get(x.id);assert(gold,`Missing Gold ${x.id}`);assert.equal(x.split,'pilot_public');
@@ -30,7 +30,7 @@ for(const x of q){
 for(const pair of p){const a=gm.get(pair.left),b=gm.get(pair.right);assert(a&&b);assert.notDeepEqual({action:a.expected_action,rows:a.rows.map(r=>[r.ticker,r.value,r.unit])},{action:b.expected_action,rows:b.rows.map(r=>[r.ticker,r.value,r.unit])},`Non-discriminating pair ${pair.id}`);}
 for(const id of ['P25','P26']){const z=gm.get(id);const winner=z.comparison_rows.reduce((a,b)=>a.value>b.value?a:b);assert.equal(z.rows[0].ticker,winner.ticker);}
 assert(gm.get('P27').comparison_rows.every(r=>r.value<=100));
-assert(!fixtures.find(f=>f.id==='withhold_vnm_opening_equity').allowed_cell_ids.includes('VNM_eq0'));
+assert(!fixtures.find(f=>f.id==='withhold_mwg_opening_equity').allowed_cell_ids.includes('MWG_eq0'));
 let localPdfs=0;
 for(const r of m){assert(/^[a-f0-9]{64}$/.test(r.sha256),'Missing SHA256');const f=path.join(root,r.file);if(fs.existsSync(f)){assert.equal(createHash('sha256').update(fs.readFileSync(f)).digest('hex'),r.sha256);localPdfs++;}else if(process.argv.includes('--require-pdfs'))throw Error(`Missing ${r.file}`);}
 for(const cell of c){assert(m.some(r=>r.id===cell.report_id));assert(cell.pdf_page>0&&cell.row&&cell.column);assert(/^\d+$/.test(cell.value));}

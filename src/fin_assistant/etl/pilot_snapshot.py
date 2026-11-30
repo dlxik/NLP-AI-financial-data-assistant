@@ -1,12 +1,9 @@
-"""Dựng bảng `fact_financials` pilot từ 27 ô nguồn đã chép tay của TV4.
+"""Dựng bảng `fact_financials` từ 27 ô bằng chứng đã chép tay của TV4.
 
-Đây là phần "bàn giao dữ liệu pilot" của Chi (TV1): không bịa thêm ô số, chỉ chuẩn hóa
-27 ô trong ``benchmark/phase1/source_cells.json`` sang schema long format của TV1,
-kèm tọa độ trang/dòng trên PDF nguồn. Bảng kết quả được commit tại
-``data/reference/pilot_fact_financials_v0.1.csv`` để TV2/TV3/TV5 nạp trực tiếp mà
-không cần có PDF hay chạy lại TV4.
-
-Quy ước đã chốt với Cúc (TV2, 30/11/2026): xem ``docs/data/tv1_pilot_handoff.md``.
+Lưu ý: bộ mã pilot do Chi chốt là ``FPT, HPG, MWG, VCB, TCB``. Bảng 27 dòng ở đây
+là **bằng chứng của TV4** (``FPT, HPG, VNM, VCB, CTG``), dùng để kiểm chứng adapter
+TV1 → TV2 trên dữ liệu thật; nó không phải Snapshot của bộ pilot TV1 và không thay
+đổi Gold của TV4. Xem ``docs/data/tv1_pilot_handoff.md``.
 """
 
 from __future__ import annotations
@@ -31,7 +28,7 @@ from .schema import (
 ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_CELLS = ROOT / "benchmark/phase1/source_cells.json"
 DEFAULT_SOURCES = ROOT / "benchmark/phase1/sources/manifest.json"
-DEFAULT_REFERENCE = ROOT / "data/reference/pilot_fact_financials_v0.1.csv"
+DEFAULT_REFERENCE = ROOT / "data/reference/tv4_evidence_fact_financials_v0.1.csv"
 DEFAULT_OUTPUT_DIR = ROOT / "data/pilot"
 
 # Ngày lấy bằng chứng của TV4 (cùng `question_date` của 30 câu pilot). Dùng cố định
@@ -163,7 +160,7 @@ def build_pilot_fact_dataframe(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build the unified pilot fact_financials table")
+    parser = argparse.ArgumentParser(description="Build the TV4 evidence fact_financials table")
     parser.add_argument("--cells", type=Path, default=DEFAULT_CELLS)
     parser.add_argument("--sources", type=Path, default=DEFAULT_SOURCES)
     parser.add_argument("--vn30-csv", type=Path, default=DEFAULT_VN30_PATH)
@@ -179,7 +176,7 @@ def main() -> None:
         df.to_csv(args.reference, index=False, encoding="utf-8")
     exported = export_snapshot(df, args.output_dir, snapshot_tag="pilot_tv4_v0.1")
     print(
-        f"Pilot snapshot: {len(df)} facts for {', '.join(sorted(df['ticker'].unique()))}; "
+        f"TV4 evidence snapshot: {len(df)} facts for {', '.join(sorted(df['ticker'].unique()))}; "
         f"reference={args.reference if not args.no_reference else '(skipped)'}; "
         f"snapshot={exported['csv']}"
     )

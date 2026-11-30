@@ -16,24 +16,24 @@
       "FPT_pat",
       "FPT_eq0",
       "FPT_eq1",
-      "VNM_q24",
-      "VNM_q23",
-      "VNM_fy24",
-      "VNM_fy23",
-      "VNM_pat",
-      "VNM_eq0",
-      "VNM_eq1",
+      "MWG_q24",
+      "MWG_q23",
+      "MWG_fy24",
+      "MWG_fy23",
+      "MWG_pat",
+      "MWG_eq0",
+      "MWG_eq1",
       "VCB_pat",
       "VCB_eq0",
       "VCB_eq1",
-      "CTG_pat",
-      "CTG_eq0",
-      "CTG_eq1"
+      "TCB_pat",
+      "TCB_eq0",
+      "TCB_eq1"
     ],
     "note": "Đầu vào pilot; không phải snapshot ETL 5 năm của TV1."
   },
   {
-    "id": "withhold_vnm_opening_equity",
+    "id": "withhold_mwg_opening_equity",
     "allowed_cell_ids": [
       "HPG_q24",
       "HPG_q23",
@@ -49,21 +49,21 @@
       "FPT_pat",
       "FPT_eq0",
       "FPT_eq1",
-      "VNM_q24",
-      "VNM_q23",
-      "VNM_fy24",
-      "VNM_fy23",
-      "VNM_pat",
-      "VNM_eq1",
+      "MWG_q24",
+      "MWG_q23",
+      "MWG_fy24",
+      "MWG_fy23",
+      "MWG_pat",
+      "MWG_eq1",
       "VCB_pat",
       "VCB_eq0",
       "VCB_eq1",
-      "CTG_pat",
-      "CTG_eq0",
-      "CTG_eq1"
+      "TCB_pat",
+      "TCB_eq0",
+      "TCB_eq1"
     ],
     "excluded_cell_ids": [
-      "VNM_eq0"
+      "MWG_eq0"
     ],
     "note": "TV3 chỉ cấp các ô trong allowlist; không cấp PDF, Gold, Internet hoặc bộ snapshot đầy đủ trong ca P28."
   }

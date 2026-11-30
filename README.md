@@ -76,9 +76,9 @@ Phép biến đổi: `[ytd|ttm][_][yoy|qoq][_pp]` — xem R14 trong [đặc tả
 from fin_assistant.b0 import B0System
 
 b0 = B0System(store)                      # policy="clarify" để hỏi lại khi câu mơ hồ (RQ3)
-ans = b0.answer("Doanh thu 9 tháng đầu năm 2024 của VNM tăng bao nhiêu so với cùng kỳ?", "2024-11-15")
+ans = b0.answer("Doanh thu 9 tháng đầu năm 2024 của MWG tăng bao nhiêu so với cùng kỳ?", "2024-11-15")
 ans.status          # Status.OK
-ans.interpretation  # "Chỉ số: … · Đối tượng: VNM · Kỳ: 2024Q3 (tính tới ngày hỏi 2024-11-15)"
+ans.interpretation  # "Chỉ số: … · Đối tượng: MWG · Kỳ: 2024Q3 (tính tới ngày hỏi 2024-11-15)"
 ans.query.to_json() # truy vấn có cấu trúc — cùng định dạng phương pháp C sẽ dùng
 ans.text            # câu trả lời có kỳ cạnh số + giả định + lời miễn trừ
 ans.to_dict()       # JSON cho output contract / bộ chấm
@@ -101,7 +101,7 @@ ans.to_dict()       # JSON cho output contract / bộ chấm
 
 Gold pilot được trợ lý hỗ trợ chép và tính từ báo cáo gốc; Hiền đã duyệt kết quả kiểm chứng của trợ lý. Bước TV5 kiểm tra độc lập và nghiệm thu cổng giai đoạn vẫn còn chờ. Các PDF nguồn không nằm trong Git; URL và SHA256 được ghi trong manifest.
 
-Bộ mã pilot đã thống nhất (30/11/2026): `FPT`, `HPG`, `VNM`, `VCB`, `CTG` — khớp 30 câu của TV4. TV1 đã bàn giao [27 ô số + 5 PDF nguồn đã kiểm hash](docs/data/tv1_pilot_handoff.md) và [adapter schema](src/fin_assistant/etl/semantic_adapter.py) để nạp trực tiếp vào `FactStore` của TV2. Xem [báo cáo tích hợp](docs/reports/integration-review.md).
+Bộ mã pilot đã thống nhất (30/11/2026): `FPT`, `HPG`, `MWG`, `VCB`, `TCB` — khớp 30 câu của TV4. TV1 đã bàn giao [27 ô số + 5 PDF nguồn đã kiểm hash](docs/data/tv1_pilot_handoff.md) và [adapter schema](src/fin_assistant/etl/semantic_adapter.py) để nạp trực tiếp vào `FactStore` của TV2. Xem [báo cáo tích hợp](docs/reports/integration-review.md).
 
 ## Bộ chấm TV5
 

@@ -1,4 +1,4 @@
-"""Kiểm chứng gói bàn giao pilot của TV1 nạp được vào TV2 và khớp Gold của TV4."""
+"""Kiểm chứng bằng chứng TV4 nạp được vào FactStore TV2 qua adapter của TV1."""
 
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ def pilot_df() -> pd.DataFrame:
 def pilot_store(pilot_df: pd.DataFrame):
     vn30 = load_reference_tables()[2]
     return build_fact_store(pilot_df, vn30, keep_only=True,
-                            tickers=["CTG", "FPT", "HPG", "VCB", "VNM"])
+                            tickers=["FPT", "HPG", "MWG", "TCB", "VCB"])
 
 
 @pytest.fixture(scope="module")
@@ -39,17 +39,17 @@ def gold() -> list[dict]:
 
 
 def test_committed_reference_matches_source_cells(pilot_df: pd.DataFrame) -> None:
-    stored = pd.read_csv(ROOT / "data/reference/pilot_fact_financials_v0.1.csv")
+    stored = pd.read_csv(ROOT / "data/reference/tv4_evidence_fact_financials_v0.1.csv")
     stored["derived_from"] = stored["derived_from"].fillna("")
     pd.testing.assert_frame_equal(pilot_df, stored, check_dtype=False)
     assert len(pilot_df) == 27
-    assert set(pilot_df["ticker"]) == {"CTG", "FPT", "HPG", "VCB", "VNM"}
+    assert set(pilot_df["ticker"]) == {"FPT", "HPG", "MWG", "TCB", "VCB"}
 
 
 def test_pilot_snapshot_loads_into_fact_store(pilot_store, pilot_df: pd.DataFrame) -> None:
-    assert pilot_store.tickers() == ["CTG", "FPT", "HPG", "VCB", "VNM"]
-    assert pilot_store.group_of("VNM") == "non_financial"
-    assert pilot_store.group_of("CTG") == "bank"
+    assert pilot_store.tickers() == ["FPT", "HPG", "MWG", "TCB", "VCB"]
+    assert pilot_store.group_of("MWG") == "non_financial"
+    assert pilot_store.group_of("TCB") == "bank"
     assert pilot_store.group_of("VCB") == "bank"
     # Mọi ô đều truy vết được về file/trang/dòng của PDF nguồn đã đối chiếu hash.
     assert pilot_df["source_ref"].str.contains(r"\.pdf#page=\d+;row=", regex=True).all()
@@ -98,7 +98,7 @@ def test_nine_month_revenue_can_be_rebuilt_from_committed_facts(pilot_df: pd.Dat
 
 
 def test_bank_net_revenue_still_asks_for_clarification(pilot_store) -> None:
-    for ticker in ("VCB", "CTG"):
+    for ticker in ("VCB", "TCB"):
         result = get_metric(pilot_store, "net_revenue", ticker, "2024Q4", as_of=AS_OF)
         assert result.status is Status.NEEDS_CLARIFICATION
         assert WarnCode.BANK_NO_NET_REVENUE in result.warning_codes
@@ -110,13 +110,13 @@ def test_bank_net_revenue_still_asks_for_clarification(pilot_store) -> None:
     assert answer.result.status is Status.NEEDS_CLARIFICATION
 
 
-def test_vnm_missing_opening_equity_reports_specific_warning() -> None:
+def test_mwg_missing_opening_equity_reports_specific_warning() -> None:
     """Khớp ca P28: thiếu VCSH đầu kỳ → báo thiếu đúng ô/kỳ, không lấy số cuối kỳ."""
     cells, sources, vn30 = load_reference_tables()
-    cells = [cell for cell in cells if cell["id"] != "VNM_eq0"]
+    cells = [cell for cell in cells if cell["id"] != "MWG_eq0"]
     df = build_pilot_fact_dataframe(cells, sources, vn30)
-    store = build_fact_store(df, vn30, keep_only=True, tickers=["VNM"])
-    result = get_metric(store, "roe_total", "VNM", "2024Q4", as_of=AS_OF)
+    store = build_fact_store(df, vn30, keep_only=True, tickers=["MWG"])
+    result = get_metric(store, "roe_total", "MWG", "2024Q4", as_of=AS_OF)
     assert result.status is Status.MISSING_DATA
     warning = next(w for w in result.warnings if w.code is WarnCode.MISSING_INPUT)
-    assert (warning.item_code, warning.period, warning.ticker) == ("BS.EQUITY_TOTAL", "Q4/2023", "VNM")
+    assert (warning.item_code, warning.period, warning.ticker) == ("BS.EQUITY_TOTAL", "Q4/2023", "MWG")

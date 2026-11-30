@@ -1,6 +1,6 @@
 # Bản xuất Gold cho bộ chấm TV5 — dự thảo tích hợp
 
-Ngày: 29/11/2026. `gold.json` xuất từ 30 câu/Gold đã duyệt của Hiền; không phải kết quả dự đoán của B0/LLM. `conversion.json` ghi hash nội dung nguồn và các ánh xạ. **Cập nhật 30/11/2026:** bộ mã FPT, HPG, VNM, VCB, CTG đã được Chi/TV1 và Cúc/TV2 chốt làm bộ pilot chung; TV1 đã [bàn giao 27 ô + 5 PDF đã kiểm hash](../../../docs/data/tv1_pilot_handoff.md). Bản xuất dưới đây vẫn là dự thảo, chưa phải hợp đồng đóng băng.
+Ngày: 29/11/2026. `gold.json` xuất từ 30 câu/Gold đã duyệt của Hiền; không phải kết quả dự đoán của B0/LLM. `conversion.json` ghi hash nội dung nguồn và các ánh xạ. **Cập nhật 30/11/2026:** bộ mã FPT, HPG, MWG, VCB, TCB đã được Chi/TV1 và Cúc/TV2 chốt làm bộ pilot chung; TV1 đã [bàn giao 27 ô + 5 PDF đã kiểm hash](../../../docs/data/tv1_pilot_handoff.md). Bản xuất dưới đây vẫn là dự thảo, chưa phải hợp đồng đóng băng.
 
 ## Tạo và kiểm tra
 
