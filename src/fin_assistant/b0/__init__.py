@@ -13,7 +13,18 @@ Ví dụ::
 """
 
 from .normalize import normalize, parse_number
+from .output import answer_contract, to_pipeline_output
 from .parser import B0Parser, ParseResult
 from .system import B0Answer, B0System, interpret
 
-__all__ = ["B0Answer", "B0Parser", "B0System", "ParseResult", "interpret", "normalize", "parse_number"]
+__all__ = [
+    "B0Answer",
+    "B0Parser",
+    "B0System",
+    "ParseResult",
+    "answer_contract",
+    "interpret",
+    "normalize",
+    "parse_number",
+    "to_pipeline_output",
+]

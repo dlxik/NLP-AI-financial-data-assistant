@@ -1,9 +1,9 @@
 """Dựng bảng `fact_financials` từ 27 ô bằng chứng đã chép tay của TV4.
 
-Lưu ý: bộ mã pilot do Chi chốt là ``FPT, HPG, MWG, VCB, TCB``. Bảng 27 dòng ở đây
-là **bằng chứng của TV4** (``FPT, HPG, VNM, VCB, CTG``), dùng để kiểm chứng adapter
-TV1 → TV2 trên dữ liệu thật; nó không phải Snapshot của bộ pilot TV1 và không thay
-đổi Gold của TV4. Xem ``docs/data/tv1_pilot_handoff.md``.
+Bộ mã pilot chốt 30/11/2026: ``FPT, HPG, MWG, VCB, TCB`` (TV4 đã đổi Gold theo bộ này).
+Bảng 27 dòng là bằng chứng pilot, dùng để kiểm chứng đường TV1 → TV2 trên dữ liệu thật;
+không phải Snapshot 5 năm của GĐ2 và không thay đổi Gold của TV4.
+Xem ``docs/data/tv1_pilot_handoff.md``.
 """
 
 from __future__ import annotations
@@ -30,6 +30,9 @@ DEFAULT_CELLS = ROOT / "benchmark/phase1/source_cells.json"
 DEFAULT_SOURCES = ROOT / "benchmark/phase1/sources/manifest.json"
 DEFAULT_REFERENCE = ROOT / "data/reference/tv4_evidence_fact_financials_v0.1.csv"
 DEFAULT_OUTPUT_DIR = ROOT / "data/pilot"
+DEFAULT_FIXTURES = ROOT / "benchmark/phase1/input_fixtures.json"
+PILOT_TICKERS = ("FPT", "HPG", "MWG", "TCB", "VCB")
+DEFAULT_FIXTURE_ID = "tv4-evidence-v0.1"
 
 # Ngày lấy bằng chứng của TV4 (cùng `question_date` của 30 câu pilot). Dùng cố định
 # để file tham chiếu tạo ra lặp lại được byte-for-byte; đây là ngày công bố bảo thủ
@@ -157,6 +160,34 @@ def build_pilot_fact_dataframe(
     return df.sort_values(
         ["ticker", "statement_type", "item_code", "fiscal_year", "fiscal_quarter", "period_type"]
     ).reset_index(drop=True)
+
+
+def build_pilot_store(
+    fixture_id: str = DEFAULT_FIXTURE_ID,
+    *,
+    cells_path: Path | str = DEFAULT_CELLS,
+    sources_path: Path | str = DEFAULT_SOURCES,
+    vn30_path: Path | str = DEFAULT_VN30_PATH,
+    fixtures_path: Path | str = DEFAULT_FIXTURES,
+):
+    """Nạp snapshot pilot của TV1 vào ``FactStore`` (TV2), chỉ với các ô mà fixture cho phép.
+
+    Đi đúng đường bàn giao: ô nguồn → ``fact_financials`` (TV1) → ``semantic_adapter`` →
+    ``FactStore``. Fixture (``benchmark/phase1/input_fixtures.json``) giới hạn ô được cấp cho
+    hệ thống, vd ``withhold_mwg_opening_equity`` che VCSH đầu kỳ MWG cho ca P28.
+    """
+    from .semantic_adapter import build_fact_store
+
+    fixtures = {f["id"]: f for f in json.loads(Path(fixtures_path).read_text(encoding="utf-8"))}
+    if fixture_id not in fixtures:
+        raise KeyError(f"Không có fixture {fixture_id!r} trong {fixtures_path}")
+    allowed = set(fixtures[fixture_id]["allowed_cell_ids"])
+    cells, sources, vn30 = load_reference_tables(cells_path, sources_path, vn30_path)
+    unknown = allowed - {c["id"] for c in cells}
+    if unknown:
+        raise ValueError(f"Fixture {fixture_id!r} tham chiếu ô không có trong source_cells: {sorted(unknown)}")
+    df = build_pilot_fact_dataframe([c for c in cells if c["id"] in allowed], sources, vn30)
+    return build_fact_store(df, vn30, keep_only=True, tickers=PILOT_TICKERS)
 
 
 def main() -> None:

@@ -12,6 +12,7 @@ from dataclasses import dataclass
 # --- nhãn đặc biệt cho chỉ số -------------------------------------------------
 AMBIG_PROFIT = "@ambiguous_profit"
 AMBIG_MARGIN = "@ambiguous_margin"
+AMBIG_ROE = "@ambiguous_roe"
 UNSUPPORTED = "@unsupported"
 
 
@@ -34,8 +35,8 @@ METRIC_PATTERNS: tuple[MetricPattern, ...] = (
     MetricPattern(_p(r"(?:bien|ty suat) (?:loi nhuan|lai) (?:rong|sau thue|thuan)|bien rong|net margin"
                      r"|(?:ty le )?loi nhuan (?:rong|sau thue) tren doanh thu(?: thuan)?"), "net_margin"),
     MetricPattern(_p(r"(?:bien|ty suat) (?:loi nhuan|lai)"), AMBIG_MARGIN),
-    MetricPattern(_p(r"roe|ty suat (?:loi nhuan )?tren von chu(?: so huu)?|ty suat sinh loi tren von chu(?: so huu)?"),
-                  "roe_ttm"),
+    # ROE không nằm ở đây: parser xử lý riêng (ROE_RE + ROE_FORMULA_RE) để chọn đúng cơ sở
+    # roe_ttm (cổ đông mẹ, chính thức) / roe_total (tổng, quy ước pilot TV4) — xem ROE_BASIS.
     MetricPattern(_p(r"roa|ty suat (?:loi nhuan )?tren tong tai san|ty suat sinh loi tren tong tai san"),
                   "roa_ttm"),
     MetricPattern(_p(r"no vay(?: tren von chu(?: so huu)?)?|vay no|no vay rong"), UNSUPPORTED,
@@ -68,6 +69,31 @@ METRIC_PATTERNS: tuple[MetricPattern, ...] = (
                   assumption="hiểu 'doanh thu' là doanh thu thuần (B02-DN mã 10)"),
 )
 
+# --- ROE: hai cơ sở tính (quy ước chốt 30/11/2026, docs/specs/danh-muc-chi-so-de-xuat.md mục ROE) ---
+ROE_RE = _p(r"(?:roe|ty suat (?:loi nhuan |sinh loi )?tren von chu(?: so huu)?)")
+# Câu tự nêu công thức "LNST … chia … vốn chủ": là định nghĩa của ROE, không phải 2 chỉ số riêng.
+ROE_FORMULA_RE = _p(r"(?:(?:lay|bang|dung) )?(?:tong )?(?:loi nhuan sau thue|lnst)[^.;]*?chia[^.;]*?von chu(?: so huu)?")
+ROE_TOTAL_CUES = _p(r"(?:(?<!khong )gom (?:ca )?loi ich (?:cua )?(?:co dong )?khong kiem soat"
+                    r"|tong (?:loi nhuan sau thue|lnst)|tong von chu(?: so huu)?|toan bo (?:loi nhuan sau thue|lnst))")
+ROE_PARENT_CUES = _p(r"(?:(?:co dong |thuoc )(?:cua )?(?:cong ty |cty )?me|cong ty me|khong gom loi ich)")
+# Tử/mẫu của ROE — chỉ coi là thành phần ROE khi câu có dấu hiệu cơ sở (TOTAL/PARENT_CUES);
+# không có dấu hiệu thì "ROE và LNST" vẫn là hai chỉ số → B0 từ chối.
+ROE_COMPONENT_RE = _p(r"(?:(?:tong |toan bo |binh quan )?(?:loi nhuan sau thue|lnst|von chu so huu|vcsh|von chu))")
+ROE_DEFAULT = "roe_ttm"
+ROE_DEFAULT_ASSUMPTION = ("hiểu 'ROE' theo định nghĩa chính thức: LNST cổ đông công ty mẹ 4 quý / VCSH "
+                          "cổ đông mẹ bình quân (không gồm lợi ích CĐ không kiểm soát)")
+ROE_TOTAL_ASSUMPTION = ("câu hỏi nêu cơ sở tổng — ROE = tổng LNST 4 quý / tổng VCSH bình quân "
+                        "(gồm lợi ích CĐ không kiểm soát)")
+ROE_CONFLICT_QUESTION = ("Câu hỏi nêu cả cơ sở cổ đông công ty mẹ lẫn cơ sở tổng (gồm lợi ích không kiểm soát). "
+                         "Bạn muốn tính ROE theo cơ sở nào?")
+
+# "theo (cùng) bản BCTC quý IV" = tài liệu nguồn, không phải kỳ được hỏi (chỉ khi không kèm năm).
+SOURCE_DOC_RE = _p(r"(?:(?:theo|dung|cung|cac) )*(?:ban|phien ban) (?:bctc|bao cao(?: tai chinh)?)"
+                   r"(?: hop nhat| rieng)? (?:quy|q) ?(?:iv|i{1,3}|[1-4])(?!\s*(?:/|-|nam)?\s*\d{4})")
+# Hỏi mức thay đổi bằng đơn vị tiền ("tăng bao nhiêu VND/đồng/tỷ") — chênh lệch tuyệt đối, không phải %.
+ABS_CHANGE_RE = _p(r"(?:(?:tang|giam|thay doi|chenh lech)(?: them)? bao nhieu (?:vnd|dong|ty|trieu|nghin ty)"
+                   r"|chenh lech tuyet doi|tang tuyet doi)")
+
 # Từ viết tắt chỉ khớp trên văn bản gốc **viết hoa** (tránh "tôi" → TOI).
 CASE_SENSITIVE_METRICS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"(?<![A-Za-z])TOI(?![A-Za-z])"), "bank_toi"),
@@ -85,6 +111,12 @@ AMBIGUITIES = {
         "candidates": ("gross_margin", "net_margin"),
         "assumption": None,
         "question": "Bạn muốn xem biên lợi nhuận gộp hay biên lợi nhuận ròng?",
+    },
+    AMBIG_ROE: {
+        "default": None,  # câu tự mâu thuẫn về cơ sở → không tự chọn thay người dùng
+        "candidates": ("roe_ttm", "roe_total"),
+        "assumption": None,
+        "question": ROE_CONFLICT_QUESTION,
     },
 }
 
