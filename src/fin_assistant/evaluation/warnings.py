@@ -56,7 +56,7 @@ def has_required_warning(
     ticker: str | None = None,
     period: str | None = None,
 ) -> bool:
-    """Kiểm tra code cảnh báo và từ chối cảnh báo định vị sai mã/kỳ."""
+    """Kiểm tra code và bắt buộc khớp đủ mã/kỳ khi Gold có định vị."""
 
     if not required_codes:
         return False
@@ -65,9 +65,9 @@ def has_required_warning(
             continue
         warning_ticker = warning.get("ticker")
         warning_period = warning.get("period")
-        if ticker and warning_ticker and str(warning_ticker) != ticker:
+        if ticker is not None and str(warning_ticker or "") != ticker:
             continue
-        if period and warning_period and str(warning_period) != period:
+        if period is not None and str(warning_period or "") != period:
             continue
         return True
     return False
