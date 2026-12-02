@@ -112,7 +112,7 @@ def to_pipeline_output(
 ) -> PipelineOutput:
     """Đổi một :class:`B0Answer` sang ``PipelineOutput`` hợp lệ theo Output Contract v0.1."""
     query = answer.query
-    ctx = _Ctx(query.metric if query else None, query.transform if query else None)
+    ctx = _Ctx(query.metric if query else answer.clarification_metric, query.transform if query else None)
     result = answer.result
     status = Status(answer.status.value)
     details: dict[str, Any] = {

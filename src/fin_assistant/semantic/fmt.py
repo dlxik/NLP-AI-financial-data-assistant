@@ -39,6 +39,8 @@ def metric_name(metric_id: str) -> str:
             t = parse_transform(metric_id[len(mid) + 1:])
         except TransformError:
             continue
+        if t.delta:
+            return f"Chênh lệch {name.lower()} so với kỳ gốc"
         if t.change == "yoy":
             return (f"Thay đổi {name[0].lower() + name[1:]} so với cùng kỳ" if t.pp
                     else f"Tăng trưởng {name[0].lower() + name[1:]} so với cùng kỳ")

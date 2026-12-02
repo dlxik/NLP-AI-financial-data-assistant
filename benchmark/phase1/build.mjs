@@ -9,10 +9,13 @@ const write=(name,data)=>fs.writeFileSync(path.join(root,name),typeof data==='st
 const reports=[
  ['HPG_Q4','HPG','HPG_2024Q4.pdf','https://file.hoaphat.com.vn/hoaphat-com-vn/2025/02/bao-cao-tai-chinh-hop-nhat-quy-4-2024.pdf','quarterly_unaudited','issuer'],
  ['FPT_Q4','FPT','FPT_2024Q4.pdf','https://file.fpts.com.vn/FileStore2/File/2025/01/24/20250124_-_FPT_-_BCTC_hop_nhat_Quy_4_nam_2024.pdf','quarterly_unaudited','issuer_document_on_broker_mirror'],
- ['MWG_Q4','MWG','MWG_2024Q4.pdf','https://cdnv2.tgdd.vn/mwgvn/investorrelations/files/posts/2025/4/0/0f/a3/0fa382bf41923f80607007ebcf9500ed.pdf','annual_audited','issuer'],
+ ['MWG_Q4','MWG','MWG_BCTC_Q4_2024.pdf','https://cdnv2.tgdd.vn/mwgvn/investorrelations/files/posts/2025/1/0/68/e7/68e773cfe4c0619427cf23736f7a8aa8.pdf','quarterly_unaudited','issuer'],
  ['VCB_FY','VCB','VCB_2024.pdf','https://www.vietcombank.com.vn/-/media/Project/VCB-Sites/VCB/Nha-Dau-tu/Files/BC-dinh-ky/BC-thuong-nien/2024/EN_VCB-Annual-Report-2024_Full_250426_FN_compressed.pdf','annual_audited_2023_restated','issuer'],
  ['TCB_Q4','TCB','TCB_2024Q4.pdf','https://techcombank.com/content/dam/techcombank/public-site/documents/techcombank-vas-bao-cao-tai-chinh-hop-nhat-4q24-scan.pdf','quarterly_unaudited','issuer']
-].map(([id,ticker,file,url,version,hosting])=>({id,ticker,file:'sources/'+file,url,version,hosting,scope:'consolidated',basis:'VAS',retrieved_date:'2026-11-22',publication_date:null,publication_note:'Ngày tải không phải ngày công bố. Chưa kiểm chứng ngày công bố lịch sử.',sha256:fs.existsSync(path.join(root,'sources',file))?createHash('sha256').update(fs.readFileSync(path.join(root,'sources',file))).digest('hex'):null}));
+].map(([id,ticker,file,url,version,hosting])=>({id,ticker,file:'sources/'+file,url,version,hosting,scope:'consolidated',basis:'VAS',retrieved_date:ticker==='MWG'?'2026-11-29':'2026-11-22',publication_date:null,publication_note:'Ngày tải không phải ngày công bố. Chưa kiểm chứng ngày công bố lịch sử.',sha256:fs.existsSync(path.join(root,'sources',file))?createHash('sha256').update(fs.readFileSync(path.join(root,'sources',file))).digest('hex'):null}));
+const mwg = reports.find(report => report.ticker === 'MWG');
+mwg.publication_date = '2025-01-24';
+mwg.publication_note = 'Thông báo HOSE về BCTC hợp nhất quý IV đăng trên PHS ngày 24/01/2025. https://www.phs.vn/tin-tuc/mwg-bctc-hop-nhat-quy-4-nam-2024/6238057';
 write('sources/manifest.json',reports);
 const cells=[];
 function cell(id,report,page,printed,row,column,period,value,unit='VND') {
@@ -21,15 +24,15 @@ function cell(id,report,page,printed,row,column,period,value,unit='VND') {
 const nums={
  HPG:['34490282626689','34383804927755','138855112131387','118953027893654','12020020984285','102836419239379','114647455346716'],
  FPT:['17607817805892','14690412703323','62848794351368','52617900827385','9420078521864','29933011216233','35796626418970'],
- MWG:['34573920777332','31421488702149','134341152848802','118279788455442','3733288228720','23355957967338','28121576823855'],
+ MWG:['34573920777332','31421488702149','134341152848802','118279788455442','3733288228720','23359557967338','28121576823855'],
  VCB:[null,null,null,null,'33853117','165080490','196209168'],
  TCB:[null,null,null,null,'21760104','131616065','147939621']
 };
 for(const t of ['HPG','FPT','MWG','VCB','TCB']) {
  const r=t==='VCB'?'VCB_FY':t+'_Q4';
- const revPage={HPG:[6,'5'],FPT:[8,'6'],MWG:[89,'87']}[t];
+ const revPage={HPG:[6,'5'],FPT:[8,'6'],MWG:[7,'5']}[t];
  if(revPage) ['q24','q23','fy24','fy23'].forEach((k,i)=>cell(t+'_'+k,r,...revPage,'10 - Doanh thu thuần', ['Quý IV 2024','Quý IV 2023','Lũy kế cả năm 2024','Lũy kế cả năm 2023'][i],['2024Q4','2023Q4','FY2024','FY2023'][i],nums[t][i]));
- const [p,pr,e,er,u]=({HPG:[6,'5',5,'4','VND'],FPT:[8,'6',7,'5','VND'],MWG:[90,'88',88,'86','VND'],VCB:[67,'133',66,'131','million_VND'],TCB:[8,'6',6,'5','million_VND']})[t];
+ const [p,pr,e,er,u]=({HPG:[6,'5',5,'4','VND'],FPT:[8,'6',7,'5','VND'],MWG:[8,'6',6,'4','VND'],VCB:[67,'133',66,'131','million_VND'],TCB:[8,'6',6,'5','million_VND']})[t];
  cell(t+'_pat',r,p,pr,t==='VCB'?'XIII - NET PROFIT AFTER TAX':t==='TCB'?'Lợi nhuận sau thuế':'60 - Lợi nhuận sau thuế TNDN','Cả năm 2024','FY2024',nums[t][4],u);
  for(const [i,k,date] of [[5,'eq0','2023-12-31'],[6,'eq1','2024-12-31']]) cell(t+'_'+k,r,e,er,t==='VCB'?'TOTAL OWNERS’ EQUITY':t==='TCB'?'Tổng vốn chủ sở hữu':'400 - Vốn chủ sở hữu',k==='eq0'&&['HPG','MWG'].includes(t)?'01/01/2024 (số dư đầu năm)':date+(t==='VCB'&&k==='eq0'?' (restated)':''),date,nums[t][i],u);
 }

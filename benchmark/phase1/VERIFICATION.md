@@ -1,6 +1,6 @@
 # Biên bản kiểm chứng — 23/11/2026
 
-**Kết quả: không phát hiện lỗi chép số hoặc phép tính trong Gold pilot hiện tại.** Kiểm tra do Codex thực hiện theo yêu cầu Hiền, không phải xác nhận Hiền đã tự tính hoặc TV5 đã nghiệm thu độc lập.
+Bản ghi dưới đây mô tả lần kiểm ngày 23/11. Hai lần đối chiếu sau đó đã sửa doanh thu cả năm của HPG và số dư vốn đầu năm của MWG. Kết quả kiểm lại, nguồn và phiên bản Gold hiện hành nằm trong [biên bản ngày 03/12](HIEN_APPROVAL.md).
 
 ## Đã kiểm tra
 
@@ -24,7 +24,7 @@ Trang dưới đây là **số trang trong PDF, bắt đầu từ 1**; số tran
 |---|---|---|
 | [HPG quý IV](sources/HPG_2024Q4.pdf) | 5, 6 | 4 doanh thu, LNST năm, vốn đầu/cuối |
 | [FPT quý IV](sources/FPT_2024Q4.pdf) | 7, 8 | 4 doanh thu, LNST năm, vốn đầu/cuối |
-| [MWG BCTC hợp nhất kiểm toán 2024](sources/MWG_2024Q4.pdf) | 88, 89, 90 | 4 doanh thu, LNST năm, vốn đầu/cuối |
+| [MWG BCTC hợp nhất quý IV/2024, cập nhật 03/12](sources/MWG_BCTC_Q4_2024.pdf) | 6, 7, 8 | Vốn đầu/cuối, 4 doanh thu, LNST năm |
 | [VCB năm](sources/VCB_2024.pdf) | 66, 67 | LNST năm, vốn đầu/cuối; số đầu kỳ là bản trình bày lại |
 | [TCB quý IV](sources/TCB_2024Q4.pdf) | 6, 8 | LNST năm, vốn đầu/cuối, đơn vị triệu VND |
 

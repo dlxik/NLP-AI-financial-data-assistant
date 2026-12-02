@@ -1,6 +1,20 @@
 # Kiểm tra tích hợp các nhánh — 28/11/2026
 
-## Cập nhật tích hợp 03/12/2026 — trạng thái trước Phase Gate 1
+## Kết quả sau sửa ngày 03/12/2026
+
+**Phase Gate 1 vẫn mở.** Trên pilot công khai, B0 hiện đúng hành vi **30/30** ở cả hai chính sách `default` và `clarify`. B0 trả lời 24 câu, sai 0, lỗi âm thầm 0, hỏi thừa 0 và đúng 5/5 dòng bảng được chấm. P20 hỏi quý IV hay cả năm, P21 hỏi chênh lệch tiền hay tỷ lệ, P22 hỏi kỳ và cơ sở ROE, P23 trả chênh lệch tiền so với cùng kỳ. Chạy lại bằng `python scripts/run_b0_pilot.py` và thêm `--policy clarify` cho lượt thứ hai.
+
+| Phần việc | Bằng chứng hiện tại | Phần còn chờ |
+|---|---|---|
+| Chi (TV1) | Manifest có 115 kỳ báo cáo dự kiến, 5 PDF đã đối chiếu hash. CSV 27 ô có nguồn đến trang và dòng. | Bàn giao Snapshot đủ ≥5 năm cho FPT, HPG, MWG, VCB, TCB kèm phiên bản, hash và đường dẫn kho nội bộ. Git bỏ qua dữ liệu ở `data/raw/`, `data/raw_pdfs/`, `data/pilot/` và `data/snapshots/`. |
+| Hiền (TV4) | Đã duyệt theo ủy quyền 30/30 mục sau sửa HPG và MWG. Lệnh kiểm cổng xác nhận hash hiện hành. [Hồ sơ duyệt](../../benchmark/phase1/HIEN_APPROVAL.md) | Theo quy trình hiện hành, 30 mục Hiền tự kiểm vẫn mở. |
+| Linh (TV5) | Đã rút 5 câu có seed và chuẩn bị [phiếu đối chiếu độc lập](../../benchmark/phase1/TV5_SAMPLE.md). Các ca tấn công bộ chấm trong `tests/evaluation/test_attack_cases.py` chạy đạt. | Linh tự tra PDF, ghi phép tính/hành động, đối chiếu Gold và ký biên bản. |
+| Cả nhóm | CP01–CP06 phân biệt được hai vế trên 27 ô hiện có. CP01–03 so quý với cả năm, CP04 so tỷ lệ với tiền, CP05 đổi tiêu chí xếp hạng, CP06 che một ô đầu vào. | Chạy lại trên Snapshot đã chốt và ghi quyết định nghiệm thu. Giữ VCB/TCB khi chạy pilot. D7 đề xuất giữ ngân hàng trong mẫu chính nếu đủ NII, TOI, LNST và VCSH từ thân báo cáo. |
+| Lanh (TV3) | `configs/llm.pilot.json` đang dùng mock. | Chốt provider, model và phiên bản API rồi chạy pilot thật. |
+
+**Phiên bản đề nghị đóng băng.** Mốc Git `0c4b1802e903ead2fd00168e993106c8dd09147e` xác định bộ chấm trong `src/fin_assistant/evaluation/`, các ca tấn công `evaluation/fixtures/attack_cases.json`, hợp đồng đầu ra và đặc tả quy tắc số liệu/thời gian trong `docs/specs/`. Lần chạy trên dùng bộ chấm ở mốc này với hash Gold ghi trong hồ sơ duyệt ngày 03/12. Pilot dùng ROE tổng khi câu nêu rõ, GĐ2 đã chọn ROE cổ đông mẹ. Nhóm còn phải xác nhận phiên bản chính thức tại buổi nghiệm thu.
+
+## Lịch sử tích hợp 03/12/2026 trước lần sửa P20–P23
 
 Đã nhập toàn bộ thay đổi chưa có trên `main` của `cheese` (TV1, đã là tổ tiên),
 `cuc` (TV2), `lanh` (TV3), `hien` (TV4) và `linh` (TV5). Phần TV4 chuẩn bị cho GĐ2/GĐ3
@@ -43,8 +57,7 @@ Việc cần làm trước khi nhóm quyết định chuyển GĐ2:
    môi trường an toàn; hiện `mock`/`TBD_TEAM_LOCK`. Đây là đầu việc vận hành
    tiếp theo, không gộp kết quả B0 vào đánh giá LLM.
 
-Các mục ngày 28–30/11 và 02/12 bên dưới giữ làm lịch sử; mục cập nhật này là
-trạng thái mới nhất sau merge.
+Các mục ngày 28–30/11 và 02/12 bên dưới ghi lại các lần kiểm trước.
 
 ## Cập nhật 02/12/2026 — TV2 (Cúc): xác nhận ROE, nối dữ liệu TV1 vào B0, chuẩn hóa đầu ra B0
 

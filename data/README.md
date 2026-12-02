@@ -3,9 +3,9 @@
 | Thư mục / tệp | Nội dung | Commit? |
 |---|---|---|
 | `raw/` | BCTC gốc (PDF), dữ liệu tải từ nguồn cấu trúc. Bản pilot nằm ở `raw/pdfs/<TICKER>/`. | ❌ (bản quyền, dung lượng) |
-| `pilot/` | Snapshot pilot 5 mã (GĐ1), tạo bởi `python -m fin_assistant.etl.pilot_snapshot`. | ❌ |
+| `pilot/` | Bảng 27 ô từ Gold dùng để thử tích hợp, tạo bởi `python -m fin_assistant.etl.pilot_snapshot`. Chi (TV1) phụ trách bàn giao riêng Snapshot lịch sử ≥5 năm của 5 mã. | ❌ |
 | `snapshots/` | Snapshot v1.0 đã khóa: `fact_financials` (long) + bảng wide + metadata + hash | ❌ chỉ commit **manifest/hash** nếu cần |
-| `reference/pilot_fact_financials_v0.1.csv` | **27 dòng pilot đã commit** — nạp được vào `FactStore` TV2 | ✅ |
+| `reference/tv4_evidence_fact_financials_v0.1.csv` | 27 dòng bằng chứng đã commit, nạp qua adapter vào `FactStore` TV2 | ✅ |
 | `reference/pilot_pdf_manifest_2021_2026.csv` | Checklist 115 báo cáo; 5 PDF pilot có URL + SHA-256, trạng thái `VERIFIED` | ✅ |
 | `reference/pilot_pdf_verification.json` | Biên bản đối chiếu 5/5 hash PDF nguồn | ✅ |
 

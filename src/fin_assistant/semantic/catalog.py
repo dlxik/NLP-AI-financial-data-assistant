@@ -218,12 +218,15 @@ class Transform:
     window: str = WINDOW_Q
     change: str | None = None
     pp: bool = False
+    delta: bool = False
 
     @property
     def name(self) -> str | None:
         parts = [p for p in (self.window if self.window != WINDOW_Q else None, self.change) if p]
         if self.pp:
             parts.append("pp")
+        if self.delta:
+            parts.append("delta")
         return "_".join(parts) or None
 
 
@@ -243,11 +246,12 @@ def parse_transform(spec: str | None) -> Transform:
     if tokens and tokens[0] == "pp":
         pp = True
         tokens.pop(0)
-    if tokens:
+    delta = tokens == ["delta"] and change is not None and not pp
+    if tokens and not delta:
         raise TransformError(f"phép biến đổi không hợp lệ: {spec!r}")
     if pp and change is None:
         raise TransformError(f"'_pp' phải đi sau yoy/qoq: {spec!r}")
-    return Transform(window, change, pp)
+    return Transform(window, change, pp, delta)
 
 
 def check_transform(metric: MetricDef, t: Transform) -> None:
@@ -256,6 +260,8 @@ def check_transform(metric: MetricDef, t: Transform) -> None:
         raise TransformError(
             f"cửa sổ {t.window!r} không áp dụng cho {metric.id!r} (hỗ trợ: {sorted(metric.windows)})"
         )
+    if t.delta and metric.unit != "VND":
+        raise TransformError("Chênh lệch tiền cần chỉ số VND")
     if t.change is None:
         return
     if t.change not in metric.changes:

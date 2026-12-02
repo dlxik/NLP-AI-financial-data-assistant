@@ -122,7 +122,7 @@ Tính ROE TTM hợp nhất của MWG tại 31/12/2024 (%): lấy tổng LNST nă
 
 **Hành động:** answer.
 
-- MWG, TTM@2024-12-31: **14.5045 pct**; công thức `a / ((b + c) / 2) * 100`; a/b/c theo thứ tự: 3733288228720 (MWG_pat); 23355957967338 (MWG_eq0); 28121576823855 (MWG_eq1).
+- MWG, TTM@2024-12-31: **14.5035 pct**; công thức `a / ((b + c) / 2) * 100`; a/b/c theo thứ tự: 3733288228720 (MWG_pat); 23359557967338 (MWG_eq0); 28121576823855 (MWG_eq1).
 
 ## P16 — ROE_TTM
 

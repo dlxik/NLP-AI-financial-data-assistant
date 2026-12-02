@@ -516,8 +516,8 @@
         "period": "TTM@2024-12-31",
         "metric": "roe_total",
         "unit": "pct",
-        "value": 14.50453385,
-        "display_value": "14.5045",
+        "value": 14.50351957,
+        "display_value": "14.5035",
         "operation": "roe_ttm_pct",
         "formula": "a / ((b + c) / 2) * 100",
         "source_cell_ids": [
@@ -533,7 +533,7 @@
           },
           {
             "id": "MWG_eq0",
-            "value": "23355957967338",
+            "value": "23359557967338",
             "unit": "VND"
           },
           {

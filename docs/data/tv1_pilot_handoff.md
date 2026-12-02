@@ -86,8 +86,7 @@ Ngân hàng (`VCB`, `TCB`) **không có** `net_revenue` ở cả hai schema.
 - `report_version`: `original` cho BCTC quý chưa kiểm toán, `audited` cho BCTC năm;
   chỉ ô `(restated)` mới mang `is_restated = True`.
 - Nguồn số mới:
-  - **MWG:** doanh thu quý + FY từ BCTC hợp nhất kiểm toán 2024 và đối chiếu chéo qua API
-    tài chính CafeF (tổng 4 quý = FY `134.341.152.848.802` VND); LNST/VCSH từ BCTC kiểm toán.
+  - **MWG:** dùng cùng một BCTC hợp nhất quý IV/2024 cho cả 7 ô. Trang PDF 7 có doanh thu quý và cả năm, trang 8 có LNST và trang 6 có VCSH. Số dư đầu năm là `23.359.557.967.338` VND.
   - **TCB:** LNST cả năm `21.760.104` và VCSH `131.616.065` / `147.939.621` (triệu VND),
     đọc từ BCTC hợp nhất quý IV dạng scan bằng OCR, đã đối chiếu trang 6 và 8.
 - `source_ref` = `<file PDF>#page=<trang>;row=<dòng>;column=<cột>`.
@@ -100,7 +99,7 @@ Ngân hàng (`VCB`, `TCB`) **không có** `net_revenue` ở cả hai schema.
 |---|---|---|---|
 | FPT | `FPT_2024Q4_CONSOL` | `data/raw/pdfs/FPT/FPT_2024Q4_CONSOL.pdf` | `e840b0c6aec6af70d1a225ee9e173e7f038f15746612bf744d5727274c2aab90` |
 | HPG | `HPG_2024Q4_CONSOL` | `data/raw/pdfs/HPG/HPG_2024Q4_CONSOL.pdf` | `ea32528aa5b353b4d93b261596e03fe0be5bff36ebc4e708d51a456abc3b2af7` |
-| MWG | `MWG_2024Q4_CONSOL` | `data/raw/pdfs/MWG/MWG_2024Q4_CONSOL.pdf` | `d7db02e60dd281bd4cfa9210cffbc8a383da92a5e964788bd822d70c431eb919` |
+| MWG | `MWG_2024Q4_CONSOL` | `data/raw/pdfs/MWG/MWG_2024Q4_CONSOL.pdf` | `70ec317e9e633c740b8e5daefea5c533b2475910b5c4c1e22d00ed5e196550d4` |
 | TCB | `TCB_2024Q4_CONSOL` | `data/raw/pdfs/TCB/TCB_2024Q4_CONSOL.pdf` | `9d63c3df8567e8db0e90128b069630e7ea5b48a56a8f008a54a4a150942a1765` |
 | VCB | `VCB_2024Q4_CONSOL` | `data/raw/pdfs/VCB/VCB_2024Q4_CONSOL.pdf` | `2f1c19900827b939f4beef52d4ebc83d33651302fc0a220d42ee8b5f9eccdaa4` |
 

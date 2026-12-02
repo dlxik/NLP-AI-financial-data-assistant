@@ -286,7 +286,7 @@
     "metric": "roe_total",
     "ticker": "MWG",
     "period": "TTM@2024-12-31",
-    "value": 0.1450453385,
+    "value": 0.1450351957,
     "unit": "ratio",
     "rows": [],
     "required_warning_codes": [],

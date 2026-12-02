@@ -1,6 +1,6 @@
 {
   "manifest": "data/reference/pilot_pdf_manifest_2021_2026.csv",
-  "checked_at": "2026-11-30T05:50:36Z",
+  "checked_at": "2026-12-02T19:50:56Z",
   "pdfs": [
     {
       "ticker": "FPT",
@@ -11,7 +11,7 @@
       "actual_sha256": "e840b0c6aec6af70d1a225ee9e173e7f038f15746612bf744d5727274c2aab90",
       "bytes": 2792119,
       "status": "VERIFIED",
-      "checked_at": "2026-11-30T05:50:36Z"
+      "checked_at": "2026-12-02T19:50:56Z"
     },
     {
       "ticker": "HPG",
@@ -22,18 +22,18 @@
       "actual_sha256": "ea32528aa5b353b4d93b261596e03fe0be5bff36ebc4e708d51a456abc3b2af7",
       "bytes": 7378470,
       "status": "VERIFIED",
-      "checked_at": "2026-11-30T05:50:36Z"
+      "checked_at": "2026-12-02T19:50:56Z"
     },
     {
       "ticker": "MWG",
       "source_report_id": "MWG_2024Q4_CONSOL",
       "local_pdf_path": "data/raw/pdfs/MWG/MWG_2024Q4_CONSOL.pdf",
-      "pdf_url": "https://cdnv2.tgdd.vn/mwgvn/investorrelations/files/posts/2025/4/0/0f/a3/0fa382bf41923f80607007ebcf9500ed.pdf",
-      "expected_sha256": "d7db02e60dd281bd4cfa9210cffbc8a383da92a5e964788bd822d70c431eb919",
-      "actual_sha256": "d7db02e60dd281bd4cfa9210cffbc8a383da92a5e964788bd822d70c431eb919",
-      "bytes": 28304184,
+      "pdf_url": "https://cdnv2.tgdd.vn/mwgvn/investorrelations/files/posts/2025/1/0/68/e7/68e773cfe4c0619427cf23736f7a8aa8.pdf",
+      "expected_sha256": "70ec317e9e633c740b8e5daefea5c533b2475910b5c4c1e22d00ed5e196550d4",
+      "actual_sha256": "70ec317e9e633c740b8e5daefea5c533b2475910b5c4c1e22d00ed5e196550d4",
+      "bytes": 27977469,
       "status": "VERIFIED",
-      "checked_at": "2026-11-30T05:50:36Z"
+      "checked_at": "2026-12-02T19:50:56Z"
     },
     {
       "ticker": "TCB",
@@ -44,7 +44,7 @@
       "actual_sha256": "9d63c3df8567e8db0e90128b069630e7ea5b48a56a8f008a54a4a150942a1765",
       "bytes": 4429054,
       "status": "VERIFIED",
-      "checked_at": "2026-11-30T05:50:36Z"
+      "checked_at": "2026-12-02T19:50:56Z"
     },
     {
       "ticker": "VCB",
@@ -55,7 +55,7 @@
       "actual_sha256": "2f1c19900827b939f4beef52d4ebc83d33651302fc0a220d42ee8b5f9eccdaa4",
       "bytes": 3275444,
       "status": "VERIFIED",
-      "checked_at": "2026-11-30T05:50:36Z"
+      "checked_at": "2026-12-02T19:50:56Z"
     }
   ]
 }

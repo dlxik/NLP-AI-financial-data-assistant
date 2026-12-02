@@ -36,6 +36,7 @@ class B0Answer:
     reason: str | None = None
     text: str = ""
     method: str = field(default="B0")
+    clarification_metric: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -98,7 +99,7 @@ class B0System:
                 text = f"B0 không trả lời câu này: {parsed.reason}."
             return B0Answer(question, qdate, status, None, None, interpretation="(không dựng được truy vấn)",
                             assumptions=assumptions, candidates=parsed.candidates, reason=parsed.reason,
-                            text=text)
+                            text=text, clarification_metric=parsed.clarification_metric)
 
         try:
             result = execute(self.store, parsed.query, self.config)

@@ -39,6 +39,8 @@ def contract_metric(metric: str, transform: str | None) -> str:
     """Tên chỉ số theo contract: chỉ số gốc + phép so sánh; cửa sổ chuyển sang nhãn kỳ."""
     t = parse_transform(transform)
     parts = [metric]
+    if t.delta:
+        return f"{metric}_delta"
     if t.change:
         parts.append(t.change)
         if t.pp:

@@ -396,6 +396,8 @@ def _formula(mdef: MetricDef, period: Period, t: Transform, config: RuleConfig) 
     if t.change is None:
         return base
     ref = period.shift(CHANGE_LAG[t.change])
+    if t.delta:
+        return f"[{base}] − [kỳ {window_label(t.window, ref)}] (VND)"
     if t.pp:
         return f"[{base}] − [cùng chỉ số kỳ {window_label(t.window, ref)}] (điểm %)"
     return f"([{base}] − [kỳ {window_label(t.window, ref)}]) / [kỳ {window_label(t.window, ref)}]"
@@ -422,7 +424,7 @@ def compute(
                         formula=formula, details=details)
 
     ref = period.shift(CHANGE_LAG[t.change])
-    unit = "pp" if t.pp else "ratio"
+    unit = "VND" if t.delta else ("pp" if t.pp else "ratio")
     cur = _metric_value(c, mdef, period, t.window, config)
     base = _metric_value(c, mdef, ref, t.window, config)
     details = {"window": t.window, "current": cur.value, "base": base.value, "base_period": ref.label()}
@@ -433,7 +435,7 @@ def compute(
     assert cur.value is not None and base.value is not None
     details["abs_change"] = cur.value - base.value
 
-    if t.pp:
+    if t.pp or t.delta:
         return c.result(metric_id, period, Status.OK, value=cur.value - base.value, unit=unit,
                         formula=formula, details=details)
 

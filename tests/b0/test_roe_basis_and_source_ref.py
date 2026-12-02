@@ -81,8 +81,6 @@ def test_report_with_year_is_still_a_period(store):
     assert res.query is not None and res.query.period == "2024Q3"
 
 
-# --- chênh lệch tuyệt đối: từ chối thay vì trả % (tránh lỗi âm thầm) ----------------
-def test_absolute_change_in_currency_is_refused_not_answered_as_percent(store):
+def test_absolute_change_in_currency(store):
     res = q(store, "Doanh thu thuần AAA quý 3/2024 tăng bao nhiêu VND so với quý 3/2023?")
-    assert res.query is None and res.status is Status.NOT_APPLICABLE
-    assert "tuyệt đối" in res.reason
+    assert res.query.transform == "yoy_delta"

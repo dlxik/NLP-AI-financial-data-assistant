@@ -30,16 +30,16 @@
   {
     "id": "MWG_Q4",
     "ticker": "MWG",
-    "file": "sources/MWG_2024Q4.pdf",
-    "url": "https://cdnv2.tgdd.vn/mwgvn/investorrelations/files/posts/2025/4/0/0f/a3/0fa382bf41923f80607007ebcf9500ed.pdf",
-    "version": "annual_audited",
+    "file": "sources/MWG_BCTC_Q4_2024.pdf",
+    "url": "https://cdnv2.tgdd.vn/mwgvn/investorrelations/files/posts/2025/1/0/68/e7/68e773cfe4c0619427cf23736f7a8aa8.pdf",
+    "version": "quarterly_unaudited",
     "hosting": "issuer",
     "scope": "consolidated",
     "basis": "VAS",
-    "retrieved_date": "2026-11-22",
-    "publication_date": null,
-    "publication_note": "Ngày tải không phải ngày công bố. Chưa kiểm chứng ngày công bố lịch sử.",
-    "sha256": "d7db02e60dd281bd4cfa9210cffbc8a383da92a5e964788bd822d70c431eb919"
+    "retrieved_date": "2026-11-29",
+    "publication_date": "2025-01-24",
+    "publication_note": "Thông báo HOSE về BCTC hợp nhất quý IV đăng trên PHS ngày 24/01/2025. https://www.phs.vn/tin-tuc/mwg-bctc-hop-nhat-quy-4-nam-2024/6238057",
+    "sha256": "70ec317e9e633c740b8e5daefea5c533b2475910b5c4c1e22d00ed5e196550d4"
   },
   {
     "id": "VCB_FY",

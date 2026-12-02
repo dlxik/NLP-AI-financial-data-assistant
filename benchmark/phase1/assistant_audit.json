@@ -8,22 +8,30 @@
       "corrected_value": "138855112131387",
       "method": "assistant reread rendered PDF page 6",
       "human_verified_by": null
+    },
+    {
+      "date": "2026-12-03",
+      "cell_id": "MWG_eq0",
+      "old_value": "23355957967338",
+      "corrected_value": "23359557967338",
+      "method": "MWG Q4 PDF page 6; corrected quarter source pages",
+      "human_verified_by": null
     }
   ],
   "reviewer": "Codex assistant (same conversation; not independent human TV5)",
   "calculation": "BigInt exact rational; half-up to 8 decimals, display to 4",
   "artifact_sha256": {
-    "source_cells.json": "46e67e5366a200e6369a4c83c84bbda175a8d723f4d525a8859cd909b00c9826",
-    "pilot_questions.json": "ace9aff47825af69335a0df92efe0a830a94a2766747eb2b6b75549708f26cdb",
-    "pilot_gold.json": "68f33e413e1dd417e9206666ae7d6cdbdb9392c056d58e57db0729983150f549",
+    "source_cells.json": "16626ef49fb1c590209f10604a50e7590317c4710e63c2186c91561dbae0e317",
+    "pilot_questions.json": "6655bc4ca41a58f97e800cab9981c666772f7c6dc2e8351ae95d022a8192c906",
+    "pilot_gold.json": "268e1147a96b46cfdeb4af6d9fe3713d6a9563b3ade38f35a700edeb66bb22ea",
     "contrast_pairs.json": "deed1ad73ecadcb13fe3852d4042547dda1a768bbe4142ed9559a0f0eaa8a928",
-    "input_fixtures.json": "93e46f0c5e6fb3be51a23adbbe76dd5dadbf0e8855e476131e552aaade31b855",
-    "sources/manifest.json": "8a83c5d7220becf71905274436340b387c77cbae2d0d08daf6d22b96ad5fb710"
+    "input_fixtures.json": "abf56f89479ee5aa06ea9e46d2577757944231a728dbe1fc1de7b41e168324e2",
+    "sources/manifest.json": "068ee51395400b11427a547723dd8be6d0f5196acce8be6586974d26aaed8d7c"
   },
   "pdf_sha256": {
     "HPG_Q4": "ea32528aa5b353b4d93b261596e03fe0be5bff36ebc4e708d51a456abc3b2af7",
     "FPT_Q4": "e840b0c6aec6af70d1a225ee9e173e7f038f15746612bf744d5727274c2aab90",
-    "MWG_Q4": "d7db02e60dd281bd4cfa9210cffbc8a383da92a5e964788bd822d70c431eb919",
+    "MWG_Q4": "70ec317e9e633c740b8e5daefea5c533b2475910b5c4c1e22d00ed5e196550d4",
     "VCB_FY": "2f1c19900827b939f4beef52d4ebc83d33651302fc0a220d42ee8b5f9eccdaa4",
     "TCB_Q4": "9d63c3df8567e8db0e90128b069630e7ea5b48a56a8f008a54a4a150942a1765"
   },
@@ -115,43 +123,43 @@
     {
       "cell_id": "MWG_q24",
       "value": "34573920777332",
-      "pdf_page": 89,
+      "pdf_page": 7,
       "result": "pass"
     },
     {
       "cell_id": "MWG_q23",
       "value": "31421488702149",
-      "pdf_page": 89,
+      "pdf_page": 7,
       "result": "pass"
     },
     {
       "cell_id": "MWG_fy24",
       "value": "134341152848802",
-      "pdf_page": 89,
+      "pdf_page": 7,
       "result": "pass"
     },
     {
       "cell_id": "MWG_fy23",
       "value": "118279788455442",
-      "pdf_page": 89,
+      "pdf_page": 7,
       "result": "pass"
     },
     {
       "cell_id": "MWG_pat",
       "value": "3733288228720",
-      "pdf_page": 90,
+      "pdf_page": 8,
       "result": "pass"
     },
     {
       "cell_id": "MWG_eq0",
-      "value": "23355957967338",
-      "pdf_page": 88,
+      "value": "23359557967338",
+      "pdf_page": 6,
       "result": "pass"
     },
     {
       "cell_id": "MWG_eq1",
       "value": "28121576823855",
-      "pdf_page": 88,
+      "pdf_page": 6,
       "result": "pass"
     },
     {
@@ -395,7 +403,7 @@
         {
           "ticker": "MWG",
           "period": "TTM@2024-12-31",
-          "recomputed": "14.50453385",
+          "recomputed": "14.50351957",
           "unit": "pct",
           "result": "pass"
         }
@@ -578,6 +586,6 @@
       "result": "pass_under_documented_policy"
     }
   ],
-  "numeric_corrections": 1,
+  "numeric_corrections": 2,
   "full_phase_gate_approved": false
 }

@@ -15,11 +15,6 @@ from fin_assistant.semantic import Status, get_metric
 
 GOLD = ROOT / "benchmark/phase1/evaluation/gold.json"
 
-# Ca B0 chưa đạt trên pilot (ghi nhận, không che): P20/P21 câu mơ hồ kỳ/đo lường B0 tự giả định;
-# P22 Gold đòi hỏi lại; P23 chênh lệch tuyệt đối B0 chưa hỗ trợ (từ chối có lý do).
-KNOWN_GAPS = {"P20", "P21", "P22", "P23"}
-
-
 @pytest.fixture(scope="module")
 def results():
     return run_pilot(load_questions())
@@ -35,12 +30,9 @@ def test_all_pilot_outputs_satisfy_output_contract(results):
     assert {o.question_id: errs for o, errs in results if errs} == {}
 
 
-def test_pilot_score_and_known_gaps(report):
-    failed = {c.question_id for c in report.cases if not c.behavior_correct}
-    assert failed == KNOWN_GAPS
-    assert report.n == 30 and report.behavior_correct_count == 26
-    # Lỗi âm thầm chỉ còn ở 2 câu mơ hồ mà B0 trả lời bằng giả định công khai.
-    assert {c.question_id for c in report.cases if c.silent_wrong} == {"P20", "P21"}
+def test_pilot_score(report):
+    assert report.n == report.behavior_correct_count == 30
+    assert not any(case.silent_wrong for case in report.cases)
 
 
 def test_roe_total_convention_end_to_end(report):

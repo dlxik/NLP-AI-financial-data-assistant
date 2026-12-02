@@ -1,4 +1,17 @@
-# Xác nhận của Hiền — cập nhật 30/11/2026 (đổi bộ 5 mã)
+# Hồ sơ duyệt Gold pilot của Hiền
+
+## Kiểm lại ngày 03/12/2026 sau khi sửa nguồn HPG và MWG
+
+Hiền đã ủy quyền cho trợ lý kiểm chứng và ghi nhận việc duyệt. Codex đã thực hiện lần kiểm này. Cả 30 mục trong `review_register.json` ghi nhận hình thức duyệt đó và sáu hash hiện hành. Các ô ghi Hiền tự đọc PDF, tự tính và Linh đối chiếu độc lập vẫn để trống hoặc `false`.
+
+- **HPG.** Trang PDF 6, mã số 10, doanh thu cả năm 2024 là **138.855.112.131.387 VND**. P07 dùng trực tiếp ô này, P10 dùng làm tử số tăng trưởng, P20 dùng làm một cách hiểu, P30 lấy cả năm trừ quý IV.
+- **MWG.** Báo cáo năm trước đây được dẫn ở P03 chỉ có cột năm trên trang doanh thu. Đã thay nguồn của cả 7 ô bằng cùng BCTC hợp nhất quý IV/2024. Trang 7 có các cột quý và cả năm, trang 8 có LNST, trang 6 có VCSH đầu năm **23.359.557.967.338 VND**. P15 sau khi tính lại là **14,5035%**. P28 vẫn chủ động che chính ô này.
+- **Mẫu trợ lý đối chiếu thêm.** Xếp 30 ID tăng dần theo SHA-256 của chuỗi UTF-8 `TV5-20261203-v1/<ID>` rồi lấy 3 ID đầu. P23 khớp phép trừ hai cột quý IV ở trang 6 HPG, `34.490.282.626.689 − 34.383.804.927.755 = 106.477.698.934 VND`. P20 cần hỏi riêng quý IV hay cả năm. P21 ở trang 8 FPT có chênh lệch `2.917.405.102.569 VND` hoặc tăng `19,85924536%`, nên cần hỏi đơn vị đo. Mẫu do Linh đối chiếu được ghi riêng trong [phiếu TV5](TV5_SAMPLE.md).
+- **Tính lại Gold.** `audit.mjs` dùng phân số BigInt tách khỏi code TV2. Khớp 27 ô với bản chép đã hiệu chỉnh, 30 hành động, 26 kết quả số và hash của 5 PDF. `validate.mjs --require-pdfs` kiểm thêm các dòng so sánh và cả 6 cặp. [Kết quả từng câu và từng ô](assistant_audit.json).
+
+Hash Gold hiện hành theo `sha256_json_stringify` là `a6f32800652705650bb484fe3e8f0901ac6a36e85e19c1c8ca281803caedbaca`. Lệnh `node benchmark/phase1/validate.mjs --gate --require-pdfs` xác nhận 30/30 mục duyệt khớp hiện vật. Cổng tiếp tục chờ phần kiểm cá nhân theo kế hoạch.
+
+## Lịch sử ngày 30/11/2026
 
 Hiền đã duyệt kết quả kiểm chứng do trợ lý thực hiện cho 30 câu pilot ngày 28/11/2026.
 Ngày 30/11/2026, theo chỉ đạo của nhóm, bộ mã pilot được đổi từ

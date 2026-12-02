@@ -12,7 +12,7 @@ from .conftest import QDATE
 
 
 def test_answer_number_with_period_and_trace(b0):
-    a = b0.answer("Doanh thu thuần quý 3/2024 của AAA tăng bao nhiêu so với cùng kỳ?", QDATE)
+    a = b0.answer("Doanh thu thuần quý 3/2024 của AAA tăng bao nhiêu % so với cùng kỳ?", QDATE)
     assert a.status is Status.OK
     assert a.result.value == pytest.approx(0.25)
     assert "Q3/2024" in a.text and "25,00%" in a.text

@@ -41,6 +41,7 @@ class ParseResult:
     query: Query | None = None
     status: Status | None = None  # None = có truy vấn để chạy; khác None = dừng ở lớp hiểu câu
     reason: str | None = None
+    clarification_metric: str | None = None
     candidates: tuple[str, ...] = ()
     assumptions: list[str] = field(default_factory=list)
     trace: dict = field(default_factory=dict)
@@ -97,6 +98,7 @@ class B0Parser:
             universe = self._universe(buf)
             pspec = self._periods_skipping_source_doc(buf, out)
             cmp_, threshold_raw = self._screen(buf, normalize(question))
+            absolute = bool(buf.take(lx.ABS_CHANGE_RE))
             change, pp, percent_word = self._change(buf, pspec)
             metric = self._metric(question, buf, out)
             if metric is None:
@@ -106,8 +108,34 @@ class B0Parser:
             out.trace.update(tickers=tickers, universe=universe, metric=metric, period=pspec.__dict__,
                              change=change, cmp=cmp_, rank=is_rank)
 
+            text = normalize(question)
+            if (mdef.kind == "flow" and pspec.kind == "fy" and not pspec.extra
+                    and re.search(r"\bcuoi nam\b", text)
+                    and not re.search(r"\b(luy ke|ca nam|12 thang)\b", text)):
+                out.candidates = (f"{pspec.year}Q4", f"FY{pspec.year}")
+                out.reason = "Bạn muốn số riêng quý IV hay số lũy kế cả năm?"
+            elif (mdef.unit == "VND" and not absolute and not percent_word
+                  and re.search(r"\b(tang|giam|thay doi) bao nhieu\b", text)
+                  and not re.search(r"\b(ty le|toc do|tang truong|yoy|qoq)\b", text)):
+                out.candidates = ("absolute_VND", "relative_ratio")
+                out.reason = "Bạn muốn mức chênh lệch bằng tiền hay tỷ lệ thay đổi?"
+            elif (metric == "roe_ttm" and pspec.kind == "implicit_latest" and len(tickers) == 1
+                  and not lx.ROE_PARENT_CUES.search(text)):
+                out.candidates = ("period", "roe_basis")
+                out.reason = "Bạn muốn kỳ nào và ROE theo vốn tổng hay vốn cổ đông mẹ?"
+            if out.candidates:
+                out.status = Status.NEEDS_CLARIFICATION
+                out.assumptions.clear()
+                # The pilot Output Contract uses roe_total as the clarification topic.
+                out.clarification_metric = "roe_total" if "roe_basis" in out.candidates else metric
+                return out
+            if absolute and (mdef.unit != "VND" or change not in ("yoy", "qoq")):
+                raise _Unsupported("Chênh lệch tiền cần chỉ số tiền và kỳ gốc xác định.")
             window, period = self._resolve_period(mdef, pspec, tickers, as_of, out)
             transform = self._transform(mdef, window, change, pp, percent_word, out)
+
+            if absolute:
+                transform += "_delta"
 
             if cmp_ is not None:
                 op = "screen"
@@ -254,9 +282,6 @@ class B0Parser:
     # ------------------------------------------------------------------ bước 5: so sánh
     @staticmethod
     def _change(buf: _Buffer, pspec: _PeriodSpec) -> tuple[str | None, bool, bool]:
-        if buf.take(lx.ABS_CHANGE_RE):
-            # Không trả % thay cho chênh lệch tiền tuyệt đối (sẽ là lỗi âm thầm).
-            raise _Unsupported("B0 chưa hỗ trợ chênh lệch tuyệt đối giữa hai kỳ (chỉ tính tăng trưởng %)")
         pp = bool(buf.take(lx.PP_RE))
         percent_word = bool(buf.take(lx.PERCENT_WORD_RE))
         if buf.take(lx.QOQ_RE):
