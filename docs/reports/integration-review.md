@@ -133,12 +133,16 @@ candidate token, kỳ của warning, định dạng kết quả xếp hạng v�
 Xem `benchmark/phase1/evaluation/README.md`. Các nhận định “chưa có bản chuyển
 đổi được duyệt” bên dưới vẫn đúng: bản xuất mới là đề xuất, chưa được nhóm duyệt.
 
-Trạng thái xử lý review: **bộ mã và ROE đã chốt 30/11/2026**. Bộ Gold đã được sinh
-lại theo `FPT, HPG, MWG, VCB, TCB` và ROE tổng (`roe_total`); `roe_ttm` (cổ đông mẹ)
-không thay thế. Các câu bị ảnh hưởng đã tính lại từ ô nguồn, cặp xếp hạng/lọc đã kiểm
-tra lại (`validate.mjs` đạt), hash duyệt trong `HIEN_APPROVAL.md` và
-`review_register.json` đã cập nhật. Tuyệt không tự đánh dấu `hien_checked_source` hay
-mẫu TV5 là đã xong — `validate.mjs --gate` vẫn báo `GATE NOT APPROVED`.
+**Tr?ng th?i sau h?p nh?t 02/12/2026:** hai giai ?o?n c?ng d?ng b? m?
+FPT, HPG, MWG, VCB, TCB. Pilot Giai ?o?n 1 theo c?p nh?t main ng?y 30/11
+?? sinh l?i 30 c?u/Gold t? ? ngu?n m?i v? gi? ROE t?ng (roe_total), v?i ch? s?
+h? tr? t??ng ?ng trong Semantic Layer. Giai ?o?n 2 tr?n nh?nh Hi?n v?n d?ng
+ROE c? ??ng m? theo benchmark/phase2/decisions.json; kh?ng ??i t?n ch? s? r?i
+tr?n Gold gi?a hai b?. Gi? l?ch s? ??nh ch?nh ? doanh thu HPG ng?y 29/11.
+
+Hash ki?m to?n v? b?n chuy?n ??i ???c t?i t?o t? d? li?u sau merge. H? s? duy?t
+pilot tr?n main ???c gi? nguy?n; kh?ng t? ??nh d?u hien_checked_source hay m?u
+TV5 ?? xong. Phase Gate v?n ch? ki?m tra ??c l?p v? nghi?m thu c?a nh?m.
 
 1. Pilot 30 câu đã có trên `main`; việc push nhầm không làm mất nội dung. Hồ sơ
    ghi Hiền đã duyệt kiểm chứng do trợ lý thực hiện. Các trường Hiền tự đọc nguồn,
@@ -172,3 +176,15 @@ mẫu TV5 là đã xong — `validate.mjs --gate` vẫn báo `GATE NOT APPROVED`
    B0 và Gold TV4 vào schema chấm chung.
 4. TV5 chấm pilot, tự kiểm mẫu nguồn và chạy tấn công bộ chấm; sau đó mới xét
    Phase Gate Giai đoạn 1.
+
+## Cập nhật TV4 — 29/11/2026, bộ Giai đoạn 2 v1
+
+Hiền đã chọn FPT/HPG/MWG/VCB/TCB và ROE cổ đông mẹ. Đã chuẩn bị 100 câu
+(58 Dev công khai, 42 Test cục bộ được ignore) kèm Gold sơ bộ từ 5 PDF/80 ô nguồn
+và bảng giả lập có nhãn. Khóa hash danh sách Test là bản nháp do trợ lý tạo;
+review độc lập TV5, kiểm rò rỉ ngữ nghĩa và Snapshot v1.0 vẫn chờ nghiệm thu.
+Xem benchmark/phase2/README.md và audit-summary.json; không suy ra Phase Gate đã đạt.
+
+Nghi vấn doanh thu FY2024 HPG trên nhánh Linh được trợ lý đọc lại ảnh trang PDF 6:
+đúng là 138.855.112.131.387 VND, bản chép cũ cao hơn 500 VND. Đã sửa nguồn sinh,
+tái tạo Gold/bản xuất phụ thuộc và chạy validator. Không tự ghi xác nhận của Hiền/TV5.

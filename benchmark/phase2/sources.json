@@ -1,0 +1,70 @@
+[
+  {
+    "id": "HPG_Q4",
+    "ticker": "HPG",
+    "file": "benchmark/phase1/sources/HPG_2024Q4.pdf",
+    "url": "https://file.hoaphat.com.vn/hoaphat-com-vn/2025/02/bao-cao-tai-chinh-hop-nhat-quy-4-2024.pdf",
+    "version": "quarterly_unaudited",
+    "hosting": "issuer",
+    "scope": "consolidated",
+    "basis": "VAS",
+    "retrieved_date": "2026-11-22",
+    "publication_date": null,
+    "publication_note": "Historical publication date not verified. Fixed-document retrospective benchmark, not point-in-time availability test.",
+    "sha256": "ea32528aa5b353b4d93b261596e03fe0be5bff36ebc4e708d51a456abc3b2af7"
+  },
+  {
+    "id": "FPT_Q4",
+    "ticker": "FPT",
+    "file": "benchmark/phase1/sources/FPT_2024Q4.pdf",
+    "url": "https://file.fpts.com.vn/FileStore2/File/2025/01/24/20250124_-_FPT_-_BCTC_hop_nhat_Quy_4_nam_2024.pdf",
+    "version": "quarterly_unaudited",
+    "hosting": "issuer_document_on_broker_mirror",
+    "scope": "consolidated",
+    "basis": "VAS",
+    "retrieved_date": "2026-11-22",
+    "publication_date": null,
+    "publication_note": "Historical publication date not verified. Fixed-document retrospective benchmark, not point-in-time availability test.",
+    "sha256": "e840b0c6aec6af70d1a225ee9e173e7f038f15746612bf744d5727274c2aab90"
+  },
+  {
+    "id": "VCB_FY",
+    "ticker": "VCB",
+    "file": "benchmark/phase1/sources/VCB_2024.pdf",
+    "url": "https://www.vietcombank.com.vn/-/media/Project/VCB-Sites/VCB/Nha-Dau-tu/Files/BC-dinh-ky/BC-thuong-nien/2024/EN_VCB-Annual-Report-2024_Full_250426_FN_compressed.pdf",
+    "version": "annual_audited_2023_restated",
+    "hosting": "issuer",
+    "scope": "consolidated",
+    "basis": "VAS",
+    "retrieved_date": "2026-11-22",
+    "publication_date": null,
+    "publication_note": "Historical publication date not verified. Fixed-document retrospective benchmark, not point-in-time availability test.",
+    "sha256": "2f1c19900827b939f4beef52d4ebc83d33651302fc0a220d42ee8b5f9eccdaa4"
+  },
+  {
+    "id": "MWG_Q4",
+    "ticker": "MWG",
+    "file": "data/raw_pdfs/phase2/MWG_2024Q4.pdf",
+    "url": "https://cdnv2.tgdd.vn/mwgvn/investorrelations/files/posts/2025/1/0/68/e7/68e773cfe4c0619427cf23736f7a8aa8.pdf",
+    "version": "quarterly_unaudited",
+    "scope": "consolidated",
+    "basis": "VAS",
+    "sha256": "70ec317e9e633c740b8e5daefea5c533b2475910b5c4c1e22d00ed5e196550d4",
+    "retrieved_date": "2026-11-29",
+    "publication_date": null,
+    "publication_note": "Historical publication date not verified. Fixed-document retrospective benchmark, not point-in-time availability test."
+  },
+  {
+    "id": "TCB_FY",
+    "ticker": "TCB",
+    "file": "data/raw_pdfs/phase2/TCB_2024.pdf",
+    "url": "https://techcombank.com/content/dam/techcombank/public-site/documents/bao-cao-thuong-nien-nam-2024-vie.pdf",
+    "version": "annual_audited_2023_income_restated",
+    "scope": "consolidated",
+    "basis": "VAS",
+    "sha256": "fd8537f52dad35c2e34bd81312223035bc4e9d4e0e34ac05f00a21f4d4d1ef34",
+    "retrieved_date": "2026-11-29",
+    "publication_date": null,
+    "publication_note": "Historical publication date not verified. Fixed-document retrospective benchmark, not point-in-time availability test."
+  }
+]

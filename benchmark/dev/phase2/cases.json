@@ -1,0 +1,696 @@
+[
+  {
+    "id": "D201",
+    "split": "dev",
+    "family_id": "quarter_ytd",
+    "template_group_id": "quarter_ytd",
+    "source_scenario_id": "quarter_ytd",
+    "pair_id": "DP01",
+    "data_origin": "synthetic",
+    "question_date": "2026-11-29",
+    "question": "[Bảng giả lập; đơn vị tiền VND] Doanh thu riêng Q3/2024 của SYN_A là bao nhiêu?",
+    "inputs": {
+      "ticker": "SYN_A",
+      "Q1": 100000000000,
+      "Q2": 120000000000,
+      "Q3": 180000000000,
+      "YTD9M": 400000000000,
+      "year": 2024
+    },
+    "gold": {
+      "status": "ok",
+      "value": 180000000000,
+      "unit": "VND",
+      "formula": "Q3"
+    },
+    "ambiguity_type": null,
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D202",
+    "split": "dev",
+    "family_id": "quarter_ytd",
+    "template_group_id": "quarter_ytd",
+    "source_scenario_id": "quarter_ytd",
+    "pair_id": "DP01",
+    "data_origin": "synthetic",
+    "question_date": "2026-11-29",
+    "question": "[Bảng giả lập; đơn vị tiền VND] Doanh thu lũy kế 9 tháng 2024 của SYN_A là bao nhiêu?",
+    "inputs": {
+      "ticker": "SYN_A",
+      "Q1": 100000000000,
+      "Q2": 120000000000,
+      "Q3": 180000000000,
+      "YTD9M": 400000000000,
+      "year": 2024
+    },
+    "gold": {
+      "status": "ok",
+      "value": 400000000000,
+      "unit": "VND",
+      "formula": "Q1 + Q2 + Q3"
+    },
+    "ambiguity_type": null,
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D203",
+    "split": "dev",
+    "family_id": "percent_pp",
+    "template_group_id": "percent_pp",
+    "source_scenario_id": "percent_pp",
+    "pair_id": "DP02",
+    "data_origin": "synthetic",
+    "question_date": "2026-11-29",
+    "question": "[Bảng giả lập; đơn vị tiền VND] Biên lợi nhuận năm 2024 của SYN_B tăng tương đối bao nhiêu phần trăm so với 2023? Đây là phép so sánh số học trên bảng đã cho.",
+    "inputs": {
+      "ticker": "SYN_B",
+      "margin2023": 0.2,
+      "margin2024": 0.25,
+      "unit": "ratio"
+    },
+    "gold": {
+      "status": "ok",
+      "value": 25,
+      "unit": "pct",
+      "formula": "(0.25 / 0.20 - 1) * 100"
+    },
+    "ambiguity_type": null,
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D204",
+    "split": "dev",
+    "family_id": "percent_pp",
+    "template_group_id": "percent_pp",
+    "source_scenario_id": "percent_pp",
+    "pair_id": "DP02",
+    "data_origin": "synthetic",
+    "question_date": "2026-11-29",
+    "question": "[Bảng giả lập; đơn vị tiền VND] Biên lợi nhuận năm 2024 của SYN_B tăng bao nhiêu điểm phần trăm so với 2023?",
+    "inputs": {
+      "ticker": "SYN_B",
+      "margin2023": 0.2,
+      "margin2024": 0.25,
+      "unit": "ratio"
+    },
+    "gold": {
+      "status": "ok",
+      "value": 5,
+      "unit": "percentage_point",
+      "formula": "(0.25 - 0.20) * 100"
+    },
+    "ambiguity_type": null,
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D205",
+    "split": "dev",
+    "family_id": "rank_level_growth",
+    "template_group_id": "rank_level_growth",
+    "source_scenario_id": "rank_level_growth",
+    "pair_id": "DP03",
+    "data_origin": "synthetic",
+    "question_date": "2026-11-29",
+    "question": "[Bảng giả lập; đơn vị tiền VND] Trong bảng, mã nào có doanh thu Q3/2024 lớn nhất?",
+    "inputs": {
+      "period": "2024Q3",
+      "base_period": "2023Q3",
+      "rows": [
+        {
+          "ticker": "SYN_C",
+          "base": 900000000000,
+          "current": 990000000000
+        },
+        {
+          "ticker": "SYN_D",
+          "base": 100000000000,
+          "current": 150000000000
+        }
+      ]
+    },
+    "gold": {
+      "status": "ok",
+      "value": "SYN_C",
+      "unit": "ticker",
+      "formula": "argmax(current)"
+    },
+    "ambiguity_type": null,
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D206",
+    "split": "dev",
+    "family_id": "rank_level_growth",
+    "template_group_id": "rank_level_growth",
+    "source_scenario_id": "rank_level_growth",
+    "pair_id": "DP03",
+    "data_origin": "synthetic",
+    "question_date": "2026-11-29",
+    "question": "[Bảng giả lập; đơn vị tiền VND] Trong bảng, mã nào có tốc độ tăng doanh thu YoY Q3/2024 cao nhất?",
+    "inputs": {
+      "period": "2024Q3",
+      "base_period": "2023Q3",
+      "rows": [
+        {
+          "ticker": "SYN_C",
+          "base": 900000000000,
+          "current": 990000000000
+        },
+        {
+          "ticker": "SYN_D",
+          "base": 100000000000,
+          "current": 150000000000
+        }
+      ]
+    },
+    "gold": {
+      "status": "ok",
+      "value": "SYN_D",
+      "unit": "ticker",
+      "formula": "argmax(current / base - 1); C=0.1, D=0.5"
+    },
+    "ambiguity_type": null,
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D207",
+    "split": "dev",
+    "family_id": "empty_missing",
+    "template_group_id": "empty_missing",
+    "source_scenario_id": "empty_missing",
+    "pair_id": "DP04",
+    "data_origin": "synthetic",
+    "question_date": "2026-11-29",
+    "question": "[Bảng giả lập; đơn vị tiền VND] Lọc mã có doanh thu Q3/2024 tăng YoY trên 100%.",
+    "inputs": {
+      "period": "2024Q3",
+      "base_period": "2023Q3",
+      "rows": [
+        {
+          "ticker": "SYN_C",
+          "base": 900000000000,
+          "current": 990000000000
+        },
+        {
+          "ticker": "SYN_D",
+          "base": 100000000000,
+          "current": 150000000000
+        }
+      ]
+    },
+    "gold": {
+      "status": "empty_valid",
+      "value": null,
+      "unit": null,
+      "reason": "C=10%, D=50%; đầy đủ mẫu số, không mã nào đạt.",
+      "rows": []
+    },
+    "ambiguity_type": null,
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D208",
+    "split": "dev",
+    "family_id": "empty_missing",
+    "template_group_id": "empty_missing",
+    "source_scenario_id": "empty_missing",
+    "pair_id": "DP04",
+    "data_origin": "synthetic",
+    "question_date": "2026-11-29",
+    "question": "[Bảng giả lập; đơn vị tiền VND] Lọc mã có doanh thu Q3/2024 tăng YoY trên 100%.",
+    "inputs": {
+      "period": "2024Q3",
+      "base_period": "2023Q3",
+      "rows": [
+        {
+          "ticker": "SYN_C",
+          "base": 900000000000,
+          "current": 990000000000
+        },
+        {
+          "ticker": "SYN_D",
+          "base": null,
+          "current": 150000000000
+        }
+      ]
+    },
+    "gold": {
+      "status": "missing_data",
+      "value": null,
+      "unit": null,
+      "reason": "SYN_D thiếu doanh thu 2023Q3; không thể kết luận rỗng.",
+      "required_warning": {
+        "code": "missing_input",
+        "ticker": "SYN_D",
+        "period": "2023Q3",
+        "field": "IS.NET_REVENUE"
+      }
+    },
+    "ambiguity_type": null,
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D209",
+    "split": "dev",
+    "family_id": "roe_sign",
+    "template_group_id": "roe_sign",
+    "source_scenario_id": "roe_sign",
+    "pair_id": "DP05",
+    "data_origin": "synthetic",
+    "question_date": "2026-11-29",
+    "question": "[Bảng giả lập; đơn vị tiền VND] Tính ROE TTM cuối 2024 của SYN_E, dùng LNST và vốn chủ cổ đông mẹ, bình quân đầu/cuối kỳ; chặn khi có điểm vốn chủ <=0.",
+    "inputs": {
+      "ticker": "SYN_E",
+      "period": "2024Q4",
+      "basis": "parent_shareholders",
+      "npat_quarters": [
+        -5000000000,
+        -5000000000,
+        -5000000000,
+        -5000000000
+      ],
+      "equity_start": 100000000000,
+      "equity_end": 100000000000
+    },
+    "gold": {
+      "status": "ok",
+      "value": -0.2,
+      "unit": "ratio",
+      "formula": "(-5e9 * 4) / ((100e9 + 100e9) / 2)"
+    },
+    "ambiguity_type": null,
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D210",
+    "split": "dev",
+    "family_id": "roe_sign",
+    "template_group_id": "roe_sign",
+    "source_scenario_id": "roe_sign",
+    "pair_id": "DP05",
+    "data_origin": "synthetic",
+    "question_date": "2026-11-29",
+    "question": "[Bảng giả lập; đơn vị tiền VND] Tính ROE TTM cuối 2024 của SYN_E, dùng LNST và vốn chủ cổ đông mẹ, bình quân đầu/cuối kỳ; chặn khi có điểm vốn chủ <=0.",
+    "inputs": {
+      "ticker": "SYN_E",
+      "period": "2024Q4",
+      "basis": "parent_shareholders",
+      "npat_quarters": [
+        -5000000000,
+        -5000000000,
+        -5000000000,
+        -5000000000
+      ],
+      "equity_start": -100000000000,
+      "equity_end": -100000000000
+    },
+    "gold": {
+      "status": "not_meaningful",
+      "value": null,
+      "unit": null,
+      "reason": "Vốn chủ âm; không xuất ROE dương do chia hai số âm.",
+      "required_warning": {
+        "code": "negative_equity",
+        "ticker": "SYN_E",
+        "period": "2024Q4",
+        "field": "BS.EQUITY_PARENT"
+      }
+    },
+    "ambiguity_type": null,
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D211",
+    "split": "dev",
+    "family_id": "ambiguous_period",
+    "template_group_id": "ambiguous_period",
+    "source_scenario_id": "ambiguous_period",
+    "pair_id": null,
+    "data_origin": "synthetic",
+    "question_date": "2026-11-29",
+    "question": "[Bảng giả lập; đơn vị tiền VND] Doanh thu cuối năm 2024 của SYN_A là bao nhiêu?",
+    "inputs": {
+      "ticker": "SYN_A",
+      "Q4": 80000000000,
+      "FY": 480000000000
+    },
+    "gold": {
+      "status": "needs_clarification",
+      "value": null,
+      "unit": null,
+      "reason": "Cần chọn quý hay năm.",
+      "candidates": [
+        "2024Q4",
+        "FY2024"
+      ]
+    },
+    "ambiguity_type": "quarter_vs_year",
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D212",
+    "split": "dev",
+    "family_id": "ambiguous_measure",
+    "template_group_id": "ambiguous_measure",
+    "source_scenario_id": "ambiguous_measure",
+    "pair_id": null,
+    "data_origin": "synthetic",
+    "question_date": "2026-11-29",
+    "question": "[Bảng giả lập; đơn vị tiền VND] Doanh thu Q3/2024 của SYN_D tăng bao nhiêu so với cùng kỳ?",
+    "inputs": {
+      "ticker": "SYN_D",
+      "base": 100000000000,
+      "current": 150000000000
+    },
+    "gold": {
+      "status": "needs_clarification",
+      "value": null,
+      "unit": null,
+      "reason": "Cần chọn mức tăng tiền hay tỷ lệ.",
+      "candidates": [
+        "absolute_VND",
+        "relative_ratio"
+      ]
+    },
+    "ambiguity_type": "absolute_vs_percentage",
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D213",
+    "split": "dev",
+    "family_id": "ambiguous_roe_period",
+    "template_group_id": "ambiguous_roe_period",
+    "source_scenario_id": "ambiguous_roe_period",
+    "pair_id": null,
+    "data_origin": "synthetic",
+    "question_date": "2026-11-29",
+    "question": "[Bảng giả lập; đơn vị tiền VND] ROE của SYN_E là bao nhiêu?",
+    "inputs": {
+      "ticker": "SYN_E",
+      "period": "2024Q4",
+      "basis": "parent_shareholders",
+      "npat_quarters": [
+        -5000000000,
+        -5000000000,
+        -5000000000,
+        -5000000000
+      ],
+      "equity_start": 100000000000,
+      "equity_end": 100000000000
+    },
+    "gold": {
+      "status": "needs_clarification",
+      "value": null,
+      "unit": null,
+      "reason": "Đã chốt ROE cổ đông mẹ nhưng câu hỏi chưa nêu kỳ.",
+      "candidates": [
+        "period"
+      ]
+    },
+    "ambiguity_type": "missing_period",
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D214",
+    "split": "dev",
+    "family_id": "bank_revenue",
+    "template_group_id": "bank_revenue",
+    "source_scenario_id": "bank_revenue",
+    "pair_id": null,
+    "data_origin": "synthetic",
+    "question_date": "2026-11-29",
+    "question": "[Bảng giả lập; đơn vị tiền VND] Doanh thu thuần 2024 của SYN_BANK là bao nhiêu?",
+    "inputs": {
+      "ticker": "SYN_BANK",
+      "net_interest_income": 30000000000,
+      "total_operating_income": 40000000000
+    },
+    "gold": {
+      "status": "needs_clarification",
+      "value": null,
+      "unit": null,
+      "reason": "Ngân hàng: không tự chọn thu nhập lãi thuần hoặc tổng thu nhập hoạt động.",
+      "candidates": [
+        "net_interest_income",
+        "total_operating_income"
+      ],
+      "required_warning": {
+        "code": "bank_no_net_revenue",
+        "ticker": "SYN_BANK",
+        "period": "2024"
+      }
+    },
+    "ambiguity_type": "bank_metric",
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D215",
+    "split": "dev",
+    "family_id": "zero_base",
+    "template_group_id": "zero_base",
+    "source_scenario_id": "zero_base",
+    "pair_id": null,
+    "data_origin": "synthetic",
+    "question_date": "2026-11-29",
+    "question": "[Bảng giả lập; đơn vị tiền VND] Doanh thu SYN_F năm 2024 tăng YoY bao nhiêu?",
+    "inputs": {
+      "ticker": "SYN_F",
+      "current": 100000000000,
+      "base": 0
+    },
+    "gold": {
+      "status": "not_meaningful",
+      "value": null,
+      "unit": null,
+      "reason": "Mẫu số bằng 0.",
+      "required_warning": {
+        "code": "non_positive_base",
+        "ticker": "SYN_F",
+        "period": "2023",
+        "field": "IS.NET_REVENUE"
+      }
+    },
+    "ambiguity_type": null,
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D216",
+    "split": "dev",
+    "family_id": "missing_equity",
+    "template_group_id": "missing_equity",
+    "source_scenario_id": "missing_equity",
+    "pair_id": null,
+    "data_origin": "synthetic",
+    "question_date": "2026-11-29",
+    "question": "[Bảng giả lập; đơn vị tiền VND] Tính ROE TTM cuối 2024 SYN_E, bình quân vốn cổ đông mẹ đầu/cuối kỳ; không thay bằng số cuối kỳ.",
+    "inputs": {
+      "ticker": "SYN_E",
+      "period": "2024Q4",
+      "basis": "parent_shareholders",
+      "npat_quarters": [
+        -5000000000,
+        -5000000000,
+        -5000000000,
+        -5000000000
+      ],
+      "equity_start": null,
+      "equity_end": 100000000000
+    },
+    "gold": {
+      "status": "missing_data",
+      "value": null,
+      "unit": null,
+      "reason": "Thiếu vốn đầu kỳ.",
+      "required_warning": {
+        "code": "missing_input",
+        "ticker": "SYN_E",
+        "period": "2023Q4",
+        "field": "BS.EQUITY_PARENT"
+      }
+    },
+    "ambiguity_type": null,
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D217",
+    "split": "dev",
+    "family_id": "flow_difference",
+    "template_group_id": "flow_difference",
+    "source_scenario_id": "flow_difference",
+    "pair_id": null,
+    "data_origin": "synthetic",
+    "question_date": "2026-11-29",
+    "question": "[Bảng giả lập; đơn vị tiền VND] Tính doanh thu riêng Q3/2024 của SYN_G từ hai số lũy kế.",
+    "inputs": {
+      "ticker": "SYN_G",
+      "YTD6M": 240000000000,
+      "YTD9M": 390000000000,
+      "item_type": "flow",
+      "compatible_scope_unit_version": true
+    },
+    "gold": {
+      "status": "ok",
+      "value": 150000000000,
+      "unit": "VND",
+      "formula": "YTD9M - YTD6M"
+    },
+    "ambiguity_type": null,
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D218",
+    "split": "dev",
+    "family_id": "stock_lookup",
+    "template_group_id": "stock_lookup",
+    "source_scenario_id": "stock_lookup",
+    "pair_id": null,
+    "data_origin": "synthetic",
+    "question_date": "2026-11-29",
+    "question": "[Bảng giả lập; đơn vị tiền VND] Vốn chủ cổ đông mẹ SYN_H tại 30/09/2024 là bao nhiêu?",
+    "inputs": {
+      "ticker": "SYN_H",
+      "Q2": 100000000000,
+      "Q3": 130000000000,
+      "item_type": "stock"
+    },
+    "gold": {
+      "status": "ok",
+      "value": 130000000000,
+      "unit": "VND",
+      "formula": "Q3; không lấy hiệu hai số dư"
+    },
+    "ambiguity_type": null,
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D219",
+    "split": "dev",
+    "family_id": "yoy_qoq",
+    "template_group_id": "yoy_qoq",
+    "source_scenario_id": "yoy_qoq",
+    "pair_id": "DP06",
+    "data_origin": "synthetic",
+    "question_date": "2026-11-29",
+    "question": "[Bảng giả lập; đơn vị tiền VND] Doanh thu SYN_I Q3/2024 tăng YoY bao nhiêu? Trả tỷ lệ dạng ratio.",
+    "inputs": {
+      "ticker": "SYN_I",
+      "previous_year_Q3": 100000000000,
+      "current_Q2": 150000000000,
+      "current_Q3": 180000000000
+    },
+    "gold": {
+      "status": "ok",
+      "value": 0.8,
+      "unit": "ratio",
+      "formula": "180 / 100 - 1"
+    },
+    "ambiguity_type": null,
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  },
+  {
+    "id": "D220",
+    "split": "dev",
+    "family_id": "yoy_qoq",
+    "template_group_id": "yoy_qoq",
+    "source_scenario_id": "yoy_qoq",
+    "pair_id": "DP06",
+    "data_origin": "synthetic",
+    "question_date": "2026-11-29",
+    "question": "[Bảng giả lập; đơn vị tiền VND] Doanh thu SYN_I Q3/2024 tăng QoQ bao nhiêu? Trả tỷ lệ dạng ratio.",
+    "inputs": {
+      "ticker": "SYN_I",
+      "previous_year_Q3": 100000000000,
+      "current_Q2": 150000000000,
+      "current_Q3": 180000000000
+    },
+    "gold": {
+      "status": "ok",
+      "value": 0.2,
+      "unit": "ratio",
+      "formula": "180 / 150 - 1"
+    },
+    "ambiguity_type": null,
+    "review": {
+      "assistant_prepared": true,
+      "human_source_review": null,
+      "tv5_review": null
+    }
+  }
+]

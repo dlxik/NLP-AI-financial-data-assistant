@@ -1,14 +1,24 @@
 {
   "visual_review_date": "2026-11-23",
+  "source_corrections": [
+    {
+      "date": "2026-11-29",
+      "cell_id": "HPG_fy24",
+      "old_value": "138855112131887",
+      "corrected_value": "138855112131387",
+      "method": "assistant reread rendered PDF page 6",
+      "human_verified_by": null
+    }
+  ],
   "reviewer": "Codex assistant (same conversation; not independent human TV5)",
   "calculation": "BigInt exact rational; half-up to 8 decimals, display to 4",
   "artifact_sha256": {
-    "source_cells.json": "b5ac58ac20c9020a82227d523ae6f341bb509510d0b23177540e128f25d93899",
-    "pilot_questions.json": "6655bc4ca41a58f97e800cab9981c666772f7c6dc2e8351ae95d022a8192c906",
-    "pilot_gold.json": "d0fe2a6ef624a422ef2e9fac652b6898c2d7e0c1c6387607321f306d8b8fc3fc",
+    "source_cells.json": "46e67e5366a200e6369a4c83c84bbda175a8d723f4d525a8859cd909b00c9826",
+    "pilot_questions.json": "ace9aff47825af69335a0df92efe0a830a94a2766747eb2b6b75549708f26cdb",
+    "pilot_gold.json": "68f33e413e1dd417e9206666ae7d6cdbdb9392c056d58e57db0729983150f549",
     "contrast_pairs.json": "deed1ad73ecadcb13fe3852d4042547dda1a768bbe4142ed9559a0f0eaa8a928",
-    "input_fixtures.json": "abf56f89479ee5aa06ea9e46d2577757944231a728dbe1fc1de7b41e168324e2",
-    "sources/manifest.json": "c39ebf654d3148224cc4cc8bb00199a1bf59510811aa46ace23149dd5d691e51"
+    "input_fixtures.json": "93e46f0c5e6fb3be51a23adbbe76dd5dadbf0e8855e476131e552aaade31b855",
+    "sources/manifest.json": "8a83c5d7220becf71905274436340b387c77cbae2d0d08daf6d22b96ad5fb710"
   },
   "pdf_sha256": {
     "HPG_Q4": "ea32528aa5b353b4d93b261596e03fe0be5bff36ebc4e708d51a456abc3b2af7",
@@ -32,7 +42,7 @@
     },
     {
       "cell_id": "HPG_fy24",
-      "value": "138855112131887",
+      "value": "138855112131387",
       "pdf_page": 6,
       "result": "pass"
     },
@@ -273,7 +283,7 @@
         {
           "ticker": "HPG",
           "period": "FY2024",
-          "recomputed": "138855112131887.00000000",
+          "recomputed": "138855112131387.00000000",
           "unit": "VND",
           "result": "pass"
         }
@@ -560,7 +570,7 @@
         {
           "ticker": "HPG",
           "period": "9M2024",
-          "recomputed": "104364829505198.00000000",
+          "recomputed": "104364829504698.00000000",
           "unit": "VND",
           "result": "pass"
         }
@@ -568,6 +578,6 @@
       "result": "pass_under_documented_policy"
     }
   ],
-  "numeric_corrections": 0,
+  "numeric_corrections": 1,
   "full_phase_gate_approved": false
 }

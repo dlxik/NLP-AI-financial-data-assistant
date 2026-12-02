@@ -1,0 +1,17 @@
+{
+  "status": "assistant_checks_passed_not_human_acceptance",
+  "dev": 58,
+  "test": 42,
+  "total": 100,
+  "synthetic_dev": 20,
+  "real_dev": 38,
+  "real_test": 42,
+  "pdfs": 5,
+  "source_cells": 80,
+  "independently_recomputed_numeric_gold": 78,
+  "dev_contrast_pairs": 6,
+  "question_list_lock": "assistant_draft_freeze",
+  "human_review": null,
+  "tv5_review": null,
+  "snapshot_acceptance": null
+}

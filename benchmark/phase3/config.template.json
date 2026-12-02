@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "questions_sha256": null,
+  "gold_sha256": null,
+  "snapshot": {
+    "path": null,
+    "sha256": null
+  },
+  "seeds": [
+    11,
+    22,
+    33
+  ],
+  "repair_max_calls": 3,
+  "acceptance": {
+    "phase2_reviewed_by": null,
+    "test_family_reviewed_by": null,
+    "gold_reviewed_by": null,
+    "snapshot_reviewed_by": null,
+    "execution_isolation_reviewed_by": null,
+    "questions_sha256": null,
+    "gold_sha256": null,
+    "snapshot_sha256": null
+  },
+  "builds": [
+    {
+      "method": "B0",
+      "version": null,
+      "artifact": {
+        "path": null,
+        "sha256": null
+      }
+    },
+    {
+      "method": "A",
+      "version": null,
+      "artifact": {
+        "path": null,
+        "sha256": null
+      },
+      "prompt": {
+        "path": null,
+        "sha256": null
+      },
+      "llm": {
+        "provider": null,
+        "model": null,
+        "model_version": null,
+        "api_version": null,
+        "temperature": 0,
+        "max_output_tokens": 1024
+      }
+    },
+    {
+      "method": "B",
+      "version": null,
+      "artifact": {
+        "path": null,
+        "sha256": null
+      },
+      "prompt": {
+        "path": null,
+        "sha256": null
+      },
+      "llm": {
+        "provider": null,
+        "model": null,
+        "model_version": null,
+        "api_version": null,
+        "temperature": 0,
+        "max_output_tokens": 1024
+      }
+    },
+    {
+      "method": "C",
+      "version": null,
+      "artifact": {
+        "path": null,
+        "sha256": null
+      },
+      "prompt": {
+        "path": null,
+        "sha256": null
+      },
+      "llm": {
+        "provider": null,
+        "model": null,
+        "model_version": null,
+        "api_version": null,
+        "temperature": 0,
+        "max_output_tokens": 1024
+      }
+    }
+  ]
+}

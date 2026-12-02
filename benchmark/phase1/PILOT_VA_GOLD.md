@@ -58,7 +58,7 @@ Doanh thu thuần hợp nhất lũy kế cả năm 2024 của HPG là bao nhiêu
 
 **Hành động:** answer.
 
-- HPG, FY2024: **138855112131887 VND**; công thức `a`; a/b/c theo thứ tự: 138855112131887 (HPG_fy24).
+- HPG, FY2024: **138855112131387 VND**; công thức `a`; a/b/c theo thứ tự: 138855112131387 (HPG_fy24).
 
 ## P08 — REV_YTD
 
@@ -82,7 +82,7 @@ Doanh thu thuần hợp nhất cả năm 2024 của HPG tăng trưởng bao nhi�
 
 **Hành động:** answer.
 
-- HPG, FY2024: **16.7310 pct**; công thức `(a / b - 1) * 100`; a/b/c theo thứ tự: 138855112131887 (HPG_fy24); 118953027893654 (HPG_fy23).
+- HPG, FY2024: **16.7310 pct**; công thức `(a / b - 1) * 100`; a/b/c theo thứ tự: 138855112131387 (HPG_fy24); 118953027893654 (HPG_fy23).
 
 ## P11 — REV_YOY
 
@@ -172,7 +172,7 @@ Doanh thu thuần hợp nhất HPG cuối năm 2024 là bao nhiêu?
 Hỏi lại: Bạn muốn riêng quý IV/2024 hay lũy kế cả năm 2024?
 
 - Cách hiểu Q4: 34490282626689 VND.
-- Cách hiểu FY: 138855112131887 VND.
+- Cách hiểu FY: 138855112131387 VND.
 
 ## P21 — AMBIG_MEASURE
 
@@ -264,4 +264,4 @@ Tính doanh thu thuần hợp nhất 9 tháng đầu năm 2024 của HPG bằng 
 
 **Hành động:** answer.
 
-- HPG, 9M2024: **104364829505198 VND**; công thức `a - b`; a/b/c theo thứ tự: 138855112131887 (HPG_fy24); 34490282626689 (HPG_q24).
+- HPG, 9M2024: **104364829504698 VND**; công thức `a - b`; a/b/c theo thứ tự: 138855112131387 (HPG_fy24); 34490282626689 (HPG_q24).
