@@ -24,6 +24,8 @@ DEFAULT_OUT = ROOT / "runs/b0_pilot"
 
 
 def main() -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--questions", type=Path, default=DEFAULT_QUESTIONS)
     parser.add_argument("--gold", type=Path, default=DEFAULT_GOLD)

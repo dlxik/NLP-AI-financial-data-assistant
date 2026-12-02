@@ -41,7 +41,8 @@ def gold() -> list[dict]:
 def test_committed_reference_matches_source_cells(pilot_df: pd.DataFrame) -> None:
     stored = pd.read_csv(ROOT / "data/reference/tv4_evidence_fact_financials_v0.1.csv")
     stored["derived_from"] = stored["derived_from"].fillna("")
-    pd.testing.assert_frame_equal(pilot_df, stored, check_dtype=False)
+    # Default relative tolerance hid a 500 VND stale HPG cell after Gold correction.
+    pd.testing.assert_frame_equal(pilot_df, stored, check_dtype=False, check_exact=True)
     assert len(pilot_df) == 27
     assert set(pilot_df["ticker"]) == {"FPT", "HPG", "MWG", "TCB", "VCB"}
 
@@ -74,7 +75,7 @@ def test_net_revenue_quarter_and_ytd_match_tv4_gold(pilot_store, gold: list[dict
                 result = get_metric(pilot_store, "net_revenue", row["ticker"], "2024Q4",
                                     transform=transform, as_of=AS_OF)
                 assert result.status is Status.OK
-                assert result.value == pytest.approx(row["value"], abs=1)
+                assert result.value == pytest.approx(row["value"], abs=1, rel=0)
                 checked += 1
             elif row["metric"] == "net_revenue_yoy":
                 transform = "ytd_yoy" if row["period"] == "FY2024" else "yoy"

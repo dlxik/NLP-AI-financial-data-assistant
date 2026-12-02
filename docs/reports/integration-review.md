@@ -1,5 +1,51 @@
 # Kiểm tra tích hợp các nhánh — 28/11/2026
 
+## Cập nhật tích hợp 03/12/2026 — trạng thái trước Phase Gate 1
+
+Đã nhập toàn bộ thay đổi chưa có trên `main` của `cheese` (TV1, đã là tổ tiên),
+`cuc` (TV2), `lanh` (TV3), `hien` (TV4) và `linh` (TV5). Phần TV4 chuẩn bị cho GĐ2/GĐ3
+được giữ với nhãn **dự thảo/công cụ**, không xem là bằng chứng đã qua các cổng sau.
+
+Lúc tích hợp phát hiện CSV bằng chứng TV1 vẫn giữ HPG FY2024 `138855112131887`
+trong khi nguồn/Gold đã được TV4 sửa thành `138855112131387`. Đã tái tạo CSV
+từ `source_cells.json` và đổi test so CSV sang `check_exact=True` (mặc định
+`assert_frame_equal` đã bỏ qua sai khác 500 VND do dung sai tương đối). P07/P30
+giờ khớp Gold. Adapter TV3 cũng đã sửa warning P28 về ngày số dư
+`2023-12-31` thay vì nhãn dòng `2023Q4`; có test hồi quy. Script B0 xử lý UTF-8
+trên Windows để không văng lỗi khi in kết quả.
+
+Kiểm tra sau sửa: toàn bộ pytest đạt; 20/20 test Node đạt; validator pilot
+30 câu/27 ô/35 dòng/6 cặp đạt; validator Dev GĐ2 báo 58 câu/6 cặp. Hai script
+pilot TV1→TV2→TV3→TV5 đều có 30/30 đầu ra hợp lệ. B0 `default`:
+`N=30`, `A=25`, `W=2`, hành vi đúng `26/30`, lỗi âm thầm `2` (P20/P21),
+4 ca chưa đúng hành vi P20–P23. Đây là **B0 trên pilot công khai**, không phải
+độ chính xác LLM hoặc Test kín.
+
+**Chưa đạt Phase Gate 1.** `node benchmark/phase1/validate.mjs --gate`
+thất bại do hash phê duyệt cũ trong `HIEN_APPROVAL.md` không còn khớp
+`source_cells.json` sau sửa nguồn. Không sửa hash/ký thay Hiền để lệnh qua.
+Việc cần làm trước khi nhóm quyết định chuyển GĐ2:
+
+1. **TV1/Chi:** hoàn tất và chốt Snapshot pilot 5 mã ≥5 năm cùng PDF gốc,
+   phiên bản/ngày công bố theo kế hoạch; bảng 27 ô hiện là bằng chứng pilot,
+   không phải Snapshot ≥5 năm. Đồng bộ mọi bản dẫn xuất sau sửa nguồn.
+2. **TV4/Hiền:** tự xác nhận lại ô nguồn, tính lại Gold trên bản 5 mã hiện tại,
+   nhất là HPG P07/P10/P20/P30; cập nhật hồ sơ duyệt gắn đúng hash phiên bản
+   mới. 100 câu GĐ2 và Test khóa nháp chưa thay thế ký duyệt Gold pilot.
+3. **TV5/Linh:** lấy mẫu Gold ngẫu nhiên có seed, tự đọc PDF/tính lại và ghi
+   `review_register.json`; kết quả phải khớp 100%. Bộ chấm/ca tấn công đã chạy
+   nhưng chưa có biên bản TV5 độc lập hoặc xác nhận người thật.
+4. **Cả nhóm:** nghiệm thu 6 cặp đối lập trên snapshot chốt, quyết định vai trò
+   hai ngân hàng pilot, đóng băng quy tắc ROE/period/warning và bộ chấm. Không
+   suy ra đã qua gate từ test tự động. TV2 xử lý P20–P23 để giảm lỗi B0 trước
+   mở rộng; trong đó P20/P21 là lỗi trả lời khi Gold yêu cầu hỏi lại.
+5. **TV3/Lanh + cả nhóm:** cấu hình/chạy LLM thật khi chọn provider/model và
+   môi trường an toàn; hiện `mock`/`TBD_TEAM_LOCK`. Đây là đầu việc vận hành
+   tiếp theo, không gộp kết quả B0 vào đánh giá LLM.
+
+Các mục ngày 28–30/11 và 02/12 bên dưới giữ làm lịch sử; mục cập nhật này là
+trạng thái mới nhất sau merge.
+
 ## Cập nhật 02/12/2026 — TV2 (Cúc): xác nhận ROE, nối dữ liệu TV1 vào B0, chuẩn hóa đầu ra B0
 
 - **ROE đã xác nhận:** `roe_total` (tổng LNST / tổng VCSH, gồm lợi ích CĐ không kiểm soát) được giữ

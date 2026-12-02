@@ -148,6 +148,20 @@ def _convert_warnings(
             norm_wp = normalize_period_label(raw_wp, metric=metric, transform=transform)
         else:
             norm_wp = _to_iso_quarter(raw_wp)
+        # A missing balance-sheet input denotes a stock at quarter-end, not a
+        # quarterly flow. Gold locates P28 at 2023-12-31, not 2023Q4.
+        if (
+            normalize_for_eval
+            and str(d.get("code")) == "missing_input"
+            and str(d.get("item_code") or "").startswith("BS.")
+            and norm_wp is not None
+        ):
+            quarter = _Q_ISO_RE.match(norm_wp)
+            if quarter:
+                year, q = int(quarter.group("year")), int(quarter.group("q"))
+                month = q * 3
+                day = calendar.monthrange(year, month)[1]
+                norm_wp = f"{year:04d}-{month:02d}-{day:02d}"
         converted.append(
             WarningItem(
                 code=WarnCode(d["code"]),

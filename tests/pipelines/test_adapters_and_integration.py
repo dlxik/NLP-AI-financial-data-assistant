@@ -8,7 +8,7 @@ from pathlib import Path
 import pandas as pd
 
 from fin_assistant.b0.system import B0System
-from fin_assistant.etl.pilot_snapshot import ROOT, load_reference_tables
+from fin_assistant.etl.pilot_snapshot import ROOT, build_pilot_fact_dataframe, load_reference_tables
 from fin_assistant.etl.semantic_adapter import build_fact_store
 from fin_assistant.evaluation import score_batch
 from fin_assistant.evaluation.io import load_gold
@@ -94,3 +94,26 @@ def test_b0_adapter_validates_all_30_pilot_questions_and_scores_with_tv5() -> No
     assert report["extra_prediction_ids"] == []
     p18_score = next(c for c in report["cases"] if c["question_id"] == "P18")
     assert p18_score["behavior_correct"] is True
+    for corrected_id in ("P07", "P30"):
+        corrected_score = next(c for c in report["cases"] if c["question_id"] == corrected_id)
+        assert corrected_score["behavior_correct"] is True
+
+
+def test_p28_missing_stock_warning_matches_gold_date() -> None:
+    cells, sources, vn30 = load_reference_tables()
+    facts = build_pilot_fact_dataframe(
+        [cell for cell in cells if cell["id"] != "MWG_eq0"], sources, vn30
+    )
+    store = build_fact_store(facts, vn30, keep_only=True, tickers=["MWG"])
+    question = next(
+        q for q in json.loads((ROOT / "benchmark/phase1/pilot_questions.json").read_text(encoding="utf-8"))
+        if q["id"] == "P28"
+    )
+    answer = B0System(store, policy="default").answer(
+        question["question"], question_date=question.get("question_date")
+    )
+    output = b0_answer_to_pipeline_output(answer, question_id="P28")
+    gold = next(case for case in load_gold(ROOT / "benchmark/phase1/evaluation/gold.json")
+                if case.question_id == "P28")
+    assert output.warnings[0].period == "2023-12-31"
+    assert score_batch([gold], [output.to_dict()]).behavior_correct_count == 1

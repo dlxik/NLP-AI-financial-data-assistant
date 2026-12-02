@@ -1,5 +1,11 @@
 # TV5 — kiểm tra độc lập Gold export giai đoạn 1
 
+> Cập nhật 03/12/2026: TV4 đã xác nhận lại bằng ảnh PDF và sửa `HPG_fy24`
+> thành `138855112131387` trong nguồn/Gold; xem
+> `benchmark/phase1/SOURCE_CORRECTION_2026-11-29.md`. CSV bằng chứng TV1 đã được
+> tái tạo cùng giá trị trong lần tích hợp này. Phần dưới là biên bản phát hiện
+> gốc, không còn là sai lệch số hiện hành; xác nhận người thật/TV5 vẫn chờ.
+
 Ngày 29/11/2026. Đây là kiểm tra do trợ lý thực hiện hỗ trợ phần việc TV5, **không phải chữ ký xác nhận của Linh hoặc Hiền**, không phải điểm chính xác của B0/LLM và không thay thế rà soát thủ công toàn bộ PDF.
 
 ## Bộ chấm và adapter
