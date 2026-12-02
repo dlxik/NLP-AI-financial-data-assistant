@@ -17,6 +17,7 @@ from fin_assistant.pipelines.contract import (
     CONTRACT_VERSION,
     ExecutionMeta,
     PipelineOutput,
+    make_invalid_prediction_record,
     validate_output_contract,
 )
 from fin_assistant.pipelines.llm_client import LLMClient
@@ -45,6 +46,18 @@ class PilotRunResult:
     @property
     def is_valid(self) -> bool:
         return self.output is not None and len(self.validation_errors) == 0
+
+    def to_scorer_record(self) -> dict[str, Any]:
+        """Xuất bản ghi JSON cho Bộ chấm v1 (TV5); ca lỗi vẫn giữ ID để tính vào N."""
+        if self.output is not None and not self.validation_errors:
+            return self.output.to_dict()
+        return make_invalid_prediction_record(
+            question_id=self.log_record.question_id,
+            question_date=self.log_record.question_date,
+            pipeline=self.log_record.pipeline_name,
+            error_type=self.log_record.error_type or "contract_validation_error",
+            error_message=self.log_record.error_message or "; ".join(self.validation_errors),
+        )
 
 
 def extract_json_object(raw_text: str) -> dict[str, Any]:

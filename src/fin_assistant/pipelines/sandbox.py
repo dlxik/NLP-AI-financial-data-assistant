@@ -458,6 +458,7 @@ def _kill_process_tree(proc: subprocess.Popen[str]) -> None:
             )
         else:
             proc.kill()
+        proc.wait(timeout=2.0)
     except Exception:
         try:
             proc.kill()
@@ -504,7 +505,9 @@ class SandboxExecutor:
                 elapsed_ms=round((time.perf_counter() - t0) * 1000.0, 2),
             )
 
-        with tempfile.TemporaryDirectory(prefix="fin_sandbox_") as tmpdir:
+        with tempfile.TemporaryDirectory(
+            prefix="fin_sandbox_", ignore_cleanup_errors=True
+        ) as tmpdir:
             tmp_path = Path(tmpdir)
             worker_path = tmp_path / "worker.py"
             payload_path = tmp_path / "payload.json"

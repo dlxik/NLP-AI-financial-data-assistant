@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Phiên bản** | v0.1 — bản dự thảo Giai đoạn 1 (chờ chốt cùng TV5 & TV2 tại Cổng GĐ1) |
+| **Phiên bản** | v0.1 — bản chốt tích hợp Giai đoạn 1 (đồng bộ TV2, TV3, TV4, TV5) |
 | **Người phụ trách** | TV3 (LLM Pipeline, Sandbox & Demo) |
 | **Người tích hợp chính** | TV5 (Bộ chấm v1), TV2 (Semantic Layer B0/B/C) |
-| **Mã nguồn & Validator** | `src/fin_assistant/pipelines/contract.py` |
+| **Mã nguồn & Adapter** | `src/fin_assistant/pipelines/contract.py`, `src/fin_assistant/pipelines/adapters.py` |
 
 ---
 
@@ -111,12 +111,25 @@ Mỗi phần tử trong `warnings` có cấu trúc:
 ```
 
 - **Quy tắc chống cảnh báo chung chung:** Với mọi `warning` có `severity = "warning"` (trừ các cảnh báo tổng hợp cấp bảng `mixed_periods`, `partial_coverage`, `excluded_not_meaningful`), bắt buộc phải có ít nhất một trong các trường định vị `ticker`, `period`, hoặc `item_code`. Validator sẽ đánh lỗi nếu hệ thống chỉ phát cảnh báo chung chung.
-- Tập `code` chuẩn dùng chung với đặc tả TV2 gồm 16 mã: `missing_input`, `not_yet_published`, `out_of_scope_ticker`, `negative_equity`, `non_positive_base`, `denominator_near_zero`, `extreme_value`, `fallback_ending_equity`, `bank_no_net_revenue`, `metric_not_applicable`, `restated_value`, `derived_value`, `newer_period_available`, `mixed_periods`, `partial_coverage`, `excluded_not_meaningful`.
+- Tập `code` chuẩn dùng chung với TV2 (`src/fin_assistant/semantic/result.py`) gồm **19 mã**: `missing_input`, `not_yet_published`, `out_of_scope_ticker`, `negative_equity`, `non_positive_base`, `denominator_near_zero`, `extreme_value`, `fallback_ending_equity`, `bank_no_net_revenue`, `metric_not_applicable`, `restated_value`, `derived_value`, `newer_period_available`, `mixed_periods`, `partial_coverage`, `excluded_not_meaningful`, `assumption`, `ambiguous_question`, `unsupported_query`.
 
 ---
 
-## 5. Các điểm cần chốt với TV5 tại Cổng GĐ1
+## 5. Các quy ước đã chốt với TV5 & Adapter chuyển đổi (TV2/TV4)
 
-1. Cách tính sai số và khớp bảng nhiều mã (`rows`): khớp theo `(ticker, period)` hay chỉ theo `ticker` khi dùng `period_policy = "common"`.
-2. Chuẩn đơn vị trả về trong `value` cho Bộ chấm: `ratio` (ví dụ `0.0425` cho 4,25%) hay phần trăm (`4.25`), và `VND` gốc cho chỉ tiêu tiền tệ.
-3. Cách quy đổi khi LLM trả lỗi parse JSON / lỗi sandbox: có ánh xạ sang trạng thái `missing_data` hay giữ `parse_error` trong log runner để Bộ chấm tính là *không trả lời / sai*.
+1. **Khóa ghép bảng (`row_key_fields`):** Chốt mặc định `("ticker", "period")` (khớp `GoldCase` và Bộ chấm v1 của TV5).
+2. **Đơn vị chuẩn (`unit`):**
+   - Tỷ lệ / tăng trưởng tương đối: `"ratio"` (số thập phân, ví dụ `0.0425` cho `4,25%`). Giá trị nguồn TV4 dùng `"pct"` được quy đổi qua `pct / 100` (giữ nguyên Gold gốc TV4, chỉ chuyển ở tầng xuất/adapter).
+   - Tiền tệ: `"VND"`; chênh lệch điểm phần trăm: `"pp"`; số lần/hệ số không phải phần trăm: `"times"`.
+3. **Biểu diễn kỳ (`period`) & tên chỉ số:**
+   - Quý đơn lẻ: `YYYYQn` (vd `2024Q4`). Nhãn hiển thị TV2 `Q4/2024` được adapter chuyển về `2024Q4`.
+   - Lũy kế: `FY2024` (YTD tại Q4), `9M2024` (YTD tại Q3). Adapter giữ nguyên phân biệt quý/lũy kế và ánh xạ `net_revenue_ytd` → `net_revenue` khi kỳ đã mang nhãn `FY`/`9M`.
+   - ROE/ROA TTM: `TTM@YYYY-MM-DD` (vd `TTM@2024-12-31` tại Q4/2024).
+   - Xếp hạng 1 mã (`op="rank"`, `top_n=1` như P25/P26): adapter rút gọn `MultiResult` 1 dòng `ok` thành `answer_type = "single"`.
+4. **Quy đổi mã cảnh báo & lựa chọn làm rõ:**
+   - TV4 `BANK_REVENUE_UNDEFINED` → `bank_no_net_revenue`; `MISSING_OPENING_EQUITY` → `missing_input`.
+   - TV2 `candidates`: `bank_nii` → `net_interest_income`, `bank_toi` → `total_operating_income`, `bank_interest_income` → `interest_income`.
+5. **Lỗi parse JSON / lỗi Sandbox khi xuất cho Bộ chấm:**
+   - Khi lượt chạy LLM bị hỏng JSON hoặc lỗi Sandbox, runner ghi bản ghi chuẩn `make_invalid_prediction_record(...)` (`status: null`, `answer_type: null`, `metric: null`, kèm `error_type`) để Bộ chấm TV5 vẫn tính câu đó vào mẫu số `N` là không hợp lệ (`answered = false`, `behavior_correct = false`).
+6. **Ghi chú kỹ thuật gửi TV5 về P28 (`evaluation/warnings.py`):**
+   - Trong `benchmark/phase1/evaluation/gold.json`, `P28` đang đặt `period = "2023-12-31"` (ngày cân đối đầu kỳ thiếu) còn câu gốc hỏi `TTM` cuối 2024 và Semantic Layer của TV2 gắn `warning.period = "Q4/2023"` (`"2023Q4"` sau chuẩn hóa). Vì `has_required_warning` trong `evaluation/warnings.py` đang so khớp chuỗi chính xác `warning_period != period`, cần TV5 thống nhất chuẩn so khớp `2023Q4` ↔ `2023-12-31` (hoặc tách `expected_warning_period` như README của TV4 đã nêu).
