@@ -45,6 +45,24 @@ Mã số theo mẫu biểu **thay đổi từ năm tài chính 2026**. TV1 chọ
 | 13 | `roa_ttm` ✅ | Σ LNST **toàn bộ** 4 quý / Tổng tài sản bình quân | cả 2 | ratio | Tổng tài sản hợp nhất gồm phần của CĐ không kiểm soát nên tử số dùng mã 60. Bình quân theo cùng quy ước R5 |
 | 14 | `liabilities_to_equity` ✅ | Nợ phải trả (300) / VCSH (400) | PTC | lần | VCSH ≤ 0 → không xác định (R4). **Không** gọi là "nợ vay/VCSH" (xem mục 4) |
 
+### Quy ước ROE — xác nhận 02/12/2026 (chốt 30/11/2026)
+
+Có **hai** chỉ số ROE, tính bằng cùng một hàm (`ratio_ttm`, R4–R7) và chỉ khác tử/mẫu:
+
+| `metric` | Tử số | Mẫu số (bình quân đầu/cuối kỳ) | Vai trò |
+|---|---|---|---|
+| `roe_ttm` ✅ | Σ LNST **cổ đông công ty mẹ** 4 quý (mã 61) | VCSH **cổ đông mẹ** (400 − 429) | Chỉ số chính thức (#12). Là cách hiểu mặc định của "ROE" |
+| `roe_total` (`official=False`) | Σ LNST **toàn bộ** 4 quý (mã 60) | **Tổng** VCSH (mã 400, gồm lợi ích CĐ không kiểm soát) | Quy ước Gold pilot TV4 (P13–P17, P28, P29). Không tính vào 14 chỉ số |
+
+- Gold TV4 giữ nguyên `roe_total`. Không đổi định nghĩa `roe_ttm`, cũng không đổi Gold cho khớp với `roe_ttm`.
+- Đã kiểm trên snapshot TV1 (27 ô, 5 PDF đã khớp hash): 7/7 giá trị ROE Gold khớp `roe_total` với sai số dưới 1e-8. Đầu vào truy vết về `IS.NPAT` và `BS.EQUITY_TOTAL`. Test: `tests/etl/test_pilot_handoff.py::test_roe_total_matches_tv4_gold` và `tests/etl/test_b0_pilot_end_to_end.py`.
+- Lớp hiểu câu (B0, sau này C) chọn chỉ số theo **cơ sở mà câu hỏi nêu ra**:
+  - "ROE" không nêu cơ sở → `roe_ttm`, kèm giả định hiển thị ("… không gồm lợi ích CĐ không kiểm soát");
+  - nêu cơ sở tổng ("tổng LNST", "tổng vốn chủ", "gồm lợi ích không kiểm soát") → `roe_total`;
+  - nêu cơ sở cổ đông mẹ → `roe_ttm`;
+  - nêu cả hai cơ sở (tự mâu thuẫn) → hỏi làm rõ, ứng viên `roe_ttm` · `roe_total`.
+- Với doanh nghiệp không có lợi ích CĐ không kiểm soát đáng kể (phần lớn ngân hàng) thì hai chỉ số gần bằng nhau, nhưng **không** được thay chỉ số này bằng chỉ số kia. Snapshot pilot chỉ có LNST/VCSH tổng, nên `roe_ttm` của VCB/TCB trả `missing_data` có cảnh báo cụ thể, không tự lấy `roe_total` thế vào.
+
 **Dự phòng** (chỉ thêm nếu ngân hàng được giữ trong mẫu chính và GĐ2 còn thời gian):
 - `bank_cir` = Chi phí hoạt động (B03 mục VIII) / TOI;
 - `bank_provision` = Chi phí dự phòng rủi ro tín dụng (mục X);
@@ -82,6 +100,7 @@ Thư viện tính được **mọi** cách hiểu dưới đây. Việc chọn m
 | "biên lợi nhuận" | `gross_margin` · `net_margin` | Hỏi làm rõ |
 | "nợ", "đòn bẩy" | `liabilities_to_equity` (nợ phải trả) · nợ vay/VCSH (ngoài danh mục) | Trả nợ phải trả/VCSH và **ghi rõ không phải nợ vay** |
 | "ROE" không nêu kỳ | `roe_ttm` tại kỳ gần nhất (T4) | `roe_ttm` |
+| "ROE" không nêu cơ sở · "ROE … gồm lợi ích không kiểm soát" | `roe_ttm` · `roe_total` | `roe_ttm` + giả định; cơ sở tổng nêu rõ → `roe_total` (xem quy ước ROE, mục 2) |
 | "ROE năm 2024" | `roe_ttm` tại Q4/2024 (= ROE năm với bình quân đầu/cuối năm) | `roe_ttm` @ Q4/2024 |
 | "quý 3" vs "9 tháng" | `Q` vs `ytd` | Theo từ khóa, không mơ hồ |
 | "tăng trưởng" không nêu gốc | `yoy` · `qoq` | `yoy` (thông lệ BCTC quý VN, vì mẫu B02a-DN so với cùng kỳ năm trước) |

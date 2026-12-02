@@ -66,6 +66,9 @@ Thứ tự tách là cố định. Đoạn đã khớp bị tiêu thụ để m�
 |---|---|---|
 | "lợi nhuận", "lãi" | LNST cổ đông mẹ + ghi giả định | Hỏi: LNST mẹ / LNST toàn bộ / LN gộp |
 | "biên lợi nhuận" (không nói gộp/ròng) | **Hỏi làm rõ** (không có mặc định hợp lý) | Hỏi làm rõ |
+| "ROE" (không nêu cơ sở) | `roe_ttm` (cổ đông mẹ) + ghi giả định | *(không hỏi; nghĩa thông dụng)* |
+| "ROE" nêu cơ sở tổng / gồm lợi ích không kiểm soát | `roe_total` + ghi giả định | `roe_total` |
+| "ROE" nêu cả cơ sở mẹ lẫn cơ sở tổng | **Hỏi làm rõ** `roe_ttm` · `roe_total` | Hỏi làm rõ |
 | "doanh thu" của **ngân hàng** | **Hỏi làm rõ** (R9, do thư viện xử lý) | Hỏi làm rõ |
 | "doanh thu" (phi tài chính) | Doanh thu thuần + ghi giả định | *(không hỏi; mơ hồ mức thấp)* |
 | "nợ", "hệ số nợ", "đòn bẩy" | Nợ phải trả/VCSH + ghi "không phải nợ vay" | *(không hỏi)* |
@@ -81,6 +84,7 @@ Các trường hợp sau trả `not_applicable` kèm `reason`:
 - **Không xác định được mã** (câu `lookup` không có mã hay nhóm mã), hoặc **không nhận diện được chỉ số**.
 - **Hai kỳ không quy được về YoY/QoQ**, lũy kế so với quý trước, ROE "9 tháng", số dư "4 quý gần nhất".
 - **Phép so sánh trên nợ/VCSH** (chưa hỗ trợ ở v1.0).
+- **Chênh lệch tuyệt đối bằng tiền** ("tăng bao nhiêu VND/tỷ so với…"). B0 từ chối chứ không trả % thay vào, vì trả % ở đây là lỗi âm thầm.
 - **Mã viết hoa ngoài dữ liệu** (vd `XYZ`): được giữ lại để thư viện trả `out_of_scope_ticker`.
 
 Các câu B0 từ chối được tính vào **tỷ lệ không trả lời** (giảm A/N), không tính là sai. Đây đúng là tình huống thước đo 4 đại lượng được thiết kế để phản ánh.
@@ -99,6 +103,35 @@ Các câu B0 từ chối được tính vào **tỷ lệ không trả lời** (g
   "text": "Tăng trưởng doanh thu thuần so với cùng kỳ Q3/2024 của MWG: 25,00%\nGiả định: …\nThông tin chỉ nhằm mục đích tham khảo…"
 }
 ```
+
+### 7.1. Đầu ra chuẩn hóa cho chấm chung (`PipelineOutput`, Output Contract v0.1)
+
+`fin_assistant.b0.answer_contract(system, question, question_id=..., question_date=...)` (hoặc `to_pipeline_output(answer, ...)`) đổi `B0Answer` sang `PipelineOutput` của TV3. Hàm chỉ đổi **hình thức**, không tính lại số. Kết quả qua được `validate_output_contract` và bộ chấm TV5 đọc trực tiếp.
+
+| Trường | Quy tắc |
+|---|---|
+| `pipeline` | `"B0"`. `execution_meta`: `model="rule-based"`, `model_version="b0-1.1"`, `num_llm_calls=0`, có `latency_ms` |
+| `metric` | Chỉ số gốc + phép so sánh: `net_revenue`, `net_revenue_yoy`, `gross_margin_yoy_pp`, `roe_total`. **Cửa sổ không nằm trong tên** mà chuyển sang `period`. Câu không dựng được truy vấn → `"unresolved"` |
+| `period` | Quý `2024Q4` · lũy kế cả năm `FY2024` · lũy kế n tháng `9M2024` · TTM/ROE/ROA `TTM@2024-12-31` · số dư `2024-12-31` (giống quy ước kỳ của `benchmark/phase1/evaluation/gold.json`) |
+| `answer_type` | `single` (một mã, **hoặc xếp hạng top-1**: "mã nào lớn nhất?" → trả mã đứng đầu, bảng xếp hạng đầy đủ để ở `details.rank`) · `table` (nhiều mã, top-N, lọc, kể cả `empty_valid`) · `action` (không trả số) |
+| `inputs[*].period` | Ô lũy kế `FY2024`, ô quý `2024Q4`, ô số dư `2024-12-31` |
+| `warnings[*].period` | Cảnh báo về số dư → ngày cuối kỳ. Cảnh báo **thiếu ô** (`missing_input`, `not_yet_published`) → nhãn của ô đó (quý/ngày). Cảnh báo cấp phép tính (`bank_no_net_revenue`, `non_positive_base`…) → nhãn theo cửa sổ của câu hỏi (`FY2024`) |
+| `warnings` | Chỉ gồm 16 mã của contract. Mã nội bộ của lớp hiểu câu (`assumption`, `ambiguous_question`, `unsupported_query`) chuyển sang `details.b0_internal_warnings` |
+| `candidates` | `bank_nii` → `net_interest_income`, `bank_toi` → `total_operating_income` (từ vựng khoản mục của TV1, theo đề xuất token trong `benchmark/phase1/evaluation/README.md`). Các mã khác giữ nguyên |
+| `interpreted_query.assumptions` | Giả định công khai của B0. `message` = câu trả lời tiếng Việt có dòng "Giả định" |
+| `details` | `question`, `interpretation`, `query`, `reason`, `internal_metric`/`internal_period` (nhãn nội bộ để truy vết), `rank`, `fixture_id` |
+
+Bảng nhãn nằm ở [`semantic/labels.py`](../../src/fin_assistant/semantic/labels.py) để phương pháp C dùng lại. Quy ước nhãn kỳ, token ứng viên và "top-1 → single" là **đề xuất của TV2** để TV3/TV5 chốt, chưa phải hợp đồng đóng băng.
+
+### 7.2. Chạy pilot trên dữ liệu TV1
+
+```powershell
+$env:PYTHONPATH='src'
+python scripts/run_b0_pilot.py                 # policy default; ghi runs/b0_pilot/ (không commit)
+python scripts/run_b0_pilot.py --policy clarify
+```
+
+Luồng chạy: `source_cells.json` → `fact_financials` (TV1) → `semantic_adapter` → `FactStore`, sau đó B0 → `PipelineOutput` → bộ chấm TV5. Store được dựng riêng theo fixture của từng câu (`build_pilot_store(fixture_id)`); ví dụ P28 dùng `withhold_mwg_opening_equity`, fixture này che ô VCSH đầu kỳ của MWG. Gold chỉ được đọc **sau khi** đã có dự đoán, và chỉ để chấm.
 
 ## 8. Giới hạn đã biết
 

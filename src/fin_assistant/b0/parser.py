@@ -95,7 +95,7 @@ class B0Parser:
             tickers = self._tickers(question, buf)
             top_n = self._top_n(buf)
             universe = self._universe(buf)
-            pspec = self._periods(buf)
+            pspec = self._periods_skipping_source_doc(buf, out)
             cmp_, threshold_raw = self._screen(buf, normalize(question))
             change, pp, percent_word = self._change(buf, pspec)
             metric = self._metric(question, buf, out)
@@ -181,6 +181,21 @@ class B0Parser:
         return None
 
     # ------------------------------------------------------------------ bước 3: kỳ
+    def _periods_skipping_source_doc(self, buf: _Buffer, out: ParseResult) -> _PeriodSpec:
+        """"theo bản BCTC quý IV" chỉ tài liệu nguồn, không phải kỳ hỏi — bỏ qua khi câu đã có kỳ khác.
+
+        Nếu bỏ đi mà câu không còn kỳ nào, giữ nguyên cách đọc cũ (quý đó chính là kỳ được hỏi).
+        """
+        saved = buf.text
+        refs = buf.take(lx.SOURCE_DOC_RE)
+        spec = self._periods(buf)
+        if refs and spec.kind == "implicit_latest":
+            buf.text = saved
+            return self._periods(buf)
+        if refs:
+            out.trace["source_doc_refs"] = [m.group(0).strip() for m in refs]
+        return spec
+
     @staticmethod
     def _periods(buf: _Buffer) -> _PeriodSpec:
         spec = _PeriodSpec()
@@ -239,6 +254,9 @@ class B0Parser:
     # ------------------------------------------------------------------ bước 5: so sánh
     @staticmethod
     def _change(buf: _Buffer, pspec: _PeriodSpec) -> tuple[str | None, bool, bool]:
+        if buf.take(lx.ABS_CHANGE_RE):
+            # Không trả % thay cho chênh lệch tiền tuyệt đối (sẽ là lỗi âm thầm).
+            raise _Unsupported("B0 chưa hỗ trợ chênh lệch tuyệt đối giữa hai kỳ (chỉ tính tăng trưởng %)")
         pp = bool(buf.take(lx.PP_RE))
         percent_word = bool(buf.take(lx.PERCENT_WORD_RE))
         if buf.take(lx.QOQ_RE):
@@ -261,8 +279,41 @@ class B0Parser:
         return change, pp, percent_word
 
     # ------------------------------------------------------------------ bước 6: chỉ số
+    @staticmethod
+    def _roe(buf: _Buffer) -> tuple[int, lx.MetricPattern] | None:
+        """Chọn cơ sở ROE (quy ước 30/11/2026).
+
+        - Không nêu cơ sở → ``roe_ttm`` (chính thức, cổ đông mẹ), giả định luôn hiển thị.
+        - Nêu cơ sở tổng (tổng LNST / tổng VCSH / gồm lợi ích không kiểm soát) → ``roe_total``.
+        - Nêu cả hai cơ sở → hỏi làm rõ (``@ambiguous_roe``, không có mặc định).
+        Đoạn công thức "LNST … chia … vốn chủ" bị tiêu thụ để không thành chỉ số thứ hai.
+        """
+        full = buf.text
+        formula = buf.take(lx.ROE_FORMULA_RE)
+        keyword = buf.take(lx.ROE_RE)
+        if not formula and not keyword:
+            return None
+        total = bool(lx.ROE_TOTAL_CUES.search(full))
+        parent = bool(lx.ROE_PARENT_CUES.search(full))
+        if total or parent:
+            buf.take(lx.ROE_TOTAL_CUES)
+            buf.take(lx.ROE_PARENT_CUES)
+            buf.take(lx.ROE_COMPONENT_RE)
+        pos = min(m.start() for m in (*formula, *keyword))
+        if total and parent:
+            target = lx.AMBIG_ROE
+            assumption = None
+        elif total:
+            target, assumption = "roe_total", lx.ROE_TOTAL_ASSUMPTION
+        else:
+            target, assumption = lx.ROE_DEFAULT, lx.ROE_DEFAULT_ASSUMPTION
+        return pos, lx.MetricPattern(lx.ROE_RE, target, "ROE", assumption)
+
     def _metric(self, question: str, buf: _Buffer, out: ParseResult) -> str | None:
         hits: list[tuple[int, lx.MetricPattern | str]] = []
+        roe = self._roe(buf)
+        if roe is not None:
+            hits.append(roe)
         for pattern, target in lx.CASE_SENSITIVE_METRICS:
             for m in pattern.finditer(question):
                 hits.append((m.start(), target))

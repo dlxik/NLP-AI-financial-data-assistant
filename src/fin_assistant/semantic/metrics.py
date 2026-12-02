@@ -217,6 +217,9 @@ def _flow(c: _Collector, item_code: str, period: Period, window: str) -> float |
         reported = c.fetch(item_code, period, emit_missing=False, period_type="YTD")
         if reported is not None:
             return reported
+        derived = _ytd_by_subtraction(c, item_code, period)
+        if derived is not None:
+            return derived
         quarters = [Period(period.year, q) for q in range(1, period.quarter + 1)]
     else:  # TTM
         # TTM tại quý 4 = chính số lũy kế cả năm công bố trên BCTC (nếu có).
@@ -241,6 +244,37 @@ def _flow(c: _Collector, item_code: str, period: Period, window: str) -> float |
             severity="info",
         )
     return sum(v for v in values if v is not None)
+
+
+def _ytd_by_subtraction(c: _Collector, item_code: str, period: Period) -> float | None:
+    """Lũy kế n tháng (n < 12) = lũy kế cả năm − các quý sau kỳ hỏi — đồng nhất thức, không ngoại suy.
+
+    Chỉ dùng khi không cộng được các quý đầu năm (thiếu quý) nhưng có ô cả năm và đủ các quý còn lại,
+    vd snapshot pilot chỉ có FY2024 và Q4/2024 (câu P30). Mọi ô vẫn qua lọc ngày hỏi (T1).
+    """
+    if period.quarter == 4:
+        return None
+
+    def look(p: Period, period_type: str = "Q") -> Fact | None:
+        return c.store.lookup(c.ticker, item_code, p, as_of=c.as_of, period_type=period_type)
+
+    if all(look(Period(period.year, q)) is not None for q in range(1, period.quarter + 1)):
+        return None  # cộng quý được — giữ cách tính thông thường
+    full_year = look(Period(period.year, 4), "YTD")
+    later = [look(Period(period.year, q)) for q in range(period.quarter + 1, 5)]
+    if full_year is None or any(f is None for f in later):
+        return None
+    value = c.record(full_year) - sum(c.record(f) for f in later if f is not None)
+    c.warn(
+        WarnCode.DERIVED_VALUE,
+        f"{c.ticker}: '{_name(item_code)}' {window_label(WINDOW_YTD, period)} = lũy kế cả năm {period.year} − "
+        f"các quý {Period(period.year, period.quarter + 1).label()}..{Period(period.year, 4).label()} "
+        f"(không có dòng lũy kế {period.quarter * 3} tháng công bố).",
+        period=period,
+        item_code=item_code,
+        severity="info",
+    )
+    return value
 
 
 def _stock(c: _Collector, item_code: str, period: Period, *, emit_missing: bool = True) -> float | None:

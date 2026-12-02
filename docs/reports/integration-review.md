@@ -1,5 +1,34 @@
 # Kiểm tra tích hợp các nhánh — 28/11/2026
 
+## Cập nhật 02/12/2026 — TV2 (Cúc): xác nhận ROE, nối dữ liệu TV1 vào B0, chuẩn hóa đầu ra B0
+
+- **ROE đã xác nhận:** `roe_total` (tổng LNST / tổng VCSH, gồm lợi ích CĐ không kiểm soát) được giữ
+  cho Gold pilot. `roe_ttm` (cổ đông mẹ) vẫn là chỉ số chính thức và không đổi. B0 chọn theo cơ sở
+  mà câu hỏi nêu: không nêu → `roe_ttm` kèm giả định; nêu cơ sở tổng → `roe_total`; nêu cả hai → hỏi
+  lại. Chạy qua B0, 7/7 câu ROE của Gold khớp (P13–P17, P29; P28 báo thiếu đúng ô VCSH đầu kỳ MWG
+  `2023-12-31`). Chi tiết tại `docs/specs/danh-muc-chi-so-de-xuat.md` mục "Quy ước ROE".
+- **Dữ liệu TV1 → Semantic Layer → B0:** `build_pilot_store(fixture_id)` dựng `FactStore` theo đúng
+  đường bàn giao của Chi, chỉ dùng các ô mà fixture của câu cho phép. Semantic Layer thêm quy tắc
+  9T = FY − Q4 (có `derived_value`, tôn trọng ngày hỏi). Parser B0 sửa 2 lỗi đọc kỳ trên câu thật:
+  "theo bản BCTC quý IV" từng bị hiểu là kỳ hỏi, làm P10–P12 (YoY cả năm) **ra YoY quý — sai âm
+  thầm**; "tăng bao nhiêu VND" từng bị trả ra % nên nay B0 từ chối có lý do.
+- **Đầu ra B0 chuẩn hóa:** `fin_assistant.b0.answer_contract(...)` → `PipelineOutput` (Output
+  Contract v0.1). Quy ước nhãn kỳ/metric/token ở `docs/specs/b0-dac-ta.md` mục 7.1 (đề xuất, chờ
+  Lanh/Linh chốt). Chạy `python scripts/run_b0_pilot.py`.
+- **Kết quả pilot B0 (policy `default`, bộ chấm TV5 v1, gold.json dự thảo):** 30/30 đầu ra hợp
+  lệ theo contract; N=30, A=25, W=2, hành vi đúng 26/30, lỗi âm thầm 2, hỏi lại thừa 0, dòng bảng 5/5.
+  Policy `clarify` cho cùng kết quả. Bốn câu chưa đạt:
+  - P20 ("cuối năm 2024": quý hay năm) và P21 ("tăng bao nhiêu": tuyệt đối hay %): B0 trả lời bằng
+    giả định công khai thay vì hỏi lại. Đây là 2 lỗi âm thầm còn lại. Bộ từ vựng mơ hồ của B0
+    chưa có hai loại này, kể cả ở policy `clarify`.
+  - P22 ("ROE của VCB?"): Gold đòi hỏi lại. B0 hiểu là `roe_ttm` kỳ gần nhất và trả `missing_data`,
+    vì snapshot pilot không có LNST/VCSH cổ đông mẹ. Token `period`/`roe_basis` của Gold là
+    *chiều thiếu*, không phải lựa chọn, nên TV5 cần chốt cách chấm.
+  - P23 (chênh lệch tuyệt đối VND): Semantic Layer chưa có phép `delta`. B0 từ chối có lý do,
+    không trả số sai.
+- **Chưa phải nghiệm thu:** điểm trên chạy với Gold dự thảo chưa được TV5 kiểm độc lập, trên pilot
+  công khai. Không dùng để kết luận về B0 trên tập Test.
+
 ## Cập nhật 30/11/2026 — TV1 bàn giao pilot, chốt bộ mã & schema đầu vào
 
 Chi (TV1) đã bàn giao theo ủy quyền toàn quyền của Cúc (TV2). Chi tiết tại

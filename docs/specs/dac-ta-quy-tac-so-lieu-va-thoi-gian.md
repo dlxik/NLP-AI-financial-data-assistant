@@ -234,6 +234,7 @@ Thư viện chỉ "thấy" các dòng có `as_of_date ≤ as_of`. `as_of = None`
 - "Quý 3", "Q3" → quý đơn lẻ (`period_type = Q`). "9 tháng", "lũy kế", "từ đầu năm" → `YTD`.
 - Chuyển YTD sang quý (`Q_t = YTD_t − YTD_{t−1}`) chỉ áp dụng cho `flow` và do TV1 thực hiện trong ETL (ghi `derived_from`). Chỉ tiêu `stock` không có lũy kế.
 - **Lũy kế (`ytd`):** ưu tiên dòng `period_type = YTD` do TV1 nạp **đúng như cột "Lũy kế từ đầu năm" trên B02a-DN**, để khớp với số mà TV4 đọc khi tính Gold. Nếu không có dòng này thì cộng các quý Q1..t (thiếu quý nào thì trả `missing_data`) và gắn `derived_value` (info).
+  - *(02/12/2026)* Khi không cộng được Q1..t vì thiếu quý, với t < 4, thì dùng đồng nhất thức **lũy kế t quý = lũy kế cả năm − Q(t+1)..Q4**. Điều kiện: có dòng `YTD` cả năm và đủ các quý sau, tất cả đều đã công bố tới ngày hỏi (T1). Kết quả gắn `derived_value` (info) và vẫn liệt kê đủ ô đầu vào. Đây không phải ngoại suy. Quy tắc này phục vụ ca 9T = FY − Q4 (P30) trên snapshot pilot. Test: `tests/semantic/test_labels_and_ytd_subtraction.py`.
 - **Cả năm** = `ytd` tại Q4.
 - **TTM tại Q4** = chính dòng `YTD` cả năm nếu TV1 đã nạp (không cần cộng 4 quý); nếu không có thì cộng Q1..Q4 như quy tắc R7. Quy ước này giúp snapshot pilot 27 ô của TV4 tính ROE TTM bằng đúng ô số đã đọc tay, không phải số suy ra. Cặp đối lập "Q3 vs lũy kế 9 tháng" có test: `test_ytd_yoy_uses_reported_cumulative_columns`.
 
