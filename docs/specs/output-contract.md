@@ -29,7 +29,7 @@ Mọi pipeline trong hệ thống (**B0, A, B, C** và các thí nghiệm phụ 
   "status": "ok",
   "answer_type": "single",
   "metric": "net_revenue_yoy",
-  "ticker": "VNM",
+  "ticker": "MWG",
   "period": "2024Q4",
   "value": 0.0425,
   "unit": "ratio",
@@ -38,8 +38,8 @@ Mọi pipeline trong hệ thống (**B0, A, B, C** và các thí nghiệm phụ 
   "excluded": [],
   "formula": "(REV(2024Q4) - REV(2023Q4)) / REV(2023Q4)",
   "interpreted_query": {
-    "ticker": "VNM",
-    "tickers": ["VNM"],
+    "ticker": "MWG",
+    "tickers": ["MWG"],
     "metric": "net_revenue",
     "period": "2024Q4",
     "transform": "yoy",
@@ -49,11 +49,11 @@ Mọi pipeline trong hệ thống (**B0, A, B, C** và các thí nghiệm phụ 
   "inputs": [
     {
       "item_code": "IS.NET_REVENUE",
-      "ticker": "VNM",
+      "ticker": "MWG",
       "period": "2024Q4",
       "value": 15400000000000.0,
       "unit": "VND",
-      "source_ref": "VNM_2024Q4_B02.pdf#p2:L10",
+      "source_ref": "MWG_2024Q4_B02.pdf#p2:L10",
       "report_version": 1,
       "as_of_date": "2025-01-30",
       "is_restated": false,
@@ -62,7 +62,7 @@ Mọi pipeline trong hệ thống (**B0, A, B, C** và các thí nghiệm phụ 
   ],
   "warnings": [],
   "candidates": [],
-  "message": "Tăng trưởng doanh thu thuần YoY quý 4/2024 của VNM là 4,25%.",
+  "message": "Tăng trưởng doanh thu thuần YoY quý 4/2024 của MWG là 4,25%.",
   "execution_meta": {
     "model": "TBD_TEAM_LOCK",
     "model_version": "TBD_TEAM_LOCK",

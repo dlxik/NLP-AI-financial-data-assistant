@@ -35,9 +35,15 @@ Tiêu chí theo `kehoach.md`: **3 mã phi tài chính khác ngành + 2 mã ngân
 |---|---|---|---|---|---|---|
 | 1 | **`FPT`** | CTCP FPT | `non_financial` | Công nghệ thông tin & Viễn thông | Tăng trưởng ổn định, báo cáo tiếng Việt & Anh đầy đủ, rõ ràng. | `https://fpt.com.vn/en/investor/reports/financial-report` |
 | 2 | **`HPG`** | CTCP Tập đoàn Hòa Phát | `non_financial` | Sản xuất công nghiệp / Thép & Vật liệu | Doanh nghiệp sản xuất chu kỳ, có biến động mạnh biên lợi nhuận & doanh thu quý qua các chu kỳ -> kiểm thử tốt ca YoY/ROE. | `https://www.hoaphat.com.vn/bao-cao-tai-chinh` |
-| 3 | **`MWG`** | CTCP Đầu tư Thế Giới Di Động | `non_financial` | Bán lẻ tiêu dùng | Ngành bán lẻ biên lợi nhuận mỏng, từng có giai đoạn suy giảm mạnh lợi nhuận 2023 -> kiểm thử tốt ca biên ROE TTM & mẫu số nhỏ. | `https://mwg.vn` (Mục Quan hệ nhà đầu tư) |
-| 4 | **`VCB`** | Ngân hàng TMCP Ngoại thương Việt Nam | `bank` | Ngân hàng (TMCP Nhà nước chi phối) | Ngân hàng đầu ngành theo TT49/2014/TT-NHNN, chuẩn mực đối chiếu ca *"doanh thu thuần của ngân hàng"* & ROE TTM ngân hàng. | `https://www.vietcombank.com.vn` (Mục Nhà đầu tư) |
+| 3 | **`MWG`** | CTCP Đầu tư Thế Giới Di Động | `non_financial` | Bán lẻ tiêu dùng | Ngành bán lẻ biên lợi nhuận mỏng, từng có giai đoạn suy giảm mạnh lợi nhuận 2023 → kiểm thử tốt ca biên ROE tổng & mẫu số nhỏ. | `https://mwg.vn` (Mục Quan hệ nhà đầu tư) |
+| 4 | **`VCB`** | Ngân hàng TMCP Ngoại thương Việt Nam | `bank` | Ngân hàng (TMCP Nhà nước chi phối) | Ngân hàng đầu ngành theo TT49/2014/TT-NHNN, chuẩn mực đối chiếu ca *"doanh thu thuần của ngân hàng"* & ROE tổng ngân hàng. | `https://www.vietcombank.com.vn` (Mục Nhà đầu tư) |
 | 5 | **`TCB`** | Ngân hàng TMCP Kỹ thương Việt Nam | `bank` | Ngân hàng (TMCP Tư nhân) | Đại diện nhóm ngân hàng tư nhân quy mô lớn, cơ cấu thu nhập ngoài lãi cao (dễ kiểm chứng sự khác biệt NII vs TOI). | `https://techcombank.com` (Mục Quan hệ nhà đầu tư) |
+
+> **Điều chỉnh 30/11/2026:** bộ pilot ban đầu (`FPT, HPG, MWG, VCB, TCB`) được đổi
+> **Chốt lại ngày 30/11/2026:** bộ pilot giữ nguyên như lựa chọn ban đầu của Chi
+> (`FPT`, `HPG`, `MWG`, `VCB`, `TCB`). TV4 đã đổi 30 câu, 27 ô nguồn và Gold sang bộ này;
+> `VNM`, `CTG` vẫn nằm trong 26 mã `KEEP` nhưng không có cờ `is_pilot`. Xem
+> [gói bàn giao pilot](tv1_pilot_handoff.md).
 
 ---
 

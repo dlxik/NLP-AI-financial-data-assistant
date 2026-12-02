@@ -9,12 +9,14 @@ import pandas as pd
 
 from .pilot_etl import DEFAULT_VN30_PATH, get_pilot_tickers, load_vn30_reference
 
+# Bộ mã pilot đã chốt (Chi/TV1, 30/11/2026): 3 phi tài chính + 2 ngân hàng.
+# Đây là bộ TV1; 30 câu của TV4 hiện vẫn dùng FPT/HPG/VNM/VCB/CTG — chờ Hiền đối chiếu lại.
 IR_PORTALS: dict[str, str] = {
     "FPT": "https://fpt.com.vn/en/investor/reports/financial-report",
     "HPG": "https://www.hoaphat.com.vn/bao-cao-tai-chinh",
     "MWG": "https://mwg.vn",
-    "VCB": "https://www.vietcombank.com.vn",
     "TCB": "https://techcombank.com",
+    "VCB": "https://www.vietcombank.com.vn",
 }
 
 
@@ -52,8 +54,10 @@ def generate_pilot_pdf_manifest(
                         "consolidation_scope": "consolidated",
                         "expected_assurance": assurance,
                         "source_report_id": report_id,
-                        "local_pdf_path": f"data/raw_pdfs/{ticker}/{expected_filename}",
+                        "local_pdf_path": f"data/raw/pdfs/{ticker}/{expected_filename}",
                         "ir_portal_url": ir_url,
+                        "pdf_url": "",
+                        "expected_sha256": "",
                         "status": "PENDING",
                     }
                 )
@@ -73,6 +77,15 @@ def main() -> None:
     vn30_df = load_vn30_reference(args.vn30_csv)
     pilots = get_pilot_tickers(vn30_df)
     manifest_df = generate_pilot_pdf_manifest(pilots)
+
+    # Không xóa thông tin PDF đã bàn giao khi chạy lại bộ sinh checklist.
+    if args.output.exists():
+        old = pd.read_csv(args.output, dtype=str).set_index("source_report_id")
+        for col in ("pdf_url", "expected_sha256", "status"):
+            if col in old.columns:
+                manifest_df[col] = manifest_df["source_report_id"].map(old[col]).fillna(manifest_df[col])
+        manifest_df["status"] = manifest_df["status"].fillna("PENDING")
+
     args.output.parent.mkdir(parents=True, exist_ok=True)
     manifest_df.to_csv(args.output, index=False, encoding="utf-8")
     print(f"Wrote {len(manifest_df)} expected PDF entries for {pilots} -> {args.output}")

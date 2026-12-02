@@ -1,5 +1,31 @@
 # Kiểm tra tích hợp các nhánh — 28/11/2026
 
+## Cập nhật 30/11/2026 — TV1 bàn giao pilot, chốt bộ mã & schema đầu vào
+
+Chi (TV1) đã bàn giao theo ủy quyền toàn quyền của Cúc (TV2). Chi tiết tại
+[`docs/data/tv1_pilot_handoff.md`](../data/tv1_pilot_handoff.md).
+
+- **Bộ mã:** chốt `FPT, HPG, MWG, VCB, TCB` — đây là bộ TV1; TV4 đã đổi 30 câu, Gold,
+  27 ô nguồn và manifest PDF theo bộ này ngày 30/11. `VNM`, `CTG` vẫn là mã `KEEP`
+  nhưng không có cờ `is_pilot`.
+- **Schema:** `fin_assistant.etl.semantic_adapter.build_fact_store(...)` chuyển
+  `fact_financials` (TV1) sang `FactStore` (TV2): ánh xạ `item_code`, `scope`,
+  `report_version` chữ → int, `FY` → `YTD`/`Q4`. Có test trên snapshot pilot thật.
+- **Dữ liệu:** 27 ô nguồn của TV4 được dựng thành
+  `data/reference/tv4_evidence_fact_financials_v0.1.csv` (đã commit, tạo lại được từ
+  `python -m fin_assistant.etl.pilot_snapshot`).
+- **PDF:** đã tải 5 PDF nguồn về `data/raw/pdfs/<TICKER>/` (không commit) và đối chiếu
+  **5/5 SHA-256 khớp**; biên bản tại `data/reference/pilot_pdf_verification.json`.
+  `node benchmark/phase1/validate.mjs` cũng báo `5/5 local PDF hashes`.
+- **ROE:** giữ `roe_total` (tổng LNST / bình quân tổng VCSH) của Gold TV4; thêm chỉ số
+  `roe_total` vào danh mục TV2 với `official=False`. `roe_ttm` (cổ đông mẹ) giữ nguyên.
+  7/7 ROE Gold khớp khi chạy qua `get_metric(..., "roe_total", "2024Q4")`.
+- **Còn lại:** Gold TV4/PDF chưa có người tự đọc lại (TV5 chưa truy ngược độc lập);
+  adapter B0 → Output Contract và chấm TV5 vẫn chờ Lanh/Linh.
+
+Các nhận định "chưa có" bên dưới là trạng thái ngày 28/11; phần nào đã xử lý được ghi
+rõ tại từng mục.
+
 ## Phạm vi đã hợp nhất
 
 Tích hợp `origin/main` (pilot TV4), `origin/cheese` (TV1), `origin/cuc` (TV2),
@@ -28,9 +54,13 @@ chấm benchmark chạy được trên dữ liệu thật.
 
 ### TV1 — Chi: ETL và dữ liệu
 
-1. Pilot TV1 chọn `FPT, HPG, MWG, TCB, VCB`; bộ 30 câu của TV4 dùng
-   `FPT, HPG, VNM, VCB, CTG`. Hai bộ đều có 3 phi tài chính và 2 ngân hàng,
-   nhưng khác 2 mã. Cần chọn một bộ pilot chung hoặc mở rộng dữ liệu đủ cho cả 7 mã.
+> **Cập nhật 30/11/2026:** mục 1 đã giải quyết bằng cách TV4 đổi sang bộ của TV1;
+> mục 2 đã có adapter được test trên snapshot thật; mục 3 đã có 5 PDF pilot đối chiếu
+> hash (27 ô số). Snapshot 5 năm GĐ2 vẫn chưa có.
+
+1. ~~Pilot TV1 chọn `FPT, HPG, MWG, TCB, VCB`; bộ 30 câu của TV4 dùng
+   `FPT, HPG, VNM, VCB, CTG`, khác 2 mã.~~ **Đã chốt 30/11/2026:** TV4 đổi sang bộ
+   `FPT, HPG, MWG, VCB, TCB`; 30 câu/Gold được sinh lại từ số liệu thật của MWG/TCB.
 2. Schema TV1 dùng `consolidation_scope`, `entity_group`, `report_version` dạng
    chữ (`original/reviewed/audited/restated`) và mã khoản mục như `net_revenue`.
    `FactStore` TV2 yêu cầu `scope`, bảng công ty có `group`, version dạng số nguyên,
@@ -40,6 +70,10 @@ chấm benchmark chạy được trên dữ liệu thật.
    Snapshot 5 năm hoặc PDF nguồn để xác minh tại máy tích hợp.
 
 ### TV2 — Cúc: Semantic Layer và B0
+
+> **Cập nhật 30/11/2026:** mục 2 đã chốt theo hướng giữ Gold TV4 — thêm `roe_total`
+> (tổng LNST / tổng VCSH, `official=False`) thay vì đổi `roe_ttm`. Mục 1 đã có adapter
+> TV1 → `FactStore`; adapter B0 → `PipelineOutput` của TV3 vẫn chờ.
 
 1. Semantic và B0 có test riêng; B0 trả object `{method, question, result, ...}`.
    TV3/TV5 nhận các trường Output Contract ở cấp cao nhất như `question_id`,
@@ -70,13 +104,16 @@ candidate token, kỳ của warning, định dạng kết quả xếp hạng v�
 Xem `benchmark/phase1/evaluation/README.md`. Các nhận định “chưa có bản chuyển
 đổi được duyệt” bên dưới vẫn đúng: bản xuất mới là đề xuất, chưa được nhóm duyệt.
 
-**Cập nhật từ Hiền ngày 29/11/2026:** chọn bộ `FPT, HPG, MWG, VCB, TCB` và ROE
-cổ đông mẹ theo Chi/Cúc. Xem `benchmark/phase2/decisions.json`. Chờ tính lại Gold
-và kiểm tra trên dữ liệu bàn giao; chưa nghiệm thu Phase Gate. Bộ Gold lịch sử
-vẫn giữ `FPT, HPG, VNM, VCB, CTG` và ROE tổng như bản Hiền đã duyệt;
-không đổi tên mã hoặc lấy ROE cổ đông mẹ thay vào mà giữ nguyên số cũ.
-Khi chốt khác bản hiện tại, phải tính lại các câu bị ảnh hưởng từ ô nguồn,
-kiểm tra lại các cặp xếp hạng/lọc và ghi một lần duyệt mới cho phiên bản mới.
+**Tr?ng th?i sau h?p nh?t 02/12/2026:** hai giai ?o?n c?ng d?ng b? m?
+FPT, HPG, MWG, VCB, TCB. Pilot Giai ?o?n 1 theo c?p nh?t main ng?y 30/11
+?? sinh l?i 30 c?u/Gold t? ? ngu?n m?i v? gi? ROE t?ng (roe_total), v?i ch? s?
+h? tr? t??ng ?ng trong Semantic Layer. Giai ?o?n 2 tr?n nh?nh Hi?n v?n d?ng
+ROE c? ??ng m? theo benchmark/phase2/decisions.json; kh?ng ??i t?n ch? s? r?i
+tr?n Gold gi?a hai b?. Gi? l?ch s? ??nh ch?nh ? doanh thu HPG ng?y 29/11.
+
+Hash ki?m to?n v? b?n chuy?n ??i ???c t?i t?o t? d? li?u sau merge. H? s? duy?t
+pilot tr?n main ???c gi? nguy?n; kh?ng t? ??nh d?u hien_checked_source hay m?u
+TV5 ?? xong. Phase Gate v?n ch? ki?m tra ??c l?p v? nghi?m thu c?a nh?m.
 
 1. Pilot 30 câu đã có trên `main`; việc push nhầm không làm mất nội dung. Hồ sơ
    ghi Hiền đã duyệt kiểm chứng do trợ lý thực hiện. Các trường Hiền tự đọc nguồn,
@@ -99,9 +136,13 @@ kiểm tra lại các cặp xếp hạng/lọc và ghi một lần duyệt mới
 
 ## Thứ tự kết nối tiếp theo
 
-1. Nhóm chốt 5 mã pilot và định nghĩa ROE; TV4 xác nhận Gold tương ứng.
-2. TV1/TV2 chốt hợp đồng `fact_financials`, version và mã khoản mục; tạo adapter
-   có test trên Snapshot mẫu và đối chiếu PDF.
+1. ~~Nhóm chốt 5 mã pilot và định nghĩa ROE; TV4 xác nhận Gold tương ứng.~~
+   **Đã chốt 30/11/2026** bởi Chi/Cúc: bộ `FPT, HPG, MWG, VCB, TCB`; `roe_total`
+   giữ nguyên như Gold TV4, `roe_ttm` không đổi.
+2. ~~TV1/TV2 chốt hợp đồng `fact_financials`, version và mã khoản mục; tạo adapter
+   có test trên Snapshot mẫu và đối chiếu PDF.~~ **Đã xong:** `semantic_adapter.py`
+   + `tests/etl/test_pilot_handoff.py`; PDF pilot 5/5 khớp hash. Việc còn lại là
+   nâng lên Snapshot v1.0 5 năm ở GĐ2.
 3. TV3/TV5 chốt Output Contract, đơn vị phần trăm, mã cảnh báo; tạo bộ chuyển
    B0 và Gold TV4 vào schema chấm chung.
 4. TV5 chấm pilot, tự kiểm mẫu nguồn và chạy tấn công bộ chấm; sau đó mới xét

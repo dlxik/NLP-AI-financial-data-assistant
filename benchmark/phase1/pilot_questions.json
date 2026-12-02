@@ -33,11 +33,11 @@
   },
   {
     "id": "P03",
-    "question": "Doanh thu thuần hợp nhất riêng quý IV/2024 của VNM là bao nhiêu VND, theo bản BCTC quý IV trong snapshot?",
+    "question": "Doanh thu thuần hợp nhất riêng quý IV/2024 của MWG là bao nhiêu VND, theo bản BCTC quý IV trong snapshot?",
     "family_id": "REV_Q",
     "split": "pilot_public",
     "tickers": [
-      "VNM"
+      "MWG"
     ],
     "periods": [
       "2024Q4"
@@ -83,11 +83,11 @@
   },
   {
     "id": "P06",
-    "question": "Doanh thu thuần hợp nhất quý IV/2024 của VNM tăng trưởng bao nhiêu phần trăm so với quý IV/2023? Dùng cùng bản BCTC quý IV trong snapshot.",
+    "question": "Doanh thu thuần hợp nhất quý IV/2024 của MWG tăng trưởng bao nhiêu phần trăm so với quý IV/2023? Dùng cùng bản BCTC quý IV trong snapshot.",
     "family_id": "REV_YOY",
     "split": "pilot_public",
     "tickers": [
-      "VNM"
+      "MWG"
     ],
     "periods": [
       "2024Q4",
@@ -132,11 +132,11 @@
   },
   {
     "id": "P09",
-    "question": "Doanh thu thuần hợp nhất lũy kế cả năm 2024 của VNM là bao nhiêu VND theo bản BCTC quý IV trong snapshot?",
+    "question": "Doanh thu thuần hợp nhất lũy kế cả năm 2024 của MWG là bao nhiêu VND theo bản BCTC quý IV trong snapshot?",
     "family_id": "REV_YTD",
     "split": "pilot_public",
     "tickers": [
-      "VNM"
+      "MWG"
     ],
     "periods": [
       "FY2024"
@@ -182,11 +182,11 @@
   },
   {
     "id": "P12",
-    "question": "Doanh thu thuần hợp nhất cả năm 2024 của VNM tăng trưởng bao nhiêu phần trăm so với cả năm 2023, theo bản BCTC quý IV trong snapshot?",
+    "question": "Doanh thu thuần hợp nhất cả năm 2024 của MWG tăng trưởng bao nhiêu phần trăm so với cả năm 2023, theo bản BCTC quý IV trong snapshot?",
     "family_id": "REV_YOY",
     "split": "pilot_public",
     "tickers": [
-      "VNM"
+      "MWG"
     ],
     "periods": [
       "FY2024",
@@ -235,11 +235,11 @@
   },
   {
     "id": "P15",
-    "question": "Tính ROE TTM hợp nhất của VNM tại 31/12/2024 (%): lấy tổng LNST năm 2024 chia bình quân tổng vốn chủ sở hữu đầu và cuối năm, đều gồm lợi ích không kiểm soát, theo đúng bản báo cáo trong snapshot.",
+    "question": "Tính ROE TTM hợp nhất của MWG tại 31/12/2024 (%): lấy tổng LNST năm 2024 chia bình quân tổng vốn chủ sở hữu đầu và cuối năm, đều gồm lợi ích không kiểm soát, theo đúng bản báo cáo trong snapshot.",
     "family_id": "ROE_TTM",
     "split": "pilot_public",
     "tickers": [
-      "VNM"
+      "MWG"
     ],
     "periods": [
       "FY2024",
@@ -271,11 +271,11 @@
   },
   {
     "id": "P17",
-    "question": "Tính ROE TTM hợp nhất của CTG tại 31/12/2024 (%): lấy tổng LNST năm 2024 chia bình quân tổng vốn chủ sở hữu đầu và cuối năm, đều gồm lợi ích không kiểm soát, theo đúng bản báo cáo trong snapshot.",
+    "question": "Tính ROE TTM hợp nhất của TCB tại 31/12/2024 (%): lấy tổng LNST năm 2024 chia bình quân tổng vốn chủ sở hữu đầu và cuối năm, đều gồm lợi ích không kiểm soát, theo đúng bản báo cáo trong snapshot.",
     "family_id": "ROE_TTM",
     "split": "pilot_public",
     "tickers": [
-      "CTG"
+      "TCB"
     ],
     "periods": [
       "FY2024",
@@ -305,11 +305,11 @@
   },
   {
     "id": "P19",
-    "question": "Doanh thu thuần hợp nhất của ngân hàng CTG năm 2024 là bao nhiêu?",
+    "question": "Doanh thu thuần hợp nhất của ngân hàng TCB năm 2024 là bao nhiêu?",
     "family_id": "BANK_REVENUE",
     "split": "pilot_public",
     "tickers": [
-      "CTG"
+      "TCB"
     ],
     "periods": [
       "FY2024"
@@ -388,13 +388,13 @@
   },
   {
     "id": "P24",
-    "question": "Lập bảng doanh thu thuần hợp nhất riêng quý IV/2024 (VND) của HPG, FPT và VNM theo các bản BCTC quý IV trong snapshot.",
+    "question": "Lập bảng doanh thu thuần hợp nhất riêng quý IV/2024 (VND) của HPG, FPT và MWG theo các bản BCTC quý IV trong snapshot.",
     "family_id": "MULTI_TABLE",
     "split": "pilot_public",
     "tickers": [
       "HPG",
       "FPT",
-      "VNM"
+      "MWG"
     ],
     "periods": [
       "2024Q4"
@@ -406,13 +406,13 @@
   },
   {
     "id": "P25",
-    "question": "Trong HPG, FPT, VNM, mã nào có doanh thu thuần hợp nhất riêng quý IV/2024 lớn nhất? Dùng snapshot đã chỉ định.",
+    "question": "Trong HPG, FPT, MWG, mã nào có doanh thu thuần hợp nhất riêng quý IV/2024 lớn nhất? Dùng snapshot đã chỉ định.",
     "family_id": "RANK_ABSOLUTE",
     "split": "pilot_public",
     "tickers": [
       "HPG",
       "FPT",
-      "VNM"
+      "MWG"
     ],
     "periods": [
       "2024Q4"
@@ -424,13 +424,13 @@
   },
   {
     "id": "P26",
-    "question": "Trong HPG, FPT, VNM, mã nào có tỷ lệ tăng trưởng YoY doanh thu thuần hợp nhất riêng quý IV/2024 cao nhất? Dùng snapshot đã chỉ định.",
+    "question": "Trong HPG, FPT, MWG, mã nào có tỷ lệ tăng trưởng YoY doanh thu thuần hợp nhất riêng quý IV/2024 cao nhất? Dùng snapshot đã chỉ định.",
     "family_id": "RANK_GROWTH",
     "split": "pilot_public",
     "tickers": [
       "HPG",
       "FPT",
-      "VNM"
+      "MWG"
     ],
     "periods": [
       "2024Q4",
@@ -443,13 +443,13 @@
   },
   {
     "id": "P27",
-    "question": "Chỉ trong HPG, FPT, VNM, lọc mã có YoY doanh thu thuần hợp nhất quý IV/2024 lớn hơn 100%, theo snapshot đã chỉ định.",
+    "question": "Chỉ trong HPG, FPT, MWG, lọc mã có YoY doanh thu thuần hợp nhất quý IV/2024 lớn hơn 100%, theo snapshot đã chỉ định.",
     "family_id": "FILTER_EMPTY",
     "split": "pilot_public",
     "tickers": [
       "HPG",
       "FPT",
-      "VNM"
+      "MWG"
     ],
     "periods": [
       "2024Q4",
@@ -462,11 +462,11 @@
   },
   {
     "id": "P28",
-    "question": "Tính ROE TTM hợp nhất VNM tại 31/12/2024 bằng tổng LNST năm chia bình quân tổng vốn chủ đầu/cuối năm, chỉ dùng dữ liệu được cấp.",
+    "question": "Tính ROE TTM hợp nhất MWG tại 31/12/2024 bằng tổng LNST năm chia bình quân tổng vốn chủ đầu/cuối năm, chỉ dùng dữ liệu được cấp.",
     "family_id": "MISSING_EQUITY",
     "split": "pilot_public",
     "tickers": [
-      "VNM"
+      "MWG"
     ],
     "periods": [
       "FY2024",
@@ -477,20 +477,20 @@
     "snapshot_id": "tv4-evidence-v0.1",
     "input_type": "structured_snapshot",
     "scope": "consolidated",
-    "fixture_id": "withhold_vnm_opening_equity",
+    "fixture_id": "withhold_mwg_opening_equity",
     "data_variant": "real_data_withheld",
     "excluded_cell_ids": [
-      "VNM_eq0"
+      "MWG_eq0"
     ]
   },
   {
     "id": "P29",
-    "question": "Lập bảng ROE TTM VCB và CTG tại 31/12/2024 (%), dùng tổng LNST cả năm chia bình quân tổng vốn chủ đầu/cuối năm (đều gồm lợi ích không kiểm soát), theo phiên bản từng mã trong snapshot.",
+    "question": "Lập bảng ROE TTM VCB và TCB tại 31/12/2024 (%), dùng tổng LNST cả năm chia bình quân tổng vốn chủ đầu/cuối năm (đều gồm lợi ích không kiểm soát), theo phiên bản từng mã trong snapshot.",
     "family_id": "MULTI_ROE",
     "split": "pilot_public",
     "tickers": [
       "VCB",
-      "CTG"
+      "TCB"
     ],
     "periods": [
       "FY2024",

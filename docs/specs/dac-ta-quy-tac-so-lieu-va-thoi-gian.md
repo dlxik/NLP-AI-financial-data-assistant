@@ -235,7 +235,7 @@ Thư viện chỉ "thấy" các dòng có `as_of_date ≤ as_of`. `as_of = None`
 - Chuyển YTD sang quý (`Q_t = YTD_t − YTD_{t−1}`) chỉ áp dụng cho `flow` và do TV1 thực hiện trong ETL (ghi `derived_from`). Chỉ tiêu `stock` không có lũy kế.
 - **Lũy kế (`ytd`):** ưu tiên dòng `period_type = YTD` do TV1 nạp **đúng như cột "Lũy kế từ đầu năm" trên B02a-DN**, để khớp với số mà TV4 đọc khi tính Gold. Nếu không có dòng này thì cộng các quý Q1..t (thiếu quý nào thì trả `missing_data`) và gắn `derived_value` (info).
 - **Cả năm** = `ytd` tại Q4.
-- Cặp đối lập "Q3 vs lũy kế 9 tháng" có test: `test_ytd_yoy_uses_reported_cumulative_columns`.
+- **TTM tại Q4** = chính dòng `YTD` cả năm nếu TV1 đã nạp (không cần cộng 4 quý); nếu không có thì cộng Q1..Q4 như quy tắc R7. Quy ước này giúp snapshot pilot 27 ô của TV4 tính ROE TTM bằng đúng ô số đã đọc tay, không phải số suy ra. Cặp đối lập "Q3 vs lũy kế 9 tháng" có test: `test_ytd_yoy_uses_reported_cumulative_columns`.
 
 ### T7 — Phép biến đổi theo thời gian
 | Phép | Định nghĩa | Trạng thái |

@@ -219,6 +219,14 @@ def _flow(c: _Collector, item_code: str, period: Period, window: str) -> float |
             return reported
         quarters = [Period(period.year, q) for q in range(1, period.quarter + 1)]
     else:  # TTM
+        # TTM tại quý 4 = chính số lũy kế cả năm công bố trên BCTC (nếu có).
+        # Ưu tiên ô FY/YTD Q4 thay vì cộng 4 quý: tránh bỏ lỡ khi TV1 chỉ bàn giao
+        # số năm (vd snapshot pilot 27 ô của TV4), và vẫn giữ nguyên dữ liệu gốc.
+        reported = None
+        if period.quarter == 4:
+            reported = c.fetch(item_code, period, emit_missing=False, period_type="YTD")
+        if reported is not None:
+            return reported
         quarters = list(period.ttm_window())
     values = [c.fetch(item_code, p) for p in quarters]
     if any(v is None for v in values):

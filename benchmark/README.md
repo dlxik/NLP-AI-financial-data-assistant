@@ -12,4 +12,4 @@
 
 ## Trạng thái pilot Giai đoạn 1
 
-[Bộ 30 câu pilot](phase1/README.md) đang công khai để nhóm kiểm tra. Gold do trợ lý hỗ trợ chép/tính và Hiền duyệt kết quả kiểm chứng của trợ lý; chưa ghi nhận Hiền tự tính lại hoặc TV5 kiểm tra độc lập. Quy ước ROE và bộ 5 mã pilot chưa thống nhất với TV1/TV2; xem [báo cáo tích hợp](../docs/reports/integration-review.md).
+[Bộ 30 câu pilot](phase1/README.md) đang công khai để nhóm kiểm tra. Gold do trợ lý hỗ trợ chép/tính và Hiền duyệt kết quả kiểm chứng của trợ lý; chưa ghi nhận Hiền tự tính lại hoặc TV5 kiểm tra độc lập. Bộ 5 mã đã thống nhất với TV1/TV2 ngày 30/11/2026 (`FPT, HPG, MWG, VCB, TCB`) và ROE pilot giữ `roe_total` như Gold; TV1 đã bàn giao [27 ô + 5 PDF nguồn](../docs/data/tv1_pilot_handoff.md) — xem [báo cáo tích hợp](../docs/reports/integration-review.md).

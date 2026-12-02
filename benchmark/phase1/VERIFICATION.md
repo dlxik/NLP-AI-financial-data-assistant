@@ -10,9 +10,9 @@
 | Tính lại 26 dòng số của 23 câu trả số | Khớp; dùng phân số BigInt chính xác, không gọi `build.mjs` hoặc thư viện TV2 |
 | 7 câu hành động: P18–P22, P27–P28 | Phù hợp chính sách hỏi lại và fixture đã mô tả |
 | P20/P21: hai cách hiểu mơ hồ | Các giá trị giải nghĩa khớp; không xem chúng là ý định thật đã xác nhận |
-| Xếp hạng P25/P26 | HPG đứng đầu doanh thu quý; FPT đứng đầu YoY, hai mã thắng khác nhau |
+| Xếp hạng P25/P26 | MWG đứng đầu doanh thu quý; FPT đứng đầu YoY, hai mã thắng khác nhau |
 | Lọc P27 | Cả 3 mã đủ dữ liệu, không mã nào có YoY > 100% |
-| P28 | Allowlist loại đúng `VNM_eq0`; chỉ đúng nếu runner thực sự áp dụng fixture |
+| P28 | Allowlist loại đúng `MWG_eq0`; chỉ đúng nếu runner thực sự áp dụng fixture |
 | CP01–CP06 | 5 cặp ngữ nghĩa khác kết quả, 1 cặp đủ/thiếu đầu vào khác hành động |
 | 5 tệp PDF | SHA256 khớp manifest |
 
@@ -24,9 +24,9 @@ Trang dưới đây là **số trang trong PDF, bắt đầu từ 1**; số tran
 |---|---|---|
 | [HPG quý IV](sources/HPG_2024Q4.pdf) | 5, 6 | 4 doanh thu, LNST năm, vốn đầu/cuối |
 | [FPT quý IV](sources/FPT_2024Q4.pdf) | 7, 8 | 4 doanh thu, LNST năm, vốn đầu/cuối |
-| [VNM quý IV VAS](sources/VNM_2024_VAS.pdf) | 7, 8, 9 | 4 doanh thu, LNST năm, vốn đầu/cuối |
+| [MWG BCTC hợp nhất kiểm toán 2024](sources/MWG_2024Q4.pdf) | 88, 89, 90 | 4 doanh thu, LNST năm, vốn đầu/cuối |
 | [VCB năm](sources/VCB_2024.pdf) | 66, 67 | LNST năm, vốn đầu/cuối; số đầu kỳ là bản trình bày lại |
-| [CTG quý IV](sources/CTG_2024Q4.pdf) | 4, 7 | LNST năm, vốn đầu/cuối, đơn vị triệu VND |
+| [TCB quý IV](sources/TCB_2024Q4.pdf) | 6, 8 | LNST năm, vốn đầu/cuối, đơn vị triệu VND |
 
 ## Những điểm cần giữ nguyên khi sử dụng
 

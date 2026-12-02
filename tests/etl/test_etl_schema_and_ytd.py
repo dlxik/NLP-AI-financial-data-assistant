@@ -245,3 +245,4 @@ def test_pilot_pdf_manifest_covers_5y_quarters() -> None:
     # 2021..2025 (5*4=20) + 2026 Q1..Q3 (3) = 23 quarters per ticker -> 115 rows
     assert len(manifest) == 115
     assert set(manifest["ticker"]) == {"FPT", "HPG", "MWG", "TCB", "VCB"}
+    assert {"pdf_url", "expected_sha256"} <= set(manifest.columns)

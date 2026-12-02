@@ -8,7 +8,7 @@ Ngày chuẩn bị: 22–23/11/2026. Vai trò và 5 mã đã được Hiền xá
 
 ## Mở theo thứ tự
 
-**Tích hợp 29/11/2026:** [Bản xuất Gold cho TV5](evaluation/README.md) có 30 câu theo schema chấm dự thảo. Giữ bộ mã/ROE cũ tới khi có quyết định mới; không làm mất hiệu lực duyệt Gold gốc.
+**Tích hợp 29/11/2026:** [Bản xuất Gold cho TV5](evaluation/README.md) có 30 câu theo schema chấm dự thảo. **Cập nhật 30/11/2026:** bộ mã đã đổi sang `FPT, HPG, MWG, VCB, TCB` theo chỉ đạo của nhóm; 30 câu, 27 ô và Gold được sinh lại, ROE vẫn là `roe_total` (tổng LNST/tổng VCSH). TV1 đã đối chiếu hash 5 PDF nguồn và bàn giao [snapshot 27 ô](../../docs/data/tv1_pilot_handoff.md). Duyệt ngày 28/11 đã được thay bằng bản duyệt mới trong `HIEN_APPROVAL.md`; các mục tự đọc/tự tính của Hiền và mẫu TV5 vẫn chưa xong.
 
 **Mới:** [Kết quả kiểm chứng ngày 23/11/2026](VERIFICATION.md) — đã đọc lại ô nguồn và tính lại bằng số học chính xác, không phát hiện lỗi số.
 
@@ -30,9 +30,9 @@ Ngày chuẩn bị: 22–23/11/2026. Vai trò và 5 mã đã được Hiền xá
 | `input_fixtures.json` | Allowlist đầu vào thường và ca che vốn đầu kỳ |
 | `review_register.json` | Phiếu kiểm tra 30 câu, chưa đánh dấu hoàn tất |
 
-5 mã: FPT (công nghệ), HPG (thép), VNM (sữa), VCB và CTG (ngân hàng). Chưa xác nhận tư cách VN30 tại ngày danh mục do TV1 chốt. Bộ này dùng BCTC 2024 để kiểm tra phương pháp; **không phải kho dữ liệu 5 năm**, cũng không phải số liệu kỳ gần nhất năm 2026.
+5 mã: FPT (công nghệ), HPG (thép), MWG (bán lẻ), VCB và TCB (ngân hàng). Chưa xác nhận tư cách VN30 tại ngày danh mục do TV1 chốt. Bộ này dùng BCTC 2024 để kiểm tra phương pháp; **không phải kho dữ liệu 5 năm**, cũng không phải số liệu kỳ gần nhất năm 2026.
 
-Snapshot bằng chứng v0.1 cố định bản quý IV của HPG/FPT/VNM/CTG và bản năm kiểm toán VCB có trình bày lại số 2023. Không tự cập nhật sang phiên bản mới hơn. Cả 5 dùng báo cáo hợp nhất theo VAS. File `VNM_2024_VAS.pdf` thực tế là BCTC quý IV, không phải bản kiểm toán năm; đã ghi đúng trong manifest. Các bản FPT năm kiểm toán/VNM thường niên tải để đối chiếu không thuộc snapshot tính Gold.
+Snapshot bằng chứng v0.1 cố định bản quý IV của HPG/FPT/TCB, bản năm kiểm toán của MWG và VCB (VCB trình bày lại số 2023). Không tự cập nhật sang phiên bản mới hơn. Cả 5 dùng báo cáo hợp nhất theo VAS. Số doanh thu quý của MWG được đối chiếu chéo qua API tài chính CafeF (tổng 4 quý bằng đúng doanh thu năm trên BCTC kiểm toán); số của TCB được đọc từ BCTC quý IV dạng scan bằng OCR. Các bản tải để đối chiếu không thuộc snapshot tính Gold.
 
 ## Kiểm tra
 
