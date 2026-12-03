@@ -1,8 +1,6 @@
 # TV4 — bộ Benchmark Giai đoạn 2 v1
 
-Cập nhật 29/11/2026 trên branch `hien`: đã soạn **100 câu và Gold sơ bộ**,
-chia **58 Dev / 42 Test**, khóa hash danh sách Test bản nháp tại máy Hiền.
-**Chưa nghiệm thu Phase Gate 2**: còn review độc lập của TV5 và đối chiếu Snapshot v1.0 của nhóm.
+GĐ1 đã được nhóm nghiệm thu tại `de354f4`. Ngày 03/12/2026, Hiền bàn giao **58 câu Dev** cho TV2/TV3. **42 câu Test và Gold sơ bộ** được giữ nội bộ. Hash của danh sách Test, bộ câu kèm dữ liệu, Gold và Dev nằm trong `decisions.json`. Kiểm tra cả bốn hash bằng `audit-benchmark.mjs`.
 
 ## Phạm vi đã thực hiện
 
@@ -28,8 +26,8 @@ không coi khác family_id là đủ chứng minh không rò rỉ.
 - `benchmark/dev/phase2/real-cases.json`: 38 câu từ PDF với đầu vào, Gold,
   công thức, source_cell_ids và source_refs.
 - Mỗi câu là fixture trên đầu vào được cấp. Không tự chọn báo cáo mới nhất.
-- Schema hiện là gói benchmark của TV4; cần adapter nếu đưa trực tiếp vào
-  GoldCase/runner TV3–TV5. Không công bố accuracy từ việc tự so Gold với Gold.
+- Chạy `node benchmark/phase2/export-dev.mjs` để tạo ba tệp trong `runs/phase2-dev/`. TV2/TV3 dùng `questions.json` và bảng đầu vào chung `source-table.json`. Hai vế của cặp giả lập nhận đúng bảng được cấp, kể cả ô đã che. Tệp `scorer-gold.json` dành cho bộ chấm sau khi có dự đoán. Lệnh xuất Dev chạy được trên bản clone công khai.
+- Bản xuất chuẩn hóa phần trăm thành ratio, điểm phần trăm thành pp và hai câu xếp hạng thành một mã thắng kèm giá trị. D203/D204 dùng tên `margin_yoy` và `margin_yoy_pp` cho biên giả lập trong đề. Các mã thật có cùng bảng 80 ô nguồn, không cấp riêng danh sách toán hạng đã chọn cho mỗi câu.
 - Tỷ lệ là ratio; điểm phần trăm là pp trong phần số thật. Bộ giả lập giữ pct,
   percentage_point theo câu hỏi. D203 là phép số học mở rộng, TV2 chưa hỗ trợ
   biến đổi tương đối trên tỷ lệ; cần ghi giới hạn biểu đạt khi chạy B0.
@@ -62,21 +60,38 @@ Theo lựa chọn của Hiền, `benchmark/test/phase2/` nằm trong dự án nh
 Câu hỏi, Gold, script sinh Test và ghi chú review đều ở đó. Không dùng git add -f,
 không gửi toàn bộ thư mục máy cho TV2/TV3. Ignore không phải phân quyền hệ điều hành.
 
-`questions.lock.json` là khóa nháp do trợ lý tạo: hash của questions.json, cases.json
-và gold.json. Chạy audit-benchmark để phát hiện thay đổi. Trạng thái human/TV5 còn null.
+`questions.lock.json` ghi hash của questions.json, cases.json và gold.json. Audit kiểm lại cả bản nội bộ và hash đã ghim trên Git. Việc ghim danh sách cho phép phát hiện sửa đổi trong lúc chờ Hiền/TV5 rà ranh giới họ.
 Không gọi đây là niêm phong Gold được nhóm nghiệm thu. Khi sửa câu phải tạo phiên bản
 mới và xem lại tác động split; không ghi đè khóa cũ.
 
 Công cụ `node benchmark/phase2/validate.mjs lock` vẫn dành cho bước khóa có review
 độc lập: review.json phải ghi người thực sự review họ, pilot_variants_excluded=true
-và cases_sha256 khớp file. Chưa tạo review này thay Hiền/TV5.
+và cases_sha256 khớp file. Trên máy Hiền đã có bảng đối chiếu `benchmark/test/phase2/family-review-v1.md` với đầy đủ câu Test, Dev và pilot theo họ. Ghi nhận các trường hợp gần nghĩa tại đó, rồi điền `review.json` sau khi thực sự rà xong.
 
-## Việc cần trước nghiệm thu
+## Kết quả chạy Dev ngày 03/12/2026
+
+Đã chạy bản B0 tích hợp từ main trên 38 câu Dev dùng báo cáo thật và CSV pilot v0.3. Có 38/38 đầu ra đúng cấu trúc, 0/38 đúng hành vi. Cả 26 câu B0 trả số đều bị chấm sai và truy vấn có thêm ticker `VAS` do hiểu nhầm tên chuẩn kế toán. Ví dụ D2R11 hỏi một mã nhưng B0 trả bảng FPT và VAS. 12 câu còn lại trả `not_applicable`. Ở D2R13 bộ phân tích coi tử số và mẫu số trong lời giải thích là hai yêu cầu chỉ số bổ sung. Đây là kết quả chẩn đoán Dev của bản B0 tích hợp này. Phép chạy chưa dùng Snapshot v1.0.
+
+```powershell
+node benchmark/phase2/export-dev.mjs --real-only
+$env:PYTHONPATH = 'src'
+$dev = 'runs/phase2-dev-real'
+python scripts/run_b0_pilot.py --questions "$dev/questions.json" --gold "$dev/scorer-gold.json" --facts data/pilot/phase1-v0.3/fact_financials.csv --out-dir $dev
+python benchmark/phase2/check_snapshot.py --facts data/pilot/phase1-v0.3/fact_financials.csv
+```
+
+Đối chiếu 80 ô PDF với số dư cuối kỳ hoặc số cả năm **được báo cáo trực tiếp**, tại ngày hỏi 29/11/2026 trên v0.3: 47 khớp, 3 lệch, 30 thiếu số năm trực tiếp. Đã mở lại trang PDF gốc cho 3 ô lệch. HPG trang 5 dòng 429 và MWG trang 5 dòng 270, trang 6 dòng 300 đều khớp bản chép TV4 ở cột đầu năm. Giữ phiên bản nguồn này khi tính Gold. Phép kiểm số trực tiếp chưa xác thực ngày công bố lịch sử hoặc phiên bản báo cáo của từng dòng Snapshot.
+
+## Phiếu của Linh và điều kiện nghiệm thu
+
+TV4 đã rút ngẫu nhiên 25/100 câu không hoàn lại để Linh gán nhãn độc lập. Phiếu nội bộ `benchmark/test/phase2/tv5-action-sample-v1.json` có nguyên văn câu hỏi và dữ liệu giả lập khi cần. Linh dùng cùng bảng nguồn công khai cho các câu thật, điền tên và một nhãn hành động cho mỗi câu. Các nhãn là `answer` (trả số/mã), `missing` (thiếu đầu vào), `warning` (không có ý nghĩa/không áp dụng), `clarify` (hỏi lại), `empty` (lọc hợp lệ được 0 dòng).
+
+Trên máy giữ Test, `node benchmark/phase2/tv5-sample.mjs prepare` tạo phiếu một lần với seed cố định. Sau khi Linh điền xong, chạy `node benchmark/phase2/tv5-sample.mjs score`. Lệnh kiểm phiếu và xuất kappa cùng danh sách bất đồng trong thư mục nội bộ. Cần lưu cả bản gán ban đầu khi xử lý bất đồng. Nếu hai bên cùng gán duy nhất một nhãn cho toàn bộ mẫu, kappa không xác định.
 
 1. TV5 đọc/gán nhãn độc lập, rà mẫu PDF và ranh giới họ, tính kappa, xử lý bất đồng.
 2. Đối chiếu câu/Gold với Snapshot v1.0 đã khóa của TV1 và quy tắc đã thống nhất.
-3. Chốt adapter/đơn vị/token cảnh báo với runner và scorer; chạy Dev thực tế.
-4. Khóa có review và niêm phong Gold chính thức. Phase Gate 1/2 chưa được tự ký.
+3. Chuyển lỗi Dev cho TV2 kiểm tra và đối chiếu đầu ra của các phương pháp trên cùng nguồn.
+4. Khóa có review và niêm phong Gold chính thức tại cổng GĐ2.
 
 ## Sửa lỗi nguồn pilot
 

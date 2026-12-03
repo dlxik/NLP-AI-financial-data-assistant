@@ -10,7 +10,7 @@
   "source_cells": 80,
   "independently_recomputed_numeric_gold": 78,
   "dev_contrast_pairs": 6,
-  "question_list_lock": "assistant_draft_freeze",
+  "question_list_lock": "verified_against_committed_hashes",
   "human_review": null,
   "tv5_review": null,
   "snapshot_acceptance": null

@@ -70,6 +70,8 @@ if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.ur
     // Fixed ignored local destination. Never print hidden questions or Gold.
     const directory=fileURLToPath(new URL('../test/phase2/',import.meta.url));
     const pilot=JSON.parse(fs.readFileSync(new URL('../phase1/pilot_questions.json',import.meta.url),'utf8'));
+    const {audit}=await import('./audit-benchmark.mjs');
+    audit(); // Check the committed question, case and preliminary Gold hashes first.
     console.log(lockTest(directory,dev,pilot));
   }else console.log(validateCases(dev,'dev'));
 }
