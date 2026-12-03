@@ -1,6 +1,8 @@
 # Giai đoạn 1 của Hiền — TV4
 
-**Trạng thái mới nhất:** [Hiền đã duyệt kết quả kiểm chứng qua trợ lý ngày 28/11/2026](HIEN_APPROVAL.md) cho 30 câu. Phần kiểm tra tự tay của Hiền và kiểm tra độc lập TV5 không được ghi nhận thay bằng việc duyệt này.
+**Cập nhật 03/12/2026:** xem [trạng thái cổng GĐ1 mới nhất](GATE_STATUS_2026-12-03.md). Phần kỹ thuật trong checkout đã đạt kiểm tra; Hiền đã tự kiểm 30/30 theo hồ sơ v0.3. Cổng vẫn chờ 5 câu Linh tự đối chiếu và biên bản nghiệm thu nhóm. Các đoạn bên dưới ghi cả lịch sử các phiên bản trước, không thay trạng thái mới nhất.
+
+**Lịch sử 28/11:** [Hiền đã duyệt kết quả kiểm chứng qua trợ lý](HIEN_APPROVAL.md) cho 30 câu. Tại thời điểm đó, phần kiểm tra tự tay của Hiền và kiểm tra độc lập TV5 không được ghi nhận thay bằng việc duyệt này.
 
 Ngày chuẩn bị: 22–23/11/2026. Vai trò và 5 mã đã được Hiền xác nhận trong phiên làm việc.
 
