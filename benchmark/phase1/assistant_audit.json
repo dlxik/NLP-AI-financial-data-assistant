@@ -16,14 +16,22 @@
       "corrected_value": "23359557967338",
       "method": "MWG Q4 PDF page 6; corrected quarter source pages",
       "human_verified_by": null
+    },
+    {
+      "date": "2026-12-03",
+      "cell_id": "HPG_q24",
+      "old_value": "34490282626689",
+      "corrected_value": "34490982426689",
+      "method": "PDF page 6 code 10 and independent check codes 01 minus 02",
+      "human_verified_by": null
     }
   ],
   "reviewer": "Codex assistant (same conversation; not independent human TV5)",
   "calculation": "BigInt exact rational; half-up to 8 decimals, display to 4",
   "artifact_sha256": {
-    "source_cells.json": "16626ef49fb1c590209f10604a50e7590317c4710e63c2186c91561dbae0e317",
+    "source_cells.json": "dbc61d7c9b0b98379e3631074745ca393b417790b49989e646b74a360edf80d0",
     "pilot_questions.json": "6655bc4ca41a58f97e800cab9981c666772f7c6dc2e8351ae95d022a8192c906",
-    "pilot_gold.json": "268e1147a96b46cfdeb4af6d9fe3713d6a9563b3ade38f35a700edeb66bb22ea",
+    "pilot_gold.json": "bb47eef2c06e19a41350cfa2f5d419e701a8f1e6656833a1da3d586978bb783b",
     "contrast_pairs.json": "deed1ad73ecadcb13fe3852d4042547dda1a768bbe4142ed9559a0f0eaa8a928",
     "input_fixtures.json": "abf56f89479ee5aa06ea9e46d2577757944231a728dbe1fc1de7b41e168324e2",
     "sources/manifest.json": "068ee51395400b11427a547723dd8be6d0f5196acce8be6586974d26aaed8d7c"
@@ -38,7 +46,7 @@
   "cell_checks": [
     {
       "cell_id": "HPG_q24",
-      "value": "34490282626689",
+      "value": "34490982426689",
       "pdf_page": 6,
       "result": "pass"
     },
@@ -207,7 +215,7 @@
         {
           "ticker": "HPG",
           "period": "2024Q4",
-          "recomputed": "34490282626689.00000000",
+          "recomputed": "34490982426689.00000000",
           "unit": "VND",
           "result": "pass"
         }
@@ -249,7 +257,7 @@
         {
           "ticker": "HPG",
           "period": "2024Q4",
-          "recomputed": "0.30967399",
+          "recomputed": "0.31170925",
           "unit": "pct",
           "result": "pass"
         }
@@ -475,7 +483,7 @@
         {
           "ticker": "HPG",
           "period": "2024Q4",
-          "recomputed": "106477698934.00000000",
+          "recomputed": "107177498934.00000000",
           "unit": "VND",
           "result": "pass"
         }
@@ -489,7 +497,7 @@
         {
           "ticker": "HPG",
           "period": "2024Q4",
-          "recomputed": "34490282626689.00000000",
+          "recomputed": "34490982426689.00000000",
           "unit": "VND",
           "result": "pass"
         },
@@ -578,7 +586,7 @@
         {
           "ticker": "HPG",
           "period": "9M2024",
-          "recomputed": "104364829504698.00000000",
+          "recomputed": "104364129704698.00000000",
           "unit": "VND",
           "result": "pass"
         }
@@ -586,6 +594,6 @@
       "result": "pass_under_documented_policy"
     }
   ],
-  "numeric_corrections": 2,
+  "numeric_corrections": 3,
   "full_phase_gate_approved": false
 }

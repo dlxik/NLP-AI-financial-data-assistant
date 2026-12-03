@@ -145,3 +145,28 @@ python data/pilot/phase1-handoff/build_phase1_handoff.py
 Gói đầy đủ **không đưa lên Git**. Đề nghị chuyển qua kho nội bộ của nhóm
 (Drive/OneDrive/ổ chung) kèm `manifest.json` để đối chiếu SHA-256. Trên Git chỉ
 commit manifest công khai và mẫu minh họa nhỏ.
+
+## 9. TV4 đối chiếu bản bàn giao f767a82 ngày 03/12/2026
+
+Codex thực hiện theo yêu cầu của Hiền. Đã tính SHA-256 của file ZIP thực nhận (61.056.718 byte), khớp `3867c74270dea2c381ffbc7f4fbdbc0113b94107d9ff9028af8261e63c3cfe18`. Manifest trong ZIP khớp bản công khai. CSV, Parquet và 5 PDF đều khớp kích thước và hash. Bảng CSV có 973 dòng hợp lệ theo schema. Đối chiếu từng dòng theo mã, kỳ, chỉ tiêu với cache CafeF trong ZIP, gồm cả hai phép tính vốn chủ cổ đông mẹ và tổng thu nhập hoạt động, khớp 973/973. Độ phủ thực tế là 113/115 mã–quý, thiếu VCB 2024Q2 và TCB 2025Q2.
+
+| Báo cáo và trang PDF (đếm từ 1) | Kết quả |
+|---|---|
+| HPG quý IV, tr. 3–5 | Tổng tài sản mã 270 là 224.489.704.917.009 VND, bằng nợ mã 300 cộng VCSH mã 400. Chênh lệch với giá trị CafeF ghi ở mục 6 bằng đúng 63.613.126.723 VND ở dòng **lợi thế thương mại, mã 269**. Chi cần kiểm cách lấy dòng tổng 270 trong cache nguồn trước khi kết luận nguyên nhân. |
+| HPG quý IV, tr. 6 | Mã 10 là **34.490.982.426.689 VND**. Mã 01 trừ 02, dòng CSV và khóa KQKD_2 trong cache đều khớp số này đến 1 VND. Ví dụ làm tròn trong mục 6 sai với dữ liệu thực nhận. Đã hiệu chỉnh ô `HPG_q24` và các kết quả dẫn xuất của pilot. |
+| FPT quý IV, tr. 7–8 | Mã 10 tr. 8, riêng quý IV, là 17.607.817.805.892 VND. Số cả năm ở cột kế bên. VCSH theo quy ước Gold lấy dòng 400 tr. 7. |
+| MWG quý IV, tr. 6–8 | Bản trên máy Hiền đã khớp hash `70ec317…` của v0.2. Tr. 7 có doanh thu riêng quý 34.573.920.777.332 VND; tr. 6 có VCSH đầu năm 23.359.557.967.338 VND. Ghi chú về bản cũ ở mục 4 cần hiểu theo máy được kiểm. |
+| VCB năm 2024, tr. 66–67 | PDF mang tên file Q4 nhưng là **báo cáo năm**. VCSH cuối 2024 là 196.209.168 triệu VND, số đầu kỳ trình bày lại là 165.080.490 triệu VND. Hai ô này khớp Gold theo bản năm. Muốn xác minh các số gốc quý trong CafeF cần đúng BCTC quý IV tương ứng. Tr. 67 chỉ có số lũy kế năm. |
+| TCB quý IV, tr. 6 và 8 | Trang PDF 6 là trang in 4, có VCSH đầu/cuối kỳ. Trang PDF 8 phân biệt thu nhập lãi và tương tự riêng quý (15.064.961 triệu VND), thu nhập lãi thuần (8.601.817 triệu VND) và tổng thu nhập hoạt động (9.554.599 triệu VND). Có thể dùng ba dòng riêng để kiểm ánh xạ khi nhận CSV. |
+
+Giữ `as_of_date` và `report_version` ở trạng thái ước lượng/suy luận cho các kỳ thiếu bằng chứng công bố. Đặc biệt, bản VCB dùng trong Gold ghi ngày 28/03/2025, sau cả mốc 45 ngày tính từ cuối năm 2024. Hai quý thiếu ảnh hưởng đến mọi cửa sổ TTM cần quý đó. Trường lãi gộp vắng trong manifest ngân hàng phải được xử lý là thiếu đầu vào cho câu hỏi về lãi gộp. Kết quả B0 30/30 sau sửa được đo trên fixture 27 ô của TV4. Nghiệm thu snapshot v0.2 và đối chiếu độc lập của TV5 vẫn mở.
+
+**Đối chiếu CSV với 27 ô bằng chứng PDF của TV4.** Ghép đúng mã, chỉ tiêu và kỳ, dùng số cuối quý cho số dư và cộng đủ bốn quý cho số cả năm. Khớp chính xác 21 ô. Năm ô có chênh lệch (CSV trừ bằng chứng PDF, đơn vị VND): VCSH FPT cuối 2023 (+15.343.738.181), LNST FPT năm 2024 (−4.672.145.849), VCSH TCB cuối 2023 (+12.000.000.000), VCSH VCB cuối 2023 (+3.462.834.000.000) và cuối 2024 (+2.746.942.000.000). Ô còn lại là LNST VCB năm 2024, thiếu quý II để cộng đủ năm. Giữ nguồn và phiên bản riêng cho các số khác nhau trong khi đối chiếu báo cáo từng kỳ.
+
+## 10. Bản tích hợp v0.3 từ ZIP của Chi
+
+Gói nội bộ mới giữ ZIP v0.2 gốc và bổ sung VCB 2024Q2, TCB 2025Q2 từ BCTC hợp nhất. Đối với chỉ tiêu luồng, dùng cột riêng quý. Với số dư, dùng cột cuối kỳ. VCB quý II dùng ngày 30/07/2024 theo thông báo công bố. Ngày ký trên BCTC TCB quý II là 21/07/2025. Bản hồi cứu dùng mốc 22/11/2026 cho các ô bổ sung của TCB vì chưa xác minh ngày công bố thực tế.
+
+Đã kiểm được bản quý IV gốc của VCB. VCSH cuối năm trong báo cáo quý là 198.956.110 triệu VND, còn bản kiểm toán năm dùng trong Gold ghi 196.209.168 triệu VND. Gói lưu cả hai PDF. Bản CSV hồi cứu dùng số theo phiên bản đã ghi cho từng ô và giữ gói nguồn để truy lại giá trị cũ. Các kiểm tra tổng tài sản bằng nợ cộng vốn và vốn tổng bằng vốn cổ đông mẹ cộng lợi ích không kiểm soát đều khớp cho các nhóm đủ thành phần.
+
+Gói v0.3 có 1.008 dòng, 23/23 quý cho mỗi mã, SHA-256 ZIP là `8cc8ed43a4204a4c8cec724faa9a3a333ddf13cd6c44289ce86d22301d5461e1`. Các số liệu quý ngoài phạm vi đối chiếu trực tiếp tiếp tục dùng nguồn CafeF của v0.2. [Manifest v0.3](../../data/reference/phase1_release_v0.3.json) · [Biên bản chạy pilot và lệnh kiểm lại](../reports/integration-review.md)

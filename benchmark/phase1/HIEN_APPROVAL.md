@@ -1,6 +1,20 @@
 # Hồ sơ duyệt Gold pilot của Hiền
 
-## Kiểm lại ngày 03/12/2026 sau khi sửa nguồn HPG và MWG
+## Kết quả tự kiểm cá nhân ngày 03/12/2026
+
+Sổ duyệt ghi Hiền đã tự tra nguồn và tự kiểm phép tính hoặc hành động ở 30/30 câu. Lệnh kiểm cổng còn chờ Linh đối chiếu độc lập 5 câu đã rút và nhóm nghiệm thu.
+
+## Bàn giao phần rà soát TV4 theo ủy quyền ngày 03/12/2026
+
+Hiền giao Codex hoàn tất phần rà soát của TV4. Sổ duyệt đã ghi 30/30 mục vào trường `tv4_delegated_review`, kèm vị trí ô nguồn và phép tính hoặc căn cứ chọn hành động. Đã chạy lại kiểm tra trên bản chép PDF đã đính chính, đối chiếu hash 5 PDF và tính lại 35 dòng đáp án/so sánh. Kết quả khớp Gold hiện hành ở cả 30 câu. Người thực hiện là Codex, người ủy quyền là Hiền. Các trường tự kiểm cá nhân của Hiền và kiểm độc lập của Linh phản ánh đúng người thực hiện theo quy trình hiện tại.
+
+## Đính chính khi đối chiếu gói TV1 v0.2 ngày 03/12/2026
+
+Trợ lý đã đọc sai ô doanh thu HPG riêng quý IV trong lần kiểm trước. Ở trang PDF 6, mã 01 trừ mã 02 bằng `35.232.197.602.514 − 741.215.175.825 = 34.490.982.426.689 VND`, khớp trực tiếp dòng 10. P23 đúng là **107.177.498.934 VND**, P30 đúng là **104.364.129.704.698 VND**. Đã sinh lại các dòng kết quả, cách hiểu hoặc dòng so sánh ở P01, P04, P20, P23–P27 và P30. VCSH TCB ở trang PDF 6 có số trang in là 4.
+
+Theo cùng hình thức kiểm chứng được Hiền ủy quyền, hash Gold hiện hành sau đính chính là `1fd33eb906d8f1d92814dde1da3e341547ea3b46698e9feba1e7c161e6490586`. Các hash và giá trị P23 ghi ở mục lịch sử dưới đây thuộc phiên bản trước. [Biên bản đối chiếu năm báo cáo](../../docs/data/tv1_phase1_handoff_5y.md#9-tv4-đối-chiếu-bản-bàn-giao-f767a82-ngày-03122026)
+
+## Lịch sử ngày 03/12/2026 trước khi nhận manifest v0.2
 
 Hiền đã ủy quyền cho trợ lý kiểm chứng và ghi nhận việc duyệt. Codex đã thực hiện lần kiểm này. Cả 30 mục trong `review_register.json` ghi nhận hình thức duyệt đó và sáu hash hiện hành. Các ô ghi Hiền tự đọc PDF, tự tính và Linh đối chiếu độc lập vẫn để trống hoặc `false`.
 

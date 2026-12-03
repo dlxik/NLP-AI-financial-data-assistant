@@ -22,7 +22,7 @@ function cell(id,report,page,printed,row,column,period,value,unit='VND') {
  cells.push({id,report_id:report,pdf_page:page,printed_page:printed,row,column,period,value:String(value),unit,scope:'consolidated',basis:'VAS',verification:'assistant_visual_transcription',human_verified_by:null});return id;
 }
 const nums={
- HPG:['34490282626689','34383804927755','138855112131387','118953027893654','12020020984285','102836419239379','114647455346716'],
+ HPG:['34490982426689','34383804927755','138855112131387','118953027893654','12020020984285','102836419239379','114647455346716'],
  FPT:['17607817805892','14690412703323','62848794351368','52617900827385','9420078521864','29933011216233','35796626418970'],
  MWG:['34573920777332','31421488702149','134341152848802','118279788455442','3733288228720','23359557967338','28121576823855'],
  VCB:[null,null,null,null,'33853117','165080490','196209168'],
@@ -32,7 +32,7 @@ for(const t of ['HPG','FPT','MWG','VCB','TCB']) {
  const r=t==='VCB'?'VCB_FY':t+'_Q4';
  const revPage={HPG:[6,'5'],FPT:[8,'6'],MWG:[7,'5']}[t];
  if(revPage) ['q24','q23','fy24','fy23'].forEach((k,i)=>cell(t+'_'+k,r,...revPage,'10 - Doanh thu thuần', ['Quý IV 2024','Quý IV 2023','Lũy kế cả năm 2024','Lũy kế cả năm 2023'][i],['2024Q4','2023Q4','FY2024','FY2023'][i],nums[t][i]));
- const [p,pr,e,er,u]=({HPG:[6,'5',5,'4','VND'],FPT:[8,'6',7,'5','VND'],MWG:[8,'6',6,'4','VND'],VCB:[67,'133',66,'131','million_VND'],TCB:[8,'6',6,'5','million_VND']})[t];
+ const [p,pr,e,er,u]=({HPG:[6,'5',5,'4','VND'],FPT:[8,'6',7,'5','VND'],MWG:[8,'6',6,'4','VND'],VCB:[67,'133',66,'131','million_VND'],TCB:[8,'6',6,'4','million_VND']})[t];
  cell(t+'_pat',r,p,pr,t==='VCB'?'XIII - NET PROFIT AFTER TAX':t==='TCB'?'Lợi nhuận sau thuế':'60 - Lợi nhuận sau thuế TNDN','Cả năm 2024','FY2024',nums[t][4],u);
  for(const [i,k,date] of [[5,'eq0','2023-12-31'],[6,'eq1','2024-12-31']]) cell(t+'_'+k,r,e,er,t==='VCB'?'TOTAL OWNERS’ EQUITY':t==='TCB'?'Tổng vốn chủ sở hữu':'400 - Vốn chủ sở hữu',k==='eq0'&&['HPG','MWG'].includes(t)?'01/01/2024 (số dư đầu năm)':date+(t==='VCB'&&k==='eq0'?' (restated)':''),date,nums[t][i],u);
 }

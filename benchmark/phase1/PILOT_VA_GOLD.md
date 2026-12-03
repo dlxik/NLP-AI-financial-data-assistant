@@ -10,7 +10,7 @@ Doanh thu thuần hợp nhất riêng quý IV/2024 của HPG là bao nhiêu VND,
 
 **Hành động:** answer.
 
-- HPG, 2024Q4: **34490282626689 VND**; công thức `a`; a/b/c theo thứ tự: 34490282626689 (HPG_q24).
+- HPG, 2024Q4: **34490982426689 VND**; công thức `a`; a/b/c theo thứ tự: 34490982426689 (HPG_q24).
 
 ## P02 — REV_Q
 
@@ -34,7 +34,7 @@ Doanh thu thuần hợp nhất quý IV/2024 của HPG tăng trưởng bao nhiêu
 
 **Hành động:** answer.
 
-- HPG, 2024Q4: **0.3097 pct**; công thức `(a / b - 1) * 100`; a/b/c theo thứ tự: 34490282626689 (HPG_q24); 34383804927755 (HPG_q23).
+- HPG, 2024Q4: **0.3117 pct**; công thức `(a / b - 1) * 100`; a/b/c theo thứ tự: 34490982426689 (HPG_q24); 34383804927755 (HPG_q23).
 
 ## P05 — REV_YOY
 
@@ -171,7 +171,7 @@ Doanh thu thuần hợp nhất HPG cuối năm 2024 là bao nhiêu?
 
 Hỏi lại: Bạn muốn riêng quý IV/2024 hay lũy kế cả năm 2024?
 
-- Cách hiểu Q4: 34490282626689 VND.
+- Cách hiểu Q4: 34490982426689 VND.
 - Cách hiểu FY: 138855112131387 VND.
 
 ## P21 — AMBIG_MEASURE
@@ -201,7 +201,7 @@ Doanh thu thuần hợp nhất HPG quý IV/2024 tăng bao nhiêu VND so với qu
 
 **Hành động:** answer.
 
-- HPG, 2024Q4: **106477698934 VND**; công thức `a - b`; a/b/c theo thứ tự: 34490282626689 (HPG_q24); 34383804927755 (HPG_q23).
+- HPG, 2024Q4: **107177498934 VND**; công thức `a - b`; a/b/c theo thứ tự: 34490982426689 (HPG_q24); 34383804927755 (HPG_q23).
 
 ## P24 — MULTI_TABLE
 
@@ -209,7 +209,7 @@ Lập bảng doanh thu thuần hợp nhất riêng quý IV/2024 (VND) của HPG,
 
 **Hành động:** answer.
 
-- HPG, 2024Q4: **34490282626689 VND**; công thức `a`; a/b/c theo thứ tự: 34490282626689 (HPG_q24).
+- HPG, 2024Q4: **34490982426689 VND**; công thức `a`; a/b/c theo thứ tự: 34490982426689 (HPG_q24).
 - FPT, 2024Q4: **17607817805892 VND**; công thức `a`; a/b/c theo thứ tự: 17607817805892 (FPT_q24).
 - MWG, 2024Q4: **34573920777332 VND**; công thức `a`; a/b/c theo thứ tự: 34573920777332 (MWG_q24).
 
@@ -264,4 +264,4 @@ Tính doanh thu thuần hợp nhất 9 tháng đầu năm 2024 của HPG bằng 
 
 **Hành động:** answer.
 
-- HPG, 9M2024: **104364829504698 VND**; công thức `a - b`; a/b/c theo thứ tự: 138855112131387 (HPG_fy24); 34490282626689 (HPG_q24).
+- HPG, 9M2024: **104364129704698 VND**; công thức `a - b`; a/b/c theo thứ tự: 138855112131387 (HPG_fy24); 34490982426689 (HPG_q24).

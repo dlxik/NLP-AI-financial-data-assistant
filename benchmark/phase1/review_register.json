@@ -1,782 +1,1952 @@
 [
   {
     "question_id": "P01",
-    "hien_checked_source": false,
-    "hien_recalculated": false,
+    "hien_checked_source": true,
+    "hien_recalculated": true,
     "tv5_sampled": false,
     "tv5_recomputed_value": null,
     "tv5_result": null,
-    "reviewer": null,
-    "reviewed_at": null,
-    "notes": "",
+    "reviewer": "Hiền",
+    "reviewed_at": "2026-12-03",
+    "notes": "Hướng dẫn tự kiểm: HPG_Q4 tr. 6. đọc đúng ô đã chỉ định.",
     "hien_approved_assistant_verification": true,
     "approval_method": "user_acceptance_of_assistant_verification",
     "approved_by": "Hiền",
     "approved_at": "2026-12-03",
     "approval_evidence": "HIEN_APPROVAL.md",
     "approved_artifact_sha256": {
-      "source_cells.json": "dac3fc8c5a85deaebcb2330c6d5279a9477a4475109ac619d0e6b16cf3e0a908",
+      "source_cells.json": "7046e93289a2cd71f128f8e32427ca32427f543ea2677325f416d6083f437695",
       "pilot_questions.json": "29be7c09344556206e70c3cc0146da578e9a1c7636fe45988f49eb53f12b3c31",
-      "pilot_gold.json": "a6f32800652705650bb484fe3e8f0901ac6a36e85e19c1c8ca281803caedbaca",
+      "pilot_gold.json": "1fd33eb906d8f1d92814dde1da3e341547ea3b46698e9feba1e7c161e6490586",
       "contrast_pairs.json": "400c53d8c35354ff3ffdd20eb060223307012f213dfbc7f82abb2f1dde689764",
       "input_fixtures.json": "a36c18307ee829331cedf1a59be8e368af0b14c1027e4a464f7528201e9c5af4",
       "sources/manifest.json": "aa4142d2800472deb9864ef5ff572b7359bee07de30f258a89d9ac3d07894f72"
     },
     "approval_hash_method": "sha256_json_stringify",
-    "verification_performed_by": "Codex"
+    "verification_performed_by": "Codex",
+    "tv4_delegated_review": {
+      "performed_by": "Codex",
+      "on_behalf_of": "Hiền (TV4)",
+      "date": "2026-12-03",
+      "result": "pass",
+      "action": "answer",
+      "source_locations": [
+        {
+          "cell_id": "HPG_q24",
+          "report": "HPG_Q4",
+          "page": 6,
+          "row": "10 - Doanh thu thuần",
+          "column": "Quý IV 2024"
+        }
+      ],
+      "calculations": [
+        {
+          "role": "answer",
+          "operation": "lookup",
+          "source_cell_ids": [
+            "HPG_q24"
+          ],
+          "value": "34490982426689.00000000",
+          "unit": "VND"
+        }
+      ]
+    }
   },
   {
     "question_id": "P02",
-    "hien_checked_source": false,
-    "hien_recalculated": false,
+    "hien_checked_source": true,
+    "hien_recalculated": true,
     "tv5_sampled": false,
     "tv5_recomputed_value": null,
     "tv5_result": null,
-    "reviewer": null,
-    "reviewed_at": null,
-    "notes": "",
+    "reviewer": "Hiền",
+    "reviewed_at": "2026-12-03",
+    "notes": "Hướng dẫn tự kiểm: FPT_Q4 tr. 8. đọc đúng ô đã chỉ định.",
     "hien_approved_assistant_verification": true,
     "approval_method": "user_acceptance_of_assistant_verification",
     "approved_by": "Hiền",
     "approved_at": "2026-12-03",
     "approval_evidence": "HIEN_APPROVAL.md",
     "approved_artifact_sha256": {
-      "source_cells.json": "dac3fc8c5a85deaebcb2330c6d5279a9477a4475109ac619d0e6b16cf3e0a908",
+      "source_cells.json": "7046e93289a2cd71f128f8e32427ca32427f543ea2677325f416d6083f437695",
       "pilot_questions.json": "29be7c09344556206e70c3cc0146da578e9a1c7636fe45988f49eb53f12b3c31",
-      "pilot_gold.json": "a6f32800652705650bb484fe3e8f0901ac6a36e85e19c1c8ca281803caedbaca",
+      "pilot_gold.json": "1fd33eb906d8f1d92814dde1da3e341547ea3b46698e9feba1e7c161e6490586",
       "contrast_pairs.json": "400c53d8c35354ff3ffdd20eb060223307012f213dfbc7f82abb2f1dde689764",
       "input_fixtures.json": "a36c18307ee829331cedf1a59be8e368af0b14c1027e4a464f7528201e9c5af4",
       "sources/manifest.json": "aa4142d2800472deb9864ef5ff572b7359bee07de30f258a89d9ac3d07894f72"
     },
     "approval_hash_method": "sha256_json_stringify",
-    "verification_performed_by": "Codex"
+    "verification_performed_by": "Codex",
+    "tv4_delegated_review": {
+      "performed_by": "Codex",
+      "on_behalf_of": "Hiền (TV4)",
+      "date": "2026-12-03",
+      "result": "pass",
+      "action": "answer",
+      "source_locations": [
+        {
+          "cell_id": "FPT_q24",
+          "report": "FPT_Q4",
+          "page": 8,
+          "row": "10 - Doanh thu thuần",
+          "column": "Quý IV 2024"
+        }
+      ],
+      "calculations": [
+        {
+          "role": "answer",
+          "operation": "lookup",
+          "source_cell_ids": [
+            "FPT_q24"
+          ],
+          "value": "17607817805892.00000000",
+          "unit": "VND"
+        }
+      ]
+    }
   },
   {
     "question_id": "P03",
-    "hien_checked_source": false,
-    "hien_recalculated": false,
+    "hien_checked_source": true,
+    "hien_recalculated": true,
     "tv5_sampled": false,
     "tv5_recomputed_value": null,
     "tv5_result": null,
-    "reviewer": null,
-    "reviewed_at": null,
-    "notes": "",
+    "reviewer": "Hiền",
+    "reviewed_at": "2026-12-03",
+    "notes": "Hướng dẫn tự kiểm: MWG_Q4 tr. 7. đọc đúng ô đã chỉ định.",
     "hien_approved_assistant_verification": true,
     "approval_method": "user_acceptance_of_assistant_verification",
     "approved_by": "Hiền",
     "approved_at": "2026-12-03",
     "approval_evidence": "HIEN_APPROVAL.md",
     "approved_artifact_sha256": {
-      "source_cells.json": "dac3fc8c5a85deaebcb2330c6d5279a9477a4475109ac619d0e6b16cf3e0a908",
+      "source_cells.json": "7046e93289a2cd71f128f8e32427ca32427f543ea2677325f416d6083f437695",
       "pilot_questions.json": "29be7c09344556206e70c3cc0146da578e9a1c7636fe45988f49eb53f12b3c31",
-      "pilot_gold.json": "a6f32800652705650bb484fe3e8f0901ac6a36e85e19c1c8ca281803caedbaca",
+      "pilot_gold.json": "1fd33eb906d8f1d92814dde1da3e341547ea3b46698e9feba1e7c161e6490586",
       "contrast_pairs.json": "400c53d8c35354ff3ffdd20eb060223307012f213dfbc7f82abb2f1dde689764",
       "input_fixtures.json": "a36c18307ee829331cedf1a59be8e368af0b14c1027e4a464f7528201e9c5af4",
       "sources/manifest.json": "aa4142d2800472deb9864ef5ff572b7359bee07de30f258a89d9ac3d07894f72"
     },
     "approval_hash_method": "sha256_json_stringify",
-    "verification_performed_by": "Codex"
+    "verification_performed_by": "Codex",
+    "tv4_delegated_review": {
+      "performed_by": "Codex",
+      "on_behalf_of": "Hiền (TV4)",
+      "date": "2026-12-03",
+      "result": "pass",
+      "action": "answer",
+      "source_locations": [
+        {
+          "cell_id": "MWG_q24",
+          "report": "MWG_Q4",
+          "page": 7,
+          "row": "10 - Doanh thu thuần",
+          "column": "Quý IV 2024"
+        }
+      ],
+      "calculations": [
+        {
+          "role": "answer",
+          "operation": "lookup",
+          "source_cell_ids": [
+            "MWG_q24"
+          ],
+          "value": "34573920777332.00000000",
+          "unit": "VND"
+        }
+      ]
+    }
   },
   {
     "question_id": "P04",
-    "hien_checked_source": false,
-    "hien_recalculated": false,
+    "hien_checked_source": true,
+    "hien_recalculated": true,
     "tv5_sampled": false,
     "tv5_recomputed_value": null,
     "tv5_result": null,
-    "reviewer": null,
-    "reviewed_at": null,
-    "notes": "",
+    "reviewer": "Hiền",
+    "reviewed_at": "2026-12-03",
+    "notes": "Hướng dẫn tự kiểm: HPG_Q4 tr. 6. tính (kỳ này − cùng kỳ) / cùng kỳ × 100.",
     "hien_approved_assistant_verification": true,
     "approval_method": "user_acceptance_of_assistant_verification",
     "approved_by": "Hiền",
     "approved_at": "2026-12-03",
     "approval_evidence": "HIEN_APPROVAL.md",
     "approved_artifact_sha256": {
-      "source_cells.json": "dac3fc8c5a85deaebcb2330c6d5279a9477a4475109ac619d0e6b16cf3e0a908",
+      "source_cells.json": "7046e93289a2cd71f128f8e32427ca32427f543ea2677325f416d6083f437695",
       "pilot_questions.json": "29be7c09344556206e70c3cc0146da578e9a1c7636fe45988f49eb53f12b3c31",
-      "pilot_gold.json": "a6f32800652705650bb484fe3e8f0901ac6a36e85e19c1c8ca281803caedbaca",
+      "pilot_gold.json": "1fd33eb906d8f1d92814dde1da3e341547ea3b46698e9feba1e7c161e6490586",
       "contrast_pairs.json": "400c53d8c35354ff3ffdd20eb060223307012f213dfbc7f82abb2f1dde689764",
       "input_fixtures.json": "a36c18307ee829331cedf1a59be8e368af0b14c1027e4a464f7528201e9c5af4",
       "sources/manifest.json": "aa4142d2800472deb9864ef5ff572b7359bee07de30f258a89d9ac3d07894f72"
     },
     "approval_hash_method": "sha256_json_stringify",
-    "verification_performed_by": "Codex"
+    "verification_performed_by": "Codex",
+    "tv4_delegated_review": {
+      "performed_by": "Codex",
+      "on_behalf_of": "Hiền (TV4)",
+      "date": "2026-12-03",
+      "result": "pass",
+      "action": "answer",
+      "source_locations": [
+        {
+          "cell_id": "HPG_q24",
+          "report": "HPG_Q4",
+          "page": 6,
+          "row": "10 - Doanh thu thuần",
+          "column": "Quý IV 2024"
+        },
+        {
+          "cell_id": "HPG_q23",
+          "report": "HPG_Q4",
+          "page": 6,
+          "row": "10 - Doanh thu thuần",
+          "column": "Quý IV 2023"
+        }
+      ],
+      "calculations": [
+        {
+          "role": "answer",
+          "operation": "yoy_pct",
+          "source_cell_ids": [
+            "HPG_q24",
+            "HPG_q23"
+          ],
+          "value": "0.31170925",
+          "unit": "pct"
+        }
+      ]
+    }
   },
   {
     "question_id": "P05",
-    "hien_checked_source": false,
-    "hien_recalculated": false,
+    "hien_checked_source": true,
+    "hien_recalculated": true,
     "tv5_sampled": false,
     "tv5_recomputed_value": null,
     "tv5_result": null,
-    "reviewer": null,
-    "reviewed_at": null,
-    "notes": "",
+    "reviewer": "Hiền",
+    "reviewed_at": "2026-12-03",
+    "notes": "Hướng dẫn tự kiểm: FPT_Q4 tr. 8. tính (kỳ này − cùng kỳ) / cùng kỳ × 100.",
     "hien_approved_assistant_verification": true,
     "approval_method": "user_acceptance_of_assistant_verification",
     "approved_by": "Hiền",
     "approved_at": "2026-12-03",
     "approval_evidence": "HIEN_APPROVAL.md",
     "approved_artifact_sha256": {
-      "source_cells.json": "dac3fc8c5a85deaebcb2330c6d5279a9477a4475109ac619d0e6b16cf3e0a908",
+      "source_cells.json": "7046e93289a2cd71f128f8e32427ca32427f543ea2677325f416d6083f437695",
       "pilot_questions.json": "29be7c09344556206e70c3cc0146da578e9a1c7636fe45988f49eb53f12b3c31",
-      "pilot_gold.json": "a6f32800652705650bb484fe3e8f0901ac6a36e85e19c1c8ca281803caedbaca",
+      "pilot_gold.json": "1fd33eb906d8f1d92814dde1da3e341547ea3b46698e9feba1e7c161e6490586",
       "contrast_pairs.json": "400c53d8c35354ff3ffdd20eb060223307012f213dfbc7f82abb2f1dde689764",
       "input_fixtures.json": "a36c18307ee829331cedf1a59be8e368af0b14c1027e4a464f7528201e9c5af4",
       "sources/manifest.json": "aa4142d2800472deb9864ef5ff572b7359bee07de30f258a89d9ac3d07894f72"
     },
     "approval_hash_method": "sha256_json_stringify",
-    "verification_performed_by": "Codex"
+    "verification_performed_by": "Codex",
+    "tv4_delegated_review": {
+      "performed_by": "Codex",
+      "on_behalf_of": "Hiền (TV4)",
+      "date": "2026-12-03",
+      "result": "pass",
+      "action": "answer",
+      "source_locations": [
+        {
+          "cell_id": "FPT_q24",
+          "report": "FPT_Q4",
+          "page": 8,
+          "row": "10 - Doanh thu thuần",
+          "column": "Quý IV 2024"
+        },
+        {
+          "cell_id": "FPT_q23",
+          "report": "FPT_Q4",
+          "page": 8,
+          "row": "10 - Doanh thu thuần",
+          "column": "Quý IV 2023"
+        }
+      ],
+      "calculations": [
+        {
+          "role": "answer",
+          "operation": "yoy_pct",
+          "source_cell_ids": [
+            "FPT_q24",
+            "FPT_q23"
+          ],
+          "value": "19.85924536",
+          "unit": "pct"
+        }
+      ]
+    }
   },
   {
     "question_id": "P06",
-    "hien_checked_source": false,
-    "hien_recalculated": false,
+    "hien_checked_source": true,
+    "hien_recalculated": true,
     "tv5_sampled": false,
     "tv5_recomputed_value": null,
     "tv5_result": null,
-    "reviewer": null,
-    "reviewed_at": null,
-    "notes": "",
+    "reviewer": "Hiền",
+    "reviewed_at": "2026-12-03",
+    "notes": "Hướng dẫn tự kiểm: MWG_Q4 tr. 7. tính (kỳ này − cùng kỳ) / cùng kỳ × 100.",
     "hien_approved_assistant_verification": true,
     "approval_method": "user_acceptance_of_assistant_verification",
     "approved_by": "Hiền",
     "approved_at": "2026-12-03",
     "approval_evidence": "HIEN_APPROVAL.md",
     "approved_artifact_sha256": {
-      "source_cells.json": "dac3fc8c5a85deaebcb2330c6d5279a9477a4475109ac619d0e6b16cf3e0a908",
+      "source_cells.json": "7046e93289a2cd71f128f8e32427ca32427f543ea2677325f416d6083f437695",
       "pilot_questions.json": "29be7c09344556206e70c3cc0146da578e9a1c7636fe45988f49eb53f12b3c31",
-      "pilot_gold.json": "a6f32800652705650bb484fe3e8f0901ac6a36e85e19c1c8ca281803caedbaca",
+      "pilot_gold.json": "1fd33eb906d8f1d92814dde1da3e341547ea3b46698e9feba1e7c161e6490586",
       "contrast_pairs.json": "400c53d8c35354ff3ffdd20eb060223307012f213dfbc7f82abb2f1dde689764",
       "input_fixtures.json": "a36c18307ee829331cedf1a59be8e368af0b14c1027e4a464f7528201e9c5af4",
       "sources/manifest.json": "aa4142d2800472deb9864ef5ff572b7359bee07de30f258a89d9ac3d07894f72"
     },
     "approval_hash_method": "sha256_json_stringify",
-    "verification_performed_by": "Codex"
+    "verification_performed_by": "Codex",
+    "tv4_delegated_review": {
+      "performed_by": "Codex",
+      "on_behalf_of": "Hiền (TV4)",
+      "date": "2026-12-03",
+      "result": "pass",
+      "action": "answer",
+      "source_locations": [
+        {
+          "cell_id": "MWG_q24",
+          "report": "MWG_Q4",
+          "page": 7,
+          "row": "10 - Doanh thu thuần",
+          "column": "Quý IV 2024"
+        },
+        {
+          "cell_id": "MWG_q23",
+          "report": "MWG_Q4",
+          "page": 7,
+          "row": "10 - Doanh thu thuần",
+          "column": "Quý IV 2023"
+        }
+      ],
+      "calculations": [
+        {
+          "role": "answer",
+          "operation": "yoy_pct",
+          "source_cell_ids": [
+            "MWG_q24",
+            "MWG_q23"
+          ],
+          "value": "10.03272666",
+          "unit": "pct"
+        }
+      ]
+    }
   },
   {
     "question_id": "P07",
-    "hien_checked_source": false,
-    "hien_recalculated": false,
+    "hien_checked_source": true,
+    "hien_recalculated": true,
     "tv5_sampled": false,
     "tv5_recomputed_value": null,
     "tv5_result": null,
-    "reviewer": null,
-    "reviewed_at": null,
-    "notes": "",
+    "reviewer": "Hiền",
+    "reviewed_at": "2026-12-03",
+    "notes": "Hướng dẫn tự kiểm: HPG_Q4 tr. 6. đọc đúng ô đã chỉ định.",
     "hien_approved_assistant_verification": true,
     "approval_method": "user_acceptance_of_assistant_verification",
     "approved_by": "Hiền",
     "approved_at": "2026-12-03",
     "approval_evidence": "HIEN_APPROVAL.md",
     "approved_artifact_sha256": {
-      "source_cells.json": "dac3fc8c5a85deaebcb2330c6d5279a9477a4475109ac619d0e6b16cf3e0a908",
+      "source_cells.json": "7046e93289a2cd71f128f8e32427ca32427f543ea2677325f416d6083f437695",
       "pilot_questions.json": "29be7c09344556206e70c3cc0146da578e9a1c7636fe45988f49eb53f12b3c31",
-      "pilot_gold.json": "a6f32800652705650bb484fe3e8f0901ac6a36e85e19c1c8ca281803caedbaca",
+      "pilot_gold.json": "1fd33eb906d8f1d92814dde1da3e341547ea3b46698e9feba1e7c161e6490586",
       "contrast_pairs.json": "400c53d8c35354ff3ffdd20eb060223307012f213dfbc7f82abb2f1dde689764",
       "input_fixtures.json": "a36c18307ee829331cedf1a59be8e368af0b14c1027e4a464f7528201e9c5af4",
       "sources/manifest.json": "aa4142d2800472deb9864ef5ff572b7359bee07de30f258a89d9ac3d07894f72"
     },
     "approval_hash_method": "sha256_json_stringify",
-    "verification_performed_by": "Codex"
+    "verification_performed_by": "Codex",
+    "tv4_delegated_review": {
+      "performed_by": "Codex",
+      "on_behalf_of": "Hiền (TV4)",
+      "date": "2026-12-03",
+      "result": "pass",
+      "action": "answer",
+      "source_locations": [
+        {
+          "cell_id": "HPG_fy24",
+          "report": "HPG_Q4",
+          "page": 6,
+          "row": "10 - Doanh thu thuần",
+          "column": "Lũy kế cả năm 2024"
+        }
+      ],
+      "calculations": [
+        {
+          "role": "answer",
+          "operation": "lookup",
+          "source_cell_ids": [
+            "HPG_fy24"
+          ],
+          "value": "138855112131387.00000000",
+          "unit": "VND"
+        }
+      ]
+    }
   },
   {
     "question_id": "P08",
-    "hien_checked_source": false,
-    "hien_recalculated": false,
+    "hien_checked_source": true,
+    "hien_recalculated": true,
     "tv5_sampled": false,
     "tv5_recomputed_value": null,
     "tv5_result": null,
-    "reviewer": null,
-    "reviewed_at": null,
-    "notes": "",
+    "reviewer": "Hiền",
+    "reviewed_at": "2026-12-03",
+    "notes": "Hướng dẫn tự kiểm: FPT_Q4 tr. 8. đọc đúng ô đã chỉ định.",
     "hien_approved_assistant_verification": true,
     "approval_method": "user_acceptance_of_assistant_verification",
     "approved_by": "Hiền",
     "approved_at": "2026-12-03",
     "approval_evidence": "HIEN_APPROVAL.md",
     "approved_artifact_sha256": {
-      "source_cells.json": "dac3fc8c5a85deaebcb2330c6d5279a9477a4475109ac619d0e6b16cf3e0a908",
+      "source_cells.json": "7046e93289a2cd71f128f8e32427ca32427f543ea2677325f416d6083f437695",
       "pilot_questions.json": "29be7c09344556206e70c3cc0146da578e9a1c7636fe45988f49eb53f12b3c31",
-      "pilot_gold.json": "a6f32800652705650bb484fe3e8f0901ac6a36e85e19c1c8ca281803caedbaca",
+      "pilot_gold.json": "1fd33eb906d8f1d92814dde1da3e341547ea3b46698e9feba1e7c161e6490586",
       "contrast_pairs.json": "400c53d8c35354ff3ffdd20eb060223307012f213dfbc7f82abb2f1dde689764",
       "input_fixtures.json": "a36c18307ee829331cedf1a59be8e368af0b14c1027e4a464f7528201e9c5af4",
       "sources/manifest.json": "aa4142d2800472deb9864ef5ff572b7359bee07de30f258a89d9ac3d07894f72"
     },
     "approval_hash_method": "sha256_json_stringify",
-    "verification_performed_by": "Codex"
+    "verification_performed_by": "Codex",
+    "tv4_delegated_review": {
+      "performed_by": "Codex",
+      "on_behalf_of": "Hiền (TV4)",
+      "date": "2026-12-03",
+      "result": "pass",
+      "action": "answer",
+      "source_locations": [
+        {
+          "cell_id": "FPT_fy24",
+          "report": "FPT_Q4",
+          "page": 8,
+          "row": "10 - Doanh thu thuần",
+          "column": "Lũy kế cả năm 2024"
+        }
+      ],
+      "calculations": [
+        {
+          "role": "answer",
+          "operation": "lookup",
+          "source_cell_ids": [
+            "FPT_fy24"
+          ],
+          "value": "62848794351368.00000000",
+          "unit": "VND"
+        }
+      ]
+    }
   },
   {
     "question_id": "P09",
-    "hien_checked_source": false,
-    "hien_recalculated": false,
+    "hien_checked_source": true,
+    "hien_recalculated": true,
     "tv5_sampled": false,
     "tv5_recomputed_value": null,
     "tv5_result": null,
-    "reviewer": null,
-    "reviewed_at": null,
-    "notes": "",
+    "reviewer": "Hiền",
+    "reviewed_at": "2026-12-03",
+    "notes": "Hướng dẫn tự kiểm: MWG_Q4 tr. 7. đọc đúng ô đã chỉ định.",
     "hien_approved_assistant_verification": true,
     "approval_method": "user_acceptance_of_assistant_verification",
     "approved_by": "Hiền",
     "approved_at": "2026-12-03",
     "approval_evidence": "HIEN_APPROVAL.md",
     "approved_artifact_sha256": {
-      "source_cells.json": "dac3fc8c5a85deaebcb2330c6d5279a9477a4475109ac619d0e6b16cf3e0a908",
+      "source_cells.json": "7046e93289a2cd71f128f8e32427ca32427f543ea2677325f416d6083f437695",
       "pilot_questions.json": "29be7c09344556206e70c3cc0146da578e9a1c7636fe45988f49eb53f12b3c31",
-      "pilot_gold.json": "a6f32800652705650bb484fe3e8f0901ac6a36e85e19c1c8ca281803caedbaca",
+      "pilot_gold.json": "1fd33eb906d8f1d92814dde1da3e341547ea3b46698e9feba1e7c161e6490586",
       "contrast_pairs.json": "400c53d8c35354ff3ffdd20eb060223307012f213dfbc7f82abb2f1dde689764",
       "input_fixtures.json": "a36c18307ee829331cedf1a59be8e368af0b14c1027e4a464f7528201e9c5af4",
       "sources/manifest.json": "aa4142d2800472deb9864ef5ff572b7359bee07de30f258a89d9ac3d07894f72"
     },
     "approval_hash_method": "sha256_json_stringify",
-    "verification_performed_by": "Codex"
+    "verification_performed_by": "Codex",
+    "tv4_delegated_review": {
+      "performed_by": "Codex",
+      "on_behalf_of": "Hiền (TV4)",
+      "date": "2026-12-03",
+      "result": "pass",
+      "action": "answer",
+      "source_locations": [
+        {
+          "cell_id": "MWG_fy24",
+          "report": "MWG_Q4",
+          "page": 7,
+          "row": "10 - Doanh thu thuần",
+          "column": "Lũy kế cả năm 2024"
+        }
+      ],
+      "calculations": [
+        {
+          "role": "answer",
+          "operation": "lookup",
+          "source_cell_ids": [
+            "MWG_fy24"
+          ],
+          "value": "134341152848802.00000000",
+          "unit": "VND"
+        }
+      ]
+    }
   },
   {
     "question_id": "P10",
-    "hien_checked_source": false,
-    "hien_recalculated": false,
+    "hien_checked_source": true,
+    "hien_recalculated": true,
     "tv5_sampled": false,
     "tv5_recomputed_value": null,
     "tv5_result": null,
-    "reviewer": null,
-    "reviewed_at": null,
-    "notes": "",
+    "reviewer": "Hiền",
+    "reviewed_at": "2026-12-03",
+    "notes": "Hướng dẫn tự kiểm: HPG_Q4 tr. 6. tính (kỳ này − cùng kỳ) / cùng kỳ × 100.",
     "hien_approved_assistant_verification": true,
     "approval_method": "user_acceptance_of_assistant_verification",
     "approved_by": "Hiền",
     "approved_at": "2026-12-03",
     "approval_evidence": "HIEN_APPROVAL.md",
     "approved_artifact_sha256": {
-      "source_cells.json": "dac3fc8c5a85deaebcb2330c6d5279a9477a4475109ac619d0e6b16cf3e0a908",
+      "source_cells.json": "7046e93289a2cd71f128f8e32427ca32427f543ea2677325f416d6083f437695",
       "pilot_questions.json": "29be7c09344556206e70c3cc0146da578e9a1c7636fe45988f49eb53f12b3c31",
-      "pilot_gold.json": "a6f32800652705650bb484fe3e8f0901ac6a36e85e19c1c8ca281803caedbaca",
+      "pilot_gold.json": "1fd33eb906d8f1d92814dde1da3e341547ea3b46698e9feba1e7c161e6490586",
       "contrast_pairs.json": "400c53d8c35354ff3ffdd20eb060223307012f213dfbc7f82abb2f1dde689764",
       "input_fixtures.json": "a36c18307ee829331cedf1a59be8e368af0b14c1027e4a464f7528201e9c5af4",
       "sources/manifest.json": "aa4142d2800472deb9864ef5ff572b7359bee07de30f258a89d9ac3d07894f72"
     },
     "approval_hash_method": "sha256_json_stringify",
-    "verification_performed_by": "Codex"
+    "verification_performed_by": "Codex",
+    "tv4_delegated_review": {
+      "performed_by": "Codex",
+      "on_behalf_of": "Hiền (TV4)",
+      "date": "2026-12-03",
+      "result": "pass",
+      "action": "answer",
+      "source_locations": [
+        {
+          "cell_id": "HPG_fy24",
+          "report": "HPG_Q4",
+          "page": 6,
+          "row": "10 - Doanh thu thuần",
+          "column": "Lũy kế cả năm 2024"
+        },
+        {
+          "cell_id": "HPG_fy23",
+          "report": "HPG_Q4",
+          "page": 6,
+          "row": "10 - Doanh thu thuần",
+          "column": "Lũy kế cả năm 2023"
+        }
+      ],
+      "calculations": [
+        {
+          "role": "answer",
+          "operation": "yoy_pct",
+          "source_cell_ids": [
+            "HPG_fy24",
+            "HPG_fy23"
+          ],
+          "value": "16.73104467",
+          "unit": "pct"
+        }
+      ]
+    }
   },
   {
     "question_id": "P11",
-    "hien_checked_source": false,
-    "hien_recalculated": false,
+    "hien_checked_source": true,
+    "hien_recalculated": true,
     "tv5_sampled": false,
     "tv5_recomputed_value": null,
     "tv5_result": null,
-    "reviewer": null,
-    "reviewed_at": null,
-    "notes": "",
+    "reviewer": "Hiền",
+    "reviewed_at": "2026-12-03",
+    "notes": "Hướng dẫn tự kiểm: FPT_Q4 tr. 8. tính (kỳ này − cùng kỳ) / cùng kỳ × 100.",
     "hien_approved_assistant_verification": true,
     "approval_method": "user_acceptance_of_assistant_verification",
     "approved_by": "Hiền",
     "approved_at": "2026-12-03",
     "approval_evidence": "HIEN_APPROVAL.md",
     "approved_artifact_sha256": {
-      "source_cells.json": "dac3fc8c5a85deaebcb2330c6d5279a9477a4475109ac619d0e6b16cf3e0a908",
+      "source_cells.json": "7046e93289a2cd71f128f8e32427ca32427f543ea2677325f416d6083f437695",
       "pilot_questions.json": "29be7c09344556206e70c3cc0146da578e9a1c7636fe45988f49eb53f12b3c31",
-      "pilot_gold.json": "a6f32800652705650bb484fe3e8f0901ac6a36e85e19c1c8ca281803caedbaca",
+      "pilot_gold.json": "1fd33eb906d8f1d92814dde1da3e341547ea3b46698e9feba1e7c161e6490586",
       "contrast_pairs.json": "400c53d8c35354ff3ffdd20eb060223307012f213dfbc7f82abb2f1dde689764",
       "input_fixtures.json": "a36c18307ee829331cedf1a59be8e368af0b14c1027e4a464f7528201e9c5af4",
       "sources/manifest.json": "aa4142d2800472deb9864ef5ff572b7359bee07de30f258a89d9ac3d07894f72"
     },
     "approval_hash_method": "sha256_json_stringify",
-    "verification_performed_by": "Codex"
+    "verification_performed_by": "Codex",
+    "tv4_delegated_review": {
+      "performed_by": "Codex",
+      "on_behalf_of": "Hiền (TV4)",
+      "date": "2026-12-03",
+      "result": "pass",
+      "action": "answer",
+      "source_locations": [
+        {
+          "cell_id": "FPT_fy24",
+          "report": "FPT_Q4",
+          "page": 8,
+          "row": "10 - Doanh thu thuần",
+          "column": "Lũy kế cả năm 2024"
+        },
+        {
+          "cell_id": "FPT_fy23",
+          "report": "FPT_Q4",
+          "page": 8,
+          "row": "10 - Doanh thu thuần",
+          "column": "Lũy kế cả năm 2023"
+        }
+      ],
+      "calculations": [
+        {
+          "role": "answer",
+          "operation": "yoy_pct",
+          "source_cell_ids": [
+            "FPT_fy24",
+            "FPT_fy23"
+          ],
+          "value": "19.44375082",
+          "unit": "pct"
+        }
+      ]
+    }
   },
   {
     "question_id": "P12",
-    "hien_checked_source": false,
-    "hien_recalculated": false,
+    "hien_checked_source": true,
+    "hien_recalculated": true,
     "tv5_sampled": false,
     "tv5_recomputed_value": null,
     "tv5_result": null,
-    "reviewer": null,
-    "reviewed_at": null,
-    "notes": "",
+    "reviewer": "Hiền",
+    "reviewed_at": "2026-12-03",
+    "notes": "Hướng dẫn tự kiểm: MWG_Q4 tr. 7. tính (kỳ này − cùng kỳ) / cùng kỳ × 100.",
     "hien_approved_assistant_verification": true,
     "approval_method": "user_acceptance_of_assistant_verification",
     "approved_by": "Hiền",
     "approved_at": "2026-12-03",
     "approval_evidence": "HIEN_APPROVAL.md",
     "approved_artifact_sha256": {
-      "source_cells.json": "dac3fc8c5a85deaebcb2330c6d5279a9477a4475109ac619d0e6b16cf3e0a908",
+      "source_cells.json": "7046e93289a2cd71f128f8e32427ca32427f543ea2677325f416d6083f437695",
       "pilot_questions.json": "29be7c09344556206e70c3cc0146da578e9a1c7636fe45988f49eb53f12b3c31",
-      "pilot_gold.json": "a6f32800652705650bb484fe3e8f0901ac6a36e85e19c1c8ca281803caedbaca",
+      "pilot_gold.json": "1fd33eb906d8f1d92814dde1da3e341547ea3b46698e9feba1e7c161e6490586",
       "contrast_pairs.json": "400c53d8c35354ff3ffdd20eb060223307012f213dfbc7f82abb2f1dde689764",
       "input_fixtures.json": "a36c18307ee829331cedf1a59be8e368af0b14c1027e4a464f7528201e9c5af4",
       "sources/manifest.json": "aa4142d2800472deb9864ef5ff572b7359bee07de30f258a89d9ac3d07894f72"
     },
     "approval_hash_method": "sha256_json_stringify",
-    "verification_performed_by": "Codex"
+    "verification_performed_by": "Codex",
+    "tv4_delegated_review": {
+      "performed_by": "Codex",
+      "on_behalf_of": "Hiền (TV4)",
+      "date": "2026-12-03",
+      "result": "pass",
+      "action": "answer",
+      "source_locations": [
+        {
+          "cell_id": "MWG_fy24",
+          "report": "MWG_Q4",
+          "page": 7,
+          "row": "10 - Doanh thu thuần",
+          "column": "Lũy kế cả năm 2024"
+        },
+        {
+          "cell_id": "MWG_fy23",
+          "report": "MWG_Q4",
+          "page": 7,
+          "row": "10 - Doanh thu thuần",
+          "column": "Lũy kế cả năm 2023"
+        }
+      ],
+      "calculations": [
+        {
+          "role": "answer",
+          "operation": "yoy_pct",
+          "source_cell_ids": [
+            "MWG_fy24",
+            "MWG_fy23"
+          ],
+          "value": "13.57912844",
+          "unit": "pct"
+        }
+      ]
+    }
   },
   {
     "question_id": "P13",
-    "hien_checked_source": false,
-    "hien_recalculated": false,
+    "hien_checked_source": true,
+    "hien_recalculated": true,
     "tv5_sampled": false,
     "tv5_recomputed_value": null,
     "tv5_result": null,
-    "reviewer": null,
-    "reviewed_at": null,
-    "notes": "",
+    "reviewer": "Hiền",
+    "reviewed_at": "2026-12-03",
+    "notes": "Hướng dẫn tự kiểm: HPG_Q4 tr. 6, HPG_Q4 tr. 5. lấy LNST năm chia bình quân vốn chủ đầu và cuối kỳ, rồi nhân 100.",
     "hien_approved_assistant_verification": true,
     "approval_method": "user_acceptance_of_assistant_verification",
     "approved_by": "Hiền",
     "approved_at": "2026-12-03",
     "approval_evidence": "HIEN_APPROVAL.md",
     "approved_artifact_sha256": {
-      "source_cells.json": "dac3fc8c5a85deaebcb2330c6d5279a9477a4475109ac619d0e6b16cf3e0a908",
+      "source_cells.json": "7046e93289a2cd71f128f8e32427ca32427f543ea2677325f416d6083f437695",
       "pilot_questions.json": "29be7c09344556206e70c3cc0146da578e9a1c7636fe45988f49eb53f12b3c31",
-      "pilot_gold.json": "a6f32800652705650bb484fe3e8f0901ac6a36e85e19c1c8ca281803caedbaca",
+      "pilot_gold.json": "1fd33eb906d8f1d92814dde1da3e341547ea3b46698e9feba1e7c161e6490586",
       "contrast_pairs.json": "400c53d8c35354ff3ffdd20eb060223307012f213dfbc7f82abb2f1dde689764",
       "input_fixtures.json": "a36c18307ee829331cedf1a59be8e368af0b14c1027e4a464f7528201e9c5af4",
       "sources/manifest.json": "aa4142d2800472deb9864ef5ff572b7359bee07de30f258a89d9ac3d07894f72"
     },
     "approval_hash_method": "sha256_json_stringify",
-    "verification_performed_by": "Codex"
+    "verification_performed_by": "Codex",
+    "tv4_delegated_review": {
+      "performed_by": "Codex",
+      "on_behalf_of": "Hiền (TV4)",
+      "date": "2026-12-03",
+      "result": "pass",
+      "action": "answer",
+      "source_locations": [
+        {
+          "cell_id": "HPG_pat",
+          "report": "HPG_Q4",
+          "page": 6,
+          "row": "60 - Lợi nhuận sau thuế TNDN",
+          "column": "Cả năm 2024"
+        },
+        {
+          "cell_id": "HPG_eq0",
+          "report": "HPG_Q4",
+          "page": 5,
+          "row": "400 - Vốn chủ sở hữu",
+          "column": "01/01/2024 (số dư đầu năm)"
+        },
+        {
+          "cell_id": "HPG_eq1",
+          "report": "HPG_Q4",
+          "page": 5,
+          "row": "400 - Vốn chủ sở hữu",
+          "column": "2024-12-31"
+        }
+      ],
+      "calculations": [
+        {
+          "role": "answer",
+          "operation": "roe_ttm_pct",
+          "source_cell_ids": [
+            "HPG_pat",
+            "HPG_eq0",
+            "HPG_eq1"
+          ],
+          "value": "11.05371238",
+          "unit": "pct"
+        }
+      ]
+    }
   },
   {
     "question_id": "P14",
-    "hien_checked_source": false,
-    "hien_recalculated": false,
+    "hien_checked_source": true,
+    "hien_recalculated": true,
     "tv5_sampled": false,
     "tv5_recomputed_value": null,
     "tv5_result": null,
-    "reviewer": null,
-    "reviewed_at": null,
-    "notes": "",
+    "reviewer": "Hiền",
+    "reviewed_at": "2026-12-03",
+    "notes": "Hướng dẫn tự kiểm: FPT_Q4 tr. 8, FPT_Q4 tr. 7. lấy LNST năm chia bình quân vốn chủ đầu và cuối kỳ, rồi nhân 100.",
     "hien_approved_assistant_verification": true,
     "approval_method": "user_acceptance_of_assistant_verification",
     "approved_by": "Hiền",
     "approved_at": "2026-12-03",
     "approval_evidence": "HIEN_APPROVAL.md",
     "approved_artifact_sha256": {
-      "source_cells.json": "dac3fc8c5a85deaebcb2330c6d5279a9477a4475109ac619d0e6b16cf3e0a908",
+      "source_cells.json": "7046e93289a2cd71f128f8e32427ca32427f543ea2677325f416d6083f437695",
       "pilot_questions.json": "29be7c09344556206e70c3cc0146da578e9a1c7636fe45988f49eb53f12b3c31",
-      "pilot_gold.json": "a6f32800652705650bb484fe3e8f0901ac6a36e85e19c1c8ca281803caedbaca",
+      "pilot_gold.json": "1fd33eb906d8f1d92814dde1da3e341547ea3b46698e9feba1e7c161e6490586",
       "contrast_pairs.json": "400c53d8c35354ff3ffdd20eb060223307012f213dfbc7f82abb2f1dde689764",
       "input_fixtures.json": "a36c18307ee829331cedf1a59be8e368af0b14c1027e4a464f7528201e9c5af4",
       "sources/manifest.json": "aa4142d2800472deb9864ef5ff572b7359bee07de30f258a89d9ac3d07894f72"
     },
     "approval_hash_method": "sha256_json_stringify",
-    "verification_performed_by": "Codex"
+    "verification_performed_by": "Codex",
+    "tv4_delegated_review": {
+      "performed_by": "Codex",
+      "on_behalf_of": "Hiền (TV4)",
+      "date": "2026-12-03",
+      "result": "pass",
+      "action": "answer",
+      "source_locations": [
+        {
+          "cell_id": "FPT_pat",
+          "report": "FPT_Q4",
+          "page": 8,
+          "row": "60 - Lợi nhuận sau thuế TNDN",
+          "column": "Cả năm 2024"
+        },
+        {
+          "cell_id": "FPT_eq0",
+          "report": "FPT_Q4",
+          "page": 7,
+          "row": "400 - Vốn chủ sở hữu",
+          "column": "2023-12-31"
+        },
+        {
+          "cell_id": "FPT_eq1",
+          "report": "FPT_Q4",
+          "page": 7,
+          "row": "400 - Vốn chủ sở hữu",
+          "column": "2024-12-31"
+        }
+      ],
+      "calculations": [
+        {
+          "role": "answer",
+          "operation": "roe_ttm_pct",
+          "source_cell_ids": [
+            "FPT_pat",
+            "FPT_eq0",
+            "FPT_eq1"
+          ],
+          "value": "28.66310803",
+          "unit": "pct"
+        }
+      ]
+    }
   },
   {
     "question_id": "P15",
-    "hien_checked_source": false,
-    "hien_recalculated": false,
+    "hien_checked_source": true,
+    "hien_recalculated": true,
     "tv5_sampled": false,
     "tv5_recomputed_value": null,
     "tv5_result": null,
-    "reviewer": null,
-    "reviewed_at": null,
-    "notes": "",
+    "reviewer": "Hiền",
+    "reviewed_at": "2026-12-03",
+    "notes": "Hướng dẫn tự kiểm: MWG_Q4 tr. 8, MWG_Q4 tr. 6. lấy LNST năm chia bình quân vốn chủ đầu và cuối kỳ, rồi nhân 100.",
     "hien_approved_assistant_verification": true,
     "approval_method": "user_acceptance_of_assistant_verification",
     "approved_by": "Hiền",
     "approved_at": "2026-12-03",
     "approval_evidence": "HIEN_APPROVAL.md",
     "approved_artifact_sha256": {
-      "source_cells.json": "dac3fc8c5a85deaebcb2330c6d5279a9477a4475109ac619d0e6b16cf3e0a908",
+      "source_cells.json": "7046e93289a2cd71f128f8e32427ca32427f543ea2677325f416d6083f437695",
       "pilot_questions.json": "29be7c09344556206e70c3cc0146da578e9a1c7636fe45988f49eb53f12b3c31",
-      "pilot_gold.json": "a6f32800652705650bb484fe3e8f0901ac6a36e85e19c1c8ca281803caedbaca",
+      "pilot_gold.json": "1fd33eb906d8f1d92814dde1da3e341547ea3b46698e9feba1e7c161e6490586",
       "contrast_pairs.json": "400c53d8c35354ff3ffdd20eb060223307012f213dfbc7f82abb2f1dde689764",
       "input_fixtures.json": "a36c18307ee829331cedf1a59be8e368af0b14c1027e4a464f7528201e9c5af4",
       "sources/manifest.json": "aa4142d2800472deb9864ef5ff572b7359bee07de30f258a89d9ac3d07894f72"
     },
     "approval_hash_method": "sha256_json_stringify",
-    "verification_performed_by": "Codex"
+    "verification_performed_by": "Codex",
+    "tv4_delegated_review": {
+      "performed_by": "Codex",
+      "on_behalf_of": "Hiền (TV4)",
+      "date": "2026-12-03",
+      "result": "pass",
+      "action": "answer",
+      "source_locations": [
+        {
+          "cell_id": "MWG_pat",
+          "report": "MWG_Q4",
+          "page": 8,
+          "row": "60 - Lợi nhuận sau thuế TNDN",
+          "column": "Cả năm 2024"
+        },
+        {
+          "cell_id": "MWG_eq0",
+          "report": "MWG_Q4",
+          "page": 6,
+          "row": "400 - Vốn chủ sở hữu",
+          "column": "01/01/2024 (số dư đầu năm)"
+        },
+        {
+          "cell_id": "MWG_eq1",
+          "report": "MWG_Q4",
+          "page": 6,
+          "row": "400 - Vốn chủ sở hữu",
+          "column": "2024-12-31"
+        }
+      ],
+      "calculations": [
+        {
+          "role": "answer",
+          "operation": "roe_ttm_pct",
+          "source_cell_ids": [
+            "MWG_pat",
+            "MWG_eq0",
+            "MWG_eq1"
+          ],
+          "value": "14.50351957",
+          "unit": "pct"
+        }
+      ]
+    }
   },
   {
     "question_id": "P16",
-    "hien_checked_source": false,
-    "hien_recalculated": false,
+    "hien_checked_source": true,
+    "hien_recalculated": true,
     "tv5_sampled": false,
     "tv5_recomputed_value": null,
     "tv5_result": null,
-    "reviewer": null,
-    "reviewed_at": null,
-    "notes": "",
+    "reviewer": "Hiền",
+    "reviewed_at": "2026-12-03",
+    "notes": "Hướng dẫn tự kiểm: VCB_FY tr. 67, VCB_FY tr. 66. lấy LNST năm chia bình quân vốn chủ đầu và cuối kỳ, rồi nhân 100.",
     "hien_approved_assistant_verification": true,
     "approval_method": "user_acceptance_of_assistant_verification",
     "approved_by": "Hiền",
     "approved_at": "2026-12-03",
     "approval_evidence": "HIEN_APPROVAL.md",
     "approved_artifact_sha256": {
-      "source_cells.json": "dac3fc8c5a85deaebcb2330c6d5279a9477a4475109ac619d0e6b16cf3e0a908",
+      "source_cells.json": "7046e93289a2cd71f128f8e32427ca32427f543ea2677325f416d6083f437695",
       "pilot_questions.json": "29be7c09344556206e70c3cc0146da578e9a1c7636fe45988f49eb53f12b3c31",
-      "pilot_gold.json": "a6f32800652705650bb484fe3e8f0901ac6a36e85e19c1c8ca281803caedbaca",
+      "pilot_gold.json": "1fd33eb906d8f1d92814dde1da3e341547ea3b46698e9feba1e7c161e6490586",
       "contrast_pairs.json": "400c53d8c35354ff3ffdd20eb060223307012f213dfbc7f82abb2f1dde689764",
       "input_fixtures.json": "a36c18307ee829331cedf1a59be8e368af0b14c1027e4a464f7528201e9c5af4",
       "sources/manifest.json": "aa4142d2800472deb9864ef5ff572b7359bee07de30f258a89d9ac3d07894f72"
     },
     "approval_hash_method": "sha256_json_stringify",
-    "verification_performed_by": "Codex"
+    "verification_performed_by": "Codex",
+    "tv4_delegated_review": {
+      "performed_by": "Codex",
+      "on_behalf_of": "Hiền (TV4)",
+      "date": "2026-12-03",
+      "result": "pass",
+      "action": "answer",
+      "source_locations": [
+        {
+          "cell_id": "VCB_pat",
+          "report": "VCB_FY",
+          "page": 67,
+          "row": "XIII - NET PROFIT AFTER TAX",
+          "column": "Cả năm 2024"
+        },
+        {
+          "cell_id": "VCB_eq0",
+          "report": "VCB_FY",
+          "page": 66,
+          "row": "TOTAL OWNERS’ EQUITY",
+          "column": "2023-12-31 (restated)"
+        },
+        {
+          "cell_id": "VCB_eq1",
+          "report": "VCB_FY",
+          "page": 66,
+          "row": "TOTAL OWNERS’ EQUITY",
+          "column": "2024-12-31"
+        }
+      ],
+      "calculations": [
+        {
+          "role": "answer",
+          "operation": "roe_ttm_pct",
+          "source_cell_ids": [
+            "VCB_pat",
+            "VCB_eq0",
+            "VCB_eq1"
+          ],
+          "value": "18.74015281",
+          "unit": "pct"
+        }
+      ]
+    }
   },
   {
     "question_id": "P17",
-    "hien_checked_source": false,
-    "hien_recalculated": false,
+    "hien_checked_source": true,
+    "hien_recalculated": true,
     "tv5_sampled": false,
     "tv5_recomputed_value": null,
     "tv5_result": null,
-    "reviewer": null,
-    "reviewed_at": null,
-    "notes": "",
+    "reviewer": "Hiền",
+    "reviewed_at": "2026-12-03",
+    "notes": "Hướng dẫn tự kiểm: TCB_Q4 tr. 8, TCB_Q4 tr. 6. lấy LNST năm chia bình quân vốn chủ đầu và cuối kỳ, rồi nhân 100.",
     "hien_approved_assistant_verification": true,
     "approval_method": "user_acceptance_of_assistant_verification",
     "approved_by": "Hiền",
     "approved_at": "2026-12-03",
     "approval_evidence": "HIEN_APPROVAL.md",
     "approved_artifact_sha256": {
-      "source_cells.json": "dac3fc8c5a85deaebcb2330c6d5279a9477a4475109ac619d0e6b16cf3e0a908",
+      "source_cells.json": "7046e93289a2cd71f128f8e32427ca32427f543ea2677325f416d6083f437695",
       "pilot_questions.json": "29be7c09344556206e70c3cc0146da578e9a1c7636fe45988f49eb53f12b3c31",
-      "pilot_gold.json": "a6f32800652705650bb484fe3e8f0901ac6a36e85e19c1c8ca281803caedbaca",
+      "pilot_gold.json": "1fd33eb906d8f1d92814dde1da3e341547ea3b46698e9feba1e7c161e6490586",
       "contrast_pairs.json": "400c53d8c35354ff3ffdd20eb060223307012f213dfbc7f82abb2f1dde689764",
       "input_fixtures.json": "a36c18307ee829331cedf1a59be8e368af0b14c1027e4a464f7528201e9c5af4",
       "sources/manifest.json": "aa4142d2800472deb9864ef5ff572b7359bee07de30f258a89d9ac3d07894f72"
     },
     "approval_hash_method": "sha256_json_stringify",
-    "verification_performed_by": "Codex"
+    "verification_performed_by": "Codex",
+    "tv4_delegated_review": {
+      "performed_by": "Codex",
+      "on_behalf_of": "Hiền (TV4)",
+      "date": "2026-12-03",
+      "result": "pass",
+      "action": "answer",
+      "source_locations": [
+        {
+          "cell_id": "TCB_pat",
+          "report": "TCB_Q4",
+          "page": 8,
+          "row": "Lợi nhuận sau thuế",
+          "column": "Cả năm 2024"
+        },
+        {
+          "cell_id": "TCB_eq0",
+          "report": "TCB_Q4",
+          "page": 6,
+          "row": "Tổng vốn chủ sở hữu",
+          "column": "2023-12-31"
+        },
+        {
+          "cell_id": "TCB_eq1",
+          "report": "TCB_Q4",
+          "page": 6,
+          "row": "Tổng vốn chủ sở hữu",
+          "column": "2024-12-31"
+        }
+      ],
+      "calculations": [
+        {
+          "role": "answer",
+          "operation": "roe_ttm_pct",
+          "source_cell_ids": [
+            "TCB_pat",
+            "TCB_eq0",
+            "TCB_eq1"
+          ],
+          "value": "15.56763471",
+          "unit": "pct"
+        }
+      ]
+    }
   },
   {
     "question_id": "P18",
-    "hien_checked_source": false,
-    "hien_recalculated": false,
+    "hien_checked_source": true,
+    "hien_recalculated": true,
     "tv5_sampled": false,
     "tv5_recomputed_value": null,
     "tv5_result": null,
-    "reviewer": null,
-    "reviewed_at": null,
-    "notes": "",
+    "reviewer": "Hiền",
+    "reviewed_at": "2026-12-03",
+    "notes": "Hướng dẫn tự kiểm: VCB_FY, tr. 67 (các dòng thu nhập ngân hàng). VCB công bố các dòng thu nhập ngân hàng riêng biệt. Hỏi người dùng chọn NII hay TOI.",
     "hien_approved_assistant_verification": true,
     "approval_method": "user_acceptance_of_assistant_verification",
     "approved_by": "Hiền",
     "approved_at": "2026-12-03",
     "approval_evidence": "HIEN_APPROVAL.md",
     "approved_artifact_sha256": {
-      "source_cells.json": "dac3fc8c5a85deaebcb2330c6d5279a9477a4475109ac619d0e6b16cf3e0a908",
+      "source_cells.json": "7046e93289a2cd71f128f8e32427ca32427f543ea2677325f416d6083f437695",
       "pilot_questions.json": "29be7c09344556206e70c3cc0146da578e9a1c7636fe45988f49eb53f12b3c31",
-      "pilot_gold.json": "a6f32800652705650bb484fe3e8f0901ac6a36e85e19c1c8ca281803caedbaca",
+      "pilot_gold.json": "1fd33eb906d8f1d92814dde1da3e341547ea3b46698e9feba1e7c161e6490586",
       "contrast_pairs.json": "400c53d8c35354ff3ffdd20eb060223307012f213dfbc7f82abb2f1dde689764",
       "input_fixtures.json": "a36c18307ee829331cedf1a59be8e368af0b14c1027e4a464f7528201e9c5af4",
       "sources/manifest.json": "aa4142d2800472deb9864ef5ff572b7359bee07de30f258a89d9ac3d07894f72"
     },
     "approval_hash_method": "sha256_json_stringify",
-    "verification_performed_by": "Codex"
+    "verification_performed_by": "Codex",
+    "tv4_delegated_review": {
+      "performed_by": "Codex",
+      "on_behalf_of": "Hiền (TV4)",
+      "date": "2026-12-03",
+      "result": "pass",
+      "action": "clarify",
+      "source_locations": [],
+      "calculations": [],
+      "basis": "VCB_FY, tr. 67 (các dòng thu nhập ngân hàng)",
+      "decision_reason": "VCB công bố các dòng thu nhập ngân hàng riêng biệt. Hỏi người dùng chọn NII hay TOI."
+    }
   },
   {
     "question_id": "P19",
-    "hien_checked_source": false,
-    "hien_recalculated": false,
+    "hien_checked_source": true,
+    "hien_recalculated": true,
     "tv5_sampled": false,
     "tv5_recomputed_value": null,
     "tv5_result": null,
-    "reviewer": null,
-    "reviewed_at": null,
-    "notes": "",
+    "reviewer": "Hiền",
+    "reviewed_at": "2026-12-03",
+    "notes": "Hướng dẫn tự kiểm: TCB_Q4, tr. 8 (các dòng thu nhập ngân hàng). TCB công bố các dòng thu nhập ngân hàng riêng biệt. Hỏi người dùng chọn NII hay TOI.",
     "hien_approved_assistant_verification": true,
     "approval_method": "user_acceptance_of_assistant_verification",
     "approved_by": "Hiền",
     "approved_at": "2026-12-03",
     "approval_evidence": "HIEN_APPROVAL.md",
     "approved_artifact_sha256": {
-      "source_cells.json": "dac3fc8c5a85deaebcb2330c6d5279a9477a4475109ac619d0e6b16cf3e0a908",
+      "source_cells.json": "7046e93289a2cd71f128f8e32427ca32427f543ea2677325f416d6083f437695",
       "pilot_questions.json": "29be7c09344556206e70c3cc0146da578e9a1c7636fe45988f49eb53f12b3c31",
-      "pilot_gold.json": "a6f32800652705650bb484fe3e8f0901ac6a36e85e19c1c8ca281803caedbaca",
+      "pilot_gold.json": "1fd33eb906d8f1d92814dde1da3e341547ea3b46698e9feba1e7c161e6490586",
       "contrast_pairs.json": "400c53d8c35354ff3ffdd20eb060223307012f213dfbc7f82abb2f1dde689764",
       "input_fixtures.json": "a36c18307ee829331cedf1a59be8e368af0b14c1027e4a464f7528201e9c5af4",
       "sources/manifest.json": "aa4142d2800472deb9864ef5ff572b7359bee07de30f258a89d9ac3d07894f72"
     },
     "approval_hash_method": "sha256_json_stringify",
-    "verification_performed_by": "Codex"
+    "verification_performed_by": "Codex",
+    "tv4_delegated_review": {
+      "performed_by": "Codex",
+      "on_behalf_of": "Hiền (TV4)",
+      "date": "2026-12-03",
+      "result": "pass",
+      "action": "clarify",
+      "source_locations": [],
+      "calculations": [],
+      "basis": "TCB_Q4, tr. 8 (các dòng thu nhập ngân hàng)",
+      "decision_reason": "TCB công bố các dòng thu nhập ngân hàng riêng biệt. Hỏi người dùng chọn NII hay TOI."
+    }
   },
   {
     "question_id": "P20",
-    "hien_checked_source": false,
-    "hien_recalculated": false,
+    "hien_checked_source": true,
+    "hien_recalculated": true,
     "tv5_sampled": false,
     "tv5_recomputed_value": null,
     "tv5_result": null,
-    "reviewer": null,
-    "reviewed_at": null,
-    "notes": "",
+    "reviewer": "Hiền",
+    "reviewed_at": "2026-12-03",
+    "notes": "Hướng dẫn tự kiểm: HPG_Q4 tr. 6. Đối chiếu cột riêng quý IV và lũy kế năm. Hỏi lại kỳ vì hai cột cho hai giá trị khác nhau.",
     "hien_approved_assistant_verification": true,
     "approval_method": "user_acceptance_of_assistant_verification",
     "approved_by": "Hiền",
     "approved_at": "2026-12-03",
     "approval_evidence": "HIEN_APPROVAL.md",
     "approved_artifact_sha256": {
-      "source_cells.json": "dac3fc8c5a85deaebcb2330c6d5279a9477a4475109ac619d0e6b16cf3e0a908",
+      "source_cells.json": "7046e93289a2cd71f128f8e32427ca32427f543ea2677325f416d6083f437695",
       "pilot_questions.json": "29be7c09344556206e70c3cc0146da578e9a1c7636fe45988f49eb53f12b3c31",
-      "pilot_gold.json": "a6f32800652705650bb484fe3e8f0901ac6a36e85e19c1c8ca281803caedbaca",
+      "pilot_gold.json": "1fd33eb906d8f1d92814dde1da3e341547ea3b46698e9feba1e7c161e6490586",
       "contrast_pairs.json": "400c53d8c35354ff3ffdd20eb060223307012f213dfbc7f82abb2f1dde689764",
       "input_fixtures.json": "a36c18307ee829331cedf1a59be8e368af0b14c1027e4a464f7528201e9c5af4",
       "sources/manifest.json": "aa4142d2800472deb9864ef5ff572b7359bee07de30f258a89d9ac3d07894f72"
     },
     "approval_hash_method": "sha256_json_stringify",
-    "verification_performed_by": "Codex"
+    "verification_performed_by": "Codex",
+    "tv4_delegated_review": {
+      "performed_by": "Codex",
+      "on_behalf_of": "Hiền (TV4)",
+      "date": "2026-12-03",
+      "result": "pass",
+      "action": "clarify",
+      "source_locations": [
+        {
+          "cell_id": "HPG_q24",
+          "report": "HPG_Q4",
+          "page": 6,
+          "row": "10 - Doanh thu thuần",
+          "column": "Quý IV 2024"
+        },
+        {
+          "cell_id": "HPG_fy24",
+          "report": "HPG_Q4",
+          "page": 6,
+          "row": "10 - Doanh thu thuần",
+          "column": "Lũy kế cả năm 2024"
+        }
+      ],
+      "calculations": [],
+      "checked_alternatives": [
+        {
+          "label": "Q4",
+          "value": 34490982426689,
+          "unit": "VND"
+        },
+        {
+          "label": "FY",
+          "value": 138855112131387,
+          "unit": "VND"
+        }
+      ],
+      "decision_reason": "Đối chiếu cột riêng quý IV và lũy kế năm. Hỏi lại kỳ vì hai cột cho hai giá trị khác nhau."
+    }
   },
   {
     "question_id": "P21",
-    "hien_checked_source": false,
-    "hien_recalculated": false,
+    "hien_checked_source": true,
+    "hien_recalculated": true,
     "tv5_sampled": false,
     "tv5_recomputed_value": null,
     "tv5_result": null,
-    "reviewer": null,
-    "reviewed_at": null,
-    "notes": "",
+    "reviewer": "Hiền",
+    "reviewed_at": "2026-12-03",
+    "notes": "Hướng dẫn tự kiểm: FPT_Q4 tr. 8. Tính cả chênh lệch VND và tỷ lệ tăng so với cùng kỳ. Hỏi lại đơn vị.",
     "hien_approved_assistant_verification": true,
     "approval_method": "user_acceptance_of_assistant_verification",
     "approved_by": "Hiền",
     "approved_at": "2026-12-03",
     "approval_evidence": "HIEN_APPROVAL.md",
     "approved_artifact_sha256": {
-      "source_cells.json": "dac3fc8c5a85deaebcb2330c6d5279a9477a4475109ac619d0e6b16cf3e0a908",
+      "source_cells.json": "7046e93289a2cd71f128f8e32427ca32427f543ea2677325f416d6083f437695",
       "pilot_questions.json": "29be7c09344556206e70c3cc0146da578e9a1c7636fe45988f49eb53f12b3c31",
-      "pilot_gold.json": "a6f32800652705650bb484fe3e8f0901ac6a36e85e19c1c8ca281803caedbaca",
+      "pilot_gold.json": "1fd33eb906d8f1d92814dde1da3e341547ea3b46698e9feba1e7c161e6490586",
       "contrast_pairs.json": "400c53d8c35354ff3ffdd20eb060223307012f213dfbc7f82abb2f1dde689764",
       "input_fixtures.json": "a36c18307ee829331cedf1a59be8e368af0b14c1027e4a464f7528201e9c5af4",
       "sources/manifest.json": "aa4142d2800472deb9864ef5ff572b7359bee07de30f258a89d9ac3d07894f72"
     },
     "approval_hash_method": "sha256_json_stringify",
-    "verification_performed_by": "Codex"
+    "verification_performed_by": "Codex",
+    "tv4_delegated_review": {
+      "performed_by": "Codex",
+      "on_behalf_of": "Hiền (TV4)",
+      "date": "2026-12-03",
+      "result": "pass",
+      "action": "clarify",
+      "source_locations": [
+        {
+          "cell_id": "FPT_q24",
+          "report": "FPT_Q4",
+          "page": 8,
+          "row": "10 - Doanh thu thuần",
+          "column": "Quý IV 2024"
+        },
+        {
+          "cell_id": "FPT_q23",
+          "report": "FPT_Q4",
+          "page": 8,
+          "row": "10 - Doanh thu thuần",
+          "column": "Quý IV 2023"
+        }
+      ],
+      "calculations": [],
+      "checked_alternatives": [
+        {
+          "label": "absolute",
+          "value": 2917405102569,
+          "unit": "VND"
+        },
+        {
+          "label": "percentage",
+          "value": 19.85924536,
+          "unit": "pct"
+        }
+      ],
+      "decision_reason": "Tính cả chênh lệch VND và tỷ lệ tăng so với cùng kỳ. Hỏi lại đơn vị."
+    }
   },
   {
     "question_id": "P22",
-    "hien_checked_source": false,
-    "hien_recalculated": false,
+    "hien_checked_source": true,
+    "hien_recalculated": true,
     "tv5_sampled": false,
     "tv5_recomputed_value": null,
     "tv5_result": null,
-    "reviewer": null,
-    "reviewed_at": null,
-    "notes": "",
+    "reviewer": "Hiền",
+    "reviewed_at": "2026-12-03",
+    "notes": "Hướng dẫn tự kiểm: Nguyên văn câu P22 và quy ước ROE theo kỳ, theo cơ sở tổng/cổ đông mẹ.. Đề bài thiếu kỳ và cơ sở lợi nhuận/vốn. Hỏi lại cả hai trước khi tính ROE.",
     "hien_approved_assistant_verification": true,
     "approval_method": "user_acceptance_of_assistant_verification",
     "approved_by": "Hiền",
     "approved_at": "2026-12-03",
     "approval_evidence": "HIEN_APPROVAL.md",
     "approved_artifact_sha256": {
-      "source_cells.json": "dac3fc8c5a85deaebcb2330c6d5279a9477a4475109ac619d0e6b16cf3e0a908",
+      "source_cells.json": "7046e93289a2cd71f128f8e32427ca32427f543ea2677325f416d6083f437695",
       "pilot_questions.json": "29be7c09344556206e70c3cc0146da578e9a1c7636fe45988f49eb53f12b3c31",
-      "pilot_gold.json": "a6f32800652705650bb484fe3e8f0901ac6a36e85e19c1c8ca281803caedbaca",
+      "pilot_gold.json": "1fd33eb906d8f1d92814dde1da3e341547ea3b46698e9feba1e7c161e6490586",
       "contrast_pairs.json": "400c53d8c35354ff3ffdd20eb060223307012f213dfbc7f82abb2f1dde689764",
       "input_fixtures.json": "a36c18307ee829331cedf1a59be8e368af0b14c1027e4a464f7528201e9c5af4",
       "sources/manifest.json": "aa4142d2800472deb9864ef5ff572b7359bee07de30f258a89d9ac3d07894f72"
     },
     "approval_hash_method": "sha256_json_stringify",
-    "verification_performed_by": "Codex"
+    "verification_performed_by": "Codex",
+    "tv4_delegated_review": {
+      "performed_by": "Codex",
+      "on_behalf_of": "Hiền (TV4)",
+      "date": "2026-12-03",
+      "result": "pass",
+      "action": "clarify",
+      "source_locations": [],
+      "calculations": [],
+      "basis": "Nguyên văn câu P22 và quy ước ROE theo kỳ, theo cơ sở tổng/cổ đông mẹ.",
+      "decision_reason": "Đề bài thiếu kỳ và cơ sở lợi nhuận/vốn. Hỏi lại cả hai trước khi tính ROE."
+    }
   },
   {
     "question_id": "P23",
-    "hien_checked_source": false,
-    "hien_recalculated": false,
+    "hien_checked_source": true,
+    "hien_recalculated": true,
     "tv5_sampled": false,
     "tv5_recomputed_value": null,
     "tv5_result": null,
-    "reviewer": null,
-    "reviewed_at": null,
-    "notes": "",
+    "reviewer": "Hiền",
+    "reviewed_at": "2026-12-03",
+    "notes": "Hướng dẫn tự kiểm: HPG_Q4 tr. 6. lấy số thứ nhất trừ số thứ hai.",
     "hien_approved_assistant_verification": true,
     "approval_method": "user_acceptance_of_assistant_verification",
     "approved_by": "Hiền",
     "approved_at": "2026-12-03",
     "approval_evidence": "HIEN_APPROVAL.md",
     "approved_artifact_sha256": {
-      "source_cells.json": "dac3fc8c5a85deaebcb2330c6d5279a9477a4475109ac619d0e6b16cf3e0a908",
+      "source_cells.json": "7046e93289a2cd71f128f8e32427ca32427f543ea2677325f416d6083f437695",
       "pilot_questions.json": "29be7c09344556206e70c3cc0146da578e9a1c7636fe45988f49eb53f12b3c31",
-      "pilot_gold.json": "a6f32800652705650bb484fe3e8f0901ac6a36e85e19c1c8ca281803caedbaca",
+      "pilot_gold.json": "1fd33eb906d8f1d92814dde1da3e341547ea3b46698e9feba1e7c161e6490586",
       "contrast_pairs.json": "400c53d8c35354ff3ffdd20eb060223307012f213dfbc7f82abb2f1dde689764",
       "input_fixtures.json": "a36c18307ee829331cedf1a59be8e368af0b14c1027e4a464f7528201e9c5af4",
       "sources/manifest.json": "aa4142d2800472deb9864ef5ff572b7359bee07de30f258a89d9ac3d07894f72"
     },
     "approval_hash_method": "sha256_json_stringify",
-    "verification_performed_by": "Codex"
+    "verification_performed_by": "Codex",
+    "tv4_delegated_review": {
+      "performed_by": "Codex",
+      "on_behalf_of": "Hiền (TV4)",
+      "date": "2026-12-03",
+      "result": "pass",
+      "action": "answer",
+      "source_locations": [
+        {
+          "cell_id": "HPG_q24",
+          "report": "HPG_Q4",
+          "page": 6,
+          "row": "10 - Doanh thu thuần",
+          "column": "Quý IV 2024"
+        },
+        {
+          "cell_id": "HPG_q23",
+          "report": "HPG_Q4",
+          "page": 6,
+          "row": "10 - Doanh thu thuần",
+          "column": "Quý IV 2023"
+        }
+      ],
+      "calculations": [
+        {
+          "role": "answer",
+          "operation": "subtract",
+          "source_cell_ids": [
+            "HPG_q24",
+            "HPG_q23"
+          ],
+          "value": "107177498934.00000000",
+          "unit": "VND"
+        }
+      ]
+    }
   },
   {
     "question_id": "P24",
-    "hien_checked_source": false,
-    "hien_recalculated": false,
+    "hien_checked_source": true,
+    "hien_recalculated": true,
     "tv5_sampled": false,
     "tv5_recomputed_value": null,
     "tv5_result": null,
-    "reviewer": null,
-    "reviewed_at": null,
-    "notes": "",
+    "reviewer": "Hiền",
+    "reviewed_at": "2026-12-03",
+    "notes": "Hướng dẫn tự kiểm: HPG_Q4 tr. 6, FPT_Q4 tr. 8, MWG_Q4 tr. 7. đọc đúng ô đã chỉ định.",
     "hien_approved_assistant_verification": true,
     "approval_method": "user_acceptance_of_assistant_verification",
     "approved_by": "Hiền",
     "approved_at": "2026-12-03",
     "approval_evidence": "HIEN_APPROVAL.md",
     "approved_artifact_sha256": {
-      "source_cells.json": "dac3fc8c5a85deaebcb2330c6d5279a9477a4475109ac619d0e6b16cf3e0a908",
+      "source_cells.json": "7046e93289a2cd71f128f8e32427ca32427f543ea2677325f416d6083f437695",
       "pilot_questions.json": "29be7c09344556206e70c3cc0146da578e9a1c7636fe45988f49eb53f12b3c31",
-      "pilot_gold.json": "a6f32800652705650bb484fe3e8f0901ac6a36e85e19c1c8ca281803caedbaca",
+      "pilot_gold.json": "1fd33eb906d8f1d92814dde1da3e341547ea3b46698e9feba1e7c161e6490586",
       "contrast_pairs.json": "400c53d8c35354ff3ffdd20eb060223307012f213dfbc7f82abb2f1dde689764",
       "input_fixtures.json": "a36c18307ee829331cedf1a59be8e368af0b14c1027e4a464f7528201e9c5af4",
       "sources/manifest.json": "aa4142d2800472deb9864ef5ff572b7359bee07de30f258a89d9ac3d07894f72"
     },
     "approval_hash_method": "sha256_json_stringify",
-    "verification_performed_by": "Codex"
+    "verification_performed_by": "Codex",
+    "tv4_delegated_review": {
+      "performed_by": "Codex",
+      "on_behalf_of": "Hiền (TV4)",
+      "date": "2026-12-03",
+      "result": "pass",
+      "action": "answer",
+      "source_locations": [
+        {
+          "cell_id": "HPG_q24",
+          "report": "HPG_Q4",
+          "page": 6,
+          "row": "10 - Doanh thu thuần",
+          "column": "Quý IV 2024"
+        },
+        {
+          "cell_id": "FPT_q24",
+          "report": "FPT_Q4",
+          "page": 8,
+          "row": "10 - Doanh thu thuần",
+          "column": "Quý IV 2024"
+        },
+        {
+          "cell_id": "MWG_q24",
+          "report": "MWG_Q4",
+          "page": 7,
+          "row": "10 - Doanh thu thuần",
+          "column": "Quý IV 2024"
+        }
+      ],
+      "calculations": [
+        {
+          "role": "answer",
+          "operation": "lookup",
+          "source_cell_ids": [
+            "HPG_q24"
+          ],
+          "value": "34490982426689.00000000",
+          "unit": "VND"
+        },
+        {
+          "role": "answer",
+          "operation": "lookup",
+          "source_cell_ids": [
+            "FPT_q24"
+          ],
+          "value": "17607817805892.00000000",
+          "unit": "VND"
+        },
+        {
+          "role": "answer",
+          "operation": "lookup",
+          "source_cell_ids": [
+            "MWG_q24"
+          ],
+          "value": "34573920777332.00000000",
+          "unit": "VND"
+        }
+      ]
+    }
   },
   {
     "question_id": "P25",
-    "hien_checked_source": false,
-    "hien_recalculated": false,
+    "hien_checked_source": true,
+    "hien_recalculated": true,
     "tv5_sampled": false,
     "tv5_recomputed_value": null,
     "tv5_result": null,
-    "reviewer": null,
-    "reviewed_at": null,
-    "notes": "",
+    "reviewer": "Hiền",
+    "reviewed_at": "2026-12-03",
+    "notes": "Hướng dẫn tự kiểm: MWG_Q4 tr. 7, HPG_Q4 tr. 6, FPT_Q4 tr. 8. So sánh doanh thu quý của đủ ba mã và chọn giá trị lớn nhất.",
     "hien_approved_assistant_verification": true,
     "approval_method": "user_acceptance_of_assistant_verification",
     "approved_by": "Hiền",
     "approved_at": "2026-12-03",
     "approval_evidence": "HIEN_APPROVAL.md",
     "approved_artifact_sha256": {
-      "source_cells.json": "dac3fc8c5a85deaebcb2330c6d5279a9477a4475109ac619d0e6b16cf3e0a908",
+      "source_cells.json": "7046e93289a2cd71f128f8e32427ca32427f543ea2677325f416d6083f437695",
       "pilot_questions.json": "29be7c09344556206e70c3cc0146da578e9a1c7636fe45988f49eb53f12b3c31",
-      "pilot_gold.json": "a6f32800652705650bb484fe3e8f0901ac6a36e85e19c1c8ca281803caedbaca",
+      "pilot_gold.json": "1fd33eb906d8f1d92814dde1da3e341547ea3b46698e9feba1e7c161e6490586",
       "contrast_pairs.json": "400c53d8c35354ff3ffdd20eb060223307012f213dfbc7f82abb2f1dde689764",
       "input_fixtures.json": "a36c18307ee829331cedf1a59be8e368af0b14c1027e4a464f7528201e9c5af4",
       "sources/manifest.json": "aa4142d2800472deb9864ef5ff572b7359bee07de30f258a89d9ac3d07894f72"
     },
     "approval_hash_method": "sha256_json_stringify",
-    "verification_performed_by": "Codex"
+    "verification_performed_by": "Codex",
+    "tv4_delegated_review": {
+      "performed_by": "Codex",
+      "on_behalf_of": "Hiền (TV4)",
+      "date": "2026-12-03",
+      "result": "pass",
+      "action": "answer",
+      "source_locations": [
+        {
+          "cell_id": "MWG_q24",
+          "report": "MWG_Q4",
+          "page": 7,
+          "row": "10 - Doanh thu thuần",
+          "column": "Quý IV 2024"
+        },
+        {
+          "cell_id": "HPG_q24",
+          "report": "HPG_Q4",
+          "page": 6,
+          "row": "10 - Doanh thu thuần",
+          "column": "Quý IV 2024"
+        },
+        {
+          "cell_id": "FPT_q24",
+          "report": "FPT_Q4",
+          "page": 8,
+          "row": "10 - Doanh thu thuần",
+          "column": "Quý IV 2024"
+        }
+      ],
+      "calculations": [
+        {
+          "role": "answer",
+          "operation": "lookup",
+          "source_cell_ids": [
+            "MWG_q24"
+          ],
+          "value": "34573920777332.00000000",
+          "unit": "VND"
+        },
+        {
+          "role": "comparison",
+          "operation": "lookup",
+          "source_cell_ids": [
+            "HPG_q24"
+          ],
+          "value": "34490982426689.00000000",
+          "unit": "VND"
+        },
+        {
+          "role": "comparison",
+          "operation": "lookup",
+          "source_cell_ids": [
+            "FPT_q24"
+          ],
+          "value": "17607817805892.00000000",
+          "unit": "VND"
+        },
+        {
+          "role": "comparison",
+          "operation": "lookup",
+          "source_cell_ids": [
+            "MWG_q24"
+          ],
+          "value": "34573920777332.00000000",
+          "unit": "VND"
+        }
+      ],
+      "decision_reason": "So sánh doanh thu quý của đủ ba mã và chọn giá trị lớn nhất."
+    }
   },
   {
     "question_id": "P26",
-    "hien_checked_source": false,
-    "hien_recalculated": false,
+    "hien_checked_source": true,
+    "hien_recalculated": true,
     "tv5_sampled": false,
     "tv5_recomputed_value": null,
     "tv5_result": null,
-    "reviewer": null,
-    "reviewed_at": null,
-    "notes": "",
+    "reviewer": "Hiền",
+    "reviewed_at": "2026-12-03",
+    "notes": "Hướng dẫn tự kiểm: FPT_Q4 tr. 8, HPG_Q4 tr. 6, MWG_Q4 tr. 7. Tính tỷ lệ tăng trưởng của từng mã rồi chọn tỷ lệ lớn nhất.",
     "hien_approved_assistant_verification": true,
     "approval_method": "user_acceptance_of_assistant_verification",
     "approved_by": "Hiền",
     "approved_at": "2026-12-03",
     "approval_evidence": "HIEN_APPROVAL.md",
     "approved_artifact_sha256": {
-      "source_cells.json": "dac3fc8c5a85deaebcb2330c6d5279a9477a4475109ac619d0e6b16cf3e0a908",
+      "source_cells.json": "7046e93289a2cd71f128f8e32427ca32427f543ea2677325f416d6083f437695",
       "pilot_questions.json": "29be7c09344556206e70c3cc0146da578e9a1c7636fe45988f49eb53f12b3c31",
-      "pilot_gold.json": "a6f32800652705650bb484fe3e8f0901ac6a36e85e19c1c8ca281803caedbaca",
+      "pilot_gold.json": "1fd33eb906d8f1d92814dde1da3e341547ea3b46698e9feba1e7c161e6490586",
       "contrast_pairs.json": "400c53d8c35354ff3ffdd20eb060223307012f213dfbc7f82abb2f1dde689764",
       "input_fixtures.json": "a36c18307ee829331cedf1a59be8e368af0b14c1027e4a464f7528201e9c5af4",
       "sources/manifest.json": "aa4142d2800472deb9864ef5ff572b7359bee07de30f258a89d9ac3d07894f72"
     },
     "approval_hash_method": "sha256_json_stringify",
-    "verification_performed_by": "Codex"
+    "verification_performed_by": "Codex",
+    "tv4_delegated_review": {
+      "performed_by": "Codex",
+      "on_behalf_of": "Hiền (TV4)",
+      "date": "2026-12-03",
+      "result": "pass",
+      "action": "answer",
+      "source_locations": [
+        {
+          "cell_id": "FPT_q24",
+          "report": "FPT_Q4",
+          "page": 8,
+          "row": "10 - Doanh thu thuần",
+          "column": "Quý IV 2024"
+        },
+        {
+          "cell_id": "FPT_q23",
+          "report": "FPT_Q4",
+          "page": 8,
+          "row": "10 - Doanh thu thuần",
+          "column": "Quý IV 2023"
+        },
+        {
+          "cell_id": "HPG_q24",
+          "report": "HPG_Q4",
+          "page": 6,
+          "row": "10 - Doanh thu thuần",
+          "column": "Quý IV 2024"
+        },
+        {
+          "cell_id": "HPG_q23",
+          "report": "HPG_Q4",
+          "page": 6,
+          "row": "10 - Doanh thu thuần",
+          "column": "Quý IV 2023"
+        },
+        {
+          "cell_id": "MWG_q24",
+          "report": "MWG_Q4",
+          "page": 7,
+          "row": "10 - Doanh thu thuần",
+          "column": "Quý IV 2024"
+        },
+        {
+          "cell_id": "MWG_q23",
+          "report": "MWG_Q4",
+          "page": 7,
+          "row": "10 - Doanh thu thuần",
+          "column": "Quý IV 2023"
+        }
+      ],
+      "calculations": [
+        {
+          "role": "answer",
+          "operation": "yoy_pct",
+          "source_cell_ids": [
+            "FPT_q24",
+            "FPT_q23"
+          ],
+          "value": "19.85924536",
+          "unit": "pct"
+        },
+        {
+          "role": "comparison",
+          "operation": "yoy_pct",
+          "source_cell_ids": [
+            "HPG_q24",
+            "HPG_q23"
+          ],
+          "value": "0.31170925",
+          "unit": "pct"
+        },
+        {
+          "role": "comparison",
+          "operation": "yoy_pct",
+          "source_cell_ids": [
+            "FPT_q24",
+            "FPT_q23"
+          ],
+          "value": "19.85924536",
+          "unit": "pct"
+        },
+        {
+          "role": "comparison",
+          "operation": "yoy_pct",
+          "source_cell_ids": [
+            "MWG_q24",
+            "MWG_q23"
+          ],
+          "value": "10.03272666",
+          "unit": "pct"
+        }
+      ],
+      "decision_reason": "Tính tỷ lệ tăng trưởng của từng mã rồi chọn tỷ lệ lớn nhất."
+    }
   },
   {
     "question_id": "P27",
-    "hien_checked_source": false,
-    "hien_recalculated": false,
+    "hien_checked_source": true,
+    "hien_recalculated": true,
     "tv5_sampled": false,
     "tv5_recomputed_value": null,
     "tv5_result": null,
-    "reviewer": null,
-    "reviewed_at": null,
-    "notes": "",
+    "reviewer": "Hiền",
+    "reviewed_at": "2026-12-03",
+    "notes": "Hướng dẫn tự kiểm: HPG_Q4 tr. 6, FPT_Q4 tr. 8, MWG_Q4 tr. 7. Đủ hai quý để tính cho cả ba mã. Cả ba tỷ lệ đều thấp hơn 100% nên bảng kết quả rỗng.",
     "hien_approved_assistant_verification": true,
     "approval_method": "user_acceptance_of_assistant_verification",
     "approved_by": "Hiền",
     "approved_at": "2026-12-03",
     "approval_evidence": "HIEN_APPROVAL.md",
     "approved_artifact_sha256": {
-      "source_cells.json": "dac3fc8c5a85deaebcb2330c6d5279a9477a4475109ac619d0e6b16cf3e0a908",
+      "source_cells.json": "7046e93289a2cd71f128f8e32427ca32427f543ea2677325f416d6083f437695",
       "pilot_questions.json": "29be7c09344556206e70c3cc0146da578e9a1c7636fe45988f49eb53f12b3c31",
-      "pilot_gold.json": "a6f32800652705650bb484fe3e8f0901ac6a36e85e19c1c8ca281803caedbaca",
+      "pilot_gold.json": "1fd33eb906d8f1d92814dde1da3e341547ea3b46698e9feba1e7c161e6490586",
       "contrast_pairs.json": "400c53d8c35354ff3ffdd20eb060223307012f213dfbc7f82abb2f1dde689764",
       "input_fixtures.json": "a36c18307ee829331cedf1a59be8e368af0b14c1027e4a464f7528201e9c5af4",
       "sources/manifest.json": "aa4142d2800472deb9864ef5ff572b7359bee07de30f258a89d9ac3d07894f72"
     },
     "approval_hash_method": "sha256_json_stringify",
-    "verification_performed_by": "Codex"
+    "verification_performed_by": "Codex",
+    "tv4_delegated_review": {
+      "performed_by": "Codex",
+      "on_behalf_of": "Hiền (TV4)",
+      "date": "2026-12-03",
+      "result": "pass",
+      "action": "empty",
+      "source_locations": [
+        {
+          "cell_id": "HPG_q24",
+          "report": "HPG_Q4",
+          "page": 6,
+          "row": "10 - Doanh thu thuần",
+          "column": "Quý IV 2024"
+        },
+        {
+          "cell_id": "HPG_q23",
+          "report": "HPG_Q4",
+          "page": 6,
+          "row": "10 - Doanh thu thuần",
+          "column": "Quý IV 2023"
+        },
+        {
+          "cell_id": "FPT_q24",
+          "report": "FPT_Q4",
+          "page": 8,
+          "row": "10 - Doanh thu thuần",
+          "column": "Quý IV 2024"
+        },
+        {
+          "cell_id": "FPT_q23",
+          "report": "FPT_Q4",
+          "page": 8,
+          "row": "10 - Doanh thu thuần",
+          "column": "Quý IV 2023"
+        },
+        {
+          "cell_id": "MWG_q24",
+          "report": "MWG_Q4",
+          "page": 7,
+          "row": "10 - Doanh thu thuần",
+          "column": "Quý IV 2024"
+        },
+        {
+          "cell_id": "MWG_q23",
+          "report": "MWG_Q4",
+          "page": 7,
+          "row": "10 - Doanh thu thuần",
+          "column": "Quý IV 2023"
+        }
+      ],
+      "calculations": [
+        {
+          "role": "comparison",
+          "operation": "yoy_pct",
+          "source_cell_ids": [
+            "HPG_q24",
+            "HPG_q23"
+          ],
+          "value": "0.31170925",
+          "unit": "pct"
+        },
+        {
+          "role": "comparison",
+          "operation": "yoy_pct",
+          "source_cell_ids": [
+            "FPT_q24",
+            "FPT_q23"
+          ],
+          "value": "19.85924536",
+          "unit": "pct"
+        },
+        {
+          "role": "comparison",
+          "operation": "yoy_pct",
+          "source_cell_ids": [
+            "MWG_q24",
+            "MWG_q23"
+          ],
+          "value": "10.03272666",
+          "unit": "pct"
+        }
+      ],
+      "decision_reason": "Đủ hai quý để tính cho cả ba mã. Cả ba tỷ lệ đều thấp hơn 100% nên bảng kết quả rỗng."
+    }
   },
   {
     "question_id": "P28",
-    "hien_checked_source": false,
-    "hien_recalculated": false,
+    "hien_checked_source": true,
+    "hien_recalculated": true,
     "tv5_sampled": false,
     "tv5_recomputed_value": null,
     "tv5_result": null,
-    "reviewer": null,
-    "reviewed_at": null,
-    "notes": "",
+    "reviewer": "Hiền",
+    "reviewed_at": "2026-12-03",
+    "notes": "Hướng dẫn tự kiểm: MWG_Q4 tr. 8, MWG_Q4 tr. 6. Đầu vào được cấp đã che MWG_eq0. Ghi thiếu vốn chủ đầu kỳ tại 31/12/2023 và dừng phép tính.",
     "hien_approved_assistant_verification": true,
     "approval_method": "user_acceptance_of_assistant_verification",
     "approved_by": "Hiền",
     "approved_at": "2026-12-03",
     "approval_evidence": "HIEN_APPROVAL.md",
     "approved_artifact_sha256": {
-      "source_cells.json": "dac3fc8c5a85deaebcb2330c6d5279a9477a4475109ac619d0e6b16cf3e0a908",
+      "source_cells.json": "7046e93289a2cd71f128f8e32427ca32427f543ea2677325f416d6083f437695",
       "pilot_questions.json": "29be7c09344556206e70c3cc0146da578e9a1c7636fe45988f49eb53f12b3c31",
-      "pilot_gold.json": "a6f32800652705650bb484fe3e8f0901ac6a36e85e19c1c8ca281803caedbaca",
+      "pilot_gold.json": "1fd33eb906d8f1d92814dde1da3e341547ea3b46698e9feba1e7c161e6490586",
       "contrast_pairs.json": "400c53d8c35354ff3ffdd20eb060223307012f213dfbc7f82abb2f1dde689764",
       "input_fixtures.json": "a36c18307ee829331cedf1a59be8e368af0b14c1027e4a464f7528201e9c5af4",
       "sources/manifest.json": "aa4142d2800472deb9864ef5ff572b7359bee07de30f258a89d9ac3d07894f72"
     },
     "approval_hash_method": "sha256_json_stringify",
-    "verification_performed_by": "Codex"
+    "verification_performed_by": "Codex",
+    "tv4_delegated_review": {
+      "performed_by": "Codex",
+      "on_behalf_of": "Hiền (TV4)",
+      "date": "2026-12-03",
+      "result": "pass",
+      "action": "missing_data",
+      "source_locations": [
+        {
+          "cell_id": "MWG_pat",
+          "report": "MWG_Q4",
+          "page": 8,
+          "row": "60 - Lợi nhuận sau thuế TNDN",
+          "column": "Cả năm 2024"
+        },
+        {
+          "cell_id": "MWG_eq1",
+          "report": "MWG_Q4",
+          "page": 6,
+          "row": "400 - Vốn chủ sở hữu",
+          "column": "2024-12-31"
+        }
+      ],
+      "calculations": [],
+      "decision_reason": "Đầu vào được cấp đã che MWG_eq0. Ghi thiếu vốn chủ đầu kỳ tại 31/12/2023 và dừng phép tính."
+    }
   },
   {
     "question_id": "P29",
-    "hien_checked_source": false,
-    "hien_recalculated": false,
+    "hien_checked_source": true,
+    "hien_recalculated": true,
     "tv5_sampled": false,
     "tv5_recomputed_value": null,
     "tv5_result": null,
-    "reviewer": null,
-    "reviewed_at": null,
-    "notes": "",
+    "reviewer": "Hiền",
+    "reviewed_at": "2026-12-03",
+    "notes": "Hướng dẫn tự kiểm: VCB_FY tr. 67, VCB_FY tr. 66, TCB_Q4 tr. 8, TCB_Q4 tr. 6. lấy LNST năm chia bình quân vốn chủ đầu và cuối kỳ, rồi nhân 100.",
     "hien_approved_assistant_verification": true,
     "approval_method": "user_acceptance_of_assistant_verification",
     "approved_by": "Hiền",
     "approved_at": "2026-12-03",
     "approval_evidence": "HIEN_APPROVAL.md",
     "approved_artifact_sha256": {
-      "source_cells.json": "dac3fc8c5a85deaebcb2330c6d5279a9477a4475109ac619d0e6b16cf3e0a908",
+      "source_cells.json": "7046e93289a2cd71f128f8e32427ca32427f543ea2677325f416d6083f437695",
       "pilot_questions.json": "29be7c09344556206e70c3cc0146da578e9a1c7636fe45988f49eb53f12b3c31",
-      "pilot_gold.json": "a6f32800652705650bb484fe3e8f0901ac6a36e85e19c1c8ca281803caedbaca",
+      "pilot_gold.json": "1fd33eb906d8f1d92814dde1da3e341547ea3b46698e9feba1e7c161e6490586",
       "contrast_pairs.json": "400c53d8c35354ff3ffdd20eb060223307012f213dfbc7f82abb2f1dde689764",
       "input_fixtures.json": "a36c18307ee829331cedf1a59be8e368af0b14c1027e4a464f7528201e9c5af4",
       "sources/manifest.json": "aa4142d2800472deb9864ef5ff572b7359bee07de30f258a89d9ac3d07894f72"
     },
     "approval_hash_method": "sha256_json_stringify",
-    "verification_performed_by": "Codex"
+    "verification_performed_by": "Codex",
+    "tv4_delegated_review": {
+      "performed_by": "Codex",
+      "on_behalf_of": "Hiền (TV4)",
+      "date": "2026-12-03",
+      "result": "pass",
+      "action": "answer",
+      "source_locations": [
+        {
+          "cell_id": "VCB_pat",
+          "report": "VCB_FY",
+          "page": 67,
+          "row": "XIII - NET PROFIT AFTER TAX",
+          "column": "Cả năm 2024"
+        },
+        {
+          "cell_id": "VCB_eq0",
+          "report": "VCB_FY",
+          "page": 66,
+          "row": "TOTAL OWNERS’ EQUITY",
+          "column": "2023-12-31 (restated)"
+        },
+        {
+          "cell_id": "VCB_eq1",
+          "report": "VCB_FY",
+          "page": 66,
+          "row": "TOTAL OWNERS’ EQUITY",
+          "column": "2024-12-31"
+        },
+        {
+          "cell_id": "TCB_pat",
+          "report": "TCB_Q4",
+          "page": 8,
+          "row": "Lợi nhuận sau thuế",
+          "column": "Cả năm 2024"
+        },
+        {
+          "cell_id": "TCB_eq0",
+          "report": "TCB_Q4",
+          "page": 6,
+          "row": "Tổng vốn chủ sở hữu",
+          "column": "2023-12-31"
+        },
+        {
+          "cell_id": "TCB_eq1",
+          "report": "TCB_Q4",
+          "page": 6,
+          "row": "Tổng vốn chủ sở hữu",
+          "column": "2024-12-31"
+        }
+      ],
+      "calculations": [
+        {
+          "role": "answer",
+          "operation": "roe_ttm_pct",
+          "source_cell_ids": [
+            "VCB_pat",
+            "VCB_eq0",
+            "VCB_eq1"
+          ],
+          "value": "18.74015281",
+          "unit": "pct"
+        },
+        {
+          "role": "answer",
+          "operation": "roe_ttm_pct",
+          "source_cell_ids": [
+            "TCB_pat",
+            "TCB_eq0",
+            "TCB_eq1"
+          ],
+          "value": "15.56763471",
+          "unit": "pct"
+        }
+      ]
+    }
   },
   {
     "question_id": "P30",
-    "hien_checked_source": false,
-    "hien_recalculated": false,
+    "hien_checked_source": true,
+    "hien_recalculated": true,
     "tv5_sampled": false,
     "tv5_recomputed_value": null,
     "tv5_result": null,
-    "reviewer": null,
-    "reviewed_at": null,
-    "notes": "",
+    "reviewer": "Hiền",
+    "reviewed_at": "2026-12-03",
+    "notes": "Hướng dẫn tự kiểm: HPG_Q4 tr. 6. lấy số thứ nhất trừ số thứ hai.",
     "hien_approved_assistant_verification": true,
     "approval_method": "user_acceptance_of_assistant_verification",
     "approved_by": "Hiền",
     "approved_at": "2026-12-03",
     "approval_evidence": "HIEN_APPROVAL.md",
     "approved_artifact_sha256": {
-      "source_cells.json": "dac3fc8c5a85deaebcb2330c6d5279a9477a4475109ac619d0e6b16cf3e0a908",
+      "source_cells.json": "7046e93289a2cd71f128f8e32427ca32427f543ea2677325f416d6083f437695",
       "pilot_questions.json": "29be7c09344556206e70c3cc0146da578e9a1c7636fe45988f49eb53f12b3c31",
-      "pilot_gold.json": "a6f32800652705650bb484fe3e8f0901ac6a36e85e19c1c8ca281803caedbaca",
+      "pilot_gold.json": "1fd33eb906d8f1d92814dde1da3e341547ea3b46698e9feba1e7c161e6490586",
       "contrast_pairs.json": "400c53d8c35354ff3ffdd20eb060223307012f213dfbc7f82abb2f1dde689764",
       "input_fixtures.json": "a36c18307ee829331cedf1a59be8e368af0b14c1027e4a464f7528201e9c5af4",
       "sources/manifest.json": "aa4142d2800472deb9864ef5ff572b7359bee07de30f258a89d9ac3d07894f72"
     },
     "approval_hash_method": "sha256_json_stringify",
-    "verification_performed_by": "Codex"
+    "verification_performed_by": "Codex",
+    "tv4_delegated_review": {
+      "performed_by": "Codex",
+      "on_behalf_of": "Hiền (TV4)",
+      "date": "2026-12-03",
+      "result": "pass",
+      "action": "answer",
+      "source_locations": [
+        {
+          "cell_id": "HPG_fy24",
+          "report": "HPG_Q4",
+          "page": 6,
+          "row": "10 - Doanh thu thuần",
+          "column": "Lũy kế cả năm 2024"
+        },
+        {
+          "cell_id": "HPG_q24",
+          "report": "HPG_Q4",
+          "page": 6,
+          "row": "10 - Doanh thu thuần",
+          "column": "Quý IV 2024"
+        }
+      ],
+      "calculations": [
+        {
+          "role": "answer",
+          "operation": "subtract",
+          "source_cell_ids": [
+            "HPG_fy24",
+            "HPG_q24"
+          ],
+          "value": "104364129704698.00000000",
+          "unit": "VND"
+        }
+      ]
+    }
   }
 ]
