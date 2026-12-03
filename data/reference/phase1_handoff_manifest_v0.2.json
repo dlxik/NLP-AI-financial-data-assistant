@@ -1,0 +1,327 @@
+{
+  "package": "phase1-handoff",
+  "version": "v0.2-pilot-5y",
+  "created_at": "2026-12-03T00:00:00Z",
+  "scope": {
+    "tickers": [
+      "FPT",
+      "HPG",
+      "MWG",
+      "VCB",
+      "TCB"
+    ],
+    "quarters": "2021Q1..2026Q3",
+    "expected_quarters_per_ticker": 23,
+    "schema": "fact_financials v0.1-pilot"
+  },
+  "licensing": {
+    "public_repo_allowed": false,
+    "reason": "Third-party structured data and source PDFs must not be committed to the public repository. See kehoach.md section 5.1 and docs/data/tv1_data_licensing_review.md section 3.2.",
+    "policy_refs": [
+      "kehoach.md#51",
+      "docs/data/tv1_data_licensing_review.md#32"
+    ]
+  },
+  "data_files": [
+    {
+      "path": "fact_financials_phase1_5y_v0.2.csv",
+      "sha256": "3ff515a6acf27bb2567bab02dc8314037977b730a51093e934d4f6f256c10300",
+      "bytes": 272591,
+      "rows": 973,
+      "columns": [
+        "fact_id",
+        "ticker",
+        "entity_group",
+        "statement_type",
+        "item_code",
+        "item_name_vi",
+        "item_type",
+        "fiscal_year",
+        "fiscal_quarter",
+        "period_type",
+        "period_start",
+        "period_end",
+        "value",
+        "unit",
+        "consolidation_scope",
+        "as_of_date",
+        "report_version",
+        "is_restated",
+        "source_report_id",
+        "source_ref",
+        "derived_from",
+        "ingested_at"
+      ]
+    },
+    {
+      "path": "fact_financials_phase1_5y_v0.2.parquet",
+      "sha256": "82561dd193d29cd241163bc97d33fb07e9b04afc292170c67da9cd311d5e016f",
+      "bytes": 56068,
+      "rows": 973,
+      "columns": [
+        "fact_id",
+        "ticker",
+        "entity_group",
+        "statement_type",
+        "item_code",
+        "item_name_vi",
+        "item_type",
+        "fiscal_year",
+        "fiscal_quarter",
+        "period_type",
+        "period_start",
+        "period_end",
+        "value",
+        "unit",
+        "consolidation_scope",
+        "as_of_date",
+        "report_version",
+        "is_restated",
+        "source_report_id",
+        "source_ref",
+        "derived_from",
+        "ingested_at"
+      ]
+    }
+  ],
+  "coverage": {
+    "FPT": {
+      "quarters_expected": 23,
+      "quarters_present": 23,
+      "missing_periods": [],
+      "rows": 207,
+      "items_present": [
+        "equity_parent",
+        "equity_total",
+        "gross_profit",
+        "nci",
+        "net_income_parent",
+        "net_income_total",
+        "net_revenue",
+        "total_assets",
+        "total_liabilities"
+      ],
+      "item_quarter_coverage": {
+        "equity_parent": 23,
+        "equity_total": 23,
+        "gross_profit": 23,
+        "nci": 23,
+        "net_income_parent": 23,
+        "net_income_total": 23,
+        "net_revenue": 23,
+        "total_assets": 23,
+        "total_liabilities": 23
+      }
+    },
+    "HPG": {
+      "quarters_expected": 23,
+      "quarters_present": 23,
+      "missing_periods": [],
+      "rows": 207,
+      "items_present": [
+        "equity_parent",
+        "equity_total",
+        "gross_profit",
+        "nci",
+        "net_income_parent",
+        "net_income_total",
+        "net_revenue",
+        "total_assets",
+        "total_liabilities"
+      ],
+      "item_quarter_coverage": {
+        "equity_parent": 23,
+        "equity_total": 23,
+        "gross_profit": 23,
+        "nci": 23,
+        "net_income_parent": 23,
+        "net_income_total": 23,
+        "net_revenue": 23,
+        "total_assets": 23,
+        "total_liabilities": 23
+      }
+    },
+    "MWG": {
+      "quarters_expected": 23,
+      "quarters_present": 23,
+      "missing_periods": [],
+      "rows": 207,
+      "items_present": [
+        "equity_parent",
+        "equity_total",
+        "gross_profit",
+        "nci",
+        "net_income_parent",
+        "net_income_total",
+        "net_revenue",
+        "total_assets",
+        "total_liabilities"
+      ],
+      "item_quarter_coverage": {
+        "equity_parent": 23,
+        "equity_total": 23,
+        "gross_profit": 23,
+        "nci": 23,
+        "net_income_parent": 23,
+        "net_income_total": 23,
+        "net_revenue": 23,
+        "total_assets": 23,
+        "total_liabilities": 23
+      }
+    },
+    "VCB": {
+      "quarters_expected": 23,
+      "quarters_present": 22,
+      "missing_periods": [
+        "2024Q2"
+      ],
+      "rows": 176,
+      "items_present": [
+        "equity_parent",
+        "equity_total",
+        "nci",
+        "net_income_parent",
+        "net_income_total",
+        "net_interest_income",
+        "total_assets",
+        "total_operating_income"
+      ],
+      "item_quarter_coverage": {
+        "equity_parent": 22,
+        "equity_total": 22,
+        "nci": 22,
+        "net_income_parent": 22,
+        "net_income_total": 22,
+        "net_interest_income": 22,
+        "total_assets": 22,
+        "total_operating_income": 22
+      }
+    },
+    "TCB": {
+      "quarters_expected": 23,
+      "quarters_present": 22,
+      "missing_periods": [
+        "2025Q2"
+      ],
+      "rows": 176,
+      "items_present": [
+        "equity_parent",
+        "equity_total",
+        "nci",
+        "net_income_parent",
+        "net_income_total",
+        "net_interest_income",
+        "total_assets",
+        "total_operating_income"
+      ],
+      "item_quarter_coverage": {
+        "equity_parent": 22,
+        "equity_total": 22,
+        "nci": 22,
+        "net_income_parent": 22,
+        "net_income_total": 22,
+        "net_interest_income": 22,
+        "total_assets": 22,
+        "total_operating_income": 22
+      }
+    }
+  },
+  "quality_checks": {
+    "total": 182,
+    "failed": 1,
+    "failed_by_ticker": {
+      "HPG": 1
+    },
+    "failed_details": [
+      {
+        "ticker": "HPG",
+        "period": "2024Q4",
+        "check": "total_assets == total_liabilities + equity_total",
+        "difference_vnd": -63613126723.0,
+        "ok": false
+      }
+    ]
+  },
+  "pdfs": {
+    "expected_reports": 115,
+    "present_reports": 5,
+    "missing_reports": 110,
+    "files": [
+      {
+        "ticker": "FPT",
+        "source_report_id": "FPT_2024Q4_CONSOL",
+        "path": "pdfs/FPT/FPT_2024Q4_CONSOL.pdf",
+        "sha256": "e840b0c6aec6af70d1a225ee9e173e7f038f15746612bf744d5727274c2aab90",
+        "bytes": 2792119,
+        "status": "VERIFIED"
+      },
+      {
+        "ticker": "HPG",
+        "source_report_id": "HPG_2024Q4_CONSOL",
+        "path": "pdfs/HPG/HPG_2024Q4_CONSOL.pdf",
+        "sha256": "ea32528aa5b353b4d93b261596e03fe0be5bff36ebc4e708d51a456abc3b2af7",
+        "bytes": 7378470,
+        "status": "VERIFIED"
+      },
+      {
+        "ticker": "MWG",
+        "source_report_id": "MWG_2024Q4_CONSOL",
+        "path": "pdfs/MWG/MWG_2024Q4_CONSOL.pdf",
+        "sha256": "70ec317e9e633c740b8e5daefea5c533b2475910b5c4c1e22d00ed5e196550d4",
+        "bytes": 27977469,
+        "status": "VERIFIED"
+      },
+      {
+        "ticker": "TCB",
+        "source_report_id": "TCB_2024Q4_CONSOL",
+        "path": "pdfs/TCB/TCB_2024Q4_CONSOL.pdf",
+        "sha256": "9d63c3df8567e8db0e90128b069630e7ea5b48a56a8f008a54a4a150942a1765",
+        "bytes": 4429054,
+        "status": "VERIFIED"
+      },
+      {
+        "ticker": "VCB",
+        "source_report_id": "VCB_2024Q4_CONSOL",
+        "path": "pdfs/VCB/VCB_2024Q4_CONSOL.pdf",
+        "sha256": "2f1c19900827b939f4beef52d4ebc83d33651302fc0a220d42ee8b5f9eccdaa4",
+        "bytes": 3275444,
+        "status": "VERIFIED"
+      }
+    ]
+  },
+  "missing_item_periods": {
+    "FPT": [],
+    "HPG": [],
+    "MWG": [],
+    "VCB": [
+      "2024Q2:KQKD:missing_period",
+      "2024Q2:KQKD:missing_period",
+      "2024Q2:KQKD:missing_period",
+      "2024Q2:KQKD:missing_period",
+      "2024Q2:CDKT:missing_period",
+      "2024Q2:CDKT:missing_period",
+      "2024Q2:CDKT:missing_period",
+      "2024Q2:CDKT:missing_period"
+    ],
+    "TCB": [
+      "2025Q2:KQKD:missing_period",
+      "2025Q2:KQKD:missing_period",
+      "2025Q2:KQKD:missing_period",
+      "2025Q2:KQKD:missing_period",
+      "2025Q2:CDKT:missing_period",
+      "2025Q2:CDKT:missing_period",
+      "2025Q2:CDKT:missing_period",
+      "2025Q2:CDKT:missing_period"
+    ]
+  },
+  "caveats": [
+    "Structured values come from CafeF's public financial-statement endpoint; only 5/115 PDFs are available for direct reconciliation.",
+    "CafeF values may be rounded to the nearest million VND for some tickers (e.g. HPG 2024Q4 net revenue 34,490,980,000,000 vs the PDF's 34,490,282,626,689). Do not use this draft for exact-VND Gold comparisons before PDF reconciliation.",
+    "as_of_date is estimated from statutory filing deadlines (45/60/45/45 days after quarter end), not from the actual publication date of each report.",
+    "report_version is inferred from the period (Q1/Q3/Q4 original, Q2 reviewed); Q4 uses the original Q4 report, so audited annual restatements are not applied. Example: VCB 2023Q4 equity is 168,543,324 million VND in CafeF vs 165,080,490 million restated in the FY2024 annual report; VCB 2024Q4 equity is 198,956,110 million vs 196,209,168 million audited.",
+    "The package uses the issuer URL copy of MWG 2024Q4 (SHA-256 70ec317...) because the local data/raw copy has a different hash (d7db02e...).",
+    "bank_interest_income is not available from the CafeF template and is omitted; the bank snapshot uses net_interest_income and total_operating_income instead.",
+    "HPG 2024Q4: CafeF total assets (224,426,091,790,286 VND) differs from total liabilities + equity (224,489,704,917,009 VND) by 63,613,126,723 VND. The equity line matches the pilot PDF; the total-assets line needs manual reconciliation.",
+    "VCB 2024Q2 and TCB 2025Q2 are absent from CafeF's quarterly series; they are listed as missing periods and were not imputed."
+  ]
+}
