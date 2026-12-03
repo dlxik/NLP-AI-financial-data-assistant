@@ -34,6 +34,18 @@ PILOT_SYSTEM_PROMPT = (
     "needs_clarification, not_applicable) và cảnh báo cụ thể (ticker, period, item_code)."
 )
 
+PILOT_CONTRACT_GUIDE = (
+    " Bắt buộc có status, answer_type và metric (mã chỉ số dạng chuỗi). "
+    "answer_type là single cho một số, table cho bảng, action cho hành động. "
+    "Với ok/single, trả ticker, period, value dạng số hữu hạn và unit. "
+    "Với empty_valid, dùng table, rows=[] sau khi kiểm tra đủ dữ liệu. "
+    "Khi thiếu dữ liệu để tính, dùng missing_data, value=null và giải thích đầu vào thiếu. "
+    "Với needs_clarification, thêm candidates là danh sách lựa chọn bằng chữ. "
+    "warnings là danh sách các object gồm code, message, ticker, period, item_code. "
+    "Mã thường dùng: missing_input, not_yet_published, negative_equity, bank_no_net_revenue. "
+    "Dùng các trường dữ liệu đầu vào trong context để tính, không tự điền số."
+)
+
 
 @dataclass(frozen=True)
 class PilotRunResult:
@@ -104,7 +116,12 @@ class PilotPipelineRunner:
         rid = run_id or uuid.uuid4().hex[:12]
         user_prompt = self._build_user_prompt(question_id, question_text, question_date, context_hint)
 
-        resp = self.client.generate(PILOT_SYSTEM_PROMPT, user_prompt, self.config)
+        system_prompt = PILOT_SYSTEM_PROMPT
+        if self.config.prompt_version == "pilot-contract-v0.2":
+            system_prompt += PILOT_CONTRACT_GUIDE
+            if sandbox_context and "rows_data" in sandbox_context:
+                user_prompt += "\nrows_data: " + json.dumps(sandbox_context["rows_data"], ensure_ascii=False)
+        resp = self.client.generate(system_prompt, user_prompt, self.config)
         num_calls = 1
         sandbox_status = "not_used"
         sandbox_used = False

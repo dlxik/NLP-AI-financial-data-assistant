@@ -1,7 +1,7 @@
 """Script chạy thử luồng TV3 Giai đoạn 1 trên tập ví dụ tự tạo để đo độ ổn định định dạng.
 
-Mặc định dùng MockLLMClient (chạy offline không cần API key). Khi nhóm đã chốt provider/key,
-có thể truyền ``--live`` và cấu hình ``LLM_API_KEY`` trong môi trường.
+Mặc định chạy mock offline. Dùng ``--live`` để gọi Ollama trên máy qua cấu hình
+``configs/llm.ollama.json``, hoặc ``--config`` để chọn cấu hình khác.
 """
 
 from __future__ import annotations
@@ -156,13 +156,14 @@ def _default_mock_responder(_system: str, user_prompt: str, _cfg: LLMConfig) -> 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Chạy kiểm tra luồng nháp TV3 GĐ1.")
-    parser.add_argument("--config", default="configs/llm.pilot.json")
+    parser.add_argument("--config", help="Mặc định dùng Ollama cho --live và mock cho lượt offline")
     parser.add_argument("--log", default="runs/tv3_pilot_check.jsonl")
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--live", action="store_true")
     args = parser.parse_args()
 
-    cfg = load_llm_config(Path(args.config))
+    config_path = args.config or ("configs/llm.ollama.json" if args.live else "configs/llm.pilot.json")
+    cfg = load_llm_config(Path(config_path))
     client = (
         OpenAICompatibleClient()
         if args.live

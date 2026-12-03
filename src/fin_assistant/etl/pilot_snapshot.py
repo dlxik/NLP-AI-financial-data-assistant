@@ -169,6 +169,7 @@ def build_pilot_store(
     sources_path: Path | str = DEFAULT_SOURCES,
     vn30_path: Path | str = DEFAULT_VN30_PATH,
     fixtures_path: Path | str = DEFAULT_FIXTURES,
+    snapshot_facts: pd.DataFrame | None = None,
 ):
     """Nạp snapshot pilot của TV1 vào ``FactStore`` (TV2), chỉ với các ô mà fixture cho phép.
 
@@ -186,7 +187,15 @@ def build_pilot_store(
     unknown = allowed - {c["id"] for c in cells}
     if unknown:
         raise ValueError(f"Fixture {fixture_id!r} tham chiếu ô không có trong source_cells: {sorted(unknown)}")
-    df = build_pilot_fact_dataframe([c for c in cells if c["id"] in allowed], sources, vn30)
+    if snapshot_facts is not None and fixture_id == DEFAULT_FIXTURE_ID:
+        df = snapshot_facts
+    else:
+        df = build_pilot_fact_dataframe([c for c in cells if c["id"] in allowed], sources, vn30)
+        if snapshot_facts is not None:
+            # Materialize only the permitted logical cells, from the supplied snapshot.
+            # This excludes alternate versions of a withheld cell and its proxy inputs.
+            keys = ["ticker", "item_code", "fiscal_year", "fiscal_quarter", "period_type", "consolidation_scope"]
+            df = snapshot_facts.merge(df[keys].drop_duplicates(), how="inner", on=keys, validate="many_to_one")
     return build_fact_store(df, vn30, keep_only=True, tickers=PILOT_TICKERS)
 
 

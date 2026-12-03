@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from typing import Callable, Protocol
 
 from fin_assistant.pipelines.config import LLMConfig
+from fin_assistant.pipelines.contract import pilot_response_schema
 
 
 @dataclass(frozen=True)
@@ -76,7 +77,8 @@ class OpenAICompatibleClient:
         if not config.base_url.strip():
             raise ValueError("base_url is required for OpenAICompatibleClient")
         api_key = os.environ.get(config.api_key_env, "").strip()
-        if not api_key:
+        local_ollama = config.provider == "ollama" and config.base_url.rstrip("/") == "http://127.0.0.1:11434/v1"
+        if not api_key and not local_ollama:
             raise EnvironmentError(
                 f"Missing API key in environment variable '{config.api_key_env}'"
             )
@@ -93,12 +95,17 @@ class OpenAICompatibleClient:
         }
         if config.seed is not None:
             body["seed"] = config.seed
+        if local_ollama:
+            body["response_format"] = {"type": "json_schema", "json_schema": {
+                "name": "pilot_response", "schema": pilot_response_schema(),
+            }}
 
         data = json.dumps(body).encode("utf-8")
         headers = {
             "Content-Type": "application/json",
-            "Authorization": f"Bearer {api_key}",
         }
+        if api_key:
+            headers["Authorization"] = f"Bearer {api_key}"
 
         last_err: Exception | None = None
         for attempt in range(config.max_retries + 1):

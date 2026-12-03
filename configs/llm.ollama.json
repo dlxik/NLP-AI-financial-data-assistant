@@ -1,0 +1,17 @@
+{
+  "config_version": "0.2",
+  "status": "phase1_live_pilot",
+  "provider": "ollama",
+  "model": "qwen2.5:3b",
+  "api_version": "v1",
+  "base_url": "http://127.0.0.1:11434/v1",
+  "api_key_env": "",
+  "temperature": 0.0,
+  "seed": 42,
+  "max_tokens": 1024,
+  "timeout_sec": 180,
+  "max_retries": 0,
+  "max_repair_calls": 0,
+  "prompt_version": "pilot-contract-v0.2",
+  "log_format": "jsonl"
+}

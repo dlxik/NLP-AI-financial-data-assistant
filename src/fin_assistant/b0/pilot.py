@@ -9,6 +9,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 from typing import Any, Iterable
+from hashlib import sha256
+
+import pandas as pd
 
 from ..etl.pilot_snapshot import DEFAULT_FIXTURE_ID, ROOT, build_pilot_store
 from ..pipelines.contract import PipelineOutput, validate_output_contract
@@ -31,18 +34,27 @@ def run_pilot(
     questions: Iterable[dict[str, Any]],
     *,
     policy: str = "default",
+    facts_path: Path | None = None,
 ) -> list[tuple[PipelineOutput, list[str]]]:
     """Trả ``(PipelineOutput, lỗi contract)`` cho từng câu; store dựng theo fixture của câu."""
     stores: dict[str, FactStore] = {}
     systems: dict[str, B0System] = {}
     outputs = []
+    facts = None
+    if facts_path is not None:
+        with facts_path.open("rb") as stream:
+            digest = sha256(stream.read()).hexdigest()
+            stream.seek(0)
+            facts = pd.read_csv(stream)
     for q in questions:
         fixture = q.get("fixture_id") or q.get("snapshot_id") or DEFAULT_FIXTURE_ID
         if fixture not in systems:
-            stores[fixture] = build_pilot_store(fixture)
+            stores[fixture] = build_pilot_store(fixture, snapshot_facts=facts)
             systems[fixture] = B0System(stores[fixture], policy=policy)
         out = answer_contract(systems[fixture], q["question"], question_id=q["id"],
                               question_date=q.get("question_date"))
         out.details["fixture_id"] = fixture
+        if facts is not None:
+            out.details["snapshot_sha256"] = digest
         outputs.append((out, validate_output_contract(out)))
     return outputs

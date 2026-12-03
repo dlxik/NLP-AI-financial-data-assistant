@@ -6,6 +6,7 @@ Chỉ dùng 30 câu ``pilot_public``. Gold chỉ được đọc để chấm, s
 from __future__ import annotations
 
 import pytest
+import pandas as pd
 
 from fin_assistant.b0.pilot import load_questions, run_pilot
 from fin_assistant.etl.pilot_snapshot import ROOT, build_pilot_store
@@ -71,3 +72,19 @@ def test_fixture_store_hides_only_withheld_cell():
 def test_unknown_fixture_is_rejected():
     with pytest.raises(KeyError):
         build_pilot_store("no_such_fixture")
+
+
+def test_external_snapshot_supplies_values_and_respects_withheld_fixture(tmp_path):
+    facts = pd.read_csv(ROOT / "data/reference/tv4_evidence_fact_financials_v0.1.csv")
+    cell = ((facts.ticker == "HPG") & (facts.item_code == "net_revenue")
+            & (facts.fiscal_year == 2024) & (facts.period_type == "Q"))
+    facts.loc[cell, "value"] = 987654321
+    path = tmp_path / "facts.csv"
+    facts.to_csv(path, index=False)
+    questions = [q for q in load_questions() if q["id"] in ("P01", "P28")]
+    (answer, first_errors), (withheld, other_errors) = run_pilot(questions, facts_path=path)
+    assert not first_errors and not other_errors
+    assert answer.value == 987654321
+    assert len(answer.details["snapshot_sha256"]) == 64
+    assert withheld.status.value == "missing_data" and withheld.value is None
+    assert any(w.item_code == "BS.EQUITY_TOTAL" for w in withheld.warnings)

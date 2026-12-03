@@ -49,6 +49,13 @@ if(process.argv.includes('--gate')){
  console.log(`Hiền approved assistant verification: ${approved.length}/30. This is separate from self-recalculation and TV5 review.`);
  const pending=reviews.filter(r=>!r.hien_checked_source||!r.hien_recalculated||!r.reviewer||!r.reviewed_at);
  const audited=reviews.filter(r=>r.tv5_sampled);
- if(pending.length||!audited.length||audited.some(r=>r.tv5_result!=='pass')){console.error(`GATE NOT APPROVED: ${pending.length} pending Hiền reviews; ${audited.length} TV5 sampled records. See HANDOFF.md for other team gate conditions.`);process.exitCode=2;}
+ const seed='6dbd2026aafafcc5ccdac1ad86d6cd38'; // Committed draw in TV5_SAMPLE.md
+ const rank=id=>createHash('sha256').update(`${seed}/${id}`).digest('hex');
+ const sample=q.map(x=>x.id).sort((a,b)=>rank(a).localeCompare(rank(b))).slice(0,5);
+ const passed=sample.filter(id=>audited.some(r=>r.question_id===id&&r.tv5_result==='pass'));
+ if(pending.length||passed.length!==sample.length||audited.some(r=>r.tv5_result!=='pass')){
+  console.error(`GATE NOT APPROVED: ${pending.length} pending Hiền reviews; ${passed.length}/${sample.length} drawn TV5 records passed. See HANDOFF.md for other team gate conditions.`);
+  process.exitCode=2;
+ }
  else console.log('TV4 human review fields are complete. Full team gate still requires TV5 scorer attacks and team decisions.');
 }

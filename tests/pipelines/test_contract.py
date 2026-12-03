@@ -86,6 +86,14 @@ def test_valid_bank_net_revenue_needs_clarification() -> None:
     assert validate_output_contract(out) == []
 
 
+def test_rejects_unexplained_missing_data() -> None:
+    output = PipelineOutput(
+        question_id="missing", pipeline="pilot", status=Status.MISSING_DATA,
+        answer_type=AnswerType.ACTION, metric="net_revenue",
+    )
+    assert any("requires specific warnings" in error for error in validate_output_contract(output))
+
+
 def test_rejects_generic_warning_without_specific_target() -> None:
     out = PipelineOutput(
         question_id="p_04",

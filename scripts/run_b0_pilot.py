@@ -32,9 +32,10 @@ def main() -> int:
     parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--policy", choices=("default", "clarify"), default="default")
     parser.add_argument("--no-score", action="store_true")
+    parser.add_argument("--facts", type=Path, help="CSV fact_financials nội bộ để chạy trên snapshot đầy đủ")
     args = parser.parse_args()
 
-    results = run_pilot(load_questions(args.questions), policy=args.policy)
+    results = run_pilot(load_questions(args.questions), policy=args.policy, facts_path=args.facts)
     args.out_dir.mkdir(parents=True, exist_ok=True)
     pred_path = args.out_dir / f"predictions_{args.policy}.jsonl"
     with pred_path.open("w", encoding="utf-8") as fh:

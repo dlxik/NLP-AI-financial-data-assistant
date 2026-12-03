@@ -1,0 +1,94 @@
+{
+  "release": "phase1-v0.3",
+  "date": "2026-12-03",
+  "scope": "retrospective public pilot as of 2026-11-22",
+  "quarter_range": [
+    "2021Q1",
+    "2026Q3"
+  ],
+  "quarters_per_ticker": {
+    "FPT": 23,
+    "HPG": 23,
+    "MWG": 23,
+    "TCB": 23,
+    "VCB": 23
+  },
+  "facts": 1008,
+  "pdf_quarters": 115,
+  "evidence_cells_matched": 27,
+  "snapshot_sha256": "31f9cb1aec70c6aa9ffbd3e81316ae90b74dfebed610eeb79983d6e8fc0a8199",
+  "internal_zip_sha256": "8cc8ed43a4204a4c8cec724faa9a3a333ddf13cd6c44289ce86d22301d5461e1",
+  "input_zip_sha256": "3867c74270dea2c381ffbc7f4fbdbc0113b94107d9ff9028af8261e63c3cfe18",
+  "b0": {
+    "default": {
+      "N": 30,
+      "A": 24,
+      "W": 0,
+      "behavior_correct_count": 30,
+      "silent_wrong_count": 0,
+      "row_correct": 5,
+      "row_total": 5,
+      "contrast_pairs_passed": [
+        "CP01",
+        "CP02",
+        "CP03",
+        "CP04",
+        "CP05",
+        "CP06"
+      ]
+    },
+    "clarify": {
+      "N": 30,
+      "A": 24,
+      "W": 0,
+      "behavior_correct_count": 30,
+      "silent_wrong_count": 0,
+      "row_correct": 5,
+      "row_total": 5,
+      "contrast_pairs_passed": [
+        "CP01",
+        "CP02",
+        "CP03",
+        "CP04",
+        "CP05",
+        "CP06"
+      ]
+    }
+  },
+  "model": {
+    "provider": "ollama",
+    "engine_version": "0.40.19",
+    "name": "qwen2.5:3b",
+    "quantization": "Q4_K_M",
+    "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+    "sample_questions": 5,
+    "repeats": 3,
+    "valid_contracts": 15,
+    "tokens": 7017,
+    "mean_latency_ms": 7470.04
+  },
+  "bank_scope": "main",
+  "phase2_roe": "parent",
+  "human_gate": "pending",
+  "text_hash_method": "SHA-256 of UTF-8 file bytes with LF newlines",
+  "public_files_sha256": {
+    "docs/specs/b0-dac-ta.md": "619446e0c753456951ea42a2e2652c80bc40e563332f7a3c8fbbaf7e773351b7",
+    "docs/specs/dac-ta-quy-tac-so-lieu-va-thoi-gian.md": "26e41fb73f31ebfbe6026879ff946513d0d4bfce42b7e8e091caa1b2afaa3e45",
+    "docs/specs/danh-muc-chi-so-de-xuat.md": "a83cb834359d1bfbf1d13598014c0cad0f102c66339fc6895dd41a608093f994",
+    "docs/specs/evaluation-v1.md": "fe74ce7a5e3d2447e52fe4fc0ac6c639c2be6d43bd6bc7907b7e27ad67ebcae3",
+    "docs/specs/output-contract.md": "bc16e54bccbe880f2831726cd29566af541d6509212347723c43c2a41095eaf5",
+    "src/fin_assistant/evaluation/__init__.py": "d2fd91211a53c3ce80b3f013935dc4994d811e6c0da2deb9eb6d2023261d2627",
+    "src/fin_assistant/evaluation/io.py": "f5dcd1608be664c901216812678ea7e046281996dc4aada38b42f404cb4a57e4",
+    "src/fin_assistant/evaluation/models.py": "c11c72fdf78db2abe895afa2533d8cda2f0256e60abb5459fda437d63fcc0d8e",
+    "src/fin_assistant/evaluation/scorer.py": "7ea3556da9bd35ac672066121ca54321245f8cde6e82010df129d2213600d265",
+    "src/fin_assistant/evaluation/warnings.py": "f7ed27d49f61a3a708a36e36f66ab2b575872640bd427fafe6f8fb64bdf276df",
+    "evaluation/fixtures/attack_cases.json": "2f7c1d4da3b525b2d21d4c862989e1c7986ff489b9fa840845ba23614821c4a3",
+    "benchmark/phase1/evaluation/gold.json": "93ec358d50980816457dc04af1f60ef81e5670615d06a931d8febffd1ac3df90",
+    "benchmark/phase1/contrast_pairs.json": "deed1ad73ecadcb13fe3852d4042547dda1a768bbe4142ed9559a0f0eaa8a928",
+    "configs/llm.ollama.json": "74e2d9a4877a24ac9a31b4881ad7ff8f781f8e16f895fd5cc0d37582bfb2eff3",
+    "src/fin_assistant/pipelines/contract.py": "a88043c9b6d572ca2926f1b6f626022c38218c5b5a5b5032ffa5f8f471ec4bc7",
+    "src/fin_assistant/pipelines/runner.py": "8f32e24472f8fcf29a7d3ec73e16c796cf4ca3420587fadcda3b3978a470e32f",
+    "data/reference/phase1_pdf_archive_v0.3.csv": "0190723241f752fcfede97006d01efb0b565b1c69d6f469446e228a3d6870771"
+  },
+  "internal_pilot_review_zip_sha256": "6aaae4339f35a20cadec5c1f99313d9629cccd13dd80c6eda7a67c2a40329bf1"
+}

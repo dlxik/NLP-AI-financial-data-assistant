@@ -1,6 +1,38 @@
 # Kiểm tra tích hợp các nhánh — 28/11/2026
 
-## Kết quả sau sửa ngày 03/12/2026
+## Bản bàn giao GĐ1 v0.3 ngày 03/12/2026
+
+Theo ủy quyền của Hiền, chốt phiên bản chạy pilot hồi cứu cho ngày hỏi 22/11/2026. **Phần chạy tích hợp đã đạt. Phase Gate 1 còn chờ kiểm cá nhân và biên bản nhóm.**
+
+| Hạng mục | Kết quả kiểm trên v0.3 |
+|---|---|
+| Snapshot | FPT, HPG, MWG, VCB, TCB đều có 23 quý liên tiếp từ 2021Q1 đến 2026Q3. Có 1.008 dòng, 115 PDF quý mở được và khớp SHA-256. Báo cáo năm VCB được lưu riêng. |
+| Gold | Đã sửa doanh thu HPG riêng quý IV và tính lại các câu phụ thuộc. 27/27 ô bằng chứng khớp Snapshot đến đơn vị VND. Các số năm và số so sánh đã điều chỉnh dùng đúng phiên bản PDF dẫn trong Gold. Bản v0.3 dùng một số ô từ bảng chép PDF của TV4, nên phép so khớp này là kiểm tra tích hợp. |
+| B0 và bộ chấm | Trên **CSV 5 năm**, cả `default` và `clarify` đều đúng hành vi 30/30, trả lời đúng 24/24 câu đã trả lời, 0 lỗi âm thầm, đúng 5/5 dòng bảng. Cả 6 cặp CP01–CP06 phân biệt được hai vế. P28 chỉ cấp các ô được phép từ chính CSV này. Các ca tấn công bộ chấm đã chạy đạt. |
+| Ngân hàng và ROE | Giữ VCB và TCB trong mẫu chính. Dùng riêng thu nhập lãi thuần (NII), tổng thu nhập hoạt động (TOI) và thu nhập lãi gộp theo nguồn. Ô lãi gộp thiếu được xử lý là thiếu đầu vào. GĐ2 dùng LNST cổ đông mẹ chia VCSH cổ đông mẹ bình quân. Câu pilot nào chỉ rõ ROE tổng tiếp tục dùng công thức ghi trong câu. |
+| Model | Chọn Ollama cục bộ, `qwen2.5:3b` Q4_K_M, seed 42, nhiệt độ 0. Trên 5 câu ví dụ TV3 × 3 lượt, 15/15 đầu ra hợp lệ, 7.017 token, trung bình 7,47 giây/lượt. Ở câu tăng trưởng VNM, trường số trả 15.750 VND dù lời giải ghi 5%. Kết quả này chỉ đo khả năng trả đúng cấu trúc. |
+| Đóng băng | Manifest v0.3 ghim hash CSV, hai ZIP, danh mục PDF, quy tắc, hợp đồng đầu ra, Gold dùng để chấm, bộ chấm, bộ ca tấn công, cấu hình và digest model. Lần chạy hồi cứu chấp nhận các ngày công bố đang ước lượng ở dữ liệu CafeF. Dùng cho backtest tại ngày lịch sử cần xác minh ngày công bố và giữ chuỗi phiên bản báo cáo. |
+
+**Điều kiện còn mở.** Gold có 30/30 mục duyệt theo ủy quyền. Quy trình tự kiểm vẫn yêu cầu Hiền ghi việc tự tra và tính lại từng mục. Linh cần ghi kết quả độc lập của 5 câu đã rút. Sau đó nhóm xác nhận quyết định ngân hàng, cặp đối lập và bản đóng băng tại Phase Gate. [Hồ sơ duyệt](../../benchmark/phase1/HIEN_APPROVAL.md) · [Phiếu của Linh](../../benchmark/phase1/TV5_SAMPLE.md) · [Manifest bản chốt](../../data/reference/phase1_release_v0.3.json)
+
+### Chạy lại từ thư mục gốc
+
+Trên bản checkout dùng để tái lập, giải nén **cả hai gói nội bộ** vào thư mục gốc dự án. `phase1-handoff-v0.3.zip` chứa Snapshot, script dựng lại, ZIP v0.2 và PDF. `phase1-pilot-review-v0.3.zip` chứa các tệp pilot đã đính chính sau khi kiểm tra HPG, kể cả Gold, CSV bằng chứng và hồ sơ duyệt. Hai hash nằm trong manifest v0.3. Chỉ checkout Git sẽ dùng Gold cũ. Bản kê công khai có URL và hash cho từng PDF quý. [Danh mục 115 PDF](../../data/reference/phase1_pdf_archive_v0.3.csv)
+
+```powershell
+$env:PYTHONPATH = 'src'
+$facts = 'data/pilot/phase1-v0.3/fact_financials.csv'
+Get-FileHash $facts -Algorithm SHA256
+python scripts/verify_pilot_pdfs.py --manifest (Resolve-Path data/reference/phase1_pdf_archive_v0.3.csv) --strict --report runs/gd1_pdf_verification.json
+python scripts/run_b0_pilot.py --facts $facts --out-dir runs/b0_phase1_v03
+python scripts/run_b0_pilot.py --facts $facts --policy clarify --out-dir runs/b0_phase1_v03
+python scripts/run_tv3_pilot_check.py --live --repeats 3 --log runs/gd1_qwen_live_rerun.jsonl
+node benchmark/phase1/validate.mjs --gate --require-pdfs
+```
+
+Lệnh model yêu cầu Ollama có đúng model tại máy. Lệnh cuối báo trạng thái của phần kiểm cá nhân. Kết quả các lần chạy trước v0.3 được giữ dưới đây để truy vết.
+
+## Lịch sử sau sửa P20–P23 ngày 03/12/2026
 
 **Phase Gate 1 vẫn mở.** Trên pilot công khai, B0 hiện đúng hành vi **30/30** ở cả hai chính sách `default` và `clarify`. B0 trả lời 24 câu, sai 0, lỗi âm thầm 0, hỏi thừa 0 và đúng 5/5 dòng bảng được chấm. P20 hỏi quý IV hay cả năm, P21 hỏi chênh lệch tiền hay tỷ lệ, P22 hỏi kỳ và cơ sở ROE, P23 trả chênh lệch tiền so với cùng kỳ. Chạy lại bằng `python scripts/run_b0_pilot.py` và thêm `--policy clarify` cho lượt thứ hai.
 

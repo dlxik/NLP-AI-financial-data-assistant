@@ -93,6 +93,36 @@ _REASON_REQUIRED_STATUSES: frozenset[Status] = frozenset(
 )
 
 
+def pilot_response_schema() -> dict[str, Any]:
+    """Structured generation for the local pilot. The normal validator still checks each response."""
+    text = {"type": "string", "minLength": 1}
+    number = {"type": "number"}
+    warning = {
+        "type": "object",
+        "properties": {"code": {"enum": [w.value for w in WarnCode]}, "message": text,
+                       "ticker": text, "period": text, "item_code": text},
+        "required": ["code", "message", "ticker", "period", "item_code"],
+    }
+    row = {"type": "object", "properties": {"ticker": text, "period": text, "value": number,
+                                             "status": {"const": "ok"}, "unit": text},
+           "required": ["ticker", "period", "status", "value", "unit"]}
+
+    def variant(statuses, answer_type, fields):
+        properties = {"status": {"enum": statuses}, "answer_type": {"const": answer_type},
+                      "metric": text, **fields, "message": text}
+        return {"type": "object", "required": list(properties), "additionalProperties": False,
+                "properties": {**properties, "warnings": {"type": "array", "items": warning}}}
+
+    return {"oneOf": [
+        variant(["ok"], "single", {"ticker": text, "period": text, "value": number,
+                                    "unit": {"enum": sorted(CANONICAL_UNITS)}}),
+        variant(["ok"], "table", {"rows": {"type": "array", "minItems": 1, "items": row}}),
+        variant(["empty_valid"], "table", {"rows": {"type": "array", "maxItems": 0, "items": row}}),
+        variant(["needs_clarification"], "action", {"candidates": {"type": "array", "minItems": 1, "items": text}}),
+        variant(sorted(s.value for s in _REASON_REQUIRED_STATUSES), "action", {}),
+    ]}
+
+
 def _is_finite_number(val: Any) -> bool:
     return isinstance(val, (int, float)) and not isinstance(val, bool) and math.isfinite(val)
 
@@ -601,12 +631,12 @@ def validate_output_contract(payload: dict[str, Any] | PipelineOutput) -> list[s
         if not isinstance(candidates, list) or not [c for c in candidates if isinstance(c, str) and c.strip()]:
             errors.append("status 'needs_clarification' requires non-empty candidates list")
 
-        elif status in _REASON_REQUIRED_STATUSES:
-            has_row_reason = any(r.warnings for r in rows)
-            if not warnings and not has_row_reason and not message.strip():
-                errors.append(
-                    f"status '{status.value}' requires specific warnings or explanatory message"
-                )
+    elif status in _REASON_REQUIRED_STATUSES:
+        has_row_reason = any(r.warnings for r in rows)
+        if not warnings and not has_row_reason and not message.strip():
+            errors.append(
+                f"status '{status.value}' requires specific warnings or explanatory message"
+            )
 
     return errors
 
