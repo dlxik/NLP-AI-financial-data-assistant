@@ -37,7 +37,7 @@ for(const cell of c){assert(m.some(r=>r.id===cell.report_id));assert(cell.pdf_pa
 assert.equal(read('related_work_samples.json').length,30);
 assert.equal(reviews.length,30);
 console.log(`PASS: 30 questions; ${c.length} cells; ${checkedRows} result/comparison rows; ${p.length} discriminating pairs; ${localPdfs}/5 local PDF hashes.`);
-console.log('This checks TV4 package consistency only, not TV5 scoring or independent human verification.');
+console.log('Core checks validate TV4 package consistency; --gate also checks review records, not the underlying human acts or scorer behavior.');
 if(process.argv.includes('--gate')){
  const approved=reviews.filter(r=>r.hien_approved_assistant_verification===true);
  for(const r of approved){
@@ -52,10 +52,11 @@ if(process.argv.includes('--gate')){
  const seed='6dbd2026aafafcc5ccdac1ad86d6cd38'; // Committed draw in TV5_SAMPLE.md
  const rank=id=>createHash('sha256').update(`${seed}/${id}`).digest('hex');
  const sample=q.map(x=>x.id).sort((a,b)=>rank(a).localeCompare(rank(b))).slice(0,5);
- const passed=sample.filter(id=>audited.some(r=>r.question_id===id&&r.tv5_result==='pass'));
- if(pending.length||passed.length!==sample.length||audited.some(r=>r.tv5_result!=='pass')){
+ const validTv5Record=r=>r.tv5_result==='pass'&&r.tv5_recomputed_value!=null&&r.tv5_reviewer&&r.tv5_reviewed_at&&r.tv5_review_method&&r.tv5_review_evidence;
+ const passed=sample.filter(id=>audited.some(r=>r.question_id===id&&validTv5Record(r)));
+ if(pending.length||passed.length!==sample.length||audited.some(r=>!validTv5Record(r))){
   console.error(`GATE NOT APPROVED: ${pending.length} pending Hiền reviews; ${passed.length}/${sample.length} drawn TV5 records passed. See HANDOFF.md for other team gate conditions.`);
   process.exitCode=2;
  }
- else console.log('TV4 human review fields are complete. Full team gate still requires TV5 scorer attacks and team decisions.');
+ else console.log('TV4/TV5 review records are complete. Team Phase Gate decision is recorded separately in HANDOFF.md.');
 }

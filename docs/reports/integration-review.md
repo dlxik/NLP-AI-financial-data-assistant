@@ -2,7 +2,7 @@
 
 ## Bản bàn giao GĐ1 v0.3 ngày 03/12/2026
 
-Theo ủy quyền của Hiền, chốt phiên bản chạy pilot hồi cứu cho ngày hỏi 22/11/2026. **Phần chạy tích hợp đã đạt. Phase Gate 1 còn chờ kiểm tra độc lập của TV5 và biên bản nhóm.**
+Theo ủy quyền của Hiền, chốt phiên bản chạy pilot hồi cứu cho ngày hỏi 22/11/2026. **Phần chạy tích hợp đã đạt. Phase Gate 1 được nhóm chấp thuận theo Linh thông báo ngày 03/12/2026; phương pháp TV5 là Linh rà bản trợ lý chuẩn bị, không phải tính mù độc lập.** Xem [biên bản](../../benchmark/phase1/HANDOFF.md) và [phiếu TV5](../../benchmark/phase1/TV5_SAMPLE.md).
 
 | Hạng mục | Kết quả kiểm trên v0.3 |
 |---|---|
@@ -13,7 +13,7 @@ Theo ủy quyền của Hiền, chốt phiên bản chạy pilot hồi cứu cho
 | Model | Chọn Ollama cục bộ, `qwen2.5:3b` Q4_K_M, seed 42, nhiệt độ 0. Trên 5 câu ví dụ TV3 × 3 lượt, 15/15 đầu ra hợp lệ, 7.017 token, trung bình 7,47 giây/lượt. Ở câu tăng trưởng VNM, trường số trả 15.750 VND dù lời giải ghi 5%. Kết quả này chỉ đo khả năng trả đúng cấu trúc. |
 | Đóng băng | Manifest v0.3 ghim hash CSV, hai ZIP, danh mục PDF, quy tắc, hợp đồng đầu ra, Gold dùng để chấm, bộ chấm, bộ ca tấn công, cấu hình và digest model. Lần chạy hồi cứu chấp nhận các ngày công bố đang ước lượng ở dữ liệu CafeF. Dùng cho backtest tại ngày lịch sử cần xác minh ngày công bố và giữ chuỗi phiên bản báo cáo. |
 
-**Điều kiện còn mở.** Gold có 30/30 mục duyệt theo ủy quyền. Trong gói nội bộ đã xác nhận, Hiền cũng đã tự kiểm đủ 30/30 mục. Lệnh kiểm cổng báo 0 mục TV4 còn chờ. Linh cần ghi kết quả độc lập của 5 câu đã rút. Sau đó nhóm xác nhận quyết định ngân hàng, cặp đối lập và bản đóng băng tại Phase Gate. [Hồ sơ duyệt](../../benchmark/phase1/HIEN_APPROVAL.md) · [Phiếu của Linh](../../benchmark/phase1/TV5_SAMPLE.md) · [Manifest bản chốt](../../data/reference/phase1_release_v0.3.json)
+**Điều kiện đã đóng theo xác nhận của Linh.** Gold có 30/30 mục Hiền tự kiểm; Linh rà 5/5 câu theo phương pháp nhóm chấp nhận. Nhóm chấp thuận quyết định ngân hàng, cặp đối lập và bản đóng băng tại Phase Gate theo Linh báo lại. Không có chữ ký trực tiếp từng thành viên trong repo. [Hồ sơ duyệt](../../benchmark/phase1/HIEN_APPROVAL.md) · [Phiếu của Linh](../../benchmark/phase1/TV5_SAMPLE.md) · [Biên bản](../../benchmark/phase1/HANDOFF.md) · [Manifest bản chốt](../../data/reference/phase1_release_v0.3.json)
 
 ### Chạy lại từ thư mục gốc
 

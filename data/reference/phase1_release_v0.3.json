@@ -69,7 +69,11 @@
   },
   "bank_scope": "main",
   "phase2_roe": "parent",
-  "human_gate": "pending",
+  "human_gate": "approved",
+  "human_gate_reported_by": "Linh (TV5)",
+  "human_gate_reported_at": "2026-12-03",
+  "human_gate_evidence": "benchmark/phase1/HANDOFF.md",
+  "human_gate_review_method": "Linh reviewed assistant-prepared five-PDF sample; team acceptance reported by Linh",
   "text_hash_method": "SHA-256 of UTF-8 file bytes with LF newlines",
   "public_files_sha256": {
     "docs/specs/b0-dac-ta.md": "619446e0c753456951ea42a2e2652c80bc40e563332f7a3c8fbbaf7e773351b7",

@@ -1,8 +1,8 @@
-# Phiếu rà soát mẫu TV5 của Linh — bản trợ lý điền nháp
+# Phiếu rà soát mẫu TV5 của Linh
 
-Ngày lập phiếu 03/12/2026. **Trạng thái: đã xong.** Mẫu gồm 5 câu trong bộ 30 câu pilot công khai. Seed ngẫu nhiên là `6dbd2026aafafcc5ccdac1ad86d6cd38`. Để tái lập, tính SHA-256 trên chuỗi UTF-8 `<seed>/<ID>` cho P01–P30, sắp tăng dần theo chuỗi hex, lấy 5 ID đầu theo thứ tự dưới đây.
+Ngày lập phiếu 03/12/2026. **Trạng thái: Linh xác nhận đã rà, 5/5 khớp Gold.** Mẫu gồm 5 câu trong bộ 30 câu pilot công khai. Seed ngẫu nhiên là `6dbd2026aafafcc5ccdac1ad86d6cd38`. Để tái lập, tính SHA-256 trên chuỗi UTF-8 `<seed>/<ID>` cho P01–P30, sắp tăng dần theo chuỗi hex, lấy 5 ID đầu theo thứ tự dưới đây.
 
-Lấy câu từ `pilot_questions.json`, PDF đúng phiên bản theo `sources/manifest.json`, ghi kết quả nguồn trước rồi so với Gold. Kết quả nguồn và đối chiếu được ghi đầy đủ ngay trong phiếu này.
+Trợ lý chuẩn bị phiếu từ `pilot_questions.json` và PDF đúng phiên bản theo `sources/manifest.json`, ghi kết quả nguồn trước rồi so với Gold. Linh thông báo đã rà lại phiếu và chấp nhận 5/5 kết quả ngày 03/12/2026. Đây là **Linh rà bản trợ lý chuẩn bị**, không phải lượt tính mù độc lập; nhóm đã chấp nhận phương pháp này theo xác nhận của Linh. Kết quả nguồn và đối chiếu được ghi đầy đủ ngay trong phiếu này.
 
 Trang ghi dưới đây tính từ trang PDF thứ nhất (không phải số trang in). Cả 5 PDF cục bộ đã khớp SHA-256 trong manifest ngày 03/12/2026.
 

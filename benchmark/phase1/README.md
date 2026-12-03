@@ -1,12 +1,12 @@
 # Giai đoạn 1 của Hiền — TV4
 
-**Cập nhật 03/12/2026:** xem [phiếu TV5 đã điền nháp để Linh rà soát](TV5_SAMPLE.md). Phần kỹ thuật trong checkout đã đạt kiểm tra; Hiền đã tự kiểm 30/30 theo hồ sơ v0.3. Cổng vẫn chờ Linh xác nhận trực tiếp 5 câu và biên bản nghiệm thu nhóm. Các đoạn bên dưới ghi cả lịch sử các phiên bản trước, không thay trạng thái mới nhất.
+**Cập nhật 03/12/2026:** Linh đã xác nhận [phiếu TV5](TV5_SAMPLE.md) 5/5; nhóm chấp thuận cổng GĐ1 theo [biên bản trong HANDOFF](HANDOFF.md). Phần kỹ thuật trong checkout đạt kiểm tra; Hiền đã tự kiểm 30/30 theo hồ sơ v0.3. Các đoạn bên dưới ghi lịch sử phiên bản trước, không thay trạng thái mới nhất.
 
 **Lịch sử 28/11:** [Hiền đã duyệt kết quả kiểm chứng qua trợ lý](HIEN_APPROVAL.md) cho 30 câu. Tại thời điểm đó, phần kiểm tra tự tay của Hiền và kiểm tra độc lập TV5 không được ghi nhận thay bằng việc duyệt này.
 
 Ngày chuẩn bị: 22–23/11/2026. Vai trò và 5 mã đã được Hiền xác nhận trong phiên làm việc.
 
-**Đã có bộ hồ sơ pilot để kiểm tra/bàn giao. Chưa phải Gold do con người tính độc lập và chưa nghiệm thu cổng giai đoạn 1.** Trợ lý chép ô số từ ảnh báo cáo và tính số học trong chương trình riêng; không dùng code TV2. Theo kế hoạch, Hiền vẫn cần tự tính lại, TV5 lấy mẫu kiểm tra độc lập. Không ký thay hai bước này.
+**Lịch sử lúc chuẩn bị 22–23/11:** bộ hồ sơ pilot khi đó chưa được con người nghiệm thu. Trợ lý chép ô số từ ảnh báo cáo và tính số học trong chương trình riêng; không dùng code TV2. Trạng thái nghiệm thu mới nhất nằm ở đầu tài liệu và trong `HANDOFF.md`.
 
 ## Mở theo thứ tự
 
@@ -30,7 +30,7 @@ Ngày chuẩn bị: 22–23/11/2026. Vai trò và 5 mã đã được Hiền xá
 | `sources/manifest.json` | 5 báo cáo thực dùng, URL, SHA256, phiên bản |
 | `contrast_pairs.json` | 6 cặp đối lập, không tách hai vế qua Dev/Test |
 | `input_fixtures.json` | Allowlist đầu vào thường và ca che vốn đầu kỳ |
-| `review_register.json` | Phiếu kiểm tra 30 câu, chưa đánh dấu hoàn tất |
+| `review_register.json` | Sổ kiểm 30 câu của Hiền và 5 câu TV5 đã ghi nhận |
 
 5 mã: FPT (công nghệ), HPG (thép), MWG (bán lẻ), VCB và TCB (ngân hàng). Chưa xác nhận tư cách VN30 tại ngày danh mục do TV1 chốt. Bộ này dùng BCTC 2024 để kiểm tra phương pháp; **không phải kho dữ liệu 5 năm**, cũng không phải số liệu kỳ gần nhất năm 2026.
 
@@ -45,7 +45,7 @@ node benchmark/phase1/validate.mjs --require-pdfs
 node benchmark/phase1/validate.mjs --gate
 ```
 
-Lệnh đầu kiểm tra cấu trúc, công thức, tham chiếu, thứ hạng, cặp đối lập và hash PDF. Lệnh thứ hai cố ý trả mã thoát 2 khi chưa có kiểm tra của Hiền/TV5. Cả hai không thay Bộ chấm TV5.
+Lệnh đầu kiểm tra cấu trúc, công thức, tham chiếu, thứ hạng, cặp đối lập và hash PDF. Lệnh `--gate` kiểm cả bản ghi TV4/TV5; hiện trả mã thoát 0 trên hồ sơ đã duyệt. Lệnh này không tự xác minh hành động rà nguồn của con người hoặc thay bộ test bộ chấm; quyết định nhóm được ghi riêng trong `HANDOFF.md`.
 
 `node benchmark/phase1/build.mjs` tái sinh dữ liệu và bản đọc từ các ô số chép trong script. Lệnh này ghi đè bộ câu/Gold; chỉ chạy khi cập nhật nháp, không chạy trên bản đã nghiệm thu. Phiếu review hiện có được giữ nguyên, nhưng cần hủy hiệu lực review liên quan nếu thay câu/số. Giữ PDF đã tải để manifest tái sinh có hash.
 
