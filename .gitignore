@@ -24,6 +24,7 @@ data/pilot/*
 !data/README.md
 
 # Benchmark: TẬP TEST CHÍNH + GOLD TEST LÀ NIÊM PHONG — chỉ TV4/TV5 giữ, không bao giờ đưa lên repo
+# Quyền truy cập thư mục nội bộ do hệ điều hành quản lý.
 benchmark/test/
 benchmark/test_*/
 benchmark/gold/
@@ -37,6 +38,3 @@ tmp/
 benchmark/phase1/sources/*.pdf
 benchmark/phase1/sources/*.png
 benchmark/phase1/sources/*.txt
-
-# Hien chose local ignored storage on 2026-11-29; Git ignore is not filesystem access control.
-benchmark/test/phase2/

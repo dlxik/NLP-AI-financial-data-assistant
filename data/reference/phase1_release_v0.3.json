@@ -90,5 +90,10 @@
     "src/fin_assistant/pipelines/runner.py": "8f32e24472f8fcf29a7d3ec73e16c796cf4ca3420587fadcda3b3978a470e32f",
     "data/reference/phase1_pdf_archive_v0.3.csv": "0190723241f752fcfede97006d01efb0b565b1c69d6f469446e228a3d6870771"
   },
-  "internal_pilot_review_zip_sha256": "6aaae4339f35a20cadec5c1f99313d9629cccd13dd80c6eda7a67c2a40329bf1"
+  "internal_pilot_review_zip_sha256": "6aaae4339f35a20cadec5c1f99313d9629cccd13dd80c6eda7a67c2a40329bf1",
+  "tv4_self_review": {
+    "reviewed_questions": 30,
+    "internal_bundle": "phase1-pilot-review-v0.3-tv4-confirmed.zip",
+    "sha256": "cbb2c166b3e1cbe63a8a6d71736c1a8319629000cf2f1a3a3114b6c5dd52f63a"
+  }
 }
