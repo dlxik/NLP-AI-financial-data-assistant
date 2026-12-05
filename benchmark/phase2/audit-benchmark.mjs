@@ -34,7 +34,8 @@ export function audit(){
   assert(v('equity')>v('nci_equity'));
  }
  const synthetic=read('benchmark/dev/phase2/cases.json'),real=read('benchmark/dev/phase2/real-cases.json');
- const priv='benchmark/test/phase2/',test=read(priv+'cases.json');
+ const decision=read('benchmark/phase2/decisions.json');
+ const priv=decision.private_directory+'/',test=read(priv+'cases.json');
  const pilot=read('benchmark/phase1/pilot_questions.json');
  const counts=validateSplit([...synthetic,...real],test,pilot);
  let computed=0;
@@ -47,7 +48,6 @@ export function audit(){
   }
  }
  const lock=read(priv+'questions.lock.json');
- const decision=read('benchmark/phase2/decisions.json');
  assert.equal(createHash('sha256').update(JSON.stringify([...synthetic,...real])).digest('hex'),decision.dev_sha256,'Public Dev changed since handoff');
  assert.equal(lock.questions_sha256,decision.test_questions_sha256,'Test question commitment changed');
  assert.equal(lock.cases_sha256,decision.test_cases_sha256,'Test case commitment changed');

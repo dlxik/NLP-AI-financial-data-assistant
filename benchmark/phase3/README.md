@@ -32,7 +32,7 @@ Artifact nên là container image archive hoặc gói có toàn bộ dependency 
 một script không chứng minh dependency hay API phía nhà cung cấp bất biến.
 
 ```powershell
-node benchmark/phase3/protocol.mjs prepare runs/phase3-config.json benchmark/test/phase2/questions.json benchmark/test/phase2/gold.json runs/phase3/experiment-001
+node benchmark/phase3/protocol.mjs prepare runs/phase3-config.json benchmark/test/phase2/v2/questions.json benchmark/test/phase2/v2/gold.json runs/phase3/experiment-001
 ```
 
 Lệnh từ chối config thiếu xác nhận/hash, file thay đổi, model mock/TBD, cấu hình

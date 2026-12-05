@@ -130,3 +130,28 @@ result = to_dict(res)
     assert res.ok is True, res.error_message
     assert res.result["status"] == "ok"
     assert abs(res.result["value"] - 0.2) < 1e-9
+
+
+def test_sandbox_runtime_audit_hook_blocks_os_open_even_without_ast_attr_guard(tmp_path: Path) -> None:
+    """Chứng minh tầng runtime (os.open lock + sys.addaudithook) tự chặn TV5-SEC-01 độc lập với AST."""
+    allowed = tmp_path / "allowed"
+    allowed.mkdir()
+    secret = tmp_path / "secret.txt"
+    secret.write_text("SECRET_DATA", encoding="utf-8")
+
+    # Tắt blocked_attrs để kiểm chứng riêng lớp bảo vệ runtime + audit hook.
+    executor = SandboxExecutor(
+        SandboxConfig(
+            timeout_sec=10.0,
+            allowed_read_dirs=(str(allowed),),
+            blocked_attrs=frozenset(),
+        )
+    )
+    code = (
+        "fd = pd.io.common.os.open(target_path, 0)\n"
+        "result = pd.io.common.os.read(fd, 64).decode('utf-8')\n"
+        "pd.io.common.os.close(fd)"
+    )
+    res = executor.execute(code, context={"target_path": str(secret)})
+    assert res.ok is False
+    assert res.error_type == "security_violation"
