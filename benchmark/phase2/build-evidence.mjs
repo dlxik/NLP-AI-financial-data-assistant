@@ -6,12 +6,19 @@ const sources=old.filter(s=>['HPG','FPT','VCB'].includes(s.ticker)).map(s=>({...
 sources.push({id:'MWG_Q4',ticker:'MWG',file:'data/raw_pdfs/phase2/MWG_2024Q4.pdf',url:'https://cdnv2.tgdd.vn/mwgvn/investorrelations/files/posts/2025/1/0/68/e7/68e773cfe4c0619427cf23736f7a8aa8.pdf',version:'quarterly_unaudited',scope:'consolidated',basis:'VAS'},
 {id:'TCB_FY',ticker:'TCB',file:'data/raw_pdfs/phase2/TCB_2024.pdf',url:'https://techcombank.com/content/dam/techcombank/public-site/documents/bao-cao-thuong-nien-nam-2024-vie.pdf',version:'annual_audited_2023_income_restated',scope:'consolidated',basis:'VAS'});
 for(const s of sources){s.sha256=createHash('sha256').update(fs.readFileSync(s.file)).digest('hex');s.retrieved_date??='2026-11-29';s.publication_date=null;s.publication_note='Historical publication date not verified. Fixed-document retrospective benchmark, not point-in-time availability test.';}
+const existingCells=fs.existsSync('benchmark/phase2/source-cells.json')
+ ?JSON.parse(fs.readFileSync('benchmark/phase2/source-cells.json','utf8')):[];
+const priorReviews=new Map(existingCells.filter(c=>c.snapshot_comparison_review)
+ .map(c=>[c.id,c.snapshot_comparison_review]));
 const cells=[];
 function cell(ticker,key,value,page,row,period,unit='VND'){
  const s=sources.find(s=>s.ticker===ticker);
- cells.push({id:`${ticker}_${key}`,ticker,key,value:String(value),unit,value_vnd:(BigInt(value)*(unit==='million_VND'?1000000n:1n)).toString(),period,
+ const id=`${ticker}_${key}`;
+ const record={id,ticker,key,value:String(value),unit,value_vnd:(BigInt(value)*(unit==='million_VND'?1000000n:1n)).toString(),period,
  source_ref:{document_id:s.id,document_sha256:s.sha256,url:s.url,page,cell:`${row}; ${period}`,report_version:s.version,scope:'consolidated',basis:'VAS'},
- verification:'assistant_visual_transcription_2026-11-29',human_verified_by:null});
+ verification:'assistant_visual_transcription_2026-11-29',human_verified_by:null};
+ if(priorReviews.has(id))record.snapshot_comparison_review=priorReviews.get(id);
+ cells.push(record);
 }
 // Within each tuple: 2024 then 2023. All figures belong to one fixed report per issuer.
 const companies={
