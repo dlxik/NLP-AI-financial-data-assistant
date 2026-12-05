@@ -218,3 +218,25 @@ def score_batch(
 
     extras = tuple(sorted(set(prediction_by_id) - gold_ids - {""}))
     return ScoreSummary(cases=tuple(cases), extra_prediction_ids=extras)
+
+
+def score_batch_by_family(
+    gold_cases: Sequence[GoldCase],
+    predictions: Sequence[Mapping[str, Any]],
+) -> dict[str, Any]:
+    """Score once, then group the same case results by Gold family."""
+
+    if len({case.question_id for case in gold_cases}) != len(gold_cases):
+        raise ValueError("duplicate Gold question_id")
+    overall = score_batch(gold_cases, predictions)
+    grouped: dict[str, list[CaseScore]] = {}
+    for gold, case in zip(gold_cases, overall.cases):
+        grouped.setdefault(gold.family or "__unlabeled__", []).append(case)
+    return {
+        "scorer_version": "1.1",
+        "overall": overall.to_dict(),
+        "by_family": {
+            family: ScoreSummary(cases=tuple(cases)).to_dict()
+            for family, cases in sorted(grouped.items())
+        },
+    }

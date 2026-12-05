@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import math
 
-from fin_assistant.evaluation import GoldCase, score_batch, score_case
+from fin_assistant.evaluation import GoldCase, score_batch, score_batch_by_family, score_case
 
 
 def gold_single(**overrides):
@@ -251,3 +251,28 @@ def test_duplicate_predictions_are_rejected():
 
     assert not report.cases[0].behavior_correct
     assert "duplicate prediction question_id" in report.cases[0].errors
+
+
+def test_v11_scores_100_cases_by_family_without_dropping_missing_predictions():
+    gold = [gold_single(question_id=f"q{i}", family=f"family_{i % 4}") for i in range(100)]
+    predictions = [pred_single(question_id=f"q{i}") for i in range(80)]
+    report = score_batch_by_family(gold, predictions)
+
+    assert report["scorer_version"] == "1.1"
+    assert report["overall"]["N"] == 100
+    assert report["overall"]["A"] == 80
+    assert report["overall"]["behavior_correct_count"] == 80
+    assert set(report["by_family"]) == {f"family_{i}" for i in range(4)}
+    assert all(group["N"] == 25 and group["A"] == 20 for group in report["by_family"].values())
+
+
+def test_v11_keeps_unlabeled_cases_and_rejects_duplicate_gold_ids():
+    gold = [gold_single(), gold_single(question_id="q2", family="ratio")]
+    report = score_batch_by_family(gold, [pred_single()])
+    assert report["by_family"]["__unlabeled__"]["N"] == 1
+    assert report["by_family"]["ratio"]["N"] == 1
+
+    import pytest
+
+    with pytest.raises(ValueError, match="duplicate Gold"):
+        score_batch_by_family([gold[0], gold[0]], [])
