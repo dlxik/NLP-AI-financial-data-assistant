@@ -56,6 +56,8 @@ Báo cáo công khai `audit-summary.json` chỉ có số lượng/trạng thái 
 
 ## Test riêng và khóa
 
+Ngày 05/12/2026, TV4 phát hành bản nháp v2, chỉnh cách diễn đạt của 5/42 câu. Công thức, Gold, phần chia Dev/Test và 25 ID được rút cho TV5 giữ nguyên. Khi gán nhãn, dùng phiếu v2 có hash của danh sách Test hiện hành. Bản v1 được lưu riêng để đối chiếu.
+
 Theo lựa chọn của Hiền, `benchmark/test/phase2/` nằm trong dự án nhưng bị ignore.
 Câu hỏi, Gold, script sinh Test và ghi chú review đều ở đó. Không dùng git add -f,
 không gửi toàn bộ thư mục máy cho TV2/TV3. Ignore không phải phân quyền hệ điều hành.
@@ -66,7 +68,7 @@ mới và xem lại tác động split; không ghi đè khóa cũ.
 
 Công cụ `node benchmark/phase2/validate.mjs lock` vẫn dành cho bước khóa có review
 độc lập: review.json phải ghi người thực sự review họ, pilot_variants_excluded=true
-và cases_sha256 khớp file. Trên máy Hiền đã có bảng đối chiếu `benchmark/test/phase2/family-review-v1.md` với đầy đủ câu Test, Dev và pilot theo họ. Ghi nhận các trường hợp gần nghĩa tại đó, rồi điền `review.json` sau khi thực sự rà xong.
+và cases_sha256 khớp file. Trên máy Hiền đã có bảng đối chiếu `benchmark/test/phase2/v2/family-review-v2.md` với đầy đủ câu Test, Dev và pilot theo họ. Ghi nhận các trường hợp gần nghĩa tại đó, rồi điền `review.json` sau khi thực sự rà xong.
 
 ## Kết quả chạy Dev ngày 03/12/2026
 
@@ -84,7 +86,7 @@ python benchmark/phase2/check_snapshot.py --facts data/pilot/phase1-v0.3/fact_fi
 
 ## Phiếu của Linh và điều kiện nghiệm thu
 
-TV4 đã rút ngẫu nhiên 25/100 câu không hoàn lại để Linh gán nhãn độc lập. Phiếu nội bộ `benchmark/test/phase2/tv5-action-sample-v1.json` có nguyên văn câu hỏi và dữ liệu giả lập khi cần. Linh dùng cùng bảng nguồn công khai cho các câu thật, điền tên và một nhãn hành động cho mỗi câu. Các nhãn là `answer` (trả số/mã), `missing` (thiếu đầu vào), `warning` (không có ý nghĩa/không áp dụng), `clarify` (hỏi lại), `empty` (lọc hợp lệ được 0 dòng).
+TV4 đã rút ngẫu nhiên 25/100 câu không hoàn lại để Linh gán nhãn độc lập. Phiếu nội bộ `benchmark/test/phase2/v2/tv5-action-sample-v2.json` có nguyên văn câu hỏi và dữ liệu giả lập khi cần. Linh dùng cùng bảng nguồn công khai cho các câu thật, điền tên và một nhãn hành động cho mỗi câu. Các nhãn là `answer` (trả số/mã), `missing` (thiếu đầu vào), `warning` (không có ý nghĩa/không áp dụng), `clarify` (hỏi lại), `empty` (lọc hợp lệ được 0 dòng).
 
 Trên máy giữ Test, `node benchmark/phase2/tv5-sample.mjs prepare` tạo phiếu một lần với seed cố định. Sau khi Linh điền xong, chạy `node benchmark/phase2/tv5-sample.mjs score`. Lệnh kiểm phiếu và xuất kappa cùng danh sách bất đồng trong thư mục nội bộ. Cần lưu cả bản gán ban đầu khi xử lý bất đồng. Nếu hai bên cùng gán duy nhất một nhãn cho toàn bộ mẫu, kappa không xác định.
 

@@ -31,13 +31,15 @@ export function agreement(first,second){
 function main(mode){
   audit(); // binds both splits to the published commitments before drawing or comparing
   const read=f=>JSON.parse(fs.readFileSync(f,'utf8'));
-  const privateDir='benchmark/test/phase2';
+  const decision=read('benchmark/phase2/decisions.json');
+  const privateDir=decision.private_directory;
   const cases=[...read('benchmark/dev/phase2/cases.json'),...read('benchmark/dev/phase2/real-cases.json'),
     ...read(path.join(privateDir,'cases.json'))];
   const selected=cases.sort((a,b)=>rank(a.id).localeCompare(rank(b.id))).slice(0,size);
   const rows=selected.map(q=>({...packet(q),...(q.data_origin==='synthetic'?{inputs:q.inputs}:{}),tv5_action:null}));
-  const filename=path.join(privateDir,'tv5-action-sample-v1.json');
-  const sheet={seed,action_labels:labels,reviewer:'',rows};
+  const filename=path.join(privateDir,'tv5-action-sample-v2.json');
+  const sheet={benchmark_version:decision.benchmark_version,questions_sha256:decision.test_questions_sha256,
+    seed,action_labels:labels,reviewer:'',rows};
   if(mode==='prepare'){
     fs.writeFileSync(filename,JSON.stringify(sheet,null,2)+'\n',{flag:'wx'});
     console.log('Đã tạo phiếu 25 câu trong thư mục Test nội bộ.');
@@ -50,8 +52,8 @@ function main(mode){
     const result=agreement(first,second);
     const disagreements=selected.flatMap((q,i)=>first[i]===second[i]?[]:
       [{question_id:q.id,tv4_action:first[i],tv5_action:second[i]}]);
-    fs.writeFileSync(path.join(privateDir,'tv5-action-result-v1.json'),
-      JSON.stringify({reviewer:submitted.reviewer,seed,...result,disagreements},null,2)+'\n',{flag:'wx'});
+    fs.writeFileSync(path.join(privateDir,'tv5-action-result-v2.json'),
+      JSON.stringify({reviewer:submitted.reviewer,questions_sha256:sheet.questions_sha256,seed,...result,disagreements},null,2)+'\n',{flag:'wx'});
     console.log(JSON.stringify(result));
   }else throw Error('Use prepare or score');
 }
