@@ -13,6 +13,11 @@ from fin_assistant.pipelines.adapters import (
     normalize_tv4_unit,
     normalize_tv4_warn_code,
 )
+from fin_assistant.pipelines.auxiliary import (
+    MethodB1Pipeline,
+    MethodDPipeline,
+    validate_readonly_sql,
+)
 from fin_assistant.pipelines.config import LLMConfig, load_llm_config
 from fin_assistant.pipelines.contract import (
     CANONICAL_UNITS,
@@ -38,7 +43,12 @@ from fin_assistant.pipelines.llm_client import (
     create_llm_client,
 )
 from fin_assistant.pipelines.logging import RunLogger, RunLogRecord
-from fin_assistant.pipelines.methods import MethodAPipeline, MethodBPipeline
+from fin_assistant.pipelines.methods import MethodAPipeline, MethodBPipeline, MethodCPipeline
+from fin_assistant.pipelines.phase3_runner import (
+    build_protocol_record,
+    execute_phase3_plan,
+    run_result_to_protocol_record,
+)
 from fin_assistant.pipelines.runner import PilotPipelineRunner
 from fin_assistant.pipelines.sandbox import SANDBOX_VERSION, SandboxConfig, SandboxExecutor, SandboxResult
 from fin_assistant.pipelines.wide_table import (
@@ -59,7 +69,10 @@ __all__ = [
     "LLMConfig",
     "LLMResponse",
     "MethodAPipeline",
+    "MethodB1Pipeline",
     "MethodBPipeline",
+    "MethodCPipeline",
+    "MethodDPipeline",
     "MetricRow",
     "MockLLMClient",
     "OpenAICompatibleClient",
@@ -79,13 +92,17 @@ __all__ = [
     "WarnCode",
     "WarningItem",
     "b0_answer_to_pipeline_output",
+    "build_protocol_record",
     "build_wide_table",
     "create_llm_client",
     "dev_case_to_gold_dict",
+    "execute_phase3_plan",
     "load_llm_config",
     "make_invalid_prediction_record",
     "normalize_period_label",
     "normalize_tv4_unit",
     "normalize_tv4_warn_code",
+    "run_result_to_protocol_record",
     "validate_output_contract",
+    "validate_readonly_sql",
 ]
