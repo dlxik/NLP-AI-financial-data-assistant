@@ -1,12 +1,21 @@
-"""Sandbox v0.1 thực thi cô lập mã Python/Pandas do LLM sinh ra (TV3).
+"""Sandbox v1.0 thực thi cô lập mã Python/Pandas do LLM sinh ra (TV3 — Giai đoạn 2).
 
-Các lớp bảo vệ mức cơ bản ở Giai đoạn 1:
-1. Kiểm tra tĩnh AST trước khi chạy (allowlist module, chặn import/built-in/dunder nguy hiểm).
-2. Tách tiến trình con (`subprocess`) với thư mục làm việc tạm cô lập và biến môi trường tối giản.
+Các lớp bảo vệ:
+1. Kiểm tra tĩnh AST trước khi chạy:
+   - Allowlist module (``pandas``, ``numpy``, ``math``...); chặn ``os``, ``sys``, ``subprocess``...
+   - Chặn lời gọi/dunder nguy hiểm (``eval``, ``exec``, ``open``, ``getattr``, ``__subclasses__``,
+     ``gi_frame``, ``f_globals``...).
+   - Chặn các phương thức Pandas đọc/ghi file hoặc thực thi chuỗi tùy ý (``pd.eval``,
+     ``df.eval``, ``df.query``, ``read_pickle``, ``to_pickle``, ``to_csv``, ``to_sql``...).
+2. Tách tiến trình con (`python -I`) với thư mục làm việc tạm cô lập và biến môi trường tối giản
+   (loại bỏ toàn bộ API key).
 3. Khóa mạng trong tiến trình thực thi (`socket`, `urllib`).
 4. Giới hạn quyền đọc/ghi tập tin: chặn mọi thao tác ghi; chỉ cho phép đọc trong `allowed_read_dirs`.
-5. Giới hạn thời gian (kill cả cây tiến trình khi quá hạn), CPU và RAM (Job Object trên Windows /
+5. Giới hạn thời gian (dừng cả cây tiến trình khi quá hạn), CPU và RAM (Windows Job Object /
    `resource.setrlimit` trên POSIX).
+6. Chế độ Phương pháp B (`enable_semantic=True`): tiêm sẵn các hàm đọc chỉ số an toàn
+   (`get_metric`, `get_metric_multi`, `rank`, `screen`) gắn với `FactStore` chỉ đọc mà không mở
+   quyền import `fin_assistant` hay đọc file hệ thống.
 """
 
 from __future__ import annotations
@@ -19,10 +28,12 @@ import sys
 import tempfile
 import textwrap
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+
+SANDBOX_VERSION = "1.0"
 
 DEFAULT_ALLOWED_MODULES: frozenset[str] = frozenset(
     {
@@ -87,6 +98,7 @@ DEFAULT_BLOCKED_MODULES: frozenset[str] = frozenset(
         "gc",
         "traceback",
         "types",
+        "fin_assistant",
     }
 )
 
@@ -126,13 +138,65 @@ DEFAULT_BLOCKED_ATTRS: frozenset[str] = frozenset(
         "__import__",
         "__loader__",
         "__spec__",
+        "__wrapped__",
+        "__reduce__",
+        "__reduce_ex__",
+        "__getstate__",
+        "__setstate__",
+        "gi_frame",
+        "cr_frame",
+        "ag_frame",
+        "f_globals",
+        "f_locals",
+        "f_builtins",
+        "f_back",
+        "func_globals",
+        "func_code",
+    }
+)
+
+DEFAULT_BLOCKED_PD_METHODS: frozenset[str] = frozenset(
+    {
+        "eval",
+        "query",
+        "read_pickle",
+        "to_pickle",
+        "read_hdf",
+        "to_hdf",
+        "read_sql",
+        "read_sql_query",
+        "read_sql_table",
+        "to_sql",
+        "read_html",
+        "read_xml",
+        "to_xml",
+        "read_clipboard",
+        "to_clipboard",
+        "read_fwf",
+        "read_sas",
+        "read_spss",
+        "read_stata",
+        "to_stata",
+        "read_orc",
+        "to_orc",
+        "read_feather",
+        "to_feather",
+        "read_gbq",
+        "to_gbq",
+        "to_csv",
+        "to_json",
+        "to_excel",
+        "to_parquet",
+        "to_html",
+        "to_markdown",
+        "to_latex",
     }
 )
 
 
 @dataclass(frozen=True)
 class SandboxConfig:
-    """Cấu hình giới hạn cho Sandbox v0.1."""
+    """Cấu hình giới hạn cho Sandbox v1.0."""
 
     timeout_sec: float = 5.0
     max_memory_mb: int = 1024
@@ -142,13 +206,15 @@ class SandboxConfig:
     blocked_modules: frozenset[str] = DEFAULT_BLOCKED_MODULES
     blocked_calls: frozenset[str] = DEFAULT_BLOCKED_CALLS
     blocked_attrs: frozenset[str] = DEFAULT_BLOCKED_ATTRS
+    blocked_pd_methods: frozenset[str] = DEFAULT_BLOCKED_PD_METHODS
     max_output_bytes: int = 65_536
     result_var: str = "result"
+    enable_semantic: bool = False
 
 
 @dataclass(frozen=True)
 class SandboxResult:
-    """Kết quả thực thi từ Sandbox v0.1."""
+    """Kết quả thực thi từ Sandbox v1.0."""
 
     ok: bool
     result: Any = None
@@ -183,8 +249,14 @@ def validate_code_ast(code: str, config: SandboxConfig) -> str | None:
             if root_mod in config.blocked_modules or root_mod not in config.allowed_modules:
                 return f"Import from '{mod}' is not allowed in sandbox"
         elif isinstance(node, ast.Call):
-            if isinstance(node.func, ast.Name) and node.func.id in config.blocked_calls:
-                return f"Call to '{node.func.id}()' is not allowed in sandbox"
+            if isinstance(node.func, ast.Name):
+                if node.func.id in config.blocked_calls:
+                    return f"Call to '{node.func.id}()' is not allowed in sandbox"
+                if node.func.id == "type" and len(node.args) >= 3:
+                    return "Dynamic class creation via 3-arg type() is not allowed in sandbox"
+            elif isinstance(node.func, ast.Attribute):
+                if node.func.attr in config.blocked_pd_methods:
+                    return f"Call to method '.{node.func.attr}()' is not allowed in sandbox"
         elif isinstance(node, ast.Attribute):
             if node.attr in config.blocked_attrs:
                 return f"Access to attribute '{node.attr}' is not allowed in sandbox"
@@ -220,11 +292,59 @@ def _build_worker_script() -> str:
         import pandas as pd  # noqa: F401
         import numpy as np  # noqa: F401
 
+        semantic_bundle = None
+        if payload.get("enable_semantic"):
+            src_dir = payload.get("src_dir")
+            if src_dir and src_dir not in sys.path:
+                sys.path.insert(0, src_dir)
+            from fin_assistant.semantic.api import (
+                get_metric as _sem_get_metric,
+                get_metric_multi as _sem_get_metric_multi,
+                rank as _sem_rank,
+                screen as _sem_screen,
+            )
+            from fin_assistant.semantic.catalog import METRICS as _SEM_METRICS
+            from fin_assistant.semantic.periods import LATEST as _SEM_LATEST
+            from fin_assistant.semantic.result import Status as _SemStatus
+            from fin_assistant.semantic.store import FactStore as _FactStore
+
+            facts_df = pd.DataFrame(payload.get("semantic_facts", []))
+            companies_df = pd.DataFrame(payload.get("semantic_companies", []))
+            _store = _FactStore(facts_df, companies_df)
+            _default_as_of = payload.get("semantic_as_of")
+
+            def get_metric(metric, ticker, period=_SEM_LATEST, *, transform=None, as_of=_default_as_of):
+                return _sem_get_metric(_store, metric, ticker, period, transform=transform, as_of=as_of)
+
+            def get_metric_multi(metric, tickers, period=_SEM_LATEST, *, transform=None, as_of=_default_as_of):
+                return _sem_get_metric_multi(_store, metric, tickers, period, transform=transform, as_of=as_of)
+
+            def rank(metric, tickers, period=_SEM_LATEST, *, transform=None, order="desc", top_n=None, as_of=_default_as_of):
+                return _sem_rank(_store, metric, tickers, period, transform=transform, order=order, top_n=top_n, as_of=as_of)
+
+            def screen(metric, tickers, op, threshold, period=_SEM_LATEST, *, transform=None, as_of=_default_as_of):
+                return _sem_screen(_store, metric, tickers, op, threshold, period, transform=transform, as_of=as_of)
+
+            def to_dict(obj):
+                return obj.to_dict() if hasattr(obj, "to_dict") else obj
+
+            semantic_bundle = {
+                "get_metric": get_metric,
+                "get_metric_multi": get_metric_multi,
+                "rank": rank,
+                "screen": screen,
+                "to_dict": to_dict,
+                "LATEST": _SEM_LATEST,
+                "AVAILABLE_METRICS": tuple(sorted(_SEM_METRICS.keys())),
+                "Status": _SemStatus,
+            }
+
         user_code = payload["code"]
         context = payload.get("context", {})
+        df_records = payload.get("dataframe_records")
         allowed_dirs = [os.path.realpath(p) for p in payload.get("allowed_read_dirs", [])]
         result_var = payload.get("result_var", "result")
-        max_memory_mb = int(payload.get("max_memory_mb", 512))
+        max_memory_mb = int(payload.get("max_memory_mb", 1024))
         max_cpu_sec = int(payload.get("max_cpu_sec", 5))
 
         # Mở sẵn kênh ghi kết quả trước khi khóa builtins.open.
@@ -315,6 +435,10 @@ def _build_worker_script() -> str:
         }
 
         exec_globals = {"__builtins__": safe_builtins, "pd": pd, "np": np}
+        if df_records is not None:
+            exec_globals["df"] = pd.DataFrame(df_records)
+        if semantic_bundle is not None:
+            exec_globals.update(semantic_bundle)
         for k, v in context.items():
             exec_globals[k] = v
 
@@ -413,7 +537,6 @@ def _attach_windows_job_object(proc: subprocess.Popen[str], max_memory_mb: int, 
         flags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE | JOB_OBJECT_LIMIT_PROCESS_MEMORY
         if max_cpu_sec > 0:
             flags |= JOB_OBJECT_LIMIT_PROCESS_TIME
-            # Đơn vị 100 nanoseconds.
             info.BasicLimitInformation.PerProcessUserTimeLimit = int(max_cpu_sec * 10_000_000)
         info.BasicLimitInformation.LimitFlags = flags
         info.ProcessMemoryLimit = int(max_memory_mb * 1024 * 1024)
@@ -474,7 +597,6 @@ def _minimal_env(workdir: str) -> dict[str, str]:
     env["TMP"] = workdir
     env["PYTHONIOENCODING"] = "utf-8"
     env["PYTHONDONTWRITEBYTECODE"] = "1"
-    # Hạn chế OpenBLAS/OMP cấp phát quá nhiều buffer đa luồng trong sandbox.
     env["OPENBLAS_NUM_THREADS"] = "1"
     env["OMP_NUM_THREADS"] = "1"
     env["MKL_NUM_THREADS"] = "1"
@@ -483,7 +605,7 @@ def _minimal_env(workdir: str) -> dict[str, str]:
 
 
 class SandboxExecutor:
-    """Trình thực thi cô lập cho code Python/Pandas do LLM sinh ra."""
+    """Trình thực thi cô lập cho code Python/Pandas do LLM sinh ra (Sandbox v1.0)."""
 
     def __init__(self, config: SandboxConfig | None = None) -> None:
         self.config = config or SandboxConfig()
@@ -493,6 +615,10 @@ class SandboxExecutor:
         code: str,
         *,
         context: dict[str, Any] | None = None,
+        dataframe_records: list[dict[str, Any]] | None = None,
+        semantic_facts_records: list[dict[str, Any]] | None = None,
+        semantic_companies_records: list[dict[str, Any]] | None = None,
+        semantic_as_of: str | None = None,
     ) -> SandboxResult:
         """Kiểm tra tĩnh và thực thi ``code`` trong tiến trình cô lập."""
         t0 = time.perf_counter()
@@ -516,16 +642,25 @@ class SandboxExecutor:
             site_dirs = [
                 p for p in sys.path if "site-packages" in p.lower() or "dist-packages" in p.lower()
             ]
+            src_dir = str(Path(__file__).resolve().parents[2])
             worker_path.write_text(_build_worker_script(), encoding="utf-8")
-            payload_obj = {
+            payload_obj: dict[str, Any] = {
                 "code": code,
                 "context": context or {},
+                "dataframe_records": dataframe_records,
                 "allowed_read_dirs": [str(Path(p).resolve()) for p in self.config.allowed_read_dirs],
                 "site_dirs": site_dirs,
                 "result_var": self.config.result_var,
                 "max_memory_mb": self.config.max_memory_mb,
                 "max_cpu_sec": self.config.max_cpu_sec,
+                "enable_semantic": self.config.enable_semantic,
             }
+            if self.config.enable_semantic:
+                payload_obj["src_dir"] = src_dir
+                payload_obj["semantic_facts"] = semantic_facts_records or []
+                payload_obj["semantic_companies"] = semantic_companies_records or []
+                payload_obj["semantic_as_of"] = semantic_as_of
+
             payload_path.write_text(json.dumps(payload_obj, ensure_ascii=False), encoding="utf-8")
 
             proc = subprocess.Popen(

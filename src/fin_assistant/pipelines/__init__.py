@@ -8,6 +8,7 @@ from fin_assistant.pipelines.adapters import (
     TV2_TO_EVAL_CANDIDATES,
     TV4_TO_CONTRACT_WARN_CODES,
     b0_answer_to_pipeline_output,
+    dev_case_to_gold_dict,
     normalize_period_label,
     normalize_tv4_unit,
     normalize_tv4_warn_code,
@@ -37,8 +38,14 @@ from fin_assistant.pipelines.llm_client import (
     create_llm_client,
 )
 from fin_assistant.pipelines.logging import RunLogger, RunLogRecord
+from fin_assistant.pipelines.methods import MethodAPipeline, MethodBPipeline
 from fin_assistant.pipelines.runner import PilotPipelineRunner
-from fin_assistant.pipelines.sandbox import SandboxConfig, SandboxExecutor, SandboxResult
+from fin_assistant.pipelines.sandbox import SANDBOX_VERSION, SandboxConfig, SandboxExecutor, SandboxResult
+from fin_assistant.pipelines.wide_table import (
+    WIDE_METRIC_COLUMNS,
+    WIDE_SCHEMA_AND_FORMULAS_TEXT,
+    build_wide_table,
+)
 
 __all__ = [
     "AnswerType",
@@ -51,6 +58,8 @@ __all__ = [
     "LLMClient",
     "LLMConfig",
     "LLMResponse",
+    "MethodAPipeline",
+    "MethodBPipeline",
     "MetricRow",
     "MockLLMClient",
     "OpenAICompatibleClient",
@@ -58,16 +67,21 @@ __all__ = [
     "PipelineOutput",
     "RunLogRecord",
     "RunLogger",
+    "SANDBOX_VERSION",
     "SandboxConfig",
     "SandboxExecutor",
     "SandboxResult",
     "Status",
     "TV2_TO_EVAL_CANDIDATES",
     "TV4_TO_CONTRACT_WARN_CODES",
+    "WIDE_METRIC_COLUMNS",
+    "WIDE_SCHEMA_AND_FORMULAS_TEXT",
     "WarnCode",
     "WarningItem",
     "b0_answer_to_pipeline_output",
+    "build_wide_table",
     "create_llm_client",
+    "dev_case_to_gold_dict",
     "load_llm_config",
     "make_invalid_prediction_record",
     "normalize_period_label",
