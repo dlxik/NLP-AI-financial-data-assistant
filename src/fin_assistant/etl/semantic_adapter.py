@@ -22,6 +22,9 @@ TV1_TO_TV2_ITEM_CODE: dict[str, str] = {
     "bank_interest_income": "IS.BANK_INTEREST_INCOME",
     "net_interest_income": "IS.BANK_NII",
     "total_operating_income": "IS.BANK_TOI",
+    "operating_cash_flow": "CF.OPERATING_CASH_FLOW",
+    "investing_cash_flow": "CF.INVESTING_CASH_FLOW",
+    "financing_cash_flow": "CF.FINANCING_CASH_FLOW",
 }
 
 REPORT_VERSION_TO_INT: dict[str, int] = {

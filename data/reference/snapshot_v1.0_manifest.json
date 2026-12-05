@@ -1,0 +1,511 @@
+{
+  "snapshot_version": "v1.0",
+  "created_at": "2026-12-05T06:48:31Z",
+  "source": "Vietcap IQ (iq.vietcap.com.vn) consolidated financial statements",
+  "licensing": {
+    "public_repo_allowed": false,
+    "reason": "Third-party financial database rows must stay local/internal per kehoach.md section 5.1 and docs/data/tv1_data_licensing_review.md section 3.2; commit only manifest/hashes."
+  },
+  "scope": {
+    "vn30_freeze_date": "2026-11-27",
+    "eligible_tickers": [
+      "ACB",
+      "BID",
+      "BSR",
+      "CTG",
+      "FPT",
+      "GAS",
+      "GVR",
+      "HDB",
+      "HPG",
+      "MBB",
+      "MCH",
+      "MSN",
+      "MWG",
+      "POW",
+      "SAB",
+      "SSB",
+      "STB",
+      "TCB",
+      "VCB",
+      "VHM",
+      "VIB",
+      "VIC",
+      "VJC",
+      "VNM",
+      "VPB",
+      "VRE"
+    ],
+    "excluded_tickers": [
+      "BVH",
+      "SSI",
+      "TCX",
+      "VPL"
+    ],
+    "quarters": "2020Q1..2026Q3",
+    "fy_years": "2020..2025",
+    "unit": "VND"
+  },
+  "data_files": [
+    {
+      "path": "fact_financials_vn30_v1.0.csv",
+      "format": "long_csv",
+      "sha256": "f883d64e41e8ae789c956a0a14464994830f56492feb8a3c756b6a68b4b19352",
+      "bytes": 2640451,
+      "rows": 9582,
+      "columns": [
+        "fact_id",
+        "ticker",
+        "entity_group",
+        "statement_type",
+        "item_code",
+        "item_name_vi",
+        "item_type",
+        "fiscal_year",
+        "fiscal_quarter",
+        "period_type",
+        "period_start",
+        "period_end",
+        "value",
+        "unit",
+        "consolidation_scope",
+        "as_of_date",
+        "report_version",
+        "is_restated",
+        "source_report_id",
+        "source_ref",
+        "derived_from",
+        "ingested_at"
+      ]
+    },
+    {
+      "path": "fact_financials_vn30_v1.0.parquet",
+      "format": "long_parquet",
+      "sha256": "e8d3a0b998c5f624133f6e2aec43f70ffc258be1c76580db4f58d452d5d6a297",
+      "bytes": 392865,
+      "rows": 9582,
+      "columns": [
+        "fact_id",
+        "ticker",
+        "entity_group",
+        "statement_type",
+        "item_code",
+        "item_name_vi",
+        "item_type",
+        "fiscal_year",
+        "fiscal_quarter",
+        "period_type",
+        "period_start",
+        "period_end",
+        "value",
+        "unit",
+        "consolidation_scope",
+        "as_of_date",
+        "report_version",
+        "is_restated",
+        "source_report_id",
+        "source_ref",
+        "derived_from",
+        "ingested_at"
+      ]
+    },
+    {
+      "path": "fact_financials_wide_v1.0.csv",
+      "format": "wide_csv",
+      "sha256": "7066cedbf34bd18c35b99b018ca4d85ac695bdc4b9ad4c29830fd7edccc6092e",
+      "bytes": 237173,
+      "rows": 858,
+      "columns": [
+        "ticker",
+        "entity_group",
+        "fiscal_year",
+        "fiscal_quarter",
+        "period_type",
+        "period_label",
+        "period_start",
+        "period_end",
+        "consolidation_scope",
+        "as_of_date",
+        "report_version",
+        "is_restated",
+        "net_revenue",
+        "gross_profit",
+        "bank_interest_income",
+        "net_interest_income",
+        "total_operating_income",
+        "net_income_total",
+        "net_income_parent",
+        "total_assets",
+        "total_liabilities",
+        "equity_total",
+        "nci",
+        "equity_parent",
+        "operating_cash_flow",
+        "investing_cash_flow",
+        "financing_cash_flow"
+      ]
+    },
+    {
+      "path": "fact_financials_wide_v1.0.parquet",
+      "format": "wide_parquet",
+      "sha256": "761e3fcfa6fd77ccaa3253971e641ef66f102741a4e767388d77bf0fb75a1e9f",
+      "bytes": 107053,
+      "rows": 858,
+      "columns": [
+        "ticker",
+        "entity_group",
+        "fiscal_year",
+        "fiscal_quarter",
+        "period_type",
+        "period_label",
+        "period_start",
+        "period_end",
+        "consolidation_scope",
+        "as_of_date",
+        "report_version",
+        "is_restated",
+        "net_revenue",
+        "gross_profit",
+        "bank_interest_income",
+        "net_interest_income",
+        "total_operating_income",
+        "net_income_total",
+        "net_income_parent",
+        "total_assets",
+        "total_liabilities",
+        "equity_total",
+        "nci",
+        "equity_parent",
+        "operating_cash_flow",
+        "investing_cash_flow",
+        "financing_cash_flow"
+      ]
+    },
+    {
+      "path": "raw_statements_v1.0.csv",
+      "format": "raw_csv",
+      "sha256": "65ebc43b20056d034ba05946d68c67a841d74e0a8a2181e262d9cfdf4fe03f58",
+      "bytes": 1281190,
+      "rows": 9438,
+      "columns": [
+        "ticker",
+        "entity_group",
+        "section",
+        "fiscal_year",
+        "length_report",
+        "period_kind",
+        "public_date",
+        "create_date",
+        "update_date",
+        "raw_field",
+        "raw_label_vi",
+        "raw_value"
+      ]
+    }
+  ],
+  "audit": {
+    "ticker_count": 26,
+    "all_tickers_complete_2020_2026Q3": true,
+    "coverage": {
+      "ACB": {
+        "entity_group": "bank",
+        "rows": 372,
+        "quarters_present": 27,
+        "quarters_expected": 27,
+        "missing_quarters": [],
+        "fy_present": 6,
+        "fy_expected": 6,
+        "missing_fy": []
+      },
+      "BID": {
+        "entity_group": "bank",
+        "rows": 372,
+        "quarters_present": 27,
+        "quarters_expected": 27,
+        "missing_quarters": [],
+        "fy_present": 6,
+        "fy_expected": 6,
+        "missing_fy": []
+      },
+      "BSR": {
+        "entity_group": "non_financial",
+        "rows": 366,
+        "quarters_present": 27,
+        "quarters_expected": 27,
+        "missing_quarters": [],
+        "fy_present": 6,
+        "fy_expected": 6,
+        "missing_fy": []
+      },
+      "CTG": {
+        "entity_group": "bank",
+        "rows": 372,
+        "quarters_present": 27,
+        "quarters_expected": 27,
+        "missing_quarters": [],
+        "fy_present": 6,
+        "fy_expected": 6,
+        "missing_fy": []
+      },
+      "FPT": {
+        "entity_group": "non_financial",
+        "rows": 366,
+        "quarters_present": 27,
+        "quarters_expected": 27,
+        "missing_quarters": [],
+        "fy_present": 6,
+        "fy_expected": 6,
+        "missing_fy": []
+      },
+      "GAS": {
+        "entity_group": "non_financial",
+        "rows": 366,
+        "quarters_present": 27,
+        "quarters_expected": 27,
+        "missing_quarters": [],
+        "fy_present": 6,
+        "fy_expected": 6,
+        "missing_fy": []
+      },
+      "GVR": {
+        "entity_group": "non_financial",
+        "rows": 366,
+        "quarters_present": 27,
+        "quarters_expected": 27,
+        "missing_quarters": [],
+        "fy_present": 6,
+        "fy_expected": 6,
+        "missing_fy": []
+      },
+      "HDB": {
+        "entity_group": "bank",
+        "rows": 372,
+        "quarters_present": 27,
+        "quarters_expected": 27,
+        "missing_quarters": [],
+        "fy_present": 6,
+        "fy_expected": 6,
+        "missing_fy": []
+      },
+      "HPG": {
+        "entity_group": "non_financial",
+        "rows": 366,
+        "quarters_present": 27,
+        "quarters_expected": 27,
+        "missing_quarters": [],
+        "fy_present": 6,
+        "fy_expected": 6,
+        "missing_fy": []
+      },
+      "MBB": {
+        "entity_group": "bank",
+        "rows": 372,
+        "quarters_present": 27,
+        "quarters_expected": 27,
+        "missing_quarters": [],
+        "fy_present": 6,
+        "fy_expected": 6,
+        "missing_fy": []
+      },
+      "MCH": {
+        "entity_group": "non_financial",
+        "rows": 366,
+        "quarters_present": 27,
+        "quarters_expected": 27,
+        "missing_quarters": [],
+        "fy_present": 6,
+        "fy_expected": 6,
+        "missing_fy": []
+      },
+      "MSN": {
+        "entity_group": "non_financial",
+        "rows": 366,
+        "quarters_present": 27,
+        "quarters_expected": 27,
+        "missing_quarters": [],
+        "fy_present": 6,
+        "fy_expected": 6,
+        "missing_fy": []
+      },
+      "MWG": {
+        "entity_group": "non_financial",
+        "rows": 366,
+        "quarters_present": 27,
+        "quarters_expected": 27,
+        "missing_quarters": [],
+        "fy_present": 6,
+        "fy_expected": 6,
+        "missing_fy": []
+      },
+      "POW": {
+        "entity_group": "non_financial",
+        "rows": 366,
+        "quarters_present": 27,
+        "quarters_expected": 27,
+        "missing_quarters": [],
+        "fy_present": 6,
+        "fy_expected": 6,
+        "missing_fy": []
+      },
+      "SAB": {
+        "entity_group": "non_financial",
+        "rows": 366,
+        "quarters_present": 27,
+        "quarters_expected": 27,
+        "missing_quarters": [],
+        "fy_present": 6,
+        "fy_expected": 6,
+        "missing_fy": []
+      },
+      "SSB": {
+        "entity_group": "bank",
+        "rows": 372,
+        "quarters_present": 27,
+        "quarters_expected": 27,
+        "missing_quarters": [],
+        "fy_present": 6,
+        "fy_expected": 6,
+        "missing_fy": []
+      },
+      "STB": {
+        "entity_group": "bank",
+        "rows": 372,
+        "quarters_present": 27,
+        "quarters_expected": 27,
+        "missing_quarters": [],
+        "fy_present": 6,
+        "fy_expected": 6,
+        "missing_fy": []
+      },
+      "TCB": {
+        "entity_group": "bank",
+        "rows": 372,
+        "quarters_present": 27,
+        "quarters_expected": 27,
+        "missing_quarters": [],
+        "fy_present": 6,
+        "fy_expected": 6,
+        "missing_fy": []
+      },
+      "VCB": {
+        "entity_group": "bank",
+        "rows": 372,
+        "quarters_present": 27,
+        "quarters_expected": 27,
+        "missing_quarters": [],
+        "fy_present": 6,
+        "fy_expected": 6,
+        "missing_fy": []
+      },
+      "VHM": {
+        "entity_group": "non_financial",
+        "rows": 366,
+        "quarters_present": 27,
+        "quarters_expected": 27,
+        "missing_quarters": [],
+        "fy_present": 6,
+        "fy_expected": 6,
+        "missing_fy": []
+      },
+      "VIB": {
+        "entity_group": "bank",
+        "rows": 372,
+        "quarters_present": 27,
+        "quarters_expected": 27,
+        "missing_quarters": [],
+        "fy_present": 6,
+        "fy_expected": 6,
+        "missing_fy": []
+      },
+      "VIC": {
+        "entity_group": "non_financial",
+        "rows": 366,
+        "quarters_present": 27,
+        "quarters_expected": 27,
+        "missing_quarters": [],
+        "fy_present": 6,
+        "fy_expected": 6,
+        "missing_fy": []
+      },
+      "VJC": {
+        "entity_group": "non_financial",
+        "rows": 366,
+        "quarters_present": 27,
+        "quarters_expected": 27,
+        "missing_quarters": [],
+        "fy_present": 6,
+        "fy_expected": 6,
+        "missing_fy": []
+      },
+      "VNM": {
+        "entity_group": "non_financial",
+        "rows": 366,
+        "quarters_present": 27,
+        "quarters_expected": 27,
+        "missing_quarters": [],
+        "fy_present": 6,
+        "fy_expected": 6,
+        "missing_fy": []
+      },
+      "VPB": {
+        "entity_group": "bank",
+        "rows": 372,
+        "quarters_present": 27,
+        "quarters_expected": 27,
+        "missing_quarters": [],
+        "fy_present": 6,
+        "fy_expected": 6,
+        "missing_fy": []
+      },
+      "VRE": {
+        "entity_group": "non_financial",
+        "rows": 366,
+        "quarters_present": 27,
+        "quarters_expected": 27,
+        "missing_quarters": [],
+        "fy_present": 6,
+        "fy_expected": 6,
+        "missing_fy": []
+      }
+    },
+    "quality_checks": {
+      "non_financial_bs_rows_checked": 405,
+      "non_financial_bs_imbalance_gt_1vnd": 0,
+      "non_financial_bs_max_diff_vnd": 0.0,
+      "bank_wide_non_null_net_revenue": 0,
+      "flow_fy_vs_sum_4q_checked": 1158,
+      "flow_fy_vs_sum_4q_audit_adjustment_cases": 430
+    },
+    "stratification_population": {
+      "by_entity_group": {
+        "non_financial": 5490,
+        "bank": 4092
+      },
+      "by_statement_type": {
+        "IS": 3795,
+        "BS": 3213,
+        "CF": 2574
+      },
+      "by_period_type": {
+        "Q": 8424,
+        "FY": 1158
+      },
+      "by_report_version": {
+        "original": 5928,
+        "reviewed": 1851,
+        "audited": 1782,
+        "restated": 21
+      },
+      "by_value_origin": {
+        "direct": 8880,
+        "derived": 702
+      }
+    }
+  },
+  "caveats": [
+    "All values are from Vietcap IQ consolidated statements in VND with reported `publicDate` as `as_of_date`.",
+    "In Vietcap IQ, some tickers keep original filing dates for Q4 while others update Q4 values and `publicDate` to the audited FY release date; pre-audit Q4 revisions are not reconstructed unless explicitly sourced.",
+    "When `sum(Q1..Q4)` differs from `FY` (`flow_fy_vs_sum_4q_audit_adjustment_cases`), Semantic Layer prefers `FY` (`YTD Q4`) for annual/TTM@Q4 queries per rule T6 while preserving reported quarterly rows.",
+    "TV5 stratified 100-value audit against original issuer PDFs is tracked separately in Giai doan 2 phase gate."
+  ]
+}

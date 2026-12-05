@@ -203,8 +203,59 @@ PILOT_ITEM_CATALOG: dict[tuple[str, str], PilotItemSpec] = {
             item_name_vi="Vốn chủ sở hữu thuộc cổ đông của Ngân hàng",
             accounting_code="TT49_BS_EQUITY_PARENT",
         ),
+        PilotItemSpec(
+            entity_group="non_financial",
+            item_code="operating_cash_flow",
+            statement_type="CF",
+            item_type="flow",
+            item_name_vi="Lưu chuyển tiền tệ ròng từ hoạt động kinh doanh",
+            accounting_code="TT200_CF_20",
+        ),
+        PilotItemSpec(
+            entity_group="non_financial",
+            item_code="investing_cash_flow",
+            statement_type="CF",
+            item_type="flow",
+            item_name_vi="Lưu chuyển tiền thuần từ hoạt động đầu tư",
+            accounting_code="TT200_CF_30",
+        ),
+        PilotItemSpec(
+            entity_group="non_financial",
+            item_code="financing_cash_flow",
+            statement_type="CF",
+            item_type="flow",
+            item_name_vi="Lưu chuyển tiền thuần từ hoạt động tài chính",
+            accounting_code="TT200_CF_40",
+        ),
+        PilotItemSpec(
+            entity_group="bank",
+            item_code="operating_cash_flow",
+            statement_type="CF",
+            item_type="flow",
+            item_name_vi="Lưu chuyển tiền thuần từ hoạt động kinh doanh",
+            accounting_code="TT49_CF_OP",
+        ),
+        PilotItemSpec(
+            entity_group="bank",
+            item_code="investing_cash_flow",
+            statement_type="CF",
+            item_type="flow",
+            item_name_vi="Lưu chuyển tiền thuần từ hoạt động đầu tư",
+            accounting_code="TT49_CF_INV",
+        ),
+        PilotItemSpec(
+            entity_group="bank",
+            item_code="financing_cash_flow",
+            statement_type="CF",
+            item_type="flow",
+            item_name_vi="Lưu chuyển tiền thuần từ hoạt động tài chính",
+            accounting_code="TT49_CF_FIN",
+        ),
     )
 }
+
+# Alias rõ nghĩa cho Giai đoạn 2 (mở rộng toàn VN30 giữ lại đầy đủ IS/BS/CF).
+CANONICAL_ITEM_CATALOG = PILOT_ITEM_CATALOG
 
 
 def build_fact_id(
