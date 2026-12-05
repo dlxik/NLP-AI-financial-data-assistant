@@ -365,3 +365,55 @@ def b0_answer_to_pipeline_output(
         message=str(d.get("text", "")),
         details=dict(res_d.get("details", {})),
     )
+
+
+def dev_case_to_gold_dict(item: dict[str, Any]) -> dict[str, Any]:
+    """Chuyển 1 câu từ gói Dev GĐ2 (``benchmark/dev/phase2/*.json``) sang dict ``GoldCase`` của TV5."""
+    gold = dict(item["gold"])
+    status = str(gold["status"])
+    value, unit = normalize_tv4_unit(gold.get("value"), gold.get("unit"))
+    if unit == "percentage_point":
+        unit = "pp"
+
+    tickers = list(item.get("tickers") or ())
+    if not tickers and isinstance(item.get("inputs"), dict) and item["inputs"].get("ticker"):
+        tickers = [str(item["inputs"]["ticker"])]
+    ticker = tickers[0] if len(tickers) == 1 else None
+    period = item.get("period")
+
+    if unit == "ticker":
+        # D205/D206 xếp hạng trả mã thắng; dùng answer_type='action'/'single' linh hoạt ở tier rank.
+        answer_type = "single"
+        ticker = str(value) if value is not None else ticker
+        value = None
+    elif gold.get("rows") or status == "empty_valid":
+        answer_type = "table"
+    elif status == "ok":
+        answer_type = "single"
+    else:
+        answer_type = "action"
+
+    req_warn = gold.get("required_warning")
+    req_warn_codes = [str(req_warn["code"])] if isinstance(req_warn, dict) and req_warn.get("code") else []
+    if isinstance(req_warn, dict) and req_warn.get("ticker"):
+        ticker = str(req_warn["ticker"])
+    if isinstance(req_warn, dict) and req_warn.get("period"):
+        period = str(req_warn["period"])
+
+    return {
+        "question_id": str(item["id"]),
+        "status": status,
+        "answer_type": answer_type,
+        "metric": str(item.get("family_id", "unknown")),
+        "ticker": ticker,
+        "period": period,
+        "value": value,
+        "unit": unit,
+        "rows": list(gold.get("rows") or ()),
+        "required_warning_codes": req_warn_codes,
+        "required_candidates": list(gold.get("candidates") or ()),
+        "abs_tol": float(gold.get("abs_tol", 1e-6 if unit == "ratio" else 1.0)),
+        "rel_tol": float(gold.get("rel_tol", 0.0)),
+        "row_key_fields": ["ticker", "period"],
+        "family": str(item.get("family_id", "")),
+    }

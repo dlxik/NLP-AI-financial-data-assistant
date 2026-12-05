@@ -201,7 +201,7 @@ def create_llm_client(config: LLMConfig) -> LLMClient:
     provider = config.provider.strip().lower()
     if provider == "mock":
         raise ValueError("MockLLMClient requires explicit responder or canned_responses")
-    if provider in ("openai", "openai_compatible"):
+    if provider in ("openai", "openai_compatible", "ollama"):
         return OpenAICompatibleClient()
     if provider == "gemini":
         return GeminiClient()

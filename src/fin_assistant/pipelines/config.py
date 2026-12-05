@@ -34,6 +34,9 @@ class LLMConfig:
     max_repair_calls: int = 0
     prompt_version: str = "pilot-v0.1"
     log_format: str = "jsonl"
+    context_window_tokens: int = 8192
+    input_cost_per_1m: float | None = None
+    output_cost_per_1m: float | None = None
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> LLMConfig:
@@ -42,6 +45,8 @@ class LLMConfig:
                 raise ValueError(
                     f"Do not store secrets ('{bad_key}') in config files; use .env and api_key_env"
                 )
+        in_cost = data.get("input_cost_per_1m")
+        out_cost = data.get("output_cost_per_1m")
         cfg = cls(
             config_version=str(data.get("config_version", "0.1")),
             status=str(data.get("status", "draft")),
@@ -58,6 +63,9 @@ class LLMConfig:
             max_repair_calls=int(data.get("max_repair_calls", 0)),
             prompt_version=str(data.get("prompt_version", "pilot-v0.1")),
             log_format=str(data.get("log_format", "jsonl")),
+            context_window_tokens=int(data.get("context_window_tokens", 8192)),
+            input_cost_per_1m=float(in_cost) if in_cost is not None else None,
+            output_cost_per_1m=float(out_cost) if out_cost is not None else None,
         )
         cfg.validate()
         return cfg
@@ -75,6 +83,17 @@ class LLMConfig:
             raise ValueError("max_retries and max_repair_calls must be non-negative")
         if self.log_format != "jsonl":
             raise ValueError("log_format must be 'jsonl'")
+        if self.context_window_tokens <= 0:
+            raise ValueError("context_window_tokens must be positive")
+
+    def estimate_cost_usd(self, prompt_tokens: int, completion_tokens: int) -> float | None:
+        """Trả chi phí ước tính (USD) nếu biết đơn giá; trả None khi chưa khai báo đơn giá."""
+        if self.input_cost_per_1m is None or self.output_cost_per_1m is None:
+            return None
+        cost = (
+            prompt_tokens * self.input_cost_per_1m + completion_tokens * self.output_cost_per_1m
+        ) / 1_000_000.0
+        return round(cost, 8)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -93,6 +112,9 @@ class LLMConfig:
             "max_repair_calls": self.max_repair_calls,
             "prompt_version": self.prompt_version,
             "log_format": self.log_format,
+            "context_window_tokens": self.context_window_tokens,
+            "input_cost_per_1m": self.input_cost_per_1m,
+            "output_cost_per_1m": self.output_cost_per_1m,
         }
 
 
