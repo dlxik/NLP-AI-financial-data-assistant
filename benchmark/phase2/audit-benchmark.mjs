@@ -47,10 +47,15 @@ export function audit(){
   }
  }
  const lock=read(priv+'questions.lock.json');
+ const decision=read('benchmark/phase2/decisions.json');
+ assert.equal(createHash('sha256').update(JSON.stringify([...synthetic,...real])).digest('hex'),decision.dev_sha256,'Public Dev changed since handoff');
+ assert.equal(lock.questions_sha256,decision.test_questions_sha256,'Test question commitment changed');
+ assert.equal(lock.cases_sha256,decision.test_cases_sha256,'Test case commitment changed');
+ assert.equal(lock.gold_sha256,decision.preliminary_gold_sha256,'Preliminary Gold commitment changed');
  for(const [file,key] of [['questions.json','questions_sha256'],['cases.json','cases_sha256'],['gold.json','gold_sha256']])assert.equal(hash(priv+file),lock[key],`Private lock mismatch ${file}`);
  assert.deepEqual(read(priv+'gold.json'),test.map(q=>({question_id:q.id,...q.gold})));
  assert.deepEqual(read(priv+'questions.json'),test.map(({gold,review,...q})=>q));
- return {status:'assistant_checks_passed_not_human_acceptance',...counts,total:counts.dev+counts.test,synthetic_dev:synthetic.length,real_dev:real.length,real_test:test.length,pdfs:sources.length,source_cells:cells.length,independently_recomputed_numeric_gold:computed,dev_contrast_pairs:validateCases(synthetic,'dev').pairs,question_list_lock:'assistant_draft_freeze',human_review:null,tv5_review:null,snapshot_acceptance:null};
+ return {status:'assistant_checks_passed_not_human_acceptance',...counts,total:counts.dev+counts.test,synthetic_dev:synthetic.length,real_dev:real.length,real_test:test.length,pdfs:sources.length,source_cells:cells.length,independently_recomputed_numeric_gold:computed,dev_contrast_pairs:validateCases(synthetic,'dev').pairs,question_list_lock:'verified_against_committed_hashes',human_review:null,tv5_review:null,snapshot_acceptance:null};
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const report=audit();

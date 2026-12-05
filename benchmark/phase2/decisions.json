@@ -16,12 +16,17 @@
   "storage_decision": "User chose local project directory excluded from Git. This does not restrict local filesystem access.",
   "phase1_gold": "Historical total-equity Gold remains unchanged; it is not valid parent-shareholder Gold.",
   "snapshot_id": null,
-  "phase_gate_1": "not_evidenced",
+  "phase_gate_1": "accepted",
   "phase2_acceptance": "TV4 draft prepared; pending independent family review, TV5 and team snapshot",
   "benchmark_version": "tv4-phase2-draft-v1",
   "question_count": 100,
   "dev_count": 58,
   "test_count": 42,
   "evidence_basis": "fixed FY2024 consolidated reports with 2023 comparatives; not a five-year VN30 snapshot",
-  "question_list_lock": "local assistant draft freeze; separate from human-reviewed final lock"
+  "question_list_lock": "Đã ghim nội dung danh sách Test. Review tách họ và nghiệm thu Gold chờ xác nhận riêng.",
+  "phase1_acceptance_commit": "de354f4",
+  "test_questions_sha256": "1552a3329bc1dbea178386adbd4ff963cd1e58c78c3dcc2c76fef8e71345537e",
+  "test_cases_sha256": "d6b17ebb0035b0dacadddd67ea1db1e4c989ef378237b59ee4563abaf4c4352e",
+  "preliminary_gold_sha256": "25070d2cf28e605784ee4c0bffdb61ca90d9ed8dbf5fb0c513fdcb8a9c19f2a4",
+  "dev_sha256": "3e669c75587cf0be32b687452a0e0c522c05977ae821ad6fc016e3ef825b6102"
 }
