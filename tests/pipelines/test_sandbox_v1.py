@@ -155,3 +155,17 @@ def test_sandbox_runtime_audit_hook_blocks_os_open_even_without_ast_attr_guard(t
     res = executor.execute(code, context={"target_path": str(secret)})
     assert res.ok is False
     assert res.error_type == "security_violation"
+
+
+def test_sandbox_allows_pandas_internal_warnings_and_datetime_operations() -> None:
+    """Bảo đảm các thao tác Pandas hay gọi warnings/sys._getframe trên Python 3.10-3.13 vẫn chạy."""
+    executor = SandboxExecutor(SandboxConfig(timeout_sec=10.0))
+    code = """
+import pandas as pd
+s = pd.to_datetime(["2024-01-15", "2024-06-30"])
+df = pd.DataFrame({"dt": s, "val": [10.0, 20.0]})
+result = float(df.loc[df["dt"].dt.quarter == 2, "val"].iloc[0])
+"""
+    res = executor.execute(code)
+    assert res.ok is True, res.error_message
+    assert res.result == 20.0

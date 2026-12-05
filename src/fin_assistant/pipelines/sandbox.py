@@ -464,6 +464,8 @@ def _build_worker_script() -> str:
             return _orig_listdir(path)
 
         _orig_listdir = os.listdir
+        _orig_getframe = sys._getframe
+        _IN_AUDIT_HOOK = False
         os.open = _guarded_os_open
         os.fdopen = _deny_os
         os.listdir = _guarded_listdir
@@ -517,13 +519,41 @@ def _build_worker_script() -> str:
             "urllib.Request",
             "sys._current_frames",
         )
-        _BLOCKED_AUDIT_EXACT = ("sys._getframe",)
+
+        def _is_within_runtime_roots(path_str):
+            if not isinstance(path_str, str) or not path_str:
+                return False
+            if path_str.startswith("<frozen "):
+                return True
+            try:
+                resolved = os.path.realpath(path_str)
+            except Exception:
+                return False
+            for base in _runtime_code_roots:
+                try:
+                    if os.path.commonpath([resolved, base]) == base:
+                        return True
+                except ValueError:
+                    continue
+            return False
 
         def _sandbox_audit_hook(event, args):
+            global _IN_AUDIT_HOOK
             if not _SANDBOX_ARMED:
                 return
-            if event in _BLOCKED_AUDIT_EXACT:
-                raise PermissionError(f"Operation '{event}' is disabled in sandbox")
+            if event == "sys._getframe":
+                if _IN_AUDIT_HOOK:
+                    return
+                _IN_AUDIT_HOOK = True
+                try:
+                    caller_file = _orig_getframe(1).f_code.co_filename
+                except Exception:
+                    caller_file = ""
+                finally:
+                    _IN_AUDIT_HOOK = False
+                if not _is_within_runtime_roots(caller_file):
+                    raise PermissionError("Operation 'sys._getframe' is disabled in sandbox")
+                return
             if event == "open":
                 file_arg, mode_arg, flags_arg = args[0], args[1], args[2]
                 if isinstance(file_arg, int):

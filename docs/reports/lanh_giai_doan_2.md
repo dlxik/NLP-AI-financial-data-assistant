@@ -37,6 +37,10 @@
      - Cài immutable CPython audit hook (`sys.addaudithook`) kiểm soát ở mức runtime/C mọi sự kiện `open`, `os.listdir`/`scandir`, `subprocess.*`, `socket.*`, `ctypes.*`, `winreg.*` và `sys._getframe`.
    - Đã bỏ `xfail` trong `tests/pipelines/test_sandbox_tv5_security.py` và bổ sung test kiểm chứng riêng tầng runtime (`test_sandbox_runtime_audit_hook_blocks_os_open_even_without_ast_attr_guard`) — **chờ TV5 (Linh) kiểm tra xác nhận lại**.
 
+7. **Xử lý hồi quy `TV5-REG-02` khác biệt phiên bản Python/Pandas ([`sandbox.py`](../../src/fin_assistant/pipelines/sandbox.py)):**
+   - **Nguyên nhân:** Trên môi trường Python 3.14.4 + Pandas 3.0.3 (máy Lanh), `warnings`/Pandas dùng `sys._getframemodulename` nên không chạm `sys._getframe`. Trên Python 3.10–3.13 / Pandas cũ hơn (máy Linh), `pd.DataFrame` và `pd.read_csv` gọi `sys._getframe` nội bộ, dẫn tới lỗi `Operation 'sys._getframe' is disabled in sandbox` ở 3 ca test.
+   - **Cách sửa:** Trong `_sandbox_audit_hook`, khi gặp `sys._getframe`, kiểm tra trực tiếp `co_filename` của frame gọi (`_orig_getframe(1)`): cho phép nếu lời gọi đến từ thư viện chuẩn / `site-packages` (`_runtime_code_roots`), và vẫn chặn (`PermissionError` / `security_violation`) nếu đến từ mã người dùng (`<sandbox>`) hoặc nguồn ngoài vùng tin cậy.
+
 ---
 
 ## 2. Các phần còn chờ thành viên khác ở Cổng Giai đoạn 2
