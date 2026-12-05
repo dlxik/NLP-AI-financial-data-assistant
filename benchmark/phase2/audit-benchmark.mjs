@@ -55,7 +55,18 @@ export function audit(){
  for(const [file,key] of [['questions.json','questions_sha256'],['cases.json','cases_sha256'],['gold.json','gold_sha256']])assert.equal(hash(priv+file),lock[key],`Private lock mismatch ${file}`);
  assert.deepEqual(read(priv+'gold.json'),test.map(q=>({question_id:q.id,...q.gold})));
  assert.deepEqual(read(priv+'questions.json'),test.map(({gold,review,...q})=>q));
- return {status:'assistant_checks_passed_not_human_acceptance',...counts,total:counts.dev+counts.test,synthetic_dev:synthetic.length,real_dev:real.length,real_test:test.length,pdfs:sources.length,source_cells:cells.length,independently_recomputed_numeric_gold:computed,dev_contrast_pairs:validateCases(synthetic,'dev').pairs,question_list_lock:'verified_against_committed_hashes',human_review:null,tv5_review:null,snapshot_acceptance:null};
+ let humanReview=null;
+ if(decision.tv4_family_lock_sha256){
+  assert.equal(hash(priv+'lock.json'),decision.tv4_family_lock_sha256,'TV4 family lock changed');
+  const familyLock=read(priv+'lock.json'),review=read(priv+'review.json');
+  assert.equal(familyLock.cases_sha256,lock.cases_sha256);
+  assert.equal(review.cases_sha256,familyLock.cases_sha256);
+  assert.equal(createHash('sha256').update(JSON.stringify(review)).digest('hex'),familyLock.review_sha256);
+  assert.equal(review.pilot_variants_excluded,true);
+  assert(review.family_separation_reviewed_by?.trim());
+  humanReview={scope:'test_family_separation',reviewer:review.family_separation_reviewed_by};
+ }
+ return {status:'assistant_checks_passed_not_human_acceptance',...counts,total:counts.dev+counts.test,synthetic_dev:synthetic.length,real_dev:real.length,real_test:test.length,pdfs:sources.length,source_cells:cells.length,independently_recomputed_numeric_gold:computed,dev_contrast_pairs:validateCases(synthetic,'dev').pairs,question_list_lock:'verified_against_committed_hashes',human_review:humanReview,tv5_review:null,snapshot_acceptance:null};
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const report=audit();
