@@ -30,6 +30,13 @@
 5. **Bộ test bảo mật Sandbox & Phương pháp A/B ([`test_sandbox_v1.py`](../../tests/pipelines/test_sandbox_v1.py), [`test_methods_ab.py`](../../tests/pipelines/test_methods_ab.py)):**
    - Kiểm chứng chặn path traversal (`../`), `pd.eval`/`df.query`/`read_pickle`/`to_csv`, thoát frame/dunder, rò rỉ biến môi trường bí mật, gọi `fin_assistant`, chạy A & B end-to-end với TV5 `score_batch`, tự sửa lỗi cú pháp theo ngân sách, và chuyển đổi 58/58 câu Dev GĐ2.
 
+6. **Vá lỗi bảo mật `TV5-SEC-01` ([`sandbox.py`](../../src/fin_assistant/pipelines/sandbox.py), [`test_sandbox_tv5_security.py`](../../tests/pipelines/test_sandbox_tv5_security.py)):**
+   - Xử lý triệt để đường rò `pd.io.common.os.open` / đọc tệp ngoài `allowed_read_dirs` do TV5 phát hiện:
+     - AST guard chặn truy cập thuộc tính module hệ thống trên đối tượng (`os`, `_os`, `posix`, `nt`, `sys`, `subprocess`, `socket`, `ctypes`, `shutil`, `pathlib`, `importlib`, `builtins`, `winreg`, `_io`).
+     - Tầng runtime khóa trực tiếp `os.open`, `os.fdopen`, `os.listdir`, `os.scandir`, `os.system`, `os.environ`, `io.FileIO`, và `builtins.__import__` theo allowlist.
+     - Cài immutable CPython audit hook (`sys.addaudithook`) kiểm soát ở mức runtime/C mọi sự kiện `open`, `os.listdir`/`scandir`, `subprocess.*`, `socket.*`, `ctypes.*`, `winreg.*` và `sys._getframe`.
+   - Đã bỏ `xfail` trong `tests/pipelines/test_sandbox_tv5_security.py` và bổ sung test kiểm chứng riêng tầng runtime (`test_sandbox_runtime_audit_hook_blocks_os_open_even_without_ast_attr_guard`) — **chờ TV5 (Linh) kiểm tra xác nhận lại**.
+
 ---
 
 ## 2. Các phần còn chờ thành viên khác ở Cổng Giai đoạn 2
