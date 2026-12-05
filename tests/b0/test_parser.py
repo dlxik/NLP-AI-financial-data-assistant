@@ -217,3 +217,51 @@ def test_lowercase_common_word_not_taken_as_ticker_in_cased_question(store):
     """'nhà' trong câu có chữ hoa không bị hiểu là mã NHA."""
     res = q(store, "Nhà đầu tư hỏi: doanh thu quý 3/2024 của AAA")
     assert res.query.tickers == ("AAA",)
+
+
+# ================================================================ câu Dev GĐ2 (lỗi tích hợp 03/12/2026)
+_SUFFIX = " Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio."
+
+
+def test_accounting_standard_is_not_a_ticker(store):
+    """D2R11: "VAS" là chuẩn mực kế toán, không được thêm vào truy vấn như một mã thứ hai."""
+    res = q(store, "Doanh thu thuần AAA cả năm 2024 là bao nhiêu?" + _SUFFIX)
+    assert res.status is None, res.reason
+    assert res.query.tickers == ("AAA",)
+    assert res.query.metric == "net_revenue"
+
+
+def test_formula_explanation_is_not_extra_metric(store):
+    """D2R13: "Dùng LNST toàn bộ chia doanh thu thuần" là định nghĩa của biên ròng, không phải 3 chỉ số."""
+    res = q(store, "Biên lợi nhuận ròng AAA năm 2024 bằng bao nhiêu? "
+                   "Dùng LNST toàn bộ chia doanh thu thuần." + _SUFFIX)
+    assert res.status is None, res.reason
+    assert res.query.metric == "net_margin" and res.query.tickers == ("AAA",)
+
+
+def test_exclusion_clause_is_not_a_requested_metric(store):
+    """D2R14: vế "Không dùng nợ vay hoặc vốn mẹ" không biến câu thành câu hỏi về nợ vay."""
+    res = q(store, "Nợ phải trả trên tổng vốn chủ AAA tại 31/12/2024 bằng bao nhiêu lần? "
+                   "Không dùng nợ vay hoặc vốn mẹ." + _SUFFIX)
+    assert res.status is None, res.reason
+    assert res.query.metric == "liabilities_to_equity"
+    assert res.query.period == "2024Q4"
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        # công thức khác danh mục (biên ròng dùng LNST toàn bộ, không phải LNST mẹ) → không tự gộp
+        "Biên lợi nhuận ròng AAA năm 2024? Dùng LNST công ty mẹ chia doanh thu thuần.",
+        # tử/mẫu đảo chiều
+        "Biên lợi nhuận ròng AAA năm 2024? Dùng doanh thu thuần chia LNST.",
+        # không có phép chia: vẫn là câu hỏi hai chỉ số
+        "Biên lợi nhuận ròng và doanh thu thuần của AAA năm 2024",
+        # loại trừ chính tử số của chỉ số được hỏi
+        "ROE AAA năm 2024 bằng bao nhiêu? Không dùng LNST công ty mẹ.",
+    ],
+)
+def test_definition_outside_catalog_still_abstains(store, question):
+    res = q(store, question)
+    assert res.query is None
+    assert res.status is Status.NOT_APPLICABLE

@@ -100,9 +100,11 @@ class B0Parser:
             cmp_, threshold_raw = self._screen(buf, normalize(question))
             absolute = bool(buf.take(lx.ABS_CHANGE_RE))
             change, pp, percent_word = self._change(buf, pspec)
+            excluded = buf.take(lx.EXCLUSION_RE)
             metric = self._metric(question, buf, out)
             if metric is None:
                 return out  # hỏi làm rõ chỉ số
+            self._check_exclusions(metric, excluded)
             order, is_rank, rank_all = self._rank(buf, top_n)
             mdef = METRICS[metric]
             out.trace.update(tickers=tickers, universe=universe, metric=metric, period=pspec.__dict__,
@@ -345,11 +347,11 @@ class B0Parser:
         for mp in lx.METRIC_PATTERNS:
             for m in buf.take(mp.pattern):
                 hits.append((m.start(), mp))
-        targets: list[lx.MetricPattern | str] = []
-        for _, h in sorted(hits, key=lambda x: x[0]):
-            key = h if isinstance(h, str) else h.target
-            if key not in [t if isinstance(t, str) else t.target for t in targets]:
-                targets.append(h)
+        firsts: dict[str, tuple[int, lx.MetricPattern | str]] = {}
+        for pos, h in sorted(hits, key=lambda x: x[0]):
+            firsts.setdefault(h if isinstance(h, str) else h.target, (pos, h))
+        firsts = self._drop_formula_components(firsts, normalize(question))
+        targets = [h for _, h in firsts.values()]
         if not targets:
             raise _Unsupported("không nhận diện được chỉ số trong danh mục")
         unsupported = [t for t in targets if not isinstance(t, str) and t.target == lx.UNSUPPORTED]
@@ -373,6 +375,44 @@ class B0Parser:
         if hit.assumption:
             out.assumptions.append(hit.assumption)
         return hit.target
+
+    @staticmethod
+    def _drop_formula_components(
+        firsts: dict[str, tuple[int, lx.MetricPattern | str]], text: str,
+    ) -> dict[str, tuple[int, lx.MetricPattern | str]]:
+        """Bỏ tử/mẫu khi câu tự nêu công thức của chỉ số suy ra được hỏi.
+
+        Chỉ gộp khi: đúng một chỉ số suy ra; các chỉ số còn lại đều là tử/mẫu của nó; tử đứng trước,
+        mẫu đứng sau một chữ "chia". Định nghĩa khác danh mục (vd "LNST mẹ chia doanh thu" cho biên
+        ròng) không được gộp → vẫn là nhiều chỉ số → từ chối, không trả lời theo định nghĩa khác.
+        """
+        derived = [k for k in firsts if k in METRICS and METRICS[k].numerator]
+        if len(derived) != 1 or len(firsts) == 1:
+            return firsts
+        mdef = METRICS[derived[0]]
+        parts = {mdef.numerator, mdef.denominator}
+        if not set(firsts) - {derived[0]} <= parts or not parts <= set(firsts):
+            return firsts
+        num_pos, den_pos = firsts[mdef.numerator][0], firsts[mdef.denominator][0]
+        if not any(num_pos < m.start() < den_pos for m in lx.FORMULA_DIVIDE_RE.finditer(text)):
+            return firsts
+        return {derived[0]: firsts[derived[0]]}
+
+    @staticmethod
+    def _check_exclusions(metric: str, excluded: list[re.Match[str]]) -> None:
+        """Vế "không dùng X" bị bỏ qua khi nhận diện chỉ số; nhưng nếu X chính là chỉ số được hỏi hoặc
+        tử/mẫu của nó thì câu yêu cầu định nghĩa khác danh mục → từ chối thay vì trả số sai."""
+        mdef = METRICS[metric]
+        parts = {metric, mdef.numerator, mdef.denominator} - {None}
+        for m in excluded:
+            seg = m.group(0)
+            named = {mp.target for mp in lx.METRIC_PATTERNS if mp.pattern.search(seg)}
+            if lx.ROE_RE.search(seg):
+                named |= {"roe_ttm", "roe_total"}
+            clash = named & parts
+            if clash:
+                raise _Unsupported(f"câu hỏi loại trừ thành phần của chỉ số ({', '.join(sorted(clash))}) "
+                                   "— B0 chỉ tính theo định nghĩa trong danh mục")
 
     # ------------------------------------------------------------------ bước 7: xếp hạng
     @staticmethod

@@ -41,7 +41,8 @@ METRIC_PATTERNS: tuple[MetricPattern, ...] = (
                   "roa_ttm"),
     MetricPattern(_p(r"no vay(?: tren von chu(?: so huu)?)?|vay no|no vay rong"), UNSUPPORTED,
                   "nợ vay (danh mục chỉ có nợ phải trả)"),
-    MetricPattern(_p(r"(?:ty le |he so )?no phai tra (?:tren|/) ?von chu(?: so huu)?|no ?/ ?von chu(?: so huu)?"
+    MetricPattern(_p(r"(?:ty le |he so )?no phai tra (?:tren|/) ?(?:tong )?von chu(?: so huu)?"
+                     r"|no ?/ ?(?:tong )?von chu(?: so huu)?"
                      r"|d ?/ ?e|don bay tai chinh|he so no(?: tren von chu(?: so huu)?)?"),
                   "liabilities_to_equity", assumption="hiểu 'nợ' là nợ phải trả (mã 300), không phải nợ vay"),
     MetricPattern(_p(r"no phai tra|tong no(?: phai tra)?"), "total_liabilities"),
@@ -87,6 +88,13 @@ ROE_TOTAL_ASSUMPTION = ("câu hỏi nêu cơ sở tổng — ROE = tổng LNST 4
 ROE_CONFLICT_QUESTION = ("Câu hỏi nêu cả cơ sở cổ đông công ty mẹ lẫn cơ sở tổng (gồm lợi ích không kiểm soát). "
                          "Bạn muốn tính ROE theo cơ sở nào?")
 
+# Câu tự giải thích công thức của chính chỉ số được hỏi ("Biên LN ròng…? Dùng LNST toàn bộ chia doanh
+# thu thuần"): tử/mẫu nêu sau "chia" là định nghĩa, không phải chỉ số thứ hai (xem B0Parser._metric).
+FORMULA_DIVIDE_RE = _p(r"chia(?: cho)?")
+# Vế loại trừ ("Không dùng nợ vay hoặc vốn mẹ") đến hết mệnh đề: chỉ số nêu trong đó không phải chỉ số
+# được hỏi. Không gồm "không gồm …" vì đó là dấu hiệu cơ sở ROE (ROE_PARENT_CUES).
+EXCLUSION_RE = _p(r"khong (?:dung|lay|tinh|su dung|phai la)(?![a-z0-9])[^.;?!]*")
+
 # "theo (cùng) bản BCTC quý IV" = tài liệu nguồn, không phải kỳ được hỏi (chỉ khi không kèm năm).
 SOURCE_DOC_RE = _p(r"(?:(?:theo|dung|cung|cac) )*(?:ban|phien ban) (?:bctc|bao cao(?: tai chinh)?)"
                    r"(?: hop nhat| rieng)? (?:quy|q) ?(?:iv|i{1,3}|[1-4])(?!\s*(?:/|-|nam)?\s*\d{4})")
@@ -126,6 +134,7 @@ NOT_TICKERS = frozenset({
     "ROE", "ROA", "TTM", "YOY", "QOQ", "NII", "TOI", "EPS", "VND", "CIR", "NIM", "FCF", "BCTC", "USD",
     "HOSE", "HNX", "DTT", "CSH", "LNG", "BĐS", "CEO", "GDP", "ETF", "IPO", "LDR", "CAR", "NPL",
     "III", "VII", "XII", "XIV", "XIII",  # số La Mã (quý III, mục VII…)
+    "VAS", "IAS",  # chuẩn mực kế toán ("BCTC hợp nhất/VAS") — không phải mã cổ phiếu
 })
 UNIVERSE_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     (_p(r"(?:cac |nhom |nhung )?ngan hang|nhom bank"), "bank"),
