@@ -152,6 +152,22 @@ DEFAULT_BLOCKED_ATTRS: frozenset[str] = frozenset(
         "f_back",
         "func_globals",
         "func_code",
+        # Chặn truy cập gián tiếp vào module hệ thống qua đối tượng đã import (vd pd.io.common.os).
+        "os",
+        "_os",
+        "posix",
+        "nt",
+        "sys",
+        "subprocess",
+        "socket",
+        "ctypes",
+        "cffi",
+        "shutil",
+        "pathlib",
+        "importlib",
+        "builtins",
+        "winreg",
+        "_io",
     }
 )
 
@@ -369,8 +385,17 @@ def _build_worker_script() -> str:
         socket.gethostbyname = _deny_network
         urllib.request.urlopen = _deny_network
 
-        # Chỉ cho phép đọc trong allowed_read_dirs; chặn toàn bộ thao tác ghi.
+        # Chỉ cho phép đọc trong allowed_read_dirs; chặn toàn bộ thao tác ghi và đọc ngoài vùng.
         _orig_open = builtins.open
+        _orig_os_open = os.open
+        _orig_import = builtins.__import__
+        _allowed_modules = set(payload.get("allowed_modules", []))
+        _runtime_code_roots = [
+            os.path.realpath(p)
+            for p in ([sys.prefix, sys.base_prefix] + list(payload.get("site_dirs", [])))
+            if p
+        ]
+        _CODE_EXTS = {".py", ".pyc", ".pyd", ".so", ".dll"}
 
         def _is_within_allowed(path_obj):
             if isinstance(path_obj, int):
@@ -387,6 +412,34 @@ def _build_worker_script() -> str:
                     continue
             return False
 
+        def _is_runtime_code_file(path_obj):
+            if isinstance(path_obj, int):
+                return False
+            try:
+                resolved = os.path.realpath(os.fspath(path_obj))
+            except Exception:
+                return False
+            _, ext = os.path.splitext(resolved)
+            if ext.lower() not in _CODE_EXTS:
+                return False
+            for base in _runtime_code_roots:
+                try:
+                    if os.path.commonpath([resolved, base]) == base:
+                        return True
+                except ValueError:
+                    continue
+            return False
+
+        def _has_write_flags(flags):
+            write_mask = (
+                getattr(os, "O_WRONLY", 1)
+                | getattr(os, "O_RDWR", 2)
+                | getattr(os, "O_CREAT", 0)
+                | getattr(os, "O_TRUNC", 0)
+                | getattr(os, "O_APPEND", 0)
+            )
+            return bool(int(flags) & write_mask)
+
         def _guarded_open(file, mode="r", *args, **kwargs):
             mode_str = str(mode)
             if any(flag in mode_str for flag in ("w", "a", "x", "+")):
@@ -395,8 +448,102 @@ def _build_worker_script() -> str:
                 raise PermissionError("File access outside allowed_read_dirs is disabled in sandbox")
             return _orig_open(file, mode, *args, **kwargs)
 
+        def _guarded_os_open(path, flags, *args, **kwargs):
+            if _has_write_flags(flags):
+                raise PermissionError("Write file access via os.open is disabled in sandbox")
+            if not _is_within_allowed(path):
+                raise PermissionError("os.open outside allowed_read_dirs is disabled in sandbox")
+            return _orig_os_open(path, flags, *args, **kwargs)
+
+        def _deny_os(*_args, **_kwargs):
+            raise PermissionError("OS filesystem/process/env access is disabled in sandbox")
+
+        def _guarded_listdir(path="."):
+            if not _is_within_allowed(path):
+                raise PermissionError("Directory listing outside allowed_read_dirs is disabled in sandbox")
+            return _orig_listdir(path)
+
+        _orig_listdir = os.listdir
+        os.open = _guarded_os_open
+        os.fdopen = _deny_os
+        os.listdir = _guarded_listdir
+        os.scandir = _deny_os
+        os.walk = _deny_os
+        os.remove = _deny_os
+        os.unlink = _deny_os
+        os.rmdir = _deny_os
+        os.mkdir = _deny_os
+        os.makedirs = _deny_os
+        os.rename = _deny_os
+        os.replace = _deny_os
+        os.system = _deny_os
+        os.popen = _deny_os
+        os.getenv = lambda *_a, **_kw: None
+        os.environ = {}
+
         builtins.open = _guarded_open
         io.open = _guarded_open
+        io.FileIO = _deny_os
+
+        def _guarded_import(name, globals=None, locals=None, fromlist=(), level=0):
+            if level and level > 0:
+                raise PermissionError("Relative imports are disabled in sandbox")
+            root_mod = str(name).split(".")[0]
+            if _allowed_modules and root_mod not in _allowed_modules:
+                raise PermissionError(f"Import of module '{name}' is disabled in sandbox")
+            return _orig_import(name, globals, locals, fromlist, level)
+
+        _SANDBOX_ARMED = False
+        _BLOCKED_AUDIT_PREFIXES = (
+            "subprocess.",
+            "socket.",
+            "ctypes.",
+            "winreg.",
+            "os.system",
+            "os.spawn",
+            "os.exec",
+            "os.fork",
+            "os.remove",
+            "os.unlink",
+            "os.rmdir",
+            "os.mkdir",
+            "os.rename",
+            "os.replace",
+            "os.chmod",
+            "os.chown",
+            "os.chdir",
+            "os.putenv",
+            "os.unsetenv",
+            "urllib.Request",
+            "sys._current_frames",
+        )
+        _BLOCKED_AUDIT_EXACT = ("sys._getframe",)
+
+        def _sandbox_audit_hook(event, args):
+            if not _SANDBOX_ARMED:
+                return
+            if event in _BLOCKED_AUDIT_EXACT:
+                raise PermissionError(f"Operation '{event}' is disabled in sandbox")
+            if event == "open":
+                file_arg, mode_arg, flags_arg = args[0], args[1], args[2]
+                if isinstance(file_arg, int):
+                    raise PermissionError("Opening raw file descriptors is disabled in sandbox")
+                if mode_arg is not None and any(f in str(mode_arg) for f in ("w", "a", "x", "+")):
+                    raise PermissionError(f"Write file access '{mode_arg}' is disabled in sandbox")
+                if flags_arg is not None and _has_write_flags(flags_arg):
+                    raise PermissionError("Write flags in open() are disabled in sandbox")
+                if not (_is_within_allowed(file_arg) or _is_runtime_code_file(file_arg)):
+                    raise PermissionError("File access outside allowed_read_dirs is disabled in sandbox")
+                return
+            if event in ("os.listdir", "os.scandir", "glob.glob"):
+                target = args[0] if args else "."
+                if not _is_within_allowed(target):
+                    raise PermissionError(f"{event} outside allowed_read_dirs is disabled in sandbox")
+                return
+            if event.startswith(_BLOCKED_AUDIT_PREFIXES):
+                raise PermissionError(f"Operation '{event}' is disabled in sandbox")
+
+        sys.addaudithook(_sandbox_audit_hook)
 
         safe_builtins = {
             "abs": builtins.abs,
@@ -431,7 +578,7 @@ def _build_worker_script() -> str:
             "ValueError": builtins.ValueError,
             "KeyError": builtins.KeyError,
             "ZeroDivisionError": builtins.ZeroDivisionError,
-            "__import__": builtins.__import__,
+            "__import__": _guarded_import,
         }
 
         exec_globals = {"__builtins__": safe_builtins, "pd": pd, "np": np}
@@ -460,7 +607,9 @@ def _build_worker_script() -> str:
 
         out = {"ok": False, "result": None, "error_type": None, "error_message": ""}
         try:
-            exec(compile(user_code, "<sandbox>", "exec"), exec_globals, exec_globals)
+            compiled = compile(user_code, "<sandbox>", "exec")
+            _SANDBOX_ARMED = True
+            exec(compiled, exec_globals, exec_globals)
             raw_res = exec_globals.get(result_var)
             out["ok"] = True
             out["result"] = _to_json_safe(raw_res)
@@ -473,6 +622,8 @@ def _build_worker_script() -> str:
         except Exception as exc:
             out["error_type"] = "runtime_error"
             out["error_message"] = f"{type(exc).__name__}: {exc}"
+        finally:
+            _SANDBOX_ARMED = False
 
         json.dump(out, result_writer, ensure_ascii=False)
         result_writer.flush()
@@ -649,6 +800,7 @@ class SandboxExecutor:
                 "context": context or {},
                 "dataframe_records": dataframe_records,
                 "allowed_read_dirs": [str(Path(p).resolve()) for p in self.config.allowed_read_dirs],
+                "allowed_modules": sorted(self.config.allowed_modules),
                 "site_dirs": site_dirs,
                 "result_var": self.config.result_var,
                 "max_memory_mb": self.config.max_memory_mb,
