@@ -92,7 +92,9 @@ TV4 đã rút ngẫu nhiên 25/100 câu không hoàn lại để Linh gán nhãn
 
 Trên máy giữ Test, `node benchmark/phase2/tv5-sample.mjs prepare` tạo phiếu một lần với seed cố định. Sau khi Linh điền xong, chạy `node benchmark/phase2/tv5-sample.mjs score`. Lệnh kiểm phiếu và xuất kappa cùng danh sách bất đồng trong thư mục nội bộ. Cần lưu cả bản gán ban đầu khi xử lý bất đồng. Nếu hai bên cùng gán duy nhất một nhãn cho toàn bộ mẫu, kappa không xác định.
 
-1. TV5 đọc/gán nhãn độc lập, rà mẫu PDF và ranh giới họ, tính kappa, xử lý bất đồng.
+Ngày 06/12/2026, TV4 nhận và kiểm đúng SHA-256 gói Linh trả. Trên 25 nhãn ban đầu có 24 nhãn trùng (96%), mức đồng thuận kỳ vọng 65,44% và Cohen’s κ = 0,884259. TV4 đã ghi lý do xử lý một ca theo quy tắc đã công bố, giữ nguyên nhãn ban đầu để tái kiểm. Kết quả theo từng câu chỉ lưu trong thư mục nội bộ.
+
+1. TV5 rà mẫu PDF và ranh giới họ. TV4 đã chuẩn bị gói riêng `tv5-family-review-v2.zip` gồm 42 câu Test, 58 câu Dev, 30 câu pilot và phiếu nhận xét. Biên bản quyết định riêng của TV4 nằm trong `tv4-action-adjudication-v2.json`.
 2. Đối chiếu câu/Gold với Snapshot v1.0 đã khóa của TV1 và quy tắc đã thống nhất.
 3. Chuyển lỗi Dev cho TV2 kiểm tra và đối chiếu đầu ra của các phương pháp trên cùng nguồn.
 4. Khóa có review và niêm phong Gold chính thức tại cổng GĐ2.

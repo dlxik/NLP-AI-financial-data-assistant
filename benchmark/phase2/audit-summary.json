@@ -15,6 +15,11 @@
     "scope": "test_family_separation",
     "reviewer": "Hiền (TV4)"
   },
-  "tv5_review": null,
+  "tv5_review": {
+    "scope": "independent_action_sample",
+    "n": 25,
+    "matches": 24,
+    "kappa": 0.8842592592592593
+  },
   "snapshot_acceptance": null
 }

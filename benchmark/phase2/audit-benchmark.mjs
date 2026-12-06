@@ -22,7 +22,7 @@ export function rational(expression,inputs){
  const answer=sum();assert.equal(i,tokens.length,'Unused tokens');return answer;
 }
 const hash=p=>createHash('sha256').update(fs.readFileSync(p)).digest('hex');
-export function audit(){
+export function audit({verifyActionResult=true}={}){
  const read=p=>JSON.parse(fs.readFileSync(p,'utf8').replace(/^\uFEFF/,''));
  const sources=read('benchmark/phase2/sources.json'),cells=read('benchmark/phase2/source-cells.json');
  const cm=new Map(cells.map(c=>[c.id,c]));assert.equal(cm.size,cells.length);
@@ -66,7 +66,16 @@ export function audit(){
   assert(review.family_separation_reviewed_by?.trim());
   humanReview={scope:'test_family_separation',reviewer:review.family_separation_reviewed_by};
  }
- return {status:'assistant_checks_passed_not_human_acceptance',...counts,total:counts.dev+counts.test,synthetic_dev:synthetic.length,real_dev:real.length,real_test:test.length,pdfs:sources.length,source_cells:cells.length,independently_recomputed_numeric_gold:computed,dev_contrast_pairs:validateCases(synthetic,'dev').pairs,question_list_lock:'verified_against_committed_hashes',human_review:humanReview,tv5_review:null,snapshot_acceptance:null};
+ let tv5Review=null;
+ if(verifyActionResult && decision.tv5_action_sample_v2){
+  const evidence=decision.tv5_action_sample_v2;
+  assert.equal(hash(priv+'tv5-action-sample-v2.json'),evidence.submitted_sheet_sha256,'TV5 submitted sheet changed');
+  assert.equal(hash(priv+'tv5-action-result-v2.json'),evidence.original_result_sha256,'TV5 original result changed');
+  const result=read(priv+'tv5-action-result-v2.json');
+  assert.equal(result.questions_sha256,lock.questions_sha256);
+  tv5Review={scope:'independent_action_sample',n:result.n,matches:result.matches,kappa:result.kappa};
+ }
+ return {status:'assistant_checks_passed_not_human_acceptance',...counts,total:counts.dev+counts.test,synthetic_dev:synthetic.length,real_dev:real.length,real_test:test.length,pdfs:sources.length,source_cells:cells.length,independently_recomputed_numeric_gold:computed,dev_contrast_pairs:validateCases(synthetic,'dev').pairs,question_list_lock:'verified_against_committed_hashes',human_review:humanReview,tv5_review:tv5Review,snapshot_acceptance:null};
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const report=audit();
