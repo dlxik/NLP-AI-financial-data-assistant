@@ -8,9 +8,12 @@ import được trực tiếp: ``PYTHONPATH=artifacts/tv2/b0-1.2.zip python -c "
 
 * ``b0-<ver>.zip``, ``c-<ver>.zip`` — artifact cho mục ``builds[].artifact`` của
   ``benchmark/phase3/config.template.json``;
-* ``c-prompt-<ver>.txt`` — system prompt của C (SHA-256 trùng ``PROMPT_SHA256`` ghi trong mỗi output C);
 * ``manifest.json`` — version, hash từng gói/từng file nguồn, RuleConfig, khối ``builds`` điền sẵn cho
   config GĐ3 (phần LLM của C để trống: nhóm chốt chung cho A/B/C).
+
+Prompt chính thức của C nằm trong repo tại ``configs/prompts/method_c_v1.txt`` (TV3 dùng khi khóa
+``runs/phase3-config.json``); SHA-256 trùng ``PROMPT_SHA256`` ghi trong mỗi output C. ``--check`` kiểm tra
+file này còn khớp ``SYSTEM_PROMPT`` của mã nguồn.
 
 Dùng::
 
@@ -48,6 +51,7 @@ from fin_assistant.semantic.rules import DEFAULT_RULES  # noqa: E402
 
 PKG = "fin_assistant"
 OUT_DIR = ROOT / "artifacts" / "tv2"
+PROMPT_FILE = ROOT / "configs" / "prompts" / "method_c_v1.txt"
 C_VERSION = "c-1.0"
 RUNNER = "fin_assistant.pipelines.phase3_runner"
 ENTRIES = {
@@ -160,12 +164,11 @@ def build_bundle(method: str) -> tuple[bytes, dict]:
 def build_all() -> tuple[dict[str, bytes], dict]:
     b0_zip, b0_info = build_bundle("B0")
     c_zip, c_info = build_bundle("C")
-    prompt = SYSTEM_PROMPT.encode("utf-8")
-    assert _sha(prompt) == PROMPT_SHA256
+    assert _sha(prompt_bytes()) == PROMPT_SHA256
     names = {"B0": f"b0-{B0_VERSION.removeprefix('b0-')}.zip", "C": f"{C_VERSION}.zip",
-             "prompt": f"{PROMPT_VERSION}.txt"}
+             }
     rel = lambda n: f"artifacts/tv2/{n}"  # noqa: E731 — đường dẫn tương đối gốc repo, như config GĐ3
-    outputs = {names["B0"]: b0_zip, names["C"]: c_zip, names["prompt"]: prompt}
+    outputs = {names["B0"]: b0_zip, names["C"]: c_zip}
     manifest = {
         "version": 1,
         "owner": "TV2",
@@ -176,7 +179,8 @@ def build_all() -> tuple[dict[str, bytes], dict]:
              "artifact": {"path": rel(names["B0"]), "sha256": _sha(b0_zip)}},
             {"method": "C", "version": C_VERSION,
              "artifact": {"path": rel(names["C"]), "sha256": _sha(c_zip)},
-             "prompt": {"path": rel(names["prompt"]), "sha256": PROMPT_SHA256},
+             "prompt": {"path": PROMPT_FILE.relative_to(ROOT).as_posix(), "sha256": PROMPT_SHA256,
+                        "version": PROMPT_VERSION},
              "llm": {"provider": None, "model": None, "model_version": None, "api_version": None,
                      "temperature": 0, "max_output_tokens": 1024}},
         ],
@@ -187,6 +191,10 @@ def build_all() -> tuple[dict[str, bytes], dict]:
     return outputs, manifest
 
 
+def prompt_bytes() -> bytes:
+    return SYSTEM_PROMPT.encode("utf-8")
+
+
 def _manifest_bytes(manifest: dict) -> bytes:
     return (json.dumps(manifest, ensure_ascii=False, indent=1) + "\n").encode("utf-8")
 
@@ -194,6 +202,8 @@ def _manifest_bytes(manifest: dict) -> bytes:
 def check(out_dir: Path) -> list[str]:
     outputs, manifest = build_all()
     problems: list[str] = []
+    if not PROMPT_FILE.is_file() or PROMPT_FILE.read_bytes() != prompt_bytes():
+        problems.append(f"{PROMPT_FILE.relative_to(ROOT).as_posix()} không khớp SYSTEM_PROMPT (chạy lại freeze_tv2.py)")
     old_path = out_dir / "manifest.json"
     if not old_path.is_file():
         return [f"thiếu {old_path}"]
@@ -231,6 +241,8 @@ def main(argv: list[str] | None = None) -> int:
     args.out.mkdir(parents=True, exist_ok=True)
     for name, data in outputs.items():
         (args.out / name).write_bytes(data)
+    PROMPT_FILE.parent.mkdir(parents=True, exist_ok=True)
+    PROMPT_FILE.write_bytes(prompt_bytes())
     (args.out / "manifest.json").write_bytes(_manifest_bytes(manifest))
     for b in manifest["builds"]:
         print(f"{b['method']:3} {b['version']:8} {b['artifact']['path']}  {b['artifact']['sha256']}"

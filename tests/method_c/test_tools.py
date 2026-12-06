@@ -48,8 +48,17 @@ def test_freeze_is_deterministic_and_self_describing(freeze, tmp_path):
     # --check phát hiện artifact thiếu / khác
     assert freeze.main(["--out", str(tmp_path)]) == 0
     assert freeze.check(tmp_path) == []
-    (tmp_path / "c-prompt-1.0.txt").write_text("khác", encoding="utf-8")
-    assert any("c-prompt-1.0.txt" in p for p in freeze.check(tmp_path))
+    (tmp_path / "c-1.0.zip").write_bytes(b"khac")
+    assert any("c-1.0.zip" in p for p in freeze.check(tmp_path))
+
+
+def test_official_c_prompt_file_matches_code(freeze):
+    """configs/prompts/method_c_v1.txt (TV3 khóa vào config GĐ3) phải đúng từng byte với SYSTEM_PROMPT."""
+    data = (ROOT / "configs/prompts/method_c_v1.txt").read_bytes()
+    assert data == freeze.prompt_bytes() and freeze._sha(data) == freeze.PROMPT_SHA256
+    _, man = freeze.build_all()
+    assert man["builds"][1]["prompt"] == {"path": "configs/prompts/method_c_v1.txt",
+                                          "sha256": freeze.PROMPT_SHA256, "version": "c-prompt-1.0"}
 
 
 def test_frozen_bundle_is_importable_from_the_zip(freeze, tmp_path):

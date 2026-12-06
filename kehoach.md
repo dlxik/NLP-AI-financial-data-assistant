@@ -155,10 +155,7 @@ Việc phân vai được thiết kế để bảo đảm nguyên tắc **tách 
   - Hỗ trợ kiểm tra các ca nghi vấn về số liệu báo cáo gốc phát sinh trong quá trình chạy tập Dev/Chẩn đoán (chỉ đọc, không sửa Snapshot v1.0).
   - *Đầu ra:* Kho CSV thô cho B1; Database DuckDB cho D; Nhật ký giải trình các ca dữ liệu biên.
 
-- **TV2 (Xây dựng hoàn chỉnh **Phương pháp C**: LLM sinh truy vấn có cấu trúc (JSON theo schema định sẵn) và bộ thực thi giới hạn phép toán **dùng chung thư viện hàm với B**. Ghi nhận rõ các câu trên tập Dev mà ngôn ngữ truy vấn của C không biểu đạt được.
-  - Tinh chỉnh bộ quy tắc **B0** trên tập Dev.
-  - Chuẩn bị bộ công cụ chuyển đổi **truy vấn chuẩn của người gán nhãn** (dùng cho thí nghiệm chẩn đoán mục 6.5 — nhận đầu vào JSON chuẩn để chạy lại bộ thực thi, tách lỗi hiểu câu khỏi lỗi thực thi).
-  - *Đầu ra:* Hệ thống C hoàn chỉnh; B0 bản đóng băng; Bộ chạy truy vấn chẩn đoán.):**
+- **TV2 (Method C & Diagnostic Gold Queries):**
   - Xây dựng hoàn chỉnh **Phương pháp C**: LLM sinh truy vấn có cấu trúc (JSON theo schema định sẵn) và bộ thực thi giới hạn phép toán **dùng chung thư viện hàm với B**. Ghi nhận rõ các câu trên tập Dev mà ngôn ngữ truy vấn của C không biểu đạt được.
   - Tinh chỉnh bộ quy tắc **B0** trên tập Dev.
   - Chuẩn bị bộ công cụ chuyển đổi **truy vấn chuẩn của người gán nhãn** (dùng cho thí nghiệm chẩn đoán mục 6.5 — nhận đầu vào JSON chuẩn để chạy lại bộ thực thi, tách lỗi hiểu câu khỏi lỗi thực thi).

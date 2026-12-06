@@ -94,7 +94,7 @@ Lỗi nào chứng tỏ câu nằm ngoài ngôn ngữ đều mang một `categor
 
   C **không** hỏi lại về doanh thu ngân hàng, vốn chủ âm hay thiếu dữ liệu, vì bộ thực thi tự xử lý các trường hợp đó.
 - User prompt gồm `question_date`, `available_tickers` (lấy từ Snapshot) và câu hỏi.
-- Mỗi output C ghi `details.c_prompt = {version, sha256}`. `PROMPT_SHA256` trùng với hash của file prompt mà `freeze_tv2.py` ghi ra.
+- Mỗi output C ghi `details.c_prompt = {version, sha256}`. `PROMPT_SHA256` trùng với hash của file prompt chính thức [`configs/prompts/method_c_v1.txt`](../../configs/prompts/method_c_v1.txt). File này là bản sao từng byte của `SYSTEM_PROMPT` (`.gitattributes` chặn đổi xuống dòng); test và `freeze_tv2.py --check` báo lỗi nếu file lệch code.
 
 ## 4. Pipeline LLM ([pipeline.py](../../src/fin_assistant/method_c/pipeline.py))
 
@@ -144,7 +144,7 @@ python scripts/run_diagnostic_queries.py --register runs/phase3/diagnostics/regi
 `python scripts/freeze_tv2.py [--out <thư mục>]` dựng các file sau vào `artifacts/tv2/`. Thư mục này **không commit**; dựng lại luôn cho cùng hash.
 
 - `b0-1.2.zip` và `c-1.0.zip`: gói zip **tất định** (thứ tự file cố định, mốc thời gian 1980-01-01, xuống dòng LF). Mỗi gói chứa bao đóng import tĩnh của `fin_assistant` tính từ điểm vào B0 hoặc C, cùng runner GĐ3, kèm `FREEZE.json` (version, RuleConfig, hash prompt, hash từng file). Gói import được trực tiếp bằng `PYTHONPATH=<zip>`.
-- `c-prompt-1.0.txt`: system prompt của C. SHA-256 = `29730ab6151a44f3a030b70fbfb0499ff5949dd4e8bc86815e0acb87c265dbb5`.
+- Prompt C **không** nằm trong `artifacts/` mà ở `configs/prompts/method_c_v1.txt` (có commit), để TV3 khóa vào `runs/phase3-config.json`. SHA-256 = `29730ab6151a44f3a030b70fbfb0499ff5949dd4e8bc86815e0acb87c265dbb5`.
 - `manifest.json`: có sẵn khối `builds` cho `benchmark/phase3/config.template.json`. Phần `llm` để trống, vì nhóm chốt chung cho cả A, B và C.
 
 `--check` dựng lại gói trong bộ nhớ, so với bản đã ghi, rồi liệt kê file nguồn nào đã đổi.
