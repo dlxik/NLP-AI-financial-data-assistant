@@ -38,3 +38,6 @@ tmp/
 benchmark/phase1/sources/*.pdf
 benchmark/phase1/sources/*.png
 benchmark/phase1/sources/*.txt
+
+# Bản đóng băng TV2 (dựng lại bằng scripts/freeze_tv2.py, cùng hash)
+artifacts/

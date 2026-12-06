@@ -20,7 +20,7 @@ from fin_assistant.etl.semantic_adapter import build_fact_store
 from fin_assistant.pipelines.config import LLMConfig
 from fin_assistant.pipelines.llm_client import LLMClient
 from fin_assistant.pipelines.logging import RunLogger
-from fin_assistant.pipelines.methods import MethodAPipeline, MethodBPipeline, MethodCPipeline
+from fin_assistant.pipelines.methods import MethodAPipeline, MethodBPipeline
 from fin_assistant.pipelines.runner import PilotRunResult
 
 
@@ -100,6 +100,7 @@ def execute_phase3_plan(
     """Thực thi danh sách job từ ``plan.json`` và ghi ``raw.jsonl`` cho ``protocol.mjs collect``."""
     from fin_assistant.b0.output import answer_contract
     from fin_assistant.b0.system import B0System
+    from fin_assistant.method_c.pipeline import MethodCPipeline
 
     plan = json.loads(plan_path.read_text(encoding="utf-8"))
     packets = json.loads(questions_path.read_text(encoding="utf-8"))

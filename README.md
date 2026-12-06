@@ -2,7 +2,7 @@
 
 Trợ lý hỏi đáp số liệu BCTC nhóm **VN30** bằng tiếng Việt. Dự án so sánh có kiểm soát 4 phương pháp:
 
-Repo hiện gồm mã nền và pilot Giai đoạn 1. B0/semantic đã có thêm phần Giai đoạn 2 trên nhánh TV2; A, B, C và demo chưa có bản chạy hoàn chỉnh. [Kế hoạch 4 giai đoạn](kehoach.md).
+Repo hiện gồm mã nền, pilot Giai đoạn 1 và phần Giai đoạn 2–3. B0 đã tinh chỉnh trên Dev và đóng băng (`b0-1.2`); Phương pháp C hoàn chỉnh (`c-1.0`, [đặc tả](docs/specs/phuong-phap-c.md)) nhưng chưa chạy với LLM đã chốt; demo chưa có. [Kế hoạch 4 giai đoạn](kehoach.md).
 
 | Mã | Phương pháp |
 |---|---|
@@ -28,6 +28,7 @@ Kết quả dự kiến được đánh giá bằng 4 đại lượng: tỷ lệ
 ├── src/fin_assistant/
 │   ├── semantic/      TV2: Semantic Layer v1.0 (get_metric, get_metric_multi, rank, screen, Query/execute)
 │   ├── b0/            TV2: phương pháp B0 — phân tích câu tiếng Việt bằng quy tắc → Query → semantic layer
+│   ├── method_c/      TV2: phương pháp C — LLM → JSON c-query-1.0 → bộ thực thi giới hạn; bộ chạy truy vấn chẩn đoán
 │   ├── etl/           TV1: schema, quy đổi YTD→Q và manifest pilot
 │   ├── pipelines/     TV3: runner, output contract, cấu hình và sandbox pilot
 │   └── evaluation/    TV5: bộ chấm v1
@@ -84,12 +85,31 @@ ans.text            # câu trả lời có kỳ cạnh số + giả định + l�
 ans.to_dict()       # JSON cho output contract / bộ chấm
 ```
 
+## Ví dụ dùng Phương pháp C
+
+```python
+from fin_assistant.method_c import MethodC, run_offline
+
+# Có LLM: LLM chỉ sinh JSON c-query-1.0; bộ thực thi dùng chung với B0 và thư viện hàm của B
+res = MethodC(llm_config, llm_client, store).run_question("Q1", "Doanh thu 9 tháng 2024 của MWG tăng bao nhiêu %?",
+                                                          question_date="2024-11-15", max_repair_calls_override=0)
+res.output.status, res.output.details["c_outcome"]   # Status.OK, "expressed"
+
+# Không LLM (truy vấn chuẩn / C lý tưởng)
+out = run_offline(store, {"kind": "query", "metric": "net_revenue", "tickers": ["MWG"], "period": "9M2024",
+                          "change": "yoy", "change_unit": "pct"},
+                  question="…", question_id="Q1", question_date="2024-11-15")
+```
+
+Script TV2 GĐ3: `scripts/run_tv2_dev.py` (chấm B0 / C lý tưởng / C trên Dev), `scripts/run_diagnostic_queries.py`
+(truy vấn chuẩn của người gán nhãn, mục 6.5), `scripts/freeze_tv2.py [--check]` (đóng băng B0/C).
+
 ## Phân công
 
 | Mã | Vai trò | Thư mục chính |
 |---|---|---|
 | TV1 | Data & ETL | `src/fin_assistant/etl`, `data/` |
-| TV2 | Semantic Layer & B0/C | `src/fin_assistant/semantic`, `src/fin_assistant/b0`, `docs/specs/` |
+| TV2 | Semantic Layer & B0/C | `src/fin_assistant/semantic`, `src/fin_assistant/b0`, `src/fin_assistant/method_c`, `docs/specs/` |
 | TV3 | LLM Pipeline, Sandbox & Demo | `src/fin_assistant/pipelines` |
 | TV4 | Benchmark & Test Keeper | `benchmark/` (Test giữ ngoài repo) |
 | TV5 | Evaluation, QA & Statistics | `src/fin_assistant/evaluation` |

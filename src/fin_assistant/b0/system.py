@@ -81,9 +81,10 @@ class B0System:
     """Phương pháp B0 (không LLM). ``policy``: ``"default"`` (mặc định công khai + nêu giả định)
     hoặc ``"clarify"`` (hỏi lại 1 lượt khi câu mơ hồ) — phục vụ đánh giá RQ3."""
 
-    def __init__(self, store: FactStore, *, policy: str = "default", config: RuleConfig | None = None) -> None:
+    def __init__(self, store: FactStore, *, policy: str = "default", config: RuleConfig | None = None,
+                 roe_clarification_metric: str = "roe_ttm") -> None:
         self.store = store
-        self.parser = B0Parser(store, policy=policy)
+        self.parser = B0Parser(store, policy=policy, roe_clarification_metric=roe_clarification_metric)
         self.config = config or DEFAULT_RULES
 
     def answer(self, question: str, question_date: date | str | None = None) -> B0Answer:
@@ -101,22 +102,42 @@ class B0System:
                             assumptions=assumptions, candidates=parsed.candidates, reason=parsed.reason,
                             text=text, clarification_metric=parsed.clarification_metric)
 
-        try:
-            result = execute(self.store, parsed.query, self.config)
-        except QueryError as exc:  # pragma: no cover - parser đã validate truy vấn
-            return B0Answer(question, qdate, Status.NOT_APPLICABLE, parsed.query, None,
-                            interpretation=interpret(parsed.query), assumptions=assumptions,
-                            reason=str(exc), text=f"B0 không thực thi được truy vấn: {exc}.")
+        return answer_from_query(self.store, question, qdate, parsed.query, self.config, assumptions=assumptions)
 
-        body = describe(result) if isinstance(result, MetricResult) else describe_multi(result)
-        lines = [body]
-        if assumptions:
-            lines.append("Giả định: " + "; ".join(assumptions) + ".")
-        lines.append(DISCLAIMER)
-        candidates = result.candidates if isinstance(result, MetricResult) else tuple(
-            dict.fromkeys(c for r in (*result.rows, *result.excluded) for c in r.candidates))
-        return B0Answer(
-            question, qdate, result.status, parsed.query, result,
-            interpretation=interpret(parsed.query), assumptions=assumptions,
-            candidates=candidates, text="\n".join(lines),
-        )
+
+def answer_from_query(
+    store: FactStore,
+    question: str,
+    question_date: str | None,
+    query: Query,
+    config: RuleConfig | None = None,
+    *,
+    assumptions: tuple[str, ...] = (),
+    method: str = "B0",
+) -> B0Answer:
+    """Chạy một truy vấn đã dựng qua bộ thực thi giới hạn và soạn câu trả lời.
+
+    Dùng chung cho B0 (truy vấn từ bộ quy tắc), C (truy vấn do LLM sinh) và bộ chạy truy vấn chẩn đoán
+    (truy vấn chuẩn của người gán nhãn): cùng một truy vấn → cùng một câu trả lời, mọi khác biệt giữa
+    các phương pháp nằm ở lớp hiểu câu.
+    """
+    config = config or DEFAULT_RULES
+    try:
+        result = execute(store, query, config)
+    except QueryError as exc:  # pragma: no cover - truy vấn đã validate trước khi tới đây
+        return B0Answer(question, question_date, Status.NOT_APPLICABLE, query, None,
+                        interpretation=interpret(query), assumptions=assumptions,
+                        reason=str(exc), text=f"Không thực thi được truy vấn: {exc}.", method=method)
+
+    body = describe(result) if isinstance(result, MetricResult) else describe_multi(result)
+    lines = [body]
+    if assumptions:
+        lines.append("Giả định: " + "; ".join(assumptions) + ".")
+    lines.append(DISCLAIMER)
+    candidates = result.candidates if isinstance(result, MetricResult) else tuple(
+        dict.fromkeys(c for r in (*result.rows, *result.excluded) for c in r.candidates))
+    return B0Answer(
+        question, question_date, result.status, query, result,
+        interpretation=interpret(query), assumptions=assumptions,
+        candidates=candidates, text="\n".join(lines), method=method,
+    )

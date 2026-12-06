@@ -1,0 +1,621 @@
+{
+ "description": "Truy vấn chuẩn TV2 cho 58 câu Dev GĐ2 (dạng của người gán nhãn, từ vựng Gold). Viết từ câu hỏi, không từ đầu ra của hệ thống. Dùng cho C lý tưởng + phân tích khả năng biểu đạt.",
+ "annotated_by": "TV2 (trợ lý soạn, chưa có người duyệt)",
+ "dev_export": "node benchmark/phase2/export-dev.mjs",
+ "cases": [
+  {
+   "id": "D201",
+   "question": "[Bảng giả lập; đơn vị tiền VND] Doanh thu riêng Q3/2024 của SYN_A là bao nhiêu?",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "net_revenue",
+    "ticker": "SYN_A",
+    "period": "2024Q3"
+   }
+  },
+  {
+   "id": "D202",
+   "question": "[Bảng giả lập; đơn vị tiền VND] Doanh thu lũy kế 9 tháng 2024 của SYN_A là bao nhiêu?",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "net_revenue",
+    "ticker": "SYN_A",
+    "period": "9M2024"
+   }
+  },
+  {
+   "id": "D203",
+   "question": "[Bảng giả lập; đơn vị tiền VND] Biên lợi nhuận năm 2024 của SYN_B tăng tương đối bao nhiêu phần trăm so với 2023? Đây là phép so sánh số học trên bảng đã cho.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "action": "unsupported",
+    "category": "custom_arithmetic",
+    "reason": "% thay đổi tương đối của một tỷ lệ (biên lợi nhuận) không có trong thư viện; chỉ có chênh lệch điểm %."
+   }
+  },
+  {
+   "id": "D204",
+   "question": "[Bảng giả lập; đơn vị tiền VND] Biên lợi nhuận năm 2024 của SYN_B tăng bao nhiêu điểm phần trăm so với 2023?",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "gross_margin_yoy_pp",
+    "ticker": "SYN_B",
+    "period": "FY2024"
+   },
+   "note": "bảng chỉ cho 'biên lợi nhuận' chung; phải chọn một định nghĩa biên trong danh mục"
+  },
+  {
+   "id": "D205",
+   "question": "[Bảng giả lập; đơn vị tiền VND] Trong bảng, mã nào có doanh thu Q3/2024 lớn nhất?",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "op": "rank",
+    "metric": "net_revenue",
+    "tickers": [
+     "SYN_C",
+     "SYN_D"
+    ],
+    "period": "2024Q3",
+    "order": "desc",
+    "top_n": 1
+   }
+  },
+  {
+   "id": "D206",
+   "question": "[Bảng giả lập; đơn vị tiền VND] Trong bảng, mã nào có tốc độ tăng doanh thu YoY Q3/2024 cao nhất?",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "op": "rank",
+    "metric": "net_revenue_yoy",
+    "tickers": [
+     "SYN_C",
+     "SYN_D"
+    ],
+    "period": "2024Q3",
+    "order": "desc",
+    "top_n": 1
+   }
+  },
+  {
+   "id": "D207",
+   "question": "[Bảng giả lập; đơn vị tiền VND] Lọc mã có doanh thu Q3/2024 tăng YoY trên 100%.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "op": "screen",
+    "metric": "net_revenue_yoy",
+    "universe": "all",
+    "period": "2024Q3",
+    "cmp": ">",
+    "threshold": 1.0
+   }
+  },
+  {
+   "id": "D208",
+   "question": "[Bảng giả lập; đơn vị tiền VND] Lọc mã có doanh thu Q3/2024 tăng YoY trên 100%.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "op": "screen",
+    "metric": "net_revenue_yoy",
+    "universe": "all",
+    "period": "2024Q3",
+    "cmp": ">",
+    "threshold": 1.0
+   }
+  },
+  {
+   "id": "D209",
+   "question": "[Bảng giả lập; đơn vị tiền VND] Tính ROE TTM cuối 2024 của SYN_E, dùng LNST và vốn chủ cổ đông mẹ, bình quân đầu/cuối kỳ; chặn khi có điểm vốn chủ <=0.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "roe_ttm",
+    "ticker": "SYN_E",
+    "period": "TTM@2024-12-31"
+   }
+  },
+  {
+   "id": "D210",
+   "question": "[Bảng giả lập; đơn vị tiền VND] Tính ROE TTM cuối 2024 của SYN_E, dùng LNST và vốn chủ cổ đông mẹ, bình quân đầu/cuối kỳ; chặn khi có điểm vốn chủ <=0.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "roe_ttm",
+    "ticker": "SYN_E",
+    "period": "TTM@2024-12-31"
+   }
+  },
+  {
+   "id": "D211",
+   "question": "[Bảng giả lập; đơn vị tiền VND] Doanh thu cuối năm 2024 của SYN_A là bao nhiêu?",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "action": "clarify",
+    "metric": "net_revenue",
+    "ticker": "SYN_A",
+    "candidates": [
+     "2024Q4",
+     "FY2024"
+    ],
+    "reason": "Bạn muốn số riêng quý IV/2024 hay lũy kế cả năm 2024?"
+   }
+  },
+  {
+   "id": "D212",
+   "question": "[Bảng giả lập; đơn vị tiền VND] Doanh thu Q3/2024 của SYN_D tăng bao nhiêu so với cùng kỳ?",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "action": "clarify",
+    "metric": "net_revenue",
+    "ticker": "SYN_D",
+    "candidates": [
+     "absolute_VND",
+     "relative_ratio"
+    ],
+    "reason": "Bạn muốn mức chênh lệch bằng tiền hay tỷ lệ tăng trưởng?"
+   }
+  },
+  {
+   "id": "D213",
+   "question": "[Bảng giả lập; đơn vị tiền VND] ROE của SYN_E là bao nhiêu?",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "action": "clarify",
+    "metric": "roe_ttm",
+    "ticker": "SYN_E",
+    "candidates": [
+     "period"
+    ],
+    "reason": "Bạn muốn ROE của kỳ nào?"
+   }
+  },
+  {
+   "id": "D214",
+   "question": "[Bảng giả lập; đơn vị tiền VND] Doanh thu thuần 2024 của SYN_BANK là bao nhiêu?",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "net_revenue",
+    "ticker": "SYN_BANK",
+    "period": "FY2024"
+   }
+  },
+  {
+   "id": "D215",
+   "question": "[Bảng giả lập; đơn vị tiền VND] Doanh thu SYN_F năm 2024 tăng YoY bao nhiêu?",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "net_revenue_yoy",
+    "ticker": "SYN_F",
+    "period": "FY2024"
+   }
+  },
+  {
+   "id": "D216",
+   "question": "[Bảng giả lập; đơn vị tiền VND] Tính ROE TTM cuối 2024 SYN_E, bình quân vốn cổ đông mẹ đầu/cuối kỳ; không thay bằng số cuối kỳ.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "roe_ttm",
+    "ticker": "SYN_E",
+    "period": "TTM@2024-12-31"
+   }
+  },
+  {
+   "id": "D217",
+   "question": "[Bảng giả lập; đơn vị tiền VND] Tính doanh thu riêng Q3/2024 của SYN_G từ hai số lũy kế.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "net_revenue",
+    "ticker": "SYN_G",
+    "period": "2024Q3"
+   },
+   "note": "biểu đạt được; bảng chỉ có lũy kế 6T/9T, quy đổi YTD→quý thuộc ETL (đặc tả T6)"
+  },
+  {
+   "id": "D218",
+   "question": "[Bảng giả lập; đơn vị tiền VND] Vốn chủ cổ đông mẹ SYN_H tại 30/09/2024 là bao nhiêu?",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "equity_parent",
+    "ticker": "SYN_H",
+    "period": "2024-09-30"
+   }
+  },
+  {
+   "id": "D219",
+   "question": "[Bảng giả lập; đơn vị tiền VND] Doanh thu SYN_I Q3/2024 tăng YoY bao nhiêu? Trả tỷ lệ dạng ratio.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "net_revenue_yoy",
+    "ticker": "SYN_I",
+    "period": "2024Q3"
+   }
+  },
+  {
+   "id": "D220",
+   "question": "[Bảng giả lập; đơn vị tiền VND] Doanh thu SYN_I Q3/2024 tăng QoQ bao nhiêu? Trả tỷ lệ dạng ratio.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "net_revenue_qoq",
+    "ticker": "SYN_I",
+    "period": "2024Q3"
+   }
+  },
+  {
+   "id": "D2R01",
+   "question": "ROE cổ đông mẹ FPT năm 2024 bằng bao nhiêu? Dùng LNST mẹ cả năm và bình quân vốn mẹ đầu/cuối năm. Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "roe_ttm",
+    "ticker": "FPT",
+    "period": "FY2024"
+   }
+  },
+  {
+   "id": "D2R02",
+   "question": "LNST thuộc cổ đông mẹ FPT năm 2024 là bao nhiêu? Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "npat_parent",
+    "ticker": "FPT",
+    "period": "FY2024"
+   }
+  },
+  {
+   "id": "D2R03",
+   "question": "ROE cổ đông mẹ HPG năm 2024 bằng bao nhiêu? Dùng LNST mẹ cả năm và bình quân vốn mẹ đầu/cuối năm. Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "roe_ttm",
+    "ticker": "HPG",
+    "period": "FY2024"
+   }
+  },
+  {
+   "id": "D2R04",
+   "question": "LNST thuộc cổ đông mẹ HPG năm 2024 là bao nhiêu? Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "npat_parent",
+    "ticker": "HPG",
+    "period": "FY2024"
+   }
+  },
+  {
+   "id": "D2R05",
+   "question": "ROE cổ đông mẹ MWG năm 2024 bằng bao nhiêu? Dùng LNST mẹ cả năm và bình quân vốn mẹ đầu/cuối năm. Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "roe_ttm",
+    "ticker": "MWG",
+    "period": "FY2024"
+   }
+  },
+  {
+   "id": "D2R06",
+   "question": "LNST thuộc cổ đông mẹ MWG năm 2024 là bao nhiêu? Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "npat_parent",
+    "ticker": "MWG",
+    "period": "FY2024"
+   }
+  },
+  {
+   "id": "D2R07",
+   "question": "ROE cổ đông mẹ VCB năm 2024 bằng bao nhiêu? Dùng LNST mẹ cả năm và bình quân vốn mẹ đầu/cuối năm. Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "roe_ttm",
+    "ticker": "VCB",
+    "period": "FY2024"
+   }
+  },
+  {
+   "id": "D2R08",
+   "question": "LNST thuộc cổ đông mẹ VCB năm 2024 là bao nhiêu? Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "npat_parent",
+    "ticker": "VCB",
+    "period": "FY2024"
+   }
+  },
+  {
+   "id": "D2R09",
+   "question": "ROE cổ đông mẹ TCB năm 2024 bằng bao nhiêu? Dùng LNST mẹ cả năm và bình quân vốn mẹ đầu/cuối năm. Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "roe_ttm",
+    "ticker": "TCB",
+    "period": "FY2024"
+   }
+  },
+  {
+   "id": "D2R10",
+   "question": "LNST thuộc cổ đông mẹ TCB năm 2024 là bao nhiêu? Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "npat_parent",
+    "ticker": "TCB",
+    "period": "FY2024"
+   }
+  },
+  {
+   "id": "D2R11",
+   "question": "Doanh thu thuần FPT cả năm 2024 là bao nhiêu? Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "net_revenue",
+    "ticker": "FPT",
+    "period": "FY2024"
+   }
+  },
+  {
+   "id": "D2R12",
+   "question": "Biên lợi nhuận gộp FPT năm 2024 bằng bao nhiêu? Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "gross_margin",
+    "ticker": "FPT",
+    "period": "FY2024"
+   }
+  },
+  {
+   "id": "D2R13",
+   "question": "Biên lợi nhuận ròng FPT năm 2024 bằng bao nhiêu? Dùng LNST toàn bộ chia doanh thu thuần. Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "net_margin",
+    "ticker": "FPT",
+    "period": "FY2024"
+   }
+  },
+  {
+   "id": "D2R14",
+   "question": "Nợ phải trả trên tổng vốn chủ FPT tại 31/12/2024 bằng bao nhiêu lần? Không dùng nợ vay hoặc vốn mẹ. Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "liabilities_to_equity",
+    "ticker": "FPT",
+    "period": "2024Q4"
+   }
+  },
+  {
+   "id": "D2R15",
+   "question": "Doanh thu thuần FPT cả năm 2023 là bao nhiêu? Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "net_revenue",
+    "ticker": "FPT",
+    "period": "FY2023"
+   }
+  },
+  {
+   "id": "D2R16",
+   "question": "Biên lợi nhuận gộp FPT năm 2023 bằng bao nhiêu? Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "gross_margin",
+    "ticker": "FPT",
+    "period": "FY2023"
+   }
+  },
+  {
+   "id": "D2R17",
+   "question": "Biên lợi nhuận ròng FPT năm 2023 bằng bao nhiêu? Dùng LNST toàn bộ chia doanh thu thuần. Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "net_margin",
+    "ticker": "FPT",
+    "period": "FY2023"
+   }
+  },
+  {
+   "id": "D2R18",
+   "question": "Nợ phải trả trên tổng vốn chủ FPT tại 31/12/2023 bằng bao nhiêu lần? Không dùng nợ vay hoặc vốn mẹ. Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "liabilities_to_equity",
+    "ticker": "FPT",
+    "period": "2023Q4"
+   }
+  },
+  {
+   "id": "D2R19",
+   "question": "Doanh thu thuần HPG cả năm 2024 là bao nhiêu? Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "net_revenue",
+    "ticker": "HPG",
+    "period": "FY2024"
+   }
+  },
+  {
+   "id": "D2R20",
+   "question": "Biên lợi nhuận gộp HPG năm 2024 bằng bao nhiêu? Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "gross_margin",
+    "ticker": "HPG",
+    "period": "FY2024"
+   }
+  },
+  {
+   "id": "D2R21",
+   "question": "Biên lợi nhuận ròng HPG năm 2024 bằng bao nhiêu? Dùng LNST toàn bộ chia doanh thu thuần. Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "net_margin",
+    "ticker": "HPG",
+    "period": "FY2024"
+   }
+  },
+  {
+   "id": "D2R22",
+   "question": "Nợ phải trả trên tổng vốn chủ HPG tại 31/12/2024 bằng bao nhiêu lần? Không dùng nợ vay hoặc vốn mẹ. Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "liabilities_to_equity",
+    "ticker": "HPG",
+    "period": "2024Q4"
+   }
+  },
+  {
+   "id": "D2R23",
+   "question": "Doanh thu thuần HPG cả năm 2023 là bao nhiêu? Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "net_revenue",
+    "ticker": "HPG",
+    "period": "FY2023"
+   }
+  },
+  {
+   "id": "D2R24",
+   "question": "Biên lợi nhuận gộp HPG năm 2023 bằng bao nhiêu? Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "gross_margin",
+    "ticker": "HPG",
+    "period": "FY2023"
+   }
+  },
+  {
+   "id": "D2R25",
+   "question": "Biên lợi nhuận ròng HPG năm 2023 bằng bao nhiêu? Dùng LNST toàn bộ chia doanh thu thuần. Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "net_margin",
+    "ticker": "HPG",
+    "period": "FY2023"
+   }
+  },
+  {
+   "id": "D2R26",
+   "question": "Nợ phải trả trên tổng vốn chủ HPG tại 31/12/2023 bằng bao nhiêu lần? Không dùng nợ vay hoặc vốn mẹ. Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "liabilities_to_equity",
+    "ticker": "HPG",
+    "period": "2023Q4"
+   }
+  },
+  {
+   "id": "D2R27",
+   "question": "Doanh thu thuần MWG cả năm 2024 là bao nhiêu? Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "net_revenue",
+    "ticker": "MWG",
+    "period": "FY2024"
+   }
+  },
+  {
+   "id": "D2R28",
+   "question": "Biên lợi nhuận gộp MWG năm 2024 bằng bao nhiêu? Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "gross_margin",
+    "ticker": "MWG",
+    "period": "FY2024"
+   }
+  },
+  {
+   "id": "D2R29",
+   "question": "Biên lợi nhuận ròng MWG năm 2024 bằng bao nhiêu? Dùng LNST toàn bộ chia doanh thu thuần. Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "net_margin",
+    "ticker": "MWG",
+    "period": "FY2024"
+   }
+  },
+  {
+   "id": "D2R30",
+   "question": "Nợ phải trả trên tổng vốn chủ MWG tại 31/12/2024 bằng bao nhiêu lần? Không dùng nợ vay hoặc vốn mẹ. Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "liabilities_to_equity",
+    "ticker": "MWG",
+    "period": "2024Q4"
+   }
+  },
+  {
+   "id": "D2R31",
+   "question": "Doanh thu thuần MWG cả năm 2023 là bao nhiêu? Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "net_revenue",
+    "ticker": "MWG",
+    "period": "FY2023"
+   }
+  },
+  {
+   "id": "D2R32",
+   "question": "Biên lợi nhuận gộp MWG năm 2023 bằng bao nhiêu? Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "gross_margin",
+    "ticker": "MWG",
+    "period": "FY2023"
+   }
+  },
+  {
+   "id": "D2R33",
+   "question": "Biên lợi nhuận ròng MWG năm 2023 bằng bao nhiêu? Dùng LNST toàn bộ chia doanh thu thuần. Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "net_margin",
+    "ticker": "MWG",
+    "period": "FY2023"
+   }
+  },
+  {
+   "id": "D2R34",
+   "question": "Nợ phải trả trên tổng vốn chủ MWG tại 31/12/2023 bằng bao nhiêu lần? Không dùng nợ vay hoặc vốn mẹ. Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "liabilities_to_equity",
+    "ticker": "MWG",
+    "period": "2023Q4"
+   }
+  },
+  {
+   "id": "D2R35",
+   "question": "Thu nhập lãi thuần VCB năm 2024 là bao nhiêu? Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "bank_nii",
+    "ticker": "VCB",
+    "period": "FY2024"
+   }
+  },
+  {
+   "id": "D2R36",
+   "question": "Tổng thu nhập hoạt động VCB năm 2024 là bao nhiêu? Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "bank_toi",
+    "ticker": "VCB",
+    "period": "FY2024"
+   }
+  },
+  {
+   "id": "D2R37",
+   "question": "Thu nhập lãi thuần TCB năm 2024 là bao nhiêu? Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "bank_nii",
+    "ticker": "TCB",
+    "period": "FY2024"
+   }
+  },
+  {
+   "id": "D2R38",
+   "question": "Tổng thu nhập hoạt động TCB năm 2024 là bao nhiêu? Dùng đúng phiên bản BCTC hợp nhất/VAS được cấp; tiền trả VND, tỷ lệ trả ratio.",
+   "question_date": "2026-11-29",
+   "canonical_query": {
+    "metric": "bank_toi",
+    "ticker": "TCB",
+    "period": "FY2024"
+   }
+  }
+ ]
+}
