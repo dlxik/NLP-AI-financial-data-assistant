@@ -62,13 +62,15 @@ Theo lựa chọn của Hiền, `benchmark/test/phase2/` nằm trong dự án nh
 Câu hỏi, Gold, script sinh Test và ghi chú review đều ở đó. Không dùng git add -f,
 không gửi toàn bộ thư mục máy cho TV2/TV3. Ignore không phải phân quyền hệ điều hành.
 
-`questions.lock.json` ghi hash của questions.json, cases.json và gold.json. Audit kiểm lại cả bản nội bộ và hash đã ghim trên Git. Việc ghim danh sách cho phép phát hiện sửa đổi trong lúc chờ Hiền/TV5 rà ranh giới họ.
+`questions.lock.json` ghi hash của questions.json, cases.json và gold.json. Audit kiểm lại cả bản nội bộ và hash đã ghim trên Git để phát hiện thay đổi sau bàn giao.
 Không gọi đây là niêm phong Gold được nhóm nghiệm thu. Khi sửa câu phải tạo phiên bản
 mới và xem lại tác động split; không ghi đè khóa cũ.
 
-Công cụ `node benchmark/phase2/validate.mjs lock` vẫn dành cho bước khóa có review
-độc lập: review.json phải ghi người thực sự review họ, pilot_variants_excluded=true
-và cases_sha256 khớp file. Trên máy Hiền đã có bảng đối chiếu `benchmark/test/phase2/v2/family-review-v2.md` với đầy đủ câu Test, Dev và pilot theo họ. Ghi nhận các trường hợp gần nghĩa tại đó, rồi điền `review.json` sau khi thực sự rà xong.
+Ngày 05/12/2026, Hiền xác nhận đã rà bản v2 và giữ 42 câu. Lệnh `node benchmark/phase2/validate.mjs lock` đã tạo `lock.json` nội bộ, gắn phiếu rà họ với đúng hash của bộ câu. Chạy `node benchmark/phase2/audit-benchmark.mjs` để kiểm lại khóa và phiếu. Gold vẫn ở trạng thái sơ bộ trong khi chờ kết quả của TV5 và Snapshot đã nghiệm thu.
+
+TV4 đã đối chiếu Snapshot v1.0 bàn giao với 80 ô PDF theo ngày hỏi 29/11/2026. Có **48 ô khớp, 28 ô khác giá trị và 4 ô thiếu dòng trực tiếp**. Bốn ô còn thiếu là tổng nợ phải trả của VCB và TCB cuối năm 2023 và 2024. Công cụ trước đây lọc quý 4 trước khi xét dòng cả năm, làm bỏ sót các dòng FY có `fiscal_quarter=0`. Kết quả 16/20/44 ghi trong biên bản QA ngày 05/12 là của bộ lọc cũ.
+
+Chạy `python benchmark/phase2/check_snapshot.py --facts <long_csv_v1.0>` để tái lập. Thêm `--include-source-rows` khi cần tra giá trị, phiên bản, ngày công bố và nguồn của từng dòng trong phạm vi nội bộ. TV4 đã lưu đối chiếu từng ô và kết quả tính thử từng câu Test trong `snapshot-source-review.json` và `snapshot-gold-review.json` ở thư mục Test riêng. Khi chốt Gold, TV1/TV4 cần xác định phiên bản báo cáo phù hợp với đề và kiểm lại trên Snapshot đã khóa.
 
 ## Kết quả chạy Dev ngày 03/12/2026
 

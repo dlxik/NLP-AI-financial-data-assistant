@@ -16,7 +16,7 @@ ITEMS = {
 }
 
 
-def compare(cells, records, cutoff):
+def compare(cells, records, cutoff, *, include_source_rows=False):
     lookup = defaultdict(list)
     for row in records:
         if row["consolidation_scope"] != "consolidated" or row["unit"] != "VND":
@@ -55,7 +55,7 @@ def compare(cells, records, cutoff):
         else:
             selected = []
             status = "after_question_date" if rows else "no_direct_observation"
-        results.append({
+        result = {
             "cell_id": cell["id"],
             "status": status,
             "benchmark_period": cell["period"],
@@ -75,7 +75,11 @@ def compare(cells, records, cutoff):
                 }
                 for r in selected
             ],
-        })
+        }
+        if include_source_rows:
+            fields = ("fact_id", "value", "as_of_date", "report_version", "source_ref")
+            result["snapshot_rows"] = [{key: row[key] for key in fields} for row in selected]
+        results.append(result)
     return results
 
 
@@ -83,10 +87,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--facts", required=True, type=Path)
     parser.add_argument("--question-date", type=date.fromisoformat, default=date(2026, 11, 29))
+    parser.add_argument("--include-source-rows", action="store_true", help="Include internal snapshot evidence")
     args = parser.parse_args()
     cells = json.loads(Path(__file__).with_name("source-cells.json").read_bytes())
     with args.facts.open(encoding="utf-8-sig", newline="") as stream:
-        results = compare(cells, csv.DictReader(stream), args.question_date)
+        results = compare(cells, csv.DictReader(stream), args.question_date, include_source_rows=args.include_source_rows)
     digest = hashlib.sha256()
     with args.facts.open("rb") as stream:
         for chunk in iter(lambda: stream.read(1048576), b""):
