@@ -367,44 +367,98 @@ def b0_answer_to_pipeline_output(
     )
 
 
+_DEV_SYNTHETIC_META: dict[str, tuple[str, str | None]] = {
+    "D201": ("net_revenue", "2024Q3"),
+    "D202": ("net_revenue", "9M2024"),
+    "D203": ("margin_yoy", "FY2024"),
+    "D204": ("margin_yoy_pp", "FY2024"),
+    "D205": ("net_revenue", "2024Q3"),
+    "D206": ("net_revenue_yoy", "2024Q3"),
+    "D207": ("net_revenue_yoy", "2024Q3"),
+    "D208": ("net_revenue_yoy", "2023Q3"),
+    "D209": ("roe_ttm", "TTM@2024-12-31"),
+    "D210": ("roe_ttm", "2024-12-31"),
+    "D211": ("net_revenue", None),
+    "D212": ("net_revenue", None),
+    "D213": ("roe_ttm", None),
+    "D214": ("net_revenue", "FY2024"),
+    "D215": ("net_revenue_yoy", "FY2023"),
+    "D216": ("roe_ttm", "2023-12-31"),
+    "D217": ("net_revenue", "2024Q3"),
+    "D218": ("equity_parent", "2024-09-30"),
+    "D219": ("net_revenue_yoy", "2024Q3"),
+    "D220": ("net_revenue_qoq", "2024Q3"),
+}
+
+_DEV_REAL_METRICS: dict[str, str] = {
+    "roe_parent": "roe_ttm",
+    "lookup_parent_profit": "npat_parent",
+    "lookup_revenue": "net_revenue",
+    "gross_margin": "gross_margin",
+    "net_margin": "net_margin",
+    "liabilities_equity": "liabilities_to_equity",
+    "lookup_bank_nii": "bank_nii",
+    "lookup_bank_toi": "bank_toi",
+}
+
+
 def dev_case_to_gold_dict(item: dict[str, Any]) -> dict[str, Any]:
-    """Chuyển 1 câu từ gói Dev GĐ2 (``benchmark/dev/phase2/*.json``) sang dict ``GoldCase`` của TV5."""
+    """Chuyển 1 câu từ gói Dev GĐ2 sang dict ``GoldCase`` đồng bộ ``benchmark/phase2/export-dev.mjs``."""
+    qid = str(item["id"])
     gold = dict(item["gold"])
     status = str(gold["status"])
-    value, unit = normalize_tv4_unit(gold.get("value"), gold.get("unit"))
-    if unit == "percentage_point":
-        unit = "pp"
+    req_warn = gold.get("required_warning")
+
+    if item.get("data_origin") == "synthetic" and qid in _DEV_SYNTHETIC_META:
+        metric, period = _DEV_SYNTHETIC_META[qid]
+    else:
+        family_id = str(item.get("family_id", ""))
+        metric = _DEV_REAL_METRICS.get(family_id, family_id or "unknown")
+        period = item.get("period")
+        if metric == "roe_ttm" and isinstance(period, str) and period.startswith("FY"):
+            period = f"TTM@{period[2:]}-12-31"
+        elif metric == "liabilities_to_equity" and isinstance(period, str) and len(period) >= 4:
+            year_part = period[2:6] if period.startswith("FY") else period[:4]
+            period = f"{year_part}-12-31"
 
     tickers = list(item.get("tickers") or ())
     if not tickers and isinstance(item.get("inputs"), dict) and item["inputs"].get("ticker"):
         tickers = [str(item["inputs"]["ticker"])]
-    ticker = tickers[0] if len(tickers) == 1 else None
-    period = item.get("period")
+    ticker = (
+        str(req_warn["ticker"])
+        if isinstance(req_warn, dict) and req_warn.get("ticker")
+        else (tickers[0] if len(tickers) == 1 else None)
+    )
 
+    value = gold.get("value")
+    unit = gold.get("unit")
+    abs_tol = float(gold.get("abs_tol") or (1.0 if unit == "VND" else 1e-8))
     if unit == "ticker":
-        # D205/D206 xếp hạng trả mã thắng; dùng answer_type='action'/'single' linh hoạt ở tier rank.
+        ticker = str(value)
+        row = next(r for r in item["inputs"]["rows"] if r["ticker"] == ticker)
+        unit = "VND" if metric == "net_revenue" else "ratio"
+        value = row["current"] if unit == "VND" else (row["current"] - row["base"]) / row["base"]
+        abs_tol = 1.0 if unit == "VND" else 1e-8
+    elif unit == "pct":
+        value, unit = normalize_tv4_unit(value, unit)
+        abs_tol = abs_tol / 100.0
+    elif unit == "percentage_point":
+        unit = "pp"
+
+    if status == "ok":
         answer_type = "single"
-        ticker = str(value) if value is not None else ticker
-        value = None
-    elif gold.get("rows") or status == "empty_valid":
+    elif status == "empty_valid" or gold.get("rows"):
         answer_type = "table"
-    elif status == "ok":
-        answer_type = "single"
     else:
         answer_type = "action"
 
-    req_warn = gold.get("required_warning")
     req_warn_codes = [str(req_warn["code"])] if isinstance(req_warn, dict) and req_warn.get("code") else []
-    if isinstance(req_warn, dict) and req_warn.get("ticker"):
-        ticker = str(req_warn["ticker"])
-    if isinstance(req_warn, dict) and req_warn.get("period"):
-        period = str(req_warn["period"])
 
     return {
-        "question_id": str(item["id"]),
+        "question_id": qid,
         "status": status,
         "answer_type": answer_type,
-        "metric": str(item.get("family_id", "unknown")),
+        "metric": metric,
         "ticker": ticker,
         "period": period,
         "value": value,
@@ -412,7 +466,7 @@ def dev_case_to_gold_dict(item: dict[str, Any]) -> dict[str, Any]:
         "rows": list(gold.get("rows") or ()),
         "required_warning_codes": req_warn_codes,
         "required_candidates": list(gold.get("candidates") or ()),
-        "abs_tol": float(gold.get("abs_tol", 1e-6 if unit == "ratio" else 1.0)),
+        "abs_tol": abs_tol,
         "rel_tol": float(gold.get("rel_tol", 0.0)),
         "row_key_fields": ["ticker", "period"],
         "family": str(item.get("family_id", "")),

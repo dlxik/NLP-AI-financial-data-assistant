@@ -36,7 +36,11 @@ from fin_assistant.pipelines.llm_client import LLMClient
 from fin_assistant.pipelines.logging import RunLogger, RunLogRecord
 from fin_assistant.pipelines.runner import PilotRunResult, extract_json_object
 from fin_assistant.pipelines.sandbox import SandboxConfig, SandboxExecutor
-from fin_assistant.pipelines.wide_table import WIDE_SCHEMA_AND_FORMULAS_TEXT, build_wide_table
+from fin_assistant.pipelines.wide_table import (
+    WIDE_SCHEMA_AND_FORMULAS_TEXT,
+    build_wide_table,
+    normalize_wide_dataframe,
+)
 from fin_assistant.semantic.catalog import METRICS
 from fin_assistant.semantic.result import MetricResult, MultiResult
 
@@ -74,7 +78,17 @@ METHOD_A_SYSTEM_PROMPT = (
     "else:\\n"
     "    roe = float(q_flows['npat_parent'].sum() / ((eq0 + eq1) / 2.0))\\n"
     "    result = {'status': 'ok', 'answer_type': 'single', 'metric': 'roe_ttm', 'ticker': 'SYN_A', "
-    "'period': 'TTM@2024-12-31', 'value': roe, 'unit': 'ratio'}\"}"
+    "'period': 'TTM@2024-12-31', 'value': roe, 'unit': 'ratio'}\"}\n"
+    "Ví dụ 4 (chênh lệch điểm % vs % tăng trưởng trên bảng wide giả lập SYN_B):\n"
+    '{"python_code": "m24 = 0.25\\nm23 = 0.20\\n'
+    "result = {'status': 'ok', 'answer_type': 'single', 'metric': 'net_margin_yoy_pp', 'ticker': 'SYN_B', "
+    "'period': 'FY2024', 'value': float(m24 - m23), 'unit': 'pp'}\"}\n"
+    "Ví dụ 5 (lọc ngưỡng trả 0 dòng hợp lệ):\n"
+    '{"python_code": "sub = df[(df[\'period\']==\'2024Q4\') & (df[\'net_revenue\'] > 1e16)]\\n'
+    "if sub.empty:\\n"
+    "    result = {'status': 'empty_valid', 'answer_type': 'table', 'metric': 'net_revenue', 'rows': []}\\n"
+    "else:\\n"
+    "    result = {'status': 'ok', 'answer_type': 'table', 'metric': 'net_revenue', 'rows': []}\"}"
 )
 
 
@@ -89,7 +103,8 @@ METHOD_B_SYSTEM_PROMPT = (
     "- screen(metric, tickers, op, threshold, period='latest', *, transform=None, as_of=...)\n"
     "- to_dict(obj): chuyển MetricResult / MultiResult sang dict.\n"
     f"Danh sách metric hỗ trợ: {_SEMANTIC_METRICS_LIST}.\n"
-    "transform hợp lệ: None, 'yoy', 'qoq', 'ytd', 'ttm', 'ytd_yoy', 'yoy_pp', 'yoy_delta'.\n"
+    "Lưu ý quy ước: 'ROE' không nêu cơ sở dùng `roe_ttm` (cổ đông mẹ); chỉ dùng `roe_total` khi câu hỏi nêu rõ tổng LNST/tổng VCSH.\n"
+    "transform hợp lệ: None, 'yoy', 'qoq', 'ytd', 'ttm', 'ytd_yoy', 'yoy_pp', 'qoq_pp', 'yoy_delta'.\n"
     "Chỉ trả về duy nhất một JSON object có khóa `python_code` (gán `result = to_dict(...)`) "
     "hoặc trả trực tiếp JSON Output Contract v0.1 khi câu hỏi cần hỏi làm rõ không qua hàm.\n\n"
     "VÍ DỤ MẪU GIẢ LẬP (KHUNG THIẾT KẾ):\n"
@@ -97,9 +112,14 @@ METHOD_B_SYSTEM_PROMPT = (
     '{"python_code": "res = get_metric(\'net_revenue\', \'SYN_A\', \'2024Q4\', transform=\'yoy\')\\nresult = to_dict(res)"}\n'
     "Ví dụ 2 (ROE TTM cổ đông mẹ của SYN_A):\n"
     '{"python_code": "res = get_metric(\'roe_ttm\', \'SYN_A\', \'2024Q4\')\\nresult = to_dict(res)"}\n'
-    "Ví dụ 3 (xếp hạng top 1):\n"
+    "Ví dụ 3 (biên lợi nhuận gộp cả năm & chênh lệch điểm % YoY):\n"
+    '{"python_code": "res = get_metric(\'gross_margin\', \'SYN_A\', \'2024Q4\', transform=\'ytd_yoy_pp\')\\nresult = to_dict(res)"}\n'
+    "Ví dụ 4 (xếp hạng top 1):\n"
     '{"python_code": "res = rank(\'net_revenue\', [\'SYN_A\', \'SYN_B\'], \'2024Q4\', top_n=1)\\nresult = to_dict(res)", '
-    '"unwrap_single_rank": true}'
+    '"unwrap_single_rank": true}\n'
+    "Ví dụ 5 (câu hỏi mơ hồ kỳ hoặc đơn vị):\n"
+    '{"status": "needs_clarification", "answer_type": "action", "metric": "net_revenue", '
+    '"ticker": "SYN_A", "candidates": ["2024Q4", "FY2024"], "message": "Vui lòng chọn kỳ quý 4 hay cả năm 2024."}'
 )
 
 
@@ -414,7 +434,8 @@ class MethodAPipeline(_BaseCodeGenPipeline):
         if wide_records_override is not None:
             df_records = wide_records_override
         elif self._wide_df is not None:
-            df_records = self._wide_df.to_dict("records")
+            wdf = normalize_wide_dataframe(self._wide_df, as_of=question_date)
+            df_records = wdf.to_dict("records")
         elif self._facts_df is not None and self._companies_df is not None:
             wdf = build_wide_table(self._facts_df, self._companies_df, as_of=question_date)
             df_records = wdf.to_dict("records")

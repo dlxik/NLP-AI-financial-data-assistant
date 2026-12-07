@@ -16,6 +16,7 @@ from fin_assistant.pipelines.adapters import (
 from fin_assistant.pipelines.auxiliary import (
     MethodB1Pipeline,
     MethodDPipeline,
+    build_duckdb_from_facts,
     validate_readonly_sql,
 )
 from fin_assistant.pipelines.config import LLMConfig, load_llm_config
@@ -55,6 +56,7 @@ from fin_assistant.pipelines.wide_table import (
     WIDE_METRIC_COLUMNS,
     WIDE_SCHEMA_AND_FORMULAS_TEXT,
     build_wide_table,
+    normalize_wide_dataframe,
 )
 
 __all__ = [
@@ -92,6 +94,7 @@ __all__ = [
     "WarnCode",
     "WarningItem",
     "b0_answer_to_pipeline_output",
+    "build_duckdb_from_facts",
     "build_protocol_record",
     "build_wide_table",
     "create_llm_client",
@@ -102,6 +105,7 @@ __all__ = [
     "normalize_period_label",
     "normalize_tv4_unit",
     "normalize_tv4_warn_code",
+    "normalize_wide_dataframe",
     "run_result_to_protocol_record",
     "validate_output_contract",
     "validate_readonly_sql",

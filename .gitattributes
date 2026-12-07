@@ -1,2 +1,5 @@
 # Prompt đóng băng: giữ nguyên từng byte (hash khóa trong runs/phase3-config.json)
 configs/prompts/*.txt -text
+configs/llm.phase3.ollama.json text eol=lf
+src/fin_assistant/b0/system.py text eol=lf
+src/fin_assistant/pipelines/phase3_runner.py text eol=lf
