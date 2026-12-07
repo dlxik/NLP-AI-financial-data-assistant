@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "status": "frozen_tv3_builds_awaiting_phase3_acceptance",
+  "llm_config": {
+    "path": "configs/llm.phase3.ollama.json",
+    "sha256": "a68a7fe026583441e15a68ced8aab501d817a7227c78c4fdc1a370e58e8674e4"
+  },
+  "seeds": [
+    11,
+    22,
+    33
+  ],
+  "repair_max_calls": 3,
+  "builds": [
+    {
+      "method": "B0",
+      "version": "b0-1.1",
+      "artifact": {
+        "path": "src/fin_assistant/b0/system.py",
+        "sha256": "12acec305051db487d260ceefa88db7ce46ba0eb8ffa7dab395768303dd8aaf2"
+      }
+    },
+    {
+      "method": "A",
+      "version": "a-phase3-v1.0",
+      "artifact": {
+        "path": "src/fin_assistant/pipelines/phase3_runner.py",
+        "sha256": "28bc1b9afdd5d0f9283ee59fa6e0217f3fe3e0713b81ba78e505f281a8a9870b"
+      },
+      "prompt": {
+        "path": "configs/prompts/method_a_v1.txt",
+        "sha256": "d76b72a544aae10269bf468bdbd6813cd81310b0f2c98a996a0332b73740880f"
+      },
+      "llm": {
+        "provider": "ollama",
+        "model": "qwen2.5:3b",
+        "model_version": "qwen2.5:3b-q4_k_m",
+        "api_version": "v1",
+        "temperature": 0.0,
+        "max_output_tokens": 1024
+      }
+    },
+    {
+      "method": "B",
+      "version": "b-phase3-v1.0",
+      "artifact": {
+        "path": "src/fin_assistant/pipelines/phase3_runner.py",
+        "sha256": "28bc1b9afdd5d0f9283ee59fa6e0217f3fe3e0713b81ba78e505f281a8a9870b"
+      },
+      "prompt": {
+        "path": "configs/prompts/method_b_v1.txt",
+        "sha256": "4e40402124413b37057a1cf416ff105958592711e5e9b91760a0891df2fdb6a5"
+      },
+      "llm": {
+        "provider": "ollama",
+        "model": "qwen2.5:3b",
+        "model_version": "qwen2.5:3b-q4_k_m",
+        "api_version": "v1",
+        "temperature": 0.0,
+        "max_output_tokens": 1024
+      }
+    },
+    {
+      "method": "C",
+      "version": "c-phase3-v1.0",
+      "artifact": {
+        "path": "src/fin_assistant/pipelines/phase3_runner.py",
+        "sha256": "28bc1b9afdd5d0f9283ee59fa6e0217f3fe3e0713b81ba78e505f281a8a9870b"
+      },
+      "prompt": {
+        "path": "configs/prompts/method_c_v1.txt",
+        "sha256": "1084e994794c57624ae82c58ad1afd22d78b5f759777c5dee0977a5a8b57557d"
+      },
+      "llm": {
+        "provider": "ollama",
+        "model": "qwen2.5:3b",
+        "model_version": "qwen2.5:3b-q4_k_m",
+        "api_version": "v1",
+        "temperature": 0.0,
+        "max_output_tokens": 1024
+      }
+    }
+  ]
+}

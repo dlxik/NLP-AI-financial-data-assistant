@@ -455,3 +455,41 @@ class MethodDPipeline:
         if self.logger is not None:
             self.logger.write(rec)
         return rec
+
+
+def build_duckdb_from_facts(
+    facts_df: pd.DataFrame,
+    companies_df: pd.DataFrame,
+    out_path: str | Path,
+) -> Path:
+    """Nạp Snapshot ``fact_financials`` + ``companies`` vào file DuckDB cho thí nghiệm D."""
+    try:
+        import duckdb  # type: ignore[import-not-found]
+    except ImportError as exc:
+        raise RuntimeError("duckdb package is required to build a .duckdb file") from exc
+
+    norm_facts = (
+        to_fact_store_facts(facts_df)
+        if "consolidation_scope" in facts_df.columns
+        else facts_df.copy()
+    )
+    norm_companies = (
+        to_fact_store_companies(companies_df)
+        if ("group" not in companies_df.columns and "entity_group" in companies_df.columns)
+        else companies_df.copy()
+    )
+    norm_facts = norm_facts.assign(as_of_date=norm_facts["as_of_date"].astype(str))
+
+    dest = Path(out_path)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    if dest.exists():
+        dest.unlink()
+    con = duckdb.connect(str(dest))
+    try:
+        con.register("v_facts", norm_facts)
+        con.register("v_companies", norm_companies)
+        con.execute("CREATE TABLE fact_financials AS SELECT * FROM v_facts")
+        con.execute("CREATE TABLE companies AS SELECT * FROM v_companies")
+    finally:
+        con.close()
+    return dest

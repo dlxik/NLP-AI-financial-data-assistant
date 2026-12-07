@@ -1,0 +1,21 @@
+{
+  "config_version": "1.0",
+  "status": "phase3_frozen_shared_config",
+  "provider": "ollama",
+  "model": "qwen2.5:3b",
+  "model_version": "qwen2.5:3b-q4_k_m",
+  "api_version": "v1",
+  "base_url": "http://127.0.0.1:11434/v1",
+  "api_key_env": "",
+  "temperature": 0.0,
+  "seed": 11,
+  "max_tokens": 1024,
+  "timeout_sec": 180.0,
+  "max_retries": 0,
+  "max_repair_calls": 2,
+  "prompt_version": "phase3-v1.0",
+  "log_format": "jsonl",
+  "context_window_tokens": 8192,
+  "input_cost_per_1m": null,
+  "output_cost_per_1m": null
+}
