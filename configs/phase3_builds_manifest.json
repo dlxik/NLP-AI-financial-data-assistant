@@ -14,10 +14,10 @@
   "builds": [
     {
       "method": "B0",
-      "version": "b0-1.1",
+      "version": "b0-1.2",
       "artifact": {
-        "path": "src/fin_assistant/b0/system.py",
-        "sha256": "12acec305051db487d260ceefa88db7ce46ba0eb8ffa7dab395768303dd8aaf2"
+        "path": "artifacts/tv2/b0-1.2.zip",
+        "sha256": "7fb96c9a18d9b5d2126af1d0c08947a9569ce1fb184ed544e5cb2ffaaab8b5f5"
       }
     },
     {
@@ -62,14 +62,15 @@
     },
     {
       "method": "C",
-      "version": "c-phase3-v1.0",
+      "version": "c-1.0",
       "artifact": {
-        "path": "src/fin_assistant/pipelines/phase3_runner.py",
-        "sha256": "28bc1b9afdd5d0f9283ee59fa6e0217f3fe3e0713b81ba78e505f281a8a9870b"
+        "path": "artifacts/tv2/c-1.0.zip",
+        "sha256": "95901d62a5b3a1d71f60894d9190c51dfac5902672b24aa8372e92a5cb2b24e2"
       },
       "prompt": {
         "path": "configs/prompts/method_c_v1.txt",
-        "sha256": "1084e994794c57624ae82c58ad1afd22d78b5f759777c5dee0977a5a8b57557d"
+        "version": "c-prompt-1.0",
+        "sha256": "29730ab6151a44f3a030b70fbfb0499ff5949dd4e8bc86815e0acb87c265dbb5"
       },
       "llm": {
         "provider": "ollama",

@@ -10,11 +10,35 @@ from typing import Any
 from fin_assistant.pipelines.methods import (
     METHOD_A_SYSTEM_PROMPT,
     METHOD_B_SYSTEM_PROMPT,
-    METHOD_C_SYSTEM_PROMPT,
 )
 
 
 ROOT = Path(__file__).resolve().parents[1]
+
+# Bản đóng băng chính thức của TV2 (Cúc) cho B0 và Phương pháp C trong GĐ3.
+TV2_FROZEN_BUILDS: dict[str, dict[str, Any]] = {
+    "B0": {
+        "method": "B0",
+        "version": "b0-1.2",
+        "artifact": {
+            "path": "artifacts/tv2/b0-1.2.zip",
+            "sha256": "7fb96c9a18d9b5d2126af1d0c08947a9569ce1fb184ed544e5cb2ffaaab8b5f5",
+        },
+    },
+    "C": {
+        "method": "C",
+        "version": "c-1.0",
+        "artifact": {
+            "path": "artifacts/tv2/c-1.0.zip",
+            "sha256": "95901d62a5b3a1d71f60894d9190c51dfac5902672b24aa8372e92a5cb2b24e2",
+        },
+        "prompt": {
+            "path": "configs/prompts/method_c_v1.txt",
+            "version": "c-prompt-1.0",
+            "sha256": "29730ab6151a44f3a030b70fbfb0499ff5949dd4e8bc86815e0acb87c265dbb5",
+        },
+    },
+}
 
 
 def sha256_file(path: Path) -> str:
@@ -28,17 +52,36 @@ def _display_path(path: Path) -> str:
         return path.as_posix()
 
 
+def _clone_tv2_build(method: str) -> dict[str, Any]:
+    """Trả về bản build đóng băng của TV2 và xác thực nếu tệp tồn tại cục bộ."""
+    spec = TV2_FROZEN_BUILDS[method]
+    entry: dict[str, Any] = {
+        "method": spec["method"],
+        "version": spec["version"],
+        "artifact": dict(spec["artifact"]),
+    }
+    artifact_file = ROOT / spec["artifact"]["path"]
+    if artifact_file.is_file() and sha256_file(artifact_file) != spec["artifact"]["sha256"]:
+        raise ValueError(f"Hash không khớp cho artifact {spec['artifact']['path']}")
+    if "prompt" in spec:
+        entry["prompt"] = dict(spec["prompt"])
+        prompt_file = ROOT / spec["prompt"]["path"]
+        if prompt_file.is_file() and sha256_file(prompt_file) != spec["prompt"]["sha256"]:
+            raise ValueError(f"Hash không khớp cho prompt {spec['prompt']['path']}")
+    return entry
+
+
 def freeze_phase3_builds(
     *,
     prompts_dir: Path = ROOT / "configs" / "prompts",
     config_path: Path = ROOT / "configs" / "llm.phase3.ollama.json",
     manifest_out: Path = ROOT / "configs" / "phase3_builds_manifest.json",
 ) -> dict[str, Any]:
+    """Xuất manifest đóng băng B0/A/B/C: giữ nguyên B0/C của TV2 và đóng băng A/B của TV3."""
     prompts_dir.mkdir(parents=True, exist_ok=True)
     prompt_map = {
         "A": (prompts_dir / "method_a_v1.txt", METHOD_A_SYSTEM_PROMPT),
         "B": (prompts_dir / "method_b_v1.txt", METHOD_B_SYSTEM_PROMPT),
-        "C": (prompts_dir / "method_c_v1.txt", METHOD_C_SYSTEM_PROMPT),
     }
     for path, content in prompt_map.values():
         path.write_text(content.rstrip() + "\n", encoding="utf-8", newline="\n")
@@ -53,20 +96,10 @@ def freeze_phase3_builds(
         "max_output_tokens": llm_cfg["max_tokens"],
     }
 
-    b0_artifact = ROOT / "src" / "fin_assistant" / "b0" / "system.py"
     llm_artifact = ROOT / "src" / "fin_assistant" / "pipelines" / "phase3_runner.py"
 
-    builds = [
-        {
-            "method": "B0",
-            "version": "b0-1.1",
-            "artifact": {
-                "path": b0_artifact.relative_to(ROOT).as_posix(),
-                "sha256": sha256_file(b0_artifact),
-            },
-        }
-    ]
-    for method in ("A", "B", "C"):
+    builds: list[dict[str, Any]] = [_clone_tv2_build("B0")]
+    for method in ("A", "B"):
         p_path = prompt_map[method][0]
         builds.append(
             {
@@ -83,6 +116,9 @@ def freeze_phase3_builds(
                 "llm": dict(shared_llm),
             }
         )
+    c_build = _clone_tv2_build("C")
+    c_build["llm"] = dict(shared_llm)
+    builds.append(c_build)
 
     manifest = {
         "version": 1,

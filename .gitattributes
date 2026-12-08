@@ -1,0 +1,2 @@
+# Prompt đóng băng: giữ nguyên từng byte (hash khóa trong runs/phase3-config.json)
+configs/prompts/*.txt -text
