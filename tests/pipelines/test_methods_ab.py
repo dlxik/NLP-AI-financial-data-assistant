@@ -191,3 +191,139 @@ def test_dev_phase2_cases_convert_to_valid_gold_cases() -> None:
         for item in raw:
             gc = GoldCase.from_dict(dev_case_to_gold_dict(item))
             assert gc.question_id == item["id"]
+
+
+def test_ollama_client_uses_method_specific_response_format(monkeypatch: object) -> None:
+    import io
+    import urllib.request
+
+    from fin_assistant.method_c.pipeline import MethodCPipeline
+    from fin_assistant.pipelines import MethodDPipeline, PilotPipelineRunner
+
+    ollama_cfg = load_llm_config(ROOT / "configs/llm.phase3.ollama.json")
+    _, _, vn30 = load_reference_tables()
+    facts = pd.read_csv(ROOT / "data/reference/tv4_evidence_fact_financials_v0.1.csv")
+    captured_bodies: list[dict[str, object]] = []
+
+    def _next_reply(body: dict[str, object]) -> str:
+        rf = body.get("response_format") or {}
+        name = rf.get("json_schema", {}).get("name") if isinstance(rf, dict) else ""
+        if name == "method_a_response":
+            return json.dumps(
+                {
+                    "python_code": (
+                        "row = df[(df['ticker']=='FPT') & (df['period']=='2024Q4')]\n"
+                        "result = {'status': 'ok', 'answer_type': 'single', 'metric': 'net_revenue', "
+                        "'ticker': 'FPT', 'period': '2024Q4', 'value': float(row['net_revenue'].iloc[0]), 'unit': 'VND'}"
+                    )
+                }
+            )
+        if name == "method_b_response":
+            return json.dumps(
+                {"python_code": "res = get_metric('net_revenue', 'FPT', '2024Q4')\nresult = to_dict(res)"}
+            )
+        if name == "c_query_1_0":
+            return json.dumps(
+                {"kind": "query", "op": "lookup", "metric": "net_revenue", "tickers": ["FPT"], "period": "2024Q4"}
+            )
+        if name == "method_d_response":
+            return json.dumps(
+                {
+                    "status": "ok",
+                    "answer_type": "single",
+                    "metric": "net_revenue",
+                    "ticker": "FPT",
+                    "period": "2024Q4",
+                    "value": 17_607_817_805_892.0,
+                    "unit": "VND",
+                    "message": "ok",
+                }
+            )
+        return json.dumps(
+            {
+                "status": "ok",
+                "answer_type": "single",
+                "metric": "net_revenue",
+                "ticker": "FPT",
+                "period": "2024Q4",
+                "value": 17_607_817_805_892.0,
+                "unit": "VND",
+                "message": "ok",
+            }
+        )
+
+    class _FakeResponse:
+        def __init__(self, payload: dict[str, object]) -> None:
+            self._data = json.dumps(payload).encode("utf-8")
+
+        def read(self) -> bytes:
+            return self._data
+
+        def __enter__(self) -> _FakeResponse:
+            return self
+
+        def __exit__(self, *_args: object) -> None:
+            return None
+
+    def _fake_urlopen(req: urllib.request.Request, timeout: float = 0.0) -> _FakeResponse:  # noqa: ARG001
+        body = json.loads(req.data.decode("utf-8"))
+        captured_bodies.append(body)
+        reply = _next_reply(body)
+        return _FakeResponse(
+            {
+                "model": "qwen2.5:3b",
+                "choices": [{"message": {"content": reply}}],
+                "usage": {"prompt_tokens": 10, "completion_tokens": 10, "total_tokens": 20},
+            }
+        )
+
+    assert hasattr(monkeypatch, "setattr")
+    monkeypatch.setattr(urllib.request, "urlopen", _fake_urlopen)  # type: ignore[attr-defined]
+    client = create_llm_client(ollama_cfg)
+
+    # 1) Direct client call on local Ollama must not force pilot_response_schema.
+    client.generate("sys", "user", ollama_cfg)
+    assert captured_bodies[-1]["response_format"] == {"type": "json_object"}
+
+    # 2) Pilot keeps pilot_response schema.
+    res_pilot = PilotPipelineRunner(ollama_cfg, client).run_question(
+        "Q1", "Doanh thu FPT Q4/2024?", question_date="2026-11-22"
+    )
+    assert res_pilot.is_valid
+    assert captured_bodies[-1]["response_format"]["json_schema"]["name"] == "pilot_response"  # type: ignore[index]
+
+    # 3) Method A uses method_a_response schema allowing python_code.
+    res_a = MethodAPipeline(ollama_cfg, client, facts_df=facts, companies_df=vn30).run_question(
+        "Q1", "Doanh thu FPT Q4/2024?", question_date="2026-11-22"
+    )
+    assert res_a.is_valid
+    rf_a = captured_bodies[-1]["response_format"]  # type: ignore[index]
+    assert rf_a["json_schema"]["name"] == "method_a_response"  # type: ignore[index]
+    assert "python_code" in rf_a["json_schema"]["schema"]["oneOf"][0]["properties"]  # type: ignore[index]
+
+    # 4) Method B uses method_b_response schema allowing python_code + unwrap_single_rank.
+    res_b = MethodBPipeline(ollama_cfg, client, facts_df=facts, companies_df=vn30).run_question(
+        "Q1", "Doanh thu FPT Q4/2024?", question_date="2026-11-22"
+    )
+    assert res_b.is_valid
+    rf_b = captured_bodies[-1]["response_format"]  # type: ignore[index]
+    assert rf_b["json_schema"]["name"] == "method_b_response"  # type: ignore[index]
+    assert "unwrap_single_rank" in rf_b["json_schema"]["schema"]["oneOf"][0]["properties"]  # type: ignore[index]
+
+    # 5) Method C uses c_query_1_0 schema (c-query-1.0).
+    res_c = MethodCPipeline(ollama_cfg, client, facts_df=facts, companies_df=vn30).run_question(
+        "Q1", "Doanh thu FPT Q4/2024?", question_date="2026-11-22"
+    )
+    assert res_c.is_valid
+    rf_c = captured_bodies[-1]["response_format"]  # type: ignore[index]
+    assert rf_c["json_schema"]["name"] == "c_query_1_0"  # type: ignore[index]
+    assert rf_c["json_schema"]["schema"]["oneOf"][0]["properties"]["kind"] == {"const": "query"}  # type: ignore[index]
+
+    # 6) Method D uses method_d_response schema allowing sql.
+    res_d = MethodDPipeline(ollama_cfg, client, facts_df=facts, companies_df=vn30).run_question(
+        "Q1", "Doanh thu FPT Q4/2024?", question_date="2026-11-22"
+    )
+    assert res_d.is_valid
+    rf_d = captured_bodies[-1]["response_format"]  # type: ignore[index]
+    assert rf_d["json_schema"]["name"] == "method_d_response"  # type: ignore[index]
+    assert "sql" in rf_d["json_schema"]["schema"]["oneOf"][0]["properties"]  # type: ignore[index]

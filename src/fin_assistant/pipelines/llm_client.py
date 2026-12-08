@@ -11,7 +11,6 @@ from dataclasses import dataclass
 from typing import Callable, Protocol
 
 from fin_assistant.pipelines.config import LLMConfig
-from fin_assistant.pipelines.contract import pilot_response_schema
 
 
 @dataclass(frozen=True)
@@ -95,10 +94,10 @@ class OpenAICompatibleClient:
         }
         if config.seed is not None:
             body["seed"] = config.seed
-        if local_ollama:
-            body["response_format"] = {"type": "json_schema", "json_schema": {
-                "name": "pilot_response", "schema": pilot_response_schema(),
-            }}
+        if config.response_format is not None:
+            body["response_format"] = config.response_format
+        elif local_ollama:
+            body["response_format"] = {"type": "json_object"}
 
         data = json.dumps(body).encode("utf-8")
         headers = {

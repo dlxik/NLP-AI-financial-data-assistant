@@ -28,7 +28,13 @@ from ..pipelines.runner import PilotRunResult, extract_json_object
 from ..semantic.rules import RuleConfig
 from ..semantic.store import FactStore
 from .executor import run_request
-from .language import C_LANGUAGE_VERSION, CLanguageError, CRequest, parse_request
+from .language import (
+    C_LANGUAGE_VERSION,
+    CLanguageError,
+    CRequest,
+    json_schema as c_query_json_schema,
+    parse_request,
+)
 from .prompt import PROMPT_SHA256, PROMPT_VERSION, REPAIR_TEMPLATE, SYSTEM_PROMPT, user_prompt
 
 
@@ -85,11 +91,17 @@ class MethodC:
         store: FactStore | None = None,
     ) -> PilotRunResult:
         store = store or self.store
+        default_rf = {
+            "type": "json_schema",
+            "json_schema": {"name": "c_query_1_0", "schema": c_query_json_schema()},
+        }
         cfg = replace(
             self.config,
             seed=seed_override if seed_override is not None else self.config.seed,
             max_repair_calls=(max_repair_calls_override if max_repair_calls_override is not None
                               else self.config.max_repair_calls),
+            response_format=(self.config.response_format if self.config.response_format is not None
+                             else default_rf),
         )
         rid = run_id or uuid.uuid4().hex[:12]
         base = user_prompt(question_text, question_date, store.tickers())

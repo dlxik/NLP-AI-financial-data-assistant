@@ -24,6 +24,8 @@ from fin_assistant.pipelines.contract import (
     CONTRACT_VERSION,
     ExecutionMeta,
     PipelineOutput,
+    pilot_response_schema,
+    sql_or_contract_response_schema,
     validate_output_contract,
 )
 from fin_assistant.pipelines.llm_client import LLMClient
@@ -107,6 +109,11 @@ class MethodB1Pipeline:
                 max_repair_calls_override
                 if max_repair_calls_override is not None
                 else self.config.max_repair_calls
+            ),
+            response_format=(
+                self.config.response_format
+                if self.config.response_format is not None
+                else {"type": "json_schema", "json_schema": {"name": "method_b1_response", "schema": pilot_response_schema()}}
             ),
         )
         # Tuyệt đối không lọc dòng CSV theo đáp án: đưa nguyên văn bảng CSV thô vào prompt.
@@ -311,6 +318,11 @@ class MethodDPipeline:
                 max_repair_calls_override
                 if max_repair_calls_override is not None
                 else self.config.max_repair_calls
+            ),
+            response_format=(
+                self.config.response_format
+                if self.config.response_format is not None
+                else {"type": "json_schema", "json_schema": {"name": "method_d_response", "schema": sql_or_contract_response_schema()}}
             ),
         )
         base_prompt = (

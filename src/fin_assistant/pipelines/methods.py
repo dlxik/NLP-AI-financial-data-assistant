@@ -30,6 +30,7 @@ from fin_assistant.pipelines.contract import (
     ExecutionMeta,
     PipelineOutput,
     Status,
+    python_code_or_contract_response_schema,
     validate_output_contract,
 )
 from fin_assistant.pipelines.llm_client import LLMClient
@@ -212,17 +213,27 @@ class _BaseCodeGenPipeline:
         max_repair_calls_override: int | None = None,
     ) -> PilotRunResult:
         rid = run_id or uuid.uuid4().hex[:12]
-        active_cfg = self.config
-        if seed_override is not None or max_repair_calls_override is not None:
-            active_cfg = replace(
-                self.config,
-                seed=seed_override if seed_override is not None else self.config.seed,
-                max_repair_calls=(
-                    max_repair_calls_override
-                    if max_repair_calls_override is not None
-                    else self.config.max_repair_calls
+        default_rf = {
+            "type": "json_schema",
+            "json_schema": {
+                "name": f"method_{self.pipeline_name.lower()}_response",
+                "schema": python_code_or_contract_response_schema(
+                    allow_unwrap_single_rank=(self.pipeline_name == "B")
                 ),
-            )
+            },
+        }
+        active_cfg = replace(
+            self.config,
+            seed=seed_override if seed_override is not None else self.config.seed,
+            max_repair_calls=(
+                max_repair_calls_override
+                if max_repair_calls_override is not None
+                else self.config.max_repair_calls
+            ),
+            response_format=(
+                self.config.response_format if self.config.response_format is not None else default_rf
+            ),
+        )
 
         current_prompt = user_prompt
         num_calls = 0

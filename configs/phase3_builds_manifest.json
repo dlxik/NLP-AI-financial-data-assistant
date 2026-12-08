@@ -25,7 +25,7 @@
       "version": "a-phase3-v1.0",
       "artifact": {
         "path": "src/fin_assistant/pipelines/phase3_runner.py",
-        "sha256": "28bc1b9afdd5d0f9283ee59fa6e0217f3fe3e0713b81ba78e505f281a8a9870b"
+        "sha256": "d0a1c2cca1f18a6e63b370eae9deca9a8147bce631db01537ff7e21969c1590f"
       },
       "prompt": {
         "path": "configs/prompts/method_a_v1.txt",
@@ -45,7 +45,7 @@
       "version": "b-phase3-v1.0",
       "artifact": {
         "path": "src/fin_assistant/pipelines/phase3_runner.py",
-        "sha256": "28bc1b9afdd5d0f9283ee59fa6e0217f3fe3e0713b81ba78e505f281a8a9870b"
+        "sha256": "d0a1c2cca1f18a6e63b370eae9deca9a8147bce631db01537ff7e21969c1590f"
       },
       "prompt": {
         "path": "configs/prompts/method_b_v1.txt",

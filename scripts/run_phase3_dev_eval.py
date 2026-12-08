@@ -14,11 +14,12 @@ from fin_assistant.b0.system import B0System
 from fin_assistant.etl.pilot_snapshot import ROOT, load_reference_tables
 from fin_assistant.etl.semantic_adapter import build_fact_store
 from fin_assistant.evaluation import GoldCase, score_batch_by_family
+from fin_assistant.method_c.pipeline import MethodCPipeline
 from fin_assistant.pipelines.adapters import dev_case_to_gold_dict
 from fin_assistant.pipelines.config import load_llm_config
 from fin_assistant.pipelines.llm_client import create_llm_client
 from fin_assistant.pipelines.logging import RunLogger
-from fin_assistant.pipelines.methods import MethodAPipeline, MethodBPipeline, MethodCPipeline
+from fin_assistant.pipelines.methods import MethodAPipeline, MethodBPipeline
 from fin_assistant.pipelines.wide_table import normalize_wide_dataframe
 
 
