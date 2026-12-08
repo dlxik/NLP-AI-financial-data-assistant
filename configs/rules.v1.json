@@ -1,0 +1,7 @@
+{
+  "near_zero_abs_vnd": 1000000000.0,
+  "extreme_ratio": 10.0,
+  "equity_avg_method": "two_point",
+  "allow_ending_equity_fallback": false,
+  "latest_policy_multi": "common"
+}

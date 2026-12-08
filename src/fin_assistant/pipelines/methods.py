@@ -42,7 +42,6 @@ from fin_assistant.pipelines.wide_table import (
     normalize_wide_dataframe,
 )
 from fin_assistant.semantic.catalog import METRICS
-from fin_assistant.semantic.query import Query, QueryError, execute as execute_semantic_query
 from fin_assistant.semantic.result import MetricResult, MultiResult
 
 
@@ -574,202 +573,15 @@ class MethodBPipeline(_BaseCodeGenPipeline):
         ]
 
 
-METHOD_C_SYSTEM_PROMPT = (
-    "Bạn là hệ thống Phương pháp C: chuyển câu hỏi tài chính tiếng Việt thành truy vấn JSON "
-    "tuân theo schema của `Query` (không viết code Python, không tính nhẩm).\n"
-    f"Chỉ trả về duy nhất một JSON object tuân theo schema:\n"
-    f"{json.dumps(Query.json_schema(), ensure_ascii=False)}\n"
-    "Hoặc nếu câu hỏi yêu cầu làm rõ / ngoài phạm vi truy vấn, trả Output Contract action JSON."
-)
+# Phương pháp C do TV2 cài đặt trong ``fin_assistant.method_c`` (ngôn ngữ ``c-query-1.0``, bộ thực thi dùng
+# chung thư viện chỉ số với B). Re-export lười để tránh vòng import b0.output ↔ pipelines.
+def __getattr__(name: str) -> Any:
+    if name == "MethodCPipeline":
+        from fin_assistant.method_c.pipeline import MethodCPipeline
 
+        return MethodCPipeline
+    if name == "METHOD_C_SYSTEM_PROMPT":
+        from fin_assistant.method_c.prompt import SYSTEM_PROMPT
 
-class MethodCPipeline:
-    """Wrapper chạy Phương pháp C (LLM sinh Query JSON → semantic.query.execute → PipelineOutput)."""
-
-    def __init__(
-        self,
-        config: LLMConfig,
-        client: LLMClient,
-        *,
-        facts_df: pd.DataFrame,
-        companies_df: pd.DataFrame,
-        system_prompt: str | None = None,
-        logger: RunLogger | None = None,
-    ) -> None:
-        self.config = config
-        self.client = client
-        self.pipeline_name = "C"
-        self.system_prompt = system_prompt or METHOD_C_SYSTEM_PROMPT
-        self.logger = logger
-        self._store = build_fact_store(facts_df, companies_df)
-
-    def run_question(
-        self,
-        question_id: str,
-        question_text: str,
-        *,
-        question_date: str | None = None,
-        run_id: str | None = None,
-        seed_override: int | None = None,
-        max_repair_calls_override: int | None = None,
-    ) -> PilotRunResult:
-        rid = run_id or uuid.uuid4().hex[:12]
-        active_cfg = replace(
-            self.config,
-            seed=seed_override if seed_override is not None else self.config.seed,
-            max_repair_calls=(
-                max_repair_calls_override
-                if max_repair_calls_override is not None
-                else self.config.max_repair_calls
-            ),
-        )
-        tickers_avail = self._store.tickers()
-        base_prompt = (
-            f"question_id: {question_id}\n"
-            f"question_date: {question_date}\n"
-            f"available_tickers: {tickers_avail}\n"
-            f"question: {question_text}"
-        )
-        current_prompt = base_prompt
-        num_calls = 0
-        p_tok = c_tok = t_tok = 0
-        lat_ms = 0.0
-        model_ver = active_cfg.api_version or active_cfg.model
-        transcript: list[str] = []
-        last_err_type = "unknown_error"
-        last_errs: tuple[str, ...] = ()
-        last_parse = "ok"
-
-        for attempt in range(1 + max(0, active_cfg.max_repair_calls)):
-            resp = self.client.generate(self.system_prompt, current_prompt, active_cfg)
-            num_calls += 1
-            p_tok += resp.prompt_tokens
-            c_tok += resp.completion_tokens
-            t_tok += resp.total_tokens
-            lat_ms = round(lat_ms + resp.latency_ms, 2)
-            model_ver = resp.model_version
-            transcript.append(resp.text)
-
-            try:
-                raw_obj = extract_json_object(resp.text)
-            except Exception as exc:
-                last_parse = "parse_error"
-                last_err_type = "json_parse_error"
-                last_errs = (f"JSON parse error: {exc}",)
-                current_prompt = f"{base_prompt}\n\n[LỖI JSON]: {exc}"
-                continue
-
-            if "status" in raw_obj and "op" not in raw_obj:
-                raw_obj.setdefault("contract_version", CONTRACT_VERSION)
-                raw_obj.setdefault("question_id", question_id)
-                raw_obj.setdefault("question_date", question_date)
-                raw_obj.setdefault("pipeline", "C")
-                raw_obj["execution_meta"] = ExecutionMeta(
-                    model=active_cfg.model,
-                    model_version=model_ver,
-                    seed=active_cfg.seed,
-                    temperature=active_cfg.temperature,
-                    num_llm_calls=num_calls,
-                    latency_ms=lat_ms,
-                    prompt_tokens=p_tok,
-                    completion_tokens=c_tok,
-                    total_tokens=t_tok,
-                ).to_dict()
-                errs = validate_output_contract(raw_obj)
-                if not errs:
-                    out_obj = PipelineOutput.from_dict(raw_obj)
-                    rec = self._log(rid, question_id, question_date, active_cfg, model_ver, num_calls, lat_ms, p_tok, c_tok, t_tok, "ok", True, out_obj.status.value, None, "", transcript)
-                    return PilotRunResult(output=out_obj, validation_errors=(), log_record=rec)
-                last_err_type = "contract_validation_error"
-                last_errs = tuple(errs)
-                current_prompt = f"{base_prompt}\n\n[LỖI CONTRACT]: {'; '.join(errs)}"
-                continue
-
-            try:
-                if question_date and raw_obj.get("as_of") is None:
-                    raw_obj["as_of"] = question_date
-                query = Query.from_dict(raw_obj)
-                sem_res = execute_semantic_query(self._store, query)
-            except QueryError as exc:
-                last_err_type = "query_error"
-                last_errs = (str(exc),)
-                current_prompt = f"{base_prompt}\n\n[LỖI QUERY]: {exc}"
-                continue
-
-            unwrap_rank = query.op == "rank" and query.top_n == 1
-            payload = _normalize_semantic_payload(
-                sem_res.to_dict(),
-                question_id=question_id,
-                question_date=question_date,
-                pipeline_name="C",
-                unwrap_single_rank=unwrap_rank,
-            )
-            payload["execution_meta"] = ExecutionMeta(
-                model=active_cfg.model,
-                model_version=model_ver,
-                seed=active_cfg.seed,
-                temperature=active_cfg.temperature,
-                num_llm_calls=num_calls,
-                latency_ms=lat_ms,
-                prompt_tokens=p_tok,
-                completion_tokens=c_tok,
-                total_tokens=t_tok,
-            ).to_dict()
-            errs = validate_output_contract(payload)
-            if not errs:
-                out_obj = PipelineOutput.from_dict(payload)
-                rec = self._log(rid, question_id, question_date, active_cfg, model_ver, num_calls, lat_ms, p_tok, c_tok, t_tok, "ok", True, out_obj.status.value, None, "", transcript)
-                return PilotRunResult(output=out_obj, validation_errors=(), log_record=rec)
-            last_err_type = "contract_validation_error"
-            last_errs = tuple(errs)
-            current_prompt = f"{base_prompt}\n\n[LỖI CONTRACT]: {'; '.join(errs)}"
-
-        rec = self._log(rid, question_id, question_date, active_cfg, model_ver, num_calls, lat_ms, p_tok, c_tok, t_tok, last_parse, False, None, last_err_type, "; ".join(last_errs), transcript)
-        return PilotRunResult(output=None, validation_errors=last_errs, log_record=rec)
-
-    def _log(
-        self,
-        rid: str,
-        qid: str,
-        qdate: str | None,
-        cfg: LLMConfig,
-        model_ver: str,
-        calls: int,
-        lat: float,
-        pt: int,
-        ct: int,
-        tt: int,
-        parse_status: str,
-        valid: bool,
-        out_status: str | None,
-        err_type: str | None,
-        err_msg: str,
-        transcript: list[str],
-    ) -> RunLogRecord:
-        raw_text = transcript[0] if len(transcript) == 1 else json.dumps(transcript, ensure_ascii=False)
-        rec = RunLogRecord(
-            run_id=rid,
-            question_id=qid,
-            question_date=qdate,
-            pipeline_name="C",
-            model=cfg.model,
-            model_version=model_ver,
-            temperature=cfg.temperature,
-            seed=cfg.seed,
-            prompt_version=cfg.prompt_version,
-            num_llm_calls=calls,
-            latency_ms=lat,
-            prompt_tokens=pt,
-            completion_tokens=ct,
-            total_tokens=tt,
-            parse_status=parse_status,
-            contract_valid=valid,
-            sandbox_status="not_used",
-            output_status=out_status,
-            error_type=err_type,
-            error_message=err_msg,
-            raw_response=raw_text,
-        )
-        if self.logger is not None:
-            self.logger.write(rec)
-        return rec
+        return SYSTEM_PROMPT
+    raise AttributeError(name)

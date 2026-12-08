@@ -376,9 +376,12 @@ def _metric_value(c: _Collector, mdef: MetricDef, period: Period, window: str, c
     if non_positive:
         listing = "; ".join(f"{p.label()}: {_fmt_vnd(v)}" for p, v in non_positive)
         code = WarnCode.NEGATIVE_EQUITY if is_equity else WarnCode.NON_POSITIVE_BASE
-        c.warn(code,
-               f"{c.ticker}: '{_name(den_item)}' ≤ 0 ({listing}) — '{mdef.name_vi}' không xác định, "
-               f"không so sánh/xếp hạng chỉ số này của mã.", period=non_positive[0][0], item_code=den_item)
+        # Một cảnh báo cho mỗi điểm ≤ 0: cảnh báo phải định vị đúng kỳ bị ảnh hưởng (Dev D210 — cả
+        # đầu kỳ lẫn cuối kỳ âm; chỉ nêu điểm đầu sẽ bỏ sót kỳ cuối mà người hỏi đang xem).
+        for p, _ in non_positive:
+            c.warn(code,
+                   f"{c.ticker}: '{_name(den_item)}' ≤ 0 ({listing}) — '{mdef.name_vi}' không xác định, "
+                   f"không so sánh/xếp hạng chỉ số này của mã.", period=p, item_code=den_item)
         return _Val(Status.NOT_MEANINGFUL, None, details)
     avg = sum(used.values()) / len(used)
     details["denominator_avg"] = avg

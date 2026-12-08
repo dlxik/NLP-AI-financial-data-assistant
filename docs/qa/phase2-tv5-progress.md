@@ -27,3 +27,11 @@
 - Scorer v1.1 đã sẵn sàng chấm batch >=100 và phân tích theo họ khi có dự đoán/Gold. Chưa có batch 100 dự đoán thực để công bố kết quả.
 
 **Kết luận cổng GĐ2:** phần hồi quy Sandbox TV5/TV3 đã qua trên máy TV5, không còn chặn cổng bởi TV5-REG-02 trong các ca đã thử. Cổng chung vẫn **chưa nghiệm thu**: TV1 đã bàn giao Snapshot đúng hash nhưng còn thiếu PDF/ánh xạ phiên bản để TV5 đối chiếu 100 mẫu; TV4 đã chấm phiếu 25 câu v2 và chuẩn bị gói rà họ cho TV5. TV5 còn cần rà ranh giới họ độc lập. Chỉ sau đó nhóm mới khóa Snapshot/niêm phong Test theo `kehoach.md`.
+
+## Cập nhật chốt kiểm toán ngày 07/12/2026
+
+Kết luận cổng phía trên là trạng thái **trước** khi Chi bàn giao gói nguồn bổ sung và TV5 kiểm xong. TV5 đã đối chiếu đúng 100/100 mẫu khóa với PDF; 95 mẫu khớp cặp PDF ban đầu, 5 mẫu lệch đã được rà nguyên nhân. POW-024 lệch 1 VND; GVR-100 khớp khi dùng 9M original trừ 6M reviewed; BID-049 và GVR-095 khớp bản công bố muộn, nên không được tuyên bố hợp lệ PIT tại `as_of_date` gốc; GAS-054 có record VCI Q2 nhưng chưa có PDF nhà phát hành xác nhận số Q2 standalone. Tỷ lệ 5/100 là lệch với cặp PDF ban đầu, **không phải** tỷ lệ lỗi Snapshot sau xử lý phiên bản. Chứng cứ chi tiết giữ riêng trong `runs/tv5-audit/` (Git ignore).
+
+TV4 và TV5 đã rà 42/42 câu Test, giữ 5 cặp kiểm tra tính nhất quán mà không đếm trùng năng lực. Phiếu gán nhãn độc lập có 24/25 câu đồng thuận (96%), Cohen's κ = 0,8843; bất đồng D214 giữ hai nhãn ban đầu để báo cáo, nhãn hành động chốt là `clarify` kèm cảnh báo `bank_no_net_revenue`.
+
+Theo xác nhận của Linh, nhóm chọn **phương án C**, giữ nguyên Snapshot v1.0 SHA-256 `f883d64e41e8ae789c956a0a14464994830f56492feb8a3c756b6a68b4b19352` cho thí nghiệm GĐ3 với các ngoại lệ ghi trong [biên bản chốt cổng](phase2-gate-signoff-20261207.md). Có thể làm Dev GĐ3; chưa chạy Test mù chính thức tới khi Hiền xác nhận hash Test/Gold niêm phong và nhóm chốt cấu hình chạy chung.

@@ -44,7 +44,7 @@ from fin_assistant.pipelines.llm_client import (
     create_llm_client,
 )
 from fin_assistant.pipelines.logging import RunLogger, RunLogRecord
-from fin_assistant.pipelines.methods import MethodAPipeline, MethodBPipeline, MethodCPipeline
+from fin_assistant.pipelines.methods import MethodAPipeline, MethodBPipeline
 from fin_assistant.pipelines.phase3_runner import (
     build_protocol_record,
     execute_phase3_plan,
@@ -110,3 +110,12 @@ __all__ = [
     "validate_output_contract",
     "validate_readonly_sql",
 ]
+
+
+def __getattr__(name: str):
+    # Phương pháp C (TV2) nạp lười: method_c dùng b0.output, mà b0.output dùng pipelines.contract.
+    if name == "MethodCPipeline":
+        from fin_assistant.method_c.pipeline import MethodCPipeline
+
+        return MethodCPipeline
+    raise AttributeError(name)

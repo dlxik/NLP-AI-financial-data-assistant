@@ -124,3 +124,21 @@ nguồn chẩn đoán, và chuẩn bị→thu log end-to-end có kiểm hash/ch�
 kiểm thử với LLM thật. status.json ghi tiến độ và đầu vào còn chờ. Phần public chỉ chứa
 công cụ/tài liệu; kết quả thô, truy vấn ca Test và Test/Gold đều giữ cục bộ. Không tự
 gửi cho TV5 bằng email/chat; Hiền bàn giao riêng khi kết quả thật đã có.
+
+## TV5 — chuẩn bị chấm kết quả (07/12/2026)
+
+TV5 đã nhận và kiểm hash ZIP Test/Gold v2 cùng ba tệp niêm phong trong ZIP; gói và phiếu được giữ riêng dưới `benchmark/test/` (Git ignore). Chưa có cấu hình chạy chính thức hoặc log Test mù; không dùng Test để chỉnh bộ chấm. Công cụ mới chỉ được thử với fixture giả.
+
+`scripts/prepare_phase3_scorer_gold.py` chuyển Gold của TV4 sang schema bộ chấm mà **không sửa ZIP niêm phong**. Bản Gold của TV4 không có `metric`/`answer_type`; công cụ bắt buộc một mapping `metric_by_family` đã được người có trách nhiệm rà và từ chối đoán theo câu hỏi hoặc dự đoán của model. Mapping và Gold chuyển đổi đều phải lưu trong thư mục Git ignore. Sau khi nhóm chốt Output Contract, điền mapping riêng và tạo Gold cho bộ chấm:
+
+```powershell
+python scripts/prepare_phase3_scorer_gold.py --handoff benchmark/test/phase2/v2/tv4-tv5-test-gold-v2-handoff.zip --seal benchmark/test/phase2/v2/tv4-test-gold-v2-seal.json --mapping benchmark/test/phase2/v2/tv5-metric-map.reviewed.json --output runs/phase3/tv5-scorer-gold.json
+```
+
+Sau khi TV4 chạy mù và `protocol.mjs collect` xuất `collected.jsonl`, TV5 kiểm hash plan/log/Gold và chấm từng job, giữ cả lỗi/mất log trong mẫu số:
+
+```powershell
+python scripts/score_phase3.py --session runs/phase3/experiment-001 --handoff benchmark/test/phase2/v2/tv4-tv5-test-gold-v2-handoff.zip --seal benchmark/test/phase2/v2/tv4-test-gold-v2-seal.json --scorer-gold runs/phase3/tv5-scorer-gold.json --mapping benchmark/test/phase2/v2/tv5-metric-map.reviewed.json --pairs benchmark/test/phase2/v2/tv5-consistency-pairs.json
+```
+
+Báo cáo riêng trong `runs/` gồm 4 đại lượng theo run/phương pháp/họ, độ đúng 5 cặp nhất quán, phương sai giữa các run và bootstrap **theo họ** với cùng mẫu lấy lại cho mọi phương pháp. Không gộp ba run thành 126 câu độc lập. Faithfulness và ma trận lỗi chẩn đoán được đánh dấu chưa chấm cho tới khi có log/nhãn chẩn đoán tương ứng. Không commit báo cáo riêng, Gold, câu Test hay mapping.

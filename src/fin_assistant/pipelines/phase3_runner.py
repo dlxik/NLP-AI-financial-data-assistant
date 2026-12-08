@@ -21,7 +21,7 @@ from fin_assistant.pipelines.auxiliary import MethodB1Pipeline, MethodDPipeline
 from fin_assistant.pipelines.config import LLMConfig
 from fin_assistant.pipelines.llm_client import LLMClient
 from fin_assistant.pipelines.logging import RunLogger
-from fin_assistant.pipelines.methods import MethodAPipeline, MethodBPipeline, MethodCPipeline
+from fin_assistant.pipelines.methods import MethodAPipeline, MethodBPipeline
 from fin_assistant.pipelines.runner import PilotRunResult
 from fin_assistant.pipelines.wide_table import normalize_wide_dataframe
 
@@ -106,6 +106,7 @@ def execute_phase3_plan(
     """Thực thi danh sách job từ ``plan.json`` (B0, A, B, C, B1, D) và ghi ``raw.jsonl``."""
     from fin_assistant.b0.output import answer_contract
     from fin_assistant.b0.system import B0System
+    from fin_assistant.method_c.pipeline import MethodCPipeline
 
     plan = json.loads(plan_path.read_text(encoding="utf-8"))
     packets = json.loads(questions_path.read_text(encoding="utf-8"))

@@ -43,7 +43,7 @@ from ..semantic.result import MetricResult, MultiResult
 from .system import B0Answer, B0System
 
 PIPELINE_NAME = "B0"
-B0_VERSION = "b0-1.1"
+B0_VERSION = "b0-1.2"
 UNRESOLVED_METRIC = "unresolved"
 _CONTRACT_CODES = frozenset(code.value for code in WarnCode)
 
@@ -109,6 +109,7 @@ def to_pipeline_output(
     scope: str = "consolidated",
     latency_ms: float = 0.0,
     pipeline: str = PIPELINE_NAME,
+    execution_meta: ExecutionMeta | None = None,
 ) -> PipelineOutput:
     """Đổi một :class:`B0Answer` sang ``PipelineOutput`` hợp lệ theo Output Contract v0.1."""
     query = answer.query
@@ -196,7 +197,7 @@ def to_pipeline_output(
         warnings=warnings,
         candidates=tuple(candidate_token(c) for c in answer.candidates),
         message=answer.text,
-        execution_meta=ExecutionMeta(
+        execution_meta=execution_meta or ExecutionMeta(
             model="rule-based", model_version=B0_VERSION, seed=None, temperature=0.0,
             num_llm_calls=0, latency_ms=round(latency_ms, 3),
         ),
