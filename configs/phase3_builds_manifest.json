@@ -17,7 +17,7 @@
       "version": "b0-1.2",
       "artifact": {
         "path": "artifacts/tv2/b0-1.2.zip",
-        "sha256": "7fb96c9a18d9b5d2126af1d0c08947a9569ce1fb184ed544e5cb2ffaaab8b5f5"
+        "sha256": "25397e6a75edc84fff0ffd3d1edbb230d22431de88f37ecc25704ec84015e01b"
       }
     },
     {
@@ -65,7 +65,7 @@
       "version": "c-1.0",
       "artifact": {
         "path": "artifacts/tv2/c-1.0.zip",
-        "sha256": "95901d62a5b3a1d71f60894d9190c51dfac5902672b24aa8372e92a5cb2b24e2"
+        "sha256": "c149e1dafda920d2c7a1df4aa7171224f87cd688ebdb2efd836c7635014feff3"
       },
       "prompt": {
         "path": "configs/prompts/method_c_v1.txt",

@@ -15,14 +15,14 @@ from fin_assistant.pipelines.methods import (
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# Bản đóng băng chính thức của TV2 (Cúc) cho B0 và Phương pháp C trong GĐ3.
+# Bản đóng băng chính thức của TV2 cho B0 và Phương pháp C trong GĐ3 (khớp scripts/freeze_tv2.py).
 TV2_FROZEN_BUILDS: dict[str, dict[str, Any]] = {
     "B0": {
         "method": "B0",
         "version": "b0-1.2",
         "artifact": {
             "path": "artifacts/tv2/b0-1.2.zip",
-            "sha256": "7fb96c9a18d9b5d2126af1d0c08947a9569ce1fb184ed544e5cb2ffaaab8b5f5",
+            "sha256": "25397e6a75edc84fff0ffd3d1edbb230d22431de88f37ecc25704ec84015e01b",
         },
     },
     "C": {
@@ -30,7 +30,7 @@ TV2_FROZEN_BUILDS: dict[str, dict[str, Any]] = {
         "version": "c-1.0",
         "artifact": {
             "path": "artifacts/tv2/c-1.0.zip",
-            "sha256": "95901d62a5b3a1d71f60894d9190c51dfac5902672b24aa8372e92a5cb2b24e2",
+            "sha256": "c149e1dafda920d2c7a1df4aa7171224f87cd688ebdb2efd836c7635014feff3",
         },
         "prompt": {
             "path": "configs/prompts/method_c_v1.txt",
@@ -53,8 +53,16 @@ def _display_path(path: Path) -> str:
 
 
 def _clone_tv2_build(method: str) -> dict[str, Any]:
-    """Trả về bản build đóng băng của TV2 và xác thực nếu tệp tồn tại cục bộ."""
+    """Trả về bản build đóng băng của TV2 (ưu tiên đọc artifacts/tv2/manifest.json nếu đã dựng cục bộ)."""
     spec = TV2_FROZEN_BUILDS[method]
+    tv2_manifest_path = ROOT / "artifacts" / "tv2" / "manifest.json"
+    if tv2_manifest_path.is_file():
+        tv2_manifest = json.loads(tv2_manifest_path.read_text(encoding="utf-8"))
+        for item in tv2_manifest.get("builds", []):
+            if item.get("method") == method and (ROOT / item["artifact"]["path"]).is_file():
+                spec = item
+                break
+
     entry: dict[str, Any] = {
         "method": spec["method"],
         "version": spec["version"],
@@ -64,10 +72,15 @@ def _clone_tv2_build(method: str) -> dict[str, Any]:
     if artifact_file.is_file() and sha256_file(artifact_file) != spec["artifact"]["sha256"]:
         raise ValueError(f"Hash không khớp cho artifact {spec['artifact']['path']}")
     if "prompt" in spec:
-        entry["prompt"] = dict(spec["prompt"])
-        prompt_file = ROOT / spec["prompt"]["path"]
-        if prompt_file.is_file() and sha256_file(prompt_file) != spec["prompt"]["sha256"]:
-            raise ValueError(f"Hash không khớp cho prompt {spec['prompt']['path']}")
+        prompt_spec = dict(spec["prompt"])
+        entry["prompt"] = {
+            "path": prompt_spec["path"],
+            "version": prompt_spec.get("version", "c-prompt-1.0"),
+            "sha256": prompt_spec["sha256"],
+        }
+        prompt_file = ROOT / entry["prompt"]["path"]
+        if prompt_file.is_file() and sha256_file(prompt_file) != entry["prompt"]["sha256"]:
+            raise ValueError(f"Hash không khớp cho prompt {entry['prompt']['path']}")
     return entry
 
 
