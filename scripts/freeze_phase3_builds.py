@@ -22,7 +22,7 @@ TV2_FROZEN_BUILDS: dict[str, dict[str, Any]] = {
         "version": "b0-1.2",
         "artifact": {
             "path": "artifacts/tv2/b0-1.2.zip",
-            "sha256": "25397e6a75edc84fff0ffd3d1edbb230d22431de88f37ecc25704ec84015e01b",
+            "sha256": "98b7f5a6fd13c0dc1af8e8b5be697f2f00c70a141d207015572a4f19d17c5370",
         },
     },
     "C": {
@@ -30,7 +30,7 @@ TV2_FROZEN_BUILDS: dict[str, dict[str, Any]] = {
         "version": "c-1.0",
         "artifact": {
             "path": "artifacts/tv2/c-1.0.zip",
-            "sha256": "c149e1dafda920d2c7a1df4aa7171224f87cd688ebdb2efd836c7635014feff3",
+            "sha256": "c035af9b3172d932aa23f8da572156daa7d5d006161ce4dc93fa62872fb87ee3",
         },
         "prompt": {
             "path": "configs/prompts/method_c_v1.txt",

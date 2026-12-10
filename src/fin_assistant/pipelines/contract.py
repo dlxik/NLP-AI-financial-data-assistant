@@ -117,7 +117,7 @@ def pilot_response_schema() -> dict[str, Any]:
         variant(["ok"], "single", {"ticker": text, "period": text, "value": number,
                                     "unit": {"enum": sorted(CANONICAL_UNITS)}}),
         variant(["ok"], "table", {"rows": {"type": "array", "minItems": 1, "items": row}}),
-        variant(["empty_valid"], "table", {"rows": {"type": "array", "maxItems": 0, "items": row}}),
+        variant(["empty_valid"], "table", {"rows": {"type": "array", "items": row}}),
         variant(["needs_clarification"], "action", {"candidates": {"type": "array", "minItems": 1, "items": text}}),
         variant(sorted(s.value for s in _REASON_REQUIRED_STATUSES), "action", {}),
     ]}

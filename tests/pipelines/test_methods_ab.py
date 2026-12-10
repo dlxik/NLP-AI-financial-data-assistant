@@ -194,7 +194,6 @@ def test_dev_phase2_cases_convert_to_valid_gold_cases() -> None:
 
 
 def test_ollama_client_uses_method_specific_response_format(monkeypatch: object) -> None:
-    import io
     import urllib.request
 
     from fin_assistant.method_c.pipeline import MethodCPipeline
@@ -203,12 +202,14 @@ def test_ollama_client_uses_method_specific_response_format(monkeypatch: object)
     ollama_cfg = load_llm_config(ROOT / "configs/llm.phase3.ollama.json")
     _, _, vn30 = load_reference_tables()
     facts = pd.read_csv(ROOT / "data/reference/tv4_evidence_fact_financials_v0.1.csv")
-    captured_bodies: list[dict[str, object]] = []
+    captured_requests: list[tuple[str, dict[str, object]]] = []
 
     def _next_reply(body: dict[str, object]) -> str:
-        rf = body.get("response_format") or {}
-        name = rf.get("json_schema", {}).get("name") if isinstance(rf, dict) else ""
-        if name == "method_a_response":
+        fmt = body.get("format")
+        first_props: dict[str, object] = {}
+        if isinstance(fmt, dict) and isinstance(fmt.get("oneOf"), list) and fmt["oneOf"]:
+            first_props = fmt["oneOf"][0].get("properties", {})
+        if "python_code" in first_props and "unwrap_single_rank" not in first_props:
             return json.dumps(
                 {
                     "python_code": (
@@ -218,26 +219,13 @@ def test_ollama_client_uses_method_specific_response_format(monkeypatch: object)
                     )
                 }
             )
-        if name == "method_b_response":
+        if "python_code" in first_props and "unwrap_single_rank" in first_props:
             return json.dumps(
                 {"python_code": "res = get_metric('net_revenue', 'FPT', '2024Q4')\nresult = to_dict(res)"}
             )
-        if name == "c_query_1_0":
+        if first_props.get("kind") == {"const": "query"}:
             return json.dumps(
                 {"kind": "query", "op": "lookup", "metric": "net_revenue", "tickers": ["FPT"], "period": "2024Q4"}
-            )
-        if name == "method_d_response":
-            return json.dumps(
-                {
-                    "status": "ok",
-                    "answer_type": "single",
-                    "metric": "net_revenue",
-                    "ticker": "FPT",
-                    "period": "2024Q4",
-                    "value": 17_607_817_805_892.0,
-                    "unit": "VND",
-                    "message": "ok",
-                }
             )
         return json.dumps(
             {
@@ -267,13 +255,14 @@ def test_ollama_client_uses_method_specific_response_format(monkeypatch: object)
 
     def _fake_urlopen(req: urllib.request.Request, timeout: float = 0.0) -> _FakeResponse:  # noqa: ARG001
         body = json.loads(req.data.decode("utf-8"))
-        captured_bodies.append(body)
+        captured_requests.append((req.full_url, body))
         reply = _next_reply(body)
         return _FakeResponse(
             {
                 "model": "qwen2.5:3b",
-                "choices": [{"message": {"content": reply}}],
-                "usage": {"prompt_tokens": 10, "completion_tokens": 10, "total_tokens": 20},
+                "message": {"role": "assistant", "content": reply},
+                "prompt_eval_count": 100,
+                "eval_count": 20,
             }
         )
 
@@ -281,49 +270,81 @@ def test_ollama_client_uses_method_specific_response_format(monkeypatch: object)
     monkeypatch.setattr(urllib.request, "urlopen", _fake_urlopen)  # type: ignore[attr-defined]
     client = create_llm_client(ollama_cfg)
 
-    # 1) Direct client call on local Ollama must not force pilot_response_schema.
+    # 1) Direct client call on local Ollama hits /api/chat with num_ctx=8192 and format='json'.
     client.generate("sys", "user", ollama_cfg)
-    assert captured_bodies[-1]["response_format"] == {"type": "json_object"}
+    url, body = captured_requests[-1]
+    assert url == "http://127.0.0.1:11434/api/chat"
+    assert body["options"]["num_ctx"] == 8192  # type: ignore[index]
+    assert body["format"] == "json"
 
-    # 2) Pilot keeps pilot_response schema.
+    # 2) Pilot keeps pilot_response schema (without maxItems=0 which breaks llama.cpp GBNF).
     res_pilot = PilotPipelineRunner(ollama_cfg, client).run_question(
         "Q1", "Doanh thu FPT Q4/2024?", question_date="2026-11-22"
     )
     assert res_pilot.is_valid
-    assert captured_bodies[-1]["response_format"]["json_schema"]["name"] == "pilot_response"  # type: ignore[index]
+    fmt_pilot = captured_requests[-1][1]["format"]
+    assert isinstance(fmt_pilot, dict) and "oneOf" in fmt_pilot
+    assert "maxItems" not in json.dumps(fmt_pilot)
 
-    # 3) Method A uses method_a_response schema allowing python_code.
+    # 3) Method A uses schema allowing python_code.
     res_a = MethodAPipeline(ollama_cfg, client, facts_df=facts, companies_df=vn30).run_question(
         "Q1", "Doanh thu FPT Q4/2024?", question_date="2026-11-22"
     )
     assert res_a.is_valid
-    rf_a = captured_bodies[-1]["response_format"]  # type: ignore[index]
-    assert rf_a["json_schema"]["name"] == "method_a_response"  # type: ignore[index]
-    assert "python_code" in rf_a["json_schema"]["schema"]["oneOf"][0]["properties"]  # type: ignore[index]
+    fmt_a = captured_requests[-1][1]["format"]
+    assert "python_code" in fmt_a["oneOf"][0]["properties"]  # type: ignore[index]
 
-    # 4) Method B uses method_b_response schema allowing python_code + unwrap_single_rank.
+    # 4) Method B uses schema allowing python_code + unwrap_single_rank.
     res_b = MethodBPipeline(ollama_cfg, client, facts_df=facts, companies_df=vn30).run_question(
         "Q1", "Doanh thu FPT Q4/2024?", question_date="2026-11-22"
     )
     assert res_b.is_valid
-    rf_b = captured_bodies[-1]["response_format"]  # type: ignore[index]
-    assert rf_b["json_schema"]["name"] == "method_b_response"  # type: ignore[index]
-    assert "unwrap_single_rank" in rf_b["json_schema"]["schema"]["oneOf"][0]["properties"]  # type: ignore[index]
+    fmt_b = captured_requests[-1][1]["format"]
+    assert "unwrap_single_rank" in fmt_b["oneOf"][0]["properties"]  # type: ignore[index]
 
-    # 5) Method C uses c_query_1_0 schema (c-query-1.0).
+    # 5) Method C uses c-query-1.0 schema.
     res_c = MethodCPipeline(ollama_cfg, client, facts_df=facts, companies_df=vn30).run_question(
         "Q1", "Doanh thu FPT Q4/2024?", question_date="2026-11-22"
     )
     assert res_c.is_valid
-    rf_c = captured_bodies[-1]["response_format"]  # type: ignore[index]
-    assert rf_c["json_schema"]["name"] == "c_query_1_0"  # type: ignore[index]
-    assert rf_c["json_schema"]["schema"]["oneOf"][0]["properties"]["kind"] == {"const": "query"}  # type: ignore[index]
+    fmt_c = captured_requests[-1][1]["format"]
+    assert fmt_c["oneOf"][0]["properties"]["kind"] == {"const": "query"}  # type: ignore[index]
 
-    # 6) Method D uses method_d_response schema allowing sql.
+    # 6) Method D uses schema allowing sql.
     res_d = MethodDPipeline(ollama_cfg, client, facts_df=facts, companies_df=vn30).run_question(
         "Q1", "Doanh thu FPT Q4/2024?", question_date="2026-11-22"
     )
     assert res_d.is_valid
-    rf_d = captured_bodies[-1]["response_format"]  # type: ignore[index]
-    assert rf_d["json_schema"]["name"] == "method_d_response"  # type: ignore[index]
-    assert "sql" in rf_d["json_schema"]["schema"]["oneOf"][0]["properties"]  # type: ignore[index]
+    fmt_d = captured_requests[-1][1]["format"]
+    assert "sql" in fmt_d["oneOf"][0]["properties"]  # type: ignore[index]
+
+
+def test_method_a_missing_status_triggers_repair_instead_of_crashing() -> None:
+    _, _, vn30 = load_reference_tables()
+    facts = pd.read_csv(ROOT / "data/reference/tv4_evidence_fact_financials_v0.1.csv")
+    cfg = LLMConfig(
+        provider="mock", model="mock-qwen", api_version="v1", temperature=0.0, seed=11, max_repair_calls=1
+    )
+    calls = {"n": 0}
+
+    def responder(_sys: str, _user: str, _cfg: LLMConfig) -> str:
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return json.dumps({"metric": "net_revenue", "value": 123.0})
+        return json.dumps(
+            {
+                "status": "ok",
+                "answer_type": "single",
+                "metric": "net_revenue",
+                "ticker": "FPT",
+                "period": "2024Q4",
+                "value": 17_607_817_805_892.0,
+                "unit": "VND",
+                "message": "ok",
+            }
+        )
+
+    pipe_a = MethodAPipeline(cfg, MockLLMClient(responder=responder), facts_df=facts, companies_df=vn30)
+    res = pipe_a.run_question("Q1", "Doanh thu FPT Q4/2024?", question_date="2026-11-22")
+    assert res.is_valid
+    assert res.log_record.num_llm_calls == 2

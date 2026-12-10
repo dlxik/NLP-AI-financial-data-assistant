@@ -139,24 +139,35 @@ def _normalize_semantic_payload(
     payload.setdefault("question_date", question_date)
     payload.setdefault("pipeline", pipeline_name)
 
+    raw_status = payload.get("status")
+    try:
+        status = Status(raw_status)
+    except ValueError:
+        return payload
+
     if "rows" in payload:
-        status = Status(payload["status"])
-        if unwrap_single_rank and status is Status.OK and len(payload["rows"]) == 1:
-            row = dict(payload["rows"][0])
+        raw_rows = payload.get("rows")
+        if not isinstance(raw_rows, list) or not all(isinstance(r, dict) for r in raw_rows):
+            return payload
+        if unwrap_single_rank and status is Status.OK and len(raw_rows) == 1:
+            row = dict(raw_rows[0])
             raw_m = str(row.get("metric", payload.get("metric", "")))
             row["metric"] = normalize_metric_for_eval(raw_m)
             row["period"] = normalize_period_label(row.get("period"), metric=raw_m)
-            out = PipelineOutput.from_metric_dict(
-                row,
-                question_id=question_id,
-                pipeline=pipeline_name,
-                question_date=question_date,
-            )
+            try:
+                out = PipelineOutput.from_metric_dict(
+                    row,
+                    question_id=question_id,
+                    pipeline=pipeline_name,
+                    question_date=question_date,
+                )
+            except (KeyError, ValueError, TypeError):
+                return payload
             return out.to_dict()
 
         raw_m = str(payload.get("metric", ""))
         norm_rows = []
-        for row in payload.get("rows", []):
+        for row in raw_rows:
             r = dict(row)
             rm = str(r.get("metric", raw_m))
             r["metric"] = normalize_metric_for_eval(rm)
@@ -164,24 +175,30 @@ def _normalize_semantic_payload(
             norm_rows.append(r)
         payload["metric"] = normalize_metric_for_eval(raw_m)
         payload["rows"] = norm_rows
-        out = PipelineOutput.from_multi_dict(
-            payload,
-            question_id=question_id,
-            pipeline=pipeline_name,
-            question_date=question_date,
-        )
+        try:
+            out = PipelineOutput.from_multi_dict(
+                payload,
+                question_id=question_id,
+                pipeline=pipeline_name,
+                question_date=question_date,
+            )
+        except (KeyError, ValueError, TypeError):
+            return payload
         return out.to_dict()
 
     if "answer_type" not in payload:
         raw_m = str(payload.get("metric", ""))
         payload["metric"] = normalize_metric_for_eval(raw_m)
         payload["period"] = normalize_period_label(payload.get("period"), metric=raw_m)
-        out = PipelineOutput.from_metric_dict(
-            payload,
-            question_id=question_id,
-            pipeline=pipeline_name,
-            question_date=question_date,
-        )
+        try:
+            out = PipelineOutput.from_metric_dict(
+                payload,
+                question_id=question_id,
+                pipeline=pipeline_name,
+                question_date=question_date,
+            )
+        except (KeyError, ValueError, TypeError):
+            return payload
         return out.to_dict()
 
     return payload
