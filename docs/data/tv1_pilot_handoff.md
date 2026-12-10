@@ -103,6 +103,14 @@ Ngân hàng (`VCB`, `TCB`) **không có** `net_revenue` ở cả hai schema.
 | TCB | `TCB_2024Q4_CONSOL` | `data/raw/pdfs/TCB/TCB_2024Q4_CONSOL.pdf` | `9d63c3df8567e8db0e90128b069630e7ea5b48a56a8f008a54a4a150942a1765` |
 | VCB | `VCB_2024Q4_CONSOL` | `data/raw/pdfs/VCB/VCB_2024Q4_CONSOL.pdf` | `2f1c19900827b939f4beef52d4ebc83d33651302fc0a220d42ee8b5f9eccdaa4` |
 
+> Cập nhật 09/12/2026: bản `MWG_2024Q4_CONSOL.pdf` trên máy hiện tại là `d7db02e...`
+> (28.304.184 bytes), không phải `70ec317...`. Bản gốc URL được lưu tại
+> `data/raw/pdfs/MWG/MWG_2024Q4_CONSOL_VERIFIED.pdf`; biên bản
+> `data/reference/pilot_pdf_verification_v0.3.json` dùng bản này. Không ghi đè bản cũ.
+> VCB 2024Q4 có thêm bản quý IV gốc `VCB_2024Q4_ORIGINAL.pdf` (`842e77ae...`) bên cạnh
+> bản năm/kiểm toán `VCB_2024Q4_CONSOL.pdf` (`2f1c1990...`); cả hai được giữ.
+> Kho 115 PDF hoàn tất ngày 09/12/2026 — xem [`tv1_pdf_archive_v0.3.md`](tv1_pdf_archive_v0.3.md).
+
 URL nằm trong manifest CSV; PDF không đẩy lên Git. Trên máy khác:
 
 ```powershell

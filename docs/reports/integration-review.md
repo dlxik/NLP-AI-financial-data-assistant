@@ -23,7 +23,7 @@ Trên bản checkout dùng để tái lập, giải nén **cả hai gói nội b
 $env:PYTHONPATH = 'src'
 $facts = 'data/pilot/phase1-v0.3/fact_financials.csv'
 Get-FileHash $facts -Algorithm SHA256
-python scripts/verify_pilot_pdfs.py --manifest (Resolve-Path data/reference/phase1_pdf_archive_v0.3.csv) --strict --report runs/gd1_pdf_verification.json
+python scripts/verify_pdf_archive.py --report runs/gd1_pdf_verification.json
 python scripts/run_b0_pilot.py --facts $facts --out-dir runs/b0_phase1_v03
 python scripts/run_b0_pilot.py --facts $facts --policy clarify --out-dir runs/b0_phase1_v03
 python scripts/run_tv3_pilot_check.py --live --repeats 3 --log runs/gd1_qwen_live_rerun.jsonl
