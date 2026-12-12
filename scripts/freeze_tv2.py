@@ -19,6 +19,9 @@ Dùng::
 
     python scripts/freeze_tv2.py            # build + ghi manifest
     python scripts/freeze_tv2.py --check    # dựng lại trong bộ nhớ, so với manifest/artifact đã ghi
+
+``--check`` bỏ qua phiên bản thư viện (``built_with``) ghi trong FREEZE.json, vì giá trị này phụ thuộc
+môi trường build; hash zip khi build mới vẫn phụ thuộc nó.
 """
 
 from __future__ import annotations
@@ -130,10 +133,10 @@ def _dependency_pins() -> dict[str, str]:
     return pins
 
 
-def build_info(method: str) -> dict:
+def build_info(method: str, pins: dict | None = None) -> dict:
     common = {
         "rule_config": dataclasses.asdict(DEFAULT_RULES),
-        "built_with": _dependency_pins(),
+        "built_with": _dependency_pins() if pins is None else pins,
         "runner": RUNNER,
     }
     if method == "B0":
@@ -144,10 +147,11 @@ def build_info(method: str) -> dict:
             **common}
 
 
-def build_bundle(method: str) -> tuple[bytes, dict]:
+def build_bundle(method: str, pins: dict | None = None) -> tuple[bytes, dict]:
+    """``pins`` thay cho phiên bản thư viện của môi trường hiện tại (mặc định: đọc từ môi trường)."""
     files = closure(ENTRIES[method])
     contents = {f"{p.relative_to(SRC).as_posix()}": _normalised(p) for p in files.values()}
-    info = build_info(method)
+    info = build_info(method, pins)
     info["files"] = {name: _sha(data) for name, data in sorted(contents.items())}
     contents["FREEZE.json"] = (json.dumps(info, ensure_ascii=False, indent=1, sort_keys=True) + "\n").encode()
     buf = io.BytesIO()
@@ -199,8 +203,24 @@ def _manifest_bytes(manifest: dict) -> bytes:
     return (json.dumps(manifest, ensure_ascii=False, indent=1) + "\n").encode("utf-8")
 
 
+def _recorded_pins(path: Path) -> dict | None:
+    """Khối ``built_with`` ghi trong FREEZE.json của artifact; None nếu không đọc được."""
+    try:
+        with zipfile.ZipFile(path) as zf:
+            pins = json.loads(zf.read("FREEZE.json")).get("built_with")
+    except (zipfile.BadZipFile, KeyError, ValueError, OSError):
+        return None
+    return pins if isinstance(pins, dict) else None
+
+
 def check(out_dir: Path) -> list[str]:
-    outputs, manifest = build_all()
+    """So mã nguồn hiện tại với bản đóng băng.
+
+    Phiên bản thư viện (``built_with`` trong FREEZE.json) phụ thuộc môi trường build nên không được so:
+    mỗi artifact được dựng lại với đúng ``built_with`` nó đã ghi, rồi so từng byte. Mọi khác biệt
+    khác (mã nguồn, RuleConfig, version, cách đóng gói) vẫn bị phát hiện.
+    """
+    _, manifest = build_all()
     problems: list[str] = []
     if not PROMPT_FILE.is_file() or PROMPT_FILE.read_bytes() != prompt_bytes():
         problems.append(f"{PROMPT_FILE.relative_to(ROOT).as_posix()} không khớp SYSTEM_PROMPT (chạy lại freeze_tv2.py)")
@@ -217,11 +237,14 @@ def check(out_dir: Path) -> list[str]:
         for key in ("version",):
             if old["components"][method].get(key) != manifest["components"][method].get(key):
                 problems.append(f"{method}: {key} đổi")
-    for name, data in outputs.items():
+    for build in manifest["builds"]:
+        name = Path(build["artifact"]["path"]).name
         path = out_dir / name
         if not path.is_file():
             problems.append(f"thiếu artifact {path}")
-        elif path.read_bytes() != data:
+            continue
+        data, _ = build_bundle(build["method"], _recorded_pins(path))
+        if path.read_bytes() != data:
             problems.append(f"artifact {name} khác bản dựng lại")
     return problems
 

@@ -52,6 +52,28 @@ def test_freeze_is_deterministic_and_self_describing(freeze, tmp_path):
     assert any("c-1.0.zip" in p for p in freeze.check(tmp_path))
 
 
+def test_check_ignores_dependency_versions_but_not_content(freeze, tmp_path):
+    """Artifact build ở môi trường có pandas/numpy khác vẫn qua --check; đổi nội dung thì không."""
+    assert freeze.main(["--out", str(tmp_path)]) == 0
+    other_pins = {"python_requires": ">=3.10", "pandas": "0.0.1-khac", "numpy": None}
+    for name, method in (("b0-1.2.zip", "B0"), ("c-1.0.zip", "C")):
+        data, _ = freeze.build_bundle(method, other_pins)
+        assert data != (tmp_path / name).read_bytes()  # hash zip vẫn phụ thuộc phiên bản thư viện
+        (tmp_path / name).write_bytes(data)
+    assert freeze._recorded_pins(tmp_path / "c-1.0.zip") == other_pins
+    assert freeze.check(tmp_path) == []
+    # sửa một file nguồn bên trong zip (giữ nguyên built_with) thì vẫn bị phát hiện
+    src = zipfile.ZipFile(tmp_path / "c-1.0.zip")
+    entries = {i: src.read(i) for i in src.infolist()}
+    src.close()
+    with zipfile.ZipFile(tmp_path / "c-1.0.zip", "w") as zf:
+        for info, content in entries.items():
+            if info.filename == "fin_assistant/method_c/__init__.py":
+                content += b"\n# sua\n"
+            zf.writestr(info, content)
+    assert any("c-1.0.zip" in p for p in freeze.check(tmp_path))
+
+
 def test_official_c_prompt_file_matches_code(freeze):
     """configs/prompts/method_c_v1.txt (TV3 khóa vào config GĐ3) phải đúng từng byte với SYSTEM_PROMPT."""
     data = (ROOT / "configs/prompts/method_c_v1.txt").read_bytes()
