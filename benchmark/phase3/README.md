@@ -142,3 +142,15 @@ python scripts/score_phase3.py --session runs/phase3/experiment-001 --handoff be
 ```
 
 Báo cáo riêng trong `runs/` gồm 4 đại lượng theo run/phương pháp/họ, độ đúng 5 cặp nhất quán, phương sai giữa các run và bootstrap **theo họ** với cùng mẫu lấy lại cho mọi phương pháp. Không gộp ba run thành 126 câu độc lập. Faithfulness và ma trận lỗi chẩn đoán được đánh dấu chưa chấm cho tới khi có log/nhãn chẩn đoán tương ứng. Không commit báo cáo riêng, Gold, câu Test hay mapping.
+
+### Phân biệt cặp và chấm chẩn đoán (12/12/2026)
+
+`--pairs` là 5 cặp **cùng đáp số** kiểm nhất quán. Chúng không phải cặp đối lập của kế hoạch. Nếu TV4 bàn giao riêng danh sách cặp đối lập trên Test, dùng thêm `--contrast-pairs <file-json>`; bộ chấm từ chối cặp có hai Gold cùng trạng thái/giá trị/đơn vị và báo `contrast_pair_accuracy` riêng. Khi không có danh sách này, giá trị là `null`, **không** lấy độ đúng cặp nhất quán thay vào.
+
+Sau khi TV4 lập sổ ca lỗi đã được TV5/TV4 rà độc lập và TV2 chạy truy vấn chuẩn bằng `scripts/run_diagnostic_queries.py`, TV5 chấm phần chẩn đoán riêng dưới `runs/`:
+
+```powershell
+python scripts/score_phase3_diagnostics.py --session runs/phase3/experiment-001 --score-report runs/phase3/experiment-001/tv5-score.json --scorer-gold runs/phase3/tv5-scorer-gold.json --register runs/phase3/diagnostics/register.json --diagnostic-run runs/phase3/diagnostics/run-001 --output runs/phase3/diagnostics/tv5-error-matrix.json
+```
+
+Mỗi ca phải chỉ đến `job_id` gốc và SHA-256 của `collected.jsonl` đã chấm. Báo cáo phân biệt lỗi phía hiểu/sinh truy vấn, công thức/bộ thực thi, dữ liệu/Gold lệch, truy vấn không biểu đạt được và các ca chưa đủ chứng cứ; không ép ca chưa rà vào một nguyên nhân. Test đảo giá trị hai thực thể cho faithfulness vẫn cần runner/log và Gold riêng, chưa được thay bằng ma trận lỗi này.

@@ -62,6 +62,7 @@ def evaluate_phase3(
     collected: Sequence[Mapping[str, Any]],
     *,
     pairs: Mapping[str, Sequence[str]] | None = None,
+    contrast_pairs: Mapping[str, Sequence[str]] | None = None,
     bootstrap_draws: int = 2000,
     bootstrap_seed: int = 20261207,
 ) -> dict[str, Any]:
@@ -88,9 +89,17 @@ def evaluate_phase3(
         raise ValueError("collected jobs must match plan exactly, including missing records")
 
     pair_ids = pairs or {}
-    for name, ids in pair_ids.items():
-        if not isinstance(name, str) or len(ids) != 2 or ids[0] == ids[1] or any(i not in gold_by_id for i in ids):
-            raise ValueError(f"invalid pair definition: {name}")
+    opposite_ids = contrast_pairs or {}
+    for kind, definitions in (("consistency", pair_ids), ("contrast", opposite_ids)):
+        for name, ids in definitions.items():
+            if (not isinstance(name, str) or not isinstance(ids, (list, tuple)) or len(ids) != 2
+                    or ids[0] == ids[1] or any(i not in gold_by_id for i in ids)):
+                label = "pair" if kind == "consistency" else "contrast pair"
+                raise ValueError(f"invalid {label} definition: {name}")
+            if kind == "contrast":
+                left, right = (gold_by_id[i] for i in ids)
+                if (left.status, left.value, left.unit) == (right.status, right.value, right.unit):
+                    raise ValueError(f"contrast pair has identical Gold outcomes: {name}")
 
     run_cases: dict[tuple[str, str, int], dict[str, CaseScore]] = defaultdict(dict)
     run_counts: dict[tuple[str, str, int], dict[str, int]] = defaultdict(lambda: defaultdict(int))
@@ -147,6 +156,8 @@ def evaluate_phase3(
             family_cases = [cases[g.question_id] for g in gold_cases if (g.family or "__unlabeled__") == family]
             by_family[family] = {"N": len(family_cases), **_rates(family_cases)}
         pair_results = {name: all(cases[q].behavior_correct for q in ids) for name, ids in pair_ids.items()}
+        contrast_results = {name: all(cases[q].behavior_correct for q in ids)
+                            for name, ids in opposite_ids.items()}
         per_run[f"{method}/{mode}/{run}"] = {
             "summary": summary,
             "by_family": by_family,
@@ -154,6 +165,9 @@ def evaluate_phase3(
             "contract_invalid_count": contract_invalid[key],
             "pair_accuracy": sum(pair_results.values()) / len(pair_results) if pair_results else None,
             "pairs_evaluated": len(pair_results),
+            "contrast_pair_accuracy": sum(contrast_results.values()) / len(contrast_results)
+            if contrast_results else None,
+            "contrast_pairs_evaluated": len(contrast_results),
         }
 
     by_method_mode: dict[str, Any] = {}
@@ -168,6 +182,8 @@ def evaluate_phase3(
                 for name in names
             },
             "pair_accuracy": _mean_and_variance([per_run[name]["pair_accuracy"] for name in run_names]),
+            "contrast_pair_accuracy": _mean_and_variance(
+                [per_run[name]["contrast_pair_accuracy"] for name in run_names]),
         }
 
     families: dict[str, list[str]] = defaultdict(list)
@@ -211,6 +227,7 @@ def evaluate_phase3(
         "report_version": "phase3-tv5-v1",
         "question_count": len(gold_cases),
         "family_count": len(family_names),
+        "pair_definitions": {"consistency": len(pair_ids), "contrast": len(opposite_ids)},
         "bootstrap": {"unit": "family", "shared_draws": True, "draws": bootstrap_draws, "seed": bootstrap_seed, "by_method_mode": bootstrap, "paired_differences": paired_differences},
         "per_run": per_run,
         "by_method_mode": by_method_mode,
