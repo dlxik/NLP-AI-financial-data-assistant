@@ -37,6 +37,7 @@ class LLMConfig:
     context_window_tokens: int = 8192
     input_cost_per_1m: float | None = None
     output_cost_per_1m: float | None = None
+    response_format: dict[str, Any] | None = None
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> LLMConfig:
@@ -47,6 +48,9 @@ class LLMConfig:
                 )
         in_cost = data.get("input_cost_per_1m")
         out_cost = data.get("output_cost_per_1m")
+        raw_rf = data.get("response_format")
+        if raw_rf is not None and not isinstance(raw_rf, dict):
+            raise ValueError("response_format must be a JSON object or null")
         cfg = cls(
             config_version=str(data.get("config_version", "0.1")),
             status=str(data.get("status", "draft")),
@@ -66,6 +70,7 @@ class LLMConfig:
             context_window_tokens=int(data.get("context_window_tokens", 8192)),
             input_cost_per_1m=float(in_cost) if in_cost is not None else None,
             output_cost_per_1m=float(out_cost) if out_cost is not None else None,
+            response_format=raw_rf,
         )
         cfg.validate()
         return cfg
@@ -96,7 +101,7 @@ class LLMConfig:
         return round(cost, 8)
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        out: dict[str, Any] = {
             "config_version": self.config_version,
             "status": self.status,
             "provider": self.provider,
@@ -116,6 +121,9 @@ class LLMConfig:
             "input_cost_per_1m": self.input_cost_per_1m,
             "output_cost_per_1m": self.output_cost_per_1m,
         }
+        if self.response_format is not None:
+            out["response_format"] = self.response_format
+        return out
 
 
 def load_llm_config(path: str | Path) -> LLMConfig:

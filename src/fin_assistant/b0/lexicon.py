@@ -129,7 +129,8 @@ AMBIGUITIES = {
 }
 
 # --- mã / nhóm mã -------------------------------------------------------------
-TICKER_RE = re.compile(r"(?<![A-Za-z0-9])([A-Z][A-Z0-9]{2})(?![A-Za-z0-9])")
+# Mã 3 ký tự; hậu tố "_X" cho mã giả lập của bảng tự tạo (SYN_A, SYN_BANK — tập Dev GĐ2).
+TICKER_RE = re.compile(r"(?<![A-Za-z0-9_])([A-Z][A-Z0-9]{2}(?:_[A-Z0-9]+)?)(?![A-Za-z0-9_])")
 NOT_TICKERS = frozenset({
     "ROE", "ROA", "TTM", "YOY", "QOQ", "NII", "TOI", "EPS", "VND", "CIR", "NIM", "FCF", "BCTC", "USD",
     "HOSE", "HNX", "DTT", "CSH", "LNG", "BĐS", "CEO", "GDP", "ETF", "IPO", "LDR", "CAR", "NPL",
@@ -157,6 +158,13 @@ YTD_WORD_RE = _p(r"luy ke(?: tu dau nam)?(?: den)?|tu dau nam(?: den)?")
 TTM_RE = _p(r"(?:4|bon) quy (?:gan nhat|gan day|lien tiep gan nhat)|12 thang (?:gan nhat|gan day|qua)|ttm"
             r"|(?:4|bon) quy (?:lien tiep )?(?:tinh )?den")
 YEAR_RE = _p(r"(?:ca |trong |cua )?nam (?:tai chinh )?(\d{4})")
+# Ngày cuối quý Q1–Q3 ("tại 30/09/2024") → quý tương ứng. Ngày 31/12 vẫn theo quy tắc "năm" (số cả năm cho
+# flow, số dư cuối năm cho stock); ngày không phải cuối quý không khớp.
+QUARTER_END_DATE_RE = _p(r"(31|30)\s*[/-]\s*(0?3|0?6|0?9)\s*[/-]\s*(\d{4})")
+QUARTER_END_DAYS = {3: 31, 6: 30, 9: 30}
+# "doanh thu riêng Q3", "riêng quý III": quý đơn lẻ dù câu có nhắc tới số lũy kế (vd "tính từ hai số lũy kế").
+SINGLE_QUARTER_RE = _p(rf"rieng\s+(?:quy|q)\s*{_Q}")
+SINGLE_QUARTER_PREFIX_RE = _p(rf"rieng(?=\s+(?:quy|q)\s*{_Q})")
 BARE_YEAR_RE = _p(r"((?:19|20)\d{2})")
 LATEST_RE = _p(r"(?:quy |ky )?(?:gan nhat|moi nhat|hien tai|hien nay|vua qua|vua roi|gan day nhat)")
 
@@ -188,4 +196,7 @@ COMP_RE = re.compile(
     r"(?P<unit>%|phan tram|nghin ty|ngan ty|ty(?: dong)?|trieu(?: dong)?|lan)?(?![a-z0-9])"
 )
 SIGN_RE = _p(r"(?:bi |co (?:gia tri )?)?(am|duong)")
+# Mệnh đề ràng buộc cách tính ("chặn khi có điểm vốn chủ <=0", "dừng nếu mẫu số bằng 0"): là quy tắc
+# số liệu khó mà thư viện đã áp dụng, không phải điều kiện lọc mã → tiêu thụ trước bước lọc/chỉ số.
+GUARD_CLAUSE_RE = _p(r"(?:chan|dung|bao loi|khong tinh|bo qua)\s+(?:khi|neu)[^.;?!]*")
 SCREEN_CUE_RE = _p(r"nao|nhung|loc|liet ke")

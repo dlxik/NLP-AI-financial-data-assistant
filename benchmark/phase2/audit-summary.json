@@ -11,7 +11,15 @@
   "independently_recomputed_numeric_gold": 78,
   "dev_contrast_pairs": 6,
   "question_list_lock": "verified_against_committed_hashes",
-  "human_review": null,
-  "tv5_review": null,
+  "human_review": {
+    "scope": "test_family_separation",
+    "reviewer": "Hiền (TV4)"
+  },
+  "tv5_review": {
+    "scope": "independent_action_sample",
+    "n": 25,
+    "matches": 24,
+    "kappa": 0.8842592592592593
+  },
   "snapshot_acceptance": null
 }

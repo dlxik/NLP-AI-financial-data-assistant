@@ -29,7 +29,7 @@ export function agreement(first,second){
     kappa:expected===n*n?null:(n*matches-expected)/(n*n-expected)};
 }
 function main(mode){
-  audit(); // binds both splits to the published commitments before drawing or comparing
+  audit({verifyActionResult:mode!=='score'}); // score verifies the receipt and rebuilds the result below
   const read=f=>JSON.parse(fs.readFileSync(f,'utf8'));
   const decision=read('benchmark/phase2/decisions.json');
   const privateDir=decision.private_directory;
@@ -44,6 +44,8 @@ function main(mode){
     fs.writeFileSync(filename,JSON.stringify(sheet,null,2)+'\n',{flag:'wx'});
     console.log('Đã tạo phiếu 25 câu trong thư mục Test nội bộ.');
   }else if(mode==='score'){
+    const commitment=decision.tv5_action_sample_v2;
+    if(commitment) assert.equal(createHash('sha256').update(fs.readFileSync(filename)).digest('hex'),commitment.submitted_sheet_sha256,'TV5 submitted sheet changed');
     const submitted=read(filename);
     assert(typeof submitted.reviewer==='string' && submitted.reviewer.trim(),'Missing TV5 reviewer');
     const masked={...submitted,reviewer:'',rows:submitted.rows.map(r=>({...r,tv5_action:null}))};
@@ -52,8 +54,11 @@ function main(mode){
     const result=agreement(first,second);
     const disagreements=selected.flatMap((q,i)=>first[i]===second[i]?[]:
       [{question_id:q.id,tv4_action:first[i],tv5_action:second[i]}]);
-    fs.writeFileSync(path.join(privateDir,'tv5-action-result-v2.json'),
-      JSON.stringify({reviewer:submitted.reviewer,questions_sha256:sheet.questions_sha256,seed,...result,disagreements},null,2)+'\n',{flag:'wx'});
+    const bytes=JSON.stringify({reviewer:submitted.reviewer,questions_sha256:sheet.questions_sha256,seed,...result,disagreements},null,2)+'\n';
+    if(commitment) assert.equal(createHash('sha256').update(bytes).digest('hex'),commitment.original_result_sha256,'Recomputed result changed');
+    const output=path.join(privateDir,'tv5-action-result-v2.json');
+    if(fs.existsSync(output)) assert.equal(fs.readFileSync(output,'utf8'),bytes,'Existing result differs');
+    else fs.writeFileSync(output,bytes,{flag:'wx'});
     console.log(JSON.stringify(result));
   }else throw Error('Use prepare or score');
 }

@@ -30,6 +30,10 @@ from .normalize import normalize, parse_number
 
 POLICIES = ("default", "clarify")
 
+# Chủ đề (``metric``) của câu hỏi lại "ROE của X là bao nhiêu?". GĐ2/GĐ3 chốt ROE cổ đông mẹ
+# (``roe_ttm``, Dev D213). Pilot GĐ1 đã đóng băng dùng ``roe_total`` (P22) — bộ chạy pilot tự truyền.
+ROE_CLARIFY_METRIC = "roe_ttm"
+
 
 class _Unsupported(Exception):
     """B0 không biểu đạt được câu hỏi."""
@@ -78,11 +82,15 @@ def _quarter(token: str) -> int:
 
 
 class B0Parser:
-    def __init__(self, store: FactStore, policy: str = "default") -> None:
+    def __init__(self, store: FactStore, policy: str = "default", *,
+                 roe_clarification_metric: str = ROE_CLARIFY_METRIC) -> None:
         if policy not in POLICIES:
             raise ValueError(f"policy phải thuộc {POLICIES}")
+        if roe_clarification_metric not in ("roe_ttm", "roe_total"):
+            raise ValueError("roe_clarification_metric phải là 'roe_ttm' hoặc 'roe_total'")
         self.store = store
         self.policy = policy
+        self.roe_clarification_metric = roe_clarification_metric
         self._known = store.tickers()
         self._aliases = sorted(((normalize(a), t) for a, t in store.aliases().items()),
                                key=lambda x: -len(x[0]))
@@ -97,6 +105,9 @@ class B0Parser:
             top_n = self._top_n(buf)
             universe = self._universe(buf)
             pspec = self._periods_skipping_source_doc(buf, out)
+            guards = buf.take(lx.GUARD_CLAUSE_RE)
+            if guards:
+                out.trace["guard_clauses"] = [m.group(0).strip() for m in guards]
             cmp_, threshold_raw = self._screen(buf, normalize(question))
             absolute = bool(buf.take(lx.ABS_CHANGE_RE))
             change, pp, percent_word = self._change(buf, pspec)
@@ -128,8 +139,8 @@ class B0Parser:
             if out.candidates:
                 out.status = Status.NEEDS_CLARIFICATION
                 out.assumptions.clear()
-                # The pilot Output Contract uses roe_total as the clarification topic.
-                out.clarification_metric = "roe_total" if "roe_basis" in out.candidates else metric
+                out.clarification_metric = (self.roe_clarification_metric if "roe_basis" in out.candidates
+                                            else metric)
                 return out
             if absolute and (mdef.unit != "VND" or change not in ("yoy", "qoq")):
                 raise _Unsupported("Chênh lệch tiền cần chỉ số tiền và kỳ gốc xác định.")
@@ -230,11 +241,21 @@ class B0Parser:
     def _periods(buf: _Buffer) -> _PeriodSpec:
         spec = _PeriodSpec()
         spec.ttm = bool(buf.take(lx.TTM_RE))
-        ytd_word = bool(buf.take(lx.YTD_WORD_RE))
+        single = bool(lx.SINGLE_QUARTER_RE.search(buf.text))
+        buf.take(lx.SINGLE_QUARTER_PREFIX_RE)
+        ytd_word = bool(buf.take(lx.YTD_WORD_RE)) and not single
 
+        dates = []
+        for m in buf.take(lx.QUARTER_END_DATE_RE):
+            day, month = int(m.group(1)), int(m.group(2))
+            if lx.QUARTER_END_DAYS[month] != day:
+                raise _Unsupported(f"ngày {m.group(0).strip()} không phải ngày cuối quý")
+            dates.append(Period(int(m.group(3)), month // 3))
+        # "riêng quý" chỉ lấn át chữ "lũy kế" chung chung (D217: "doanh thu riêng Q3 … từ hai số lũy kế");
+        # kỳ lũy kế nêu tường minh ("9 tháng", "bán niên") vẫn thắng (P30: "9 tháng … trừ riêng quý IV").
         half = buf.first(lx.HALF_YEAR_RE)
         months = None if half else buf.first(lx.YTD_MONTHS_RE)
-        quarters = [Period(int(m.group(2)), _quarter(m.group(1))) for m in buf.take(lx.QUARTER_YEAR_RE)]
+        quarters = dates + [Period(int(m.group(2)), _quarter(m.group(1))) for m in buf.take(lx.QUARTER_YEAR_RE)]
         quarters += [Period(int(m.group(1)), int(m.group(2))) for m in buf.take(lx.YEAR_QUARTER_RE)]
         q_only = buf.first(lx.QUARTER_ONLY_RE)
         years = [int(m.group(1)) for m in buf.take(lx.YEAR_RE)] or [int(m.group(1)) for m in buf.take(lx.BARE_YEAR_RE)]

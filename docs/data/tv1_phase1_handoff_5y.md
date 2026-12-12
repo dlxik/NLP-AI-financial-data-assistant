@@ -81,6 +81,12 @@ hoặc BCTC PDF; chỉ công bố code ETL, schema, manifest link/hash và mẫu
   khác bản gốc từ URL của MWG (`70ec317...`, 27.977.469 bytes). Gói này dùng bản gốc
   từ URL; cần thay bản local bằng bản gốc nếu dùng lại `data/raw/`.
 
+> **Cập nhật 09/12/2026 — TV1 Tuần 3:** kho PDF **115/115** đã hoàn tất và xác minh hash;
+> xem [`tv1_pdf_archive_v0.3.md`](tv1_pdf_archive_v0.3.md). Bảng 5 PDF và các mục 4/6
+> trên là trạng thái lịch sử của gói v0.2, không phải độ phủ hiện tại. Bản gốc MWG
+> `70ec317...` được giữ tại `data/raw/pdfs/MWG/MWG_2024Q4_CONSOL_VERIFIED.pdf`;
+> bản local cũ `d7db02e...` không bị ghi đè.
+
 ---
 
 ## 5. Nguồn và quy ước

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Phiên bản** | v1.0 (Giai đoạn 2) |
+| **Phiên bản** | v1.0 (Giai đoạn 2); bản đóng băng `b0-1.2` sau tinh chỉnh trên Dev (Giai đoạn 3, mục 8) |
 | **Người phụ trách** | TV2 |
 | **Mã nguồn** | [`src/fin_assistant/b0/`](../../src/fin_assistant/b0/); test: [`tests/b0/`](../../tests/b0/) |
 | **Vai trò trong thí nghiệm** | Baseline quy tắc. So sánh B0 vs LLM trả lời câu hỏi "họ câu nào quy tắc đã đủ" (Đề cương, mục 6.2) |
@@ -14,7 +14,7 @@ câu tiếng Việt ──► chuẩn hóa ──► bộ phân tích quy tắc 
                   (bỏ dấu)      (mã, kỳ, chỉ số, phép)   (JSON)    (query.execute)   (get_metric…)    (kỳ cạnh số, giả định)
 ```
 
-- **`Query`** ([query.py](../../src/fin_assistant/semantic/query.py)) là ngôn ngữ truy vấn **dùng chung** với phương pháp C. B0 sinh `Query` bằng quy tắc; C (GĐ3) sẽ để LLM sinh `Query` theo `Query.json_schema()`. Hai phương pháp chạy cùng một bộ thực thi nên chênh lệch kết quả giữa B0 và C chỉ đến từ **khâu hiểu câu**.
+- **`Query`** ([query.py](../../src/fin_assistant/semantic/query.py)) là ngôn ngữ truy vấn **dùng chung** với phương pháp C. B0 sinh `Query` bằng quy tắc; C (GĐ3) để LLM sinh JSON `c-query-1.0` rồi quy về `Query` ([đặc tả C](phuong-phap-c.md)). Hai phương pháp chạy cùng một bộ thực thi nên chênh lệch kết quả giữa B0 và C chỉ đến từ **khâu hiểu câu**.
 - B0 **không chứa công thức tài chính**. Mọi phép tính và quy tắc 4.3–4.4 đều nằm trong semantic layer.
 
 ## 2. Chuẩn hóa ([normalize.py](../../src/fin_assistant/b0/normalize.py))
@@ -110,7 +110,7 @@ Các câu B0 từ chối được tính vào **tỷ lệ không trả lời** (g
 
 | Trường | Quy tắc |
 |---|---|
-| `pipeline` | `"B0"`. `execution_meta`: `model="rule-based"`, `model_version="b0-1.1"`, `num_llm_calls=0`, có `latency_ms` |
+| `pipeline` | `"B0"`. `execution_meta`: `model="rule-based"`, `model_version="b0-1.2"`, `num_llm_calls=0`, có `latency_ms` |
 | `metric` | Chỉ số gốc + phép so sánh: `net_revenue`, `net_revenue_yoy`, `gross_margin_yoy_pp`, `roe_total`. **Cửa sổ không nằm trong tên** mà chuyển sang `period`. Câu không dựng được truy vấn → `"unresolved"` |
 | `period` | Quý `2024Q4` · lũy kế cả năm `FY2024` · lũy kế n tháng `9M2024` · TTM/ROE/ROA `TTM@2024-12-31` · số dư `2024-12-31` (giống quy ước kỳ của `benchmark/phase1/evaluation/gold.json`) |
 | `answer_type` | `single` (một mã, **hoặc xếp hạng top-1**: "mã nào lớn nhất?" → trả mã đứng đầu, bảng xếp hạng đầy đủ để ở `details.rank`) · `table` (nhiều mã, top-N, lọc, kể cả `empty_valid`) · `action` (không trả số) |
@@ -133,7 +133,34 @@ python scripts/run_b0_pilot.py --policy clarify
 
 Luồng chạy: `source_cells.json` → `fact_financials` (TV1) → `semantic_adapter` → `FactStore`, sau đó B0 → `PipelineOutput` → bộ chấm TV5. Store được dựng riêng theo fixture của từng câu (`build_pilot_store(fixture_id)`); ví dụ P28 dùng `withhold_mwg_opening_equity`, fixture này che ô VCSH đầu kỳ của MWG. Gold chỉ được đọc **sau khi** đã có dự đoán, và chỉ để chấm.
 
-## 8. Giới hạn đã biết
+## 8. Tinh chỉnh trên Dev và đóng băng `b0-1.2` (Giai đoạn 3)
+
+Tập dùng là Dev công khai GĐ2, gồm 58 câu: 20 câu bảng giả lập và 38 câu số thật của 5 mã. Dev Gold chỉ dùng để chấm. Chạy lại bằng `python scripts/run_tv2_dev.py` (Bộ chấm v1.1 của TV5, theo họ câu):
+
+| B0 | N | A (trả lời) | W (sai trong câu đã trả lời) | Hành vi đúng | Hỏi lại thừa |
+|---|---|---|---|---|---|
+| Trước tinh chỉnh (`main` `f2384f0`) | 58 | — | 2 | 44 | — |
+| **Sau, đóng băng `b0-1.2`** | 58 | 47 | **0** | **55** | 2 |
+
+Mỗi thay đổi sửa một lỗi Dev đã quan sát và có test trong [`tests/b0/test_dev_tuning_gd3.py`](../../tests/b0/test_dev_tuning_gd3.py):
+
+1. **Mã giả lập có gạch dưới.** `SYN_A` từng bị tách thành `SYN` + `A`. `TICKER_RE` nay nhận hậu tố `_X`.
+2. **Mệnh đề chặn không phải điều kiện lọc** (D210). Mệnh đề "chặn/dừng/bỏ qua khi …" bị bỏ khỏi phân tích và ghi vào `trace.guard_clauses`.
+3. **"Riêng quý" thắng từ "lũy kế" chung chung** (D217, trước đây là lỗi âm thầm). Tháng ghi rõ hay bán niên vẫn thắng, nên pilot P30 không bị hồi quy.
+4. **Ngày cuối quý là quý.** 31/03, 30/06 và 30/09 được đọc thành quý tương ứng. Ngày không phải cuối quý thì B0 từ chối trả lời.
+5. **Chủ đề hỏi lại ROE cấu hình được.** Mặc định là `roe_ttm`, hỏi lại về kỳ (D213). Pilot P22 giữ `roe_total` qua `B0System(..., roe_clarification_metric="roe_total")`.
+6. **Thư viện chỉ số.** `ratio_ttm` gắn cảnh báo `negative_equity` / `non_positive_base` cho **từng** điểm vốn chủ ≤ 0 (D210).
+7. **Dùng chung đường thực thi.** `answer_from_query(...)` dùng chung cho B0, C và bộ chạy chẩn đoán.
+
+Ba câu còn sai:
+
+- **D203.** Hỏi % thay đổi tương đối của "biên lợi nhuận". B0 hỏi lại gộp hay ròng; thư viện không có phép "% thay đổi của tỷ lệ".
+- **D204.** Hỏi "biên lợi nhuận" chung chung. B0 hỏi lại; Gold dùng `margin_yoy_pp` (không có trong danh mục) với thang điểm % là 5.
+- **D217.** Bảng chỉ có lũy kế 6 tháng và 9 tháng. B0 trả `missing_data`. Theo đặc tả T6, quy đổi YTD→Q là việc của ETL TV1.
+
+**Đóng băng.** `B0_VERSION = "b0-1.2"`. Lệnh `python scripts/freeze_tv2.py` dựng gói zip tất định cùng manifest SHA-256 cho config GĐ3 (đặc tả C, mục 6). Runner GĐ3 dùng `B0System(store, policy="default")`.
+
+## 9. Giới hạn đã biết
 
 - Mỗi câu chỉ có một chỉ số và một phép toán. Không hỗ trợ câu ghép ("doanh thu tăng nhưng lợi nhuận giảm?") và không hỗ trợ hội thoại nhiều lượt.
 - Từ vựng là danh sách đóng, nên cách diễn đạt nằm ngoài danh sách sẽ bị từ chối. Cần bổ sung dựa trên **tập Dev** (không dùng tập Test) và ghi nhật ký thay đổi từ vựng.

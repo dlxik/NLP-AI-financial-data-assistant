@@ -30,15 +30,19 @@ from fin_assistant.pipelines.contract import (
     ExecutionMeta,
     PipelineOutput,
     Status,
+    python_code_or_contract_response_schema,
     validate_output_contract,
 )
 from fin_assistant.pipelines.llm_client import LLMClient
 from fin_assistant.pipelines.logging import RunLogger, RunLogRecord
 from fin_assistant.pipelines.runner import PilotRunResult, extract_json_object
 from fin_assistant.pipelines.sandbox import SandboxConfig, SandboxExecutor
-from fin_assistant.pipelines.wide_table import WIDE_SCHEMA_AND_FORMULAS_TEXT, build_wide_table
+from fin_assistant.pipelines.wide_table import (
+    WIDE_SCHEMA_AND_FORMULAS_TEXT,
+    build_wide_table,
+    normalize_wide_dataframe,
+)
 from fin_assistant.semantic.catalog import METRICS
-from fin_assistant.semantic.query import Query, QueryError, execute as execute_semantic_query
 from fin_assistant.semantic.result import MetricResult, MultiResult
 
 
@@ -75,7 +79,17 @@ METHOD_A_SYSTEM_PROMPT = (
     "else:\\n"
     "    roe = float(q_flows['npat_parent'].sum() / ((eq0 + eq1) / 2.0))\\n"
     "    result = {'status': 'ok', 'answer_type': 'single', 'metric': 'roe_ttm', 'ticker': 'SYN_A', "
-    "'period': 'TTM@2024-12-31', 'value': roe, 'unit': 'ratio'}\"}"
+    "'period': 'TTM@2024-12-31', 'value': roe, 'unit': 'ratio'}\"}\n"
+    "Ví dụ 4 (chênh lệch điểm % vs % tăng trưởng trên bảng wide giả lập SYN_B):\n"
+    '{"python_code": "m24 = 0.25\\nm23 = 0.20\\n'
+    "result = {'status': 'ok', 'answer_type': 'single', 'metric': 'net_margin_yoy_pp', 'ticker': 'SYN_B', "
+    "'period': 'FY2024', 'value': float(m24 - m23), 'unit': 'pp'}\"}\n"
+    "Ví dụ 5 (lọc ngưỡng trả 0 dòng hợp lệ):\n"
+    '{"python_code": "sub = df[(df[\'period\']==\'2024Q4\') & (df[\'net_revenue\'] > 1e16)]\\n'
+    "if sub.empty:\\n"
+    "    result = {'status': 'empty_valid', 'answer_type': 'table', 'metric': 'net_revenue', 'rows': []}\\n"
+    "else:\\n"
+    "    result = {'status': 'ok', 'answer_type': 'table', 'metric': 'net_revenue', 'rows': []}\"}"
 )
 
 
@@ -90,7 +104,8 @@ METHOD_B_SYSTEM_PROMPT = (
     "- screen(metric, tickers, op, threshold, period='latest', *, transform=None, as_of=...)\n"
     "- to_dict(obj): chuyển MetricResult / MultiResult sang dict.\n"
     f"Danh sách metric hỗ trợ: {_SEMANTIC_METRICS_LIST}.\n"
-    "transform hợp lệ: None, 'yoy', 'qoq', 'ytd', 'ttm', 'ytd_yoy', 'yoy_pp', 'yoy_delta'.\n"
+    "Lưu ý quy ước: 'ROE' không nêu cơ sở dùng `roe_ttm` (cổ đông mẹ); chỉ dùng `roe_total` khi câu hỏi nêu rõ tổng LNST/tổng VCSH.\n"
+    "transform hợp lệ: None, 'yoy', 'qoq', 'ytd', 'ttm', 'ytd_yoy', 'yoy_pp', 'qoq_pp', 'yoy_delta'.\n"
     "Chỉ trả về duy nhất một JSON object có khóa `python_code` (gán `result = to_dict(...)`) "
     "hoặc trả trực tiếp JSON Output Contract v0.1 khi câu hỏi cần hỏi làm rõ không qua hàm.\n\n"
     "VÍ DỤ MẪU GIẢ LẬP (KHUNG THIẾT KẾ):\n"
@@ -98,9 +113,14 @@ METHOD_B_SYSTEM_PROMPT = (
     '{"python_code": "res = get_metric(\'net_revenue\', \'SYN_A\', \'2024Q4\', transform=\'yoy\')\\nresult = to_dict(res)"}\n'
     "Ví dụ 2 (ROE TTM cổ đông mẹ của SYN_A):\n"
     '{"python_code": "res = get_metric(\'roe_ttm\', \'SYN_A\', \'2024Q4\')\\nresult = to_dict(res)"}\n'
-    "Ví dụ 3 (xếp hạng top 1):\n"
+    "Ví dụ 3 (biên lợi nhuận gộp cả năm & chênh lệch điểm % YoY):\n"
+    '{"python_code": "res = get_metric(\'gross_margin\', \'SYN_A\', \'2024Q4\', transform=\'ytd_yoy_pp\')\\nresult = to_dict(res)"}\n'
+    "Ví dụ 4 (xếp hạng top 1):\n"
     '{"python_code": "res = rank(\'net_revenue\', [\'SYN_A\', \'SYN_B\'], \'2024Q4\', top_n=1)\\nresult = to_dict(res)", '
-    '"unwrap_single_rank": true}'
+    '"unwrap_single_rank": true}\n'
+    "Ví dụ 5 (câu hỏi mơ hồ kỳ hoặc đơn vị):\n"
+    '{"status": "needs_clarification", "answer_type": "action", "metric": "net_revenue", '
+    '"ticker": "SYN_A", "candidates": ["2024Q4", "FY2024"], "message": "Vui lòng chọn kỳ quý 4 hay cả năm 2024."}'
 )
 
 
@@ -119,24 +139,35 @@ def _normalize_semantic_payload(
     payload.setdefault("question_date", question_date)
     payload.setdefault("pipeline", pipeline_name)
 
+    raw_status = payload.get("status")
+    try:
+        status = Status(raw_status)
+    except ValueError:
+        return payload
+
     if "rows" in payload:
-        status = Status(payload["status"])
-        if unwrap_single_rank and status is Status.OK and len(payload["rows"]) == 1:
-            row = dict(payload["rows"][0])
+        raw_rows = payload.get("rows")
+        if not isinstance(raw_rows, list) or not all(isinstance(r, dict) for r in raw_rows):
+            return payload
+        if unwrap_single_rank and status is Status.OK and len(raw_rows) == 1:
+            row = dict(raw_rows[0])
             raw_m = str(row.get("metric", payload.get("metric", "")))
             row["metric"] = normalize_metric_for_eval(raw_m)
             row["period"] = normalize_period_label(row.get("period"), metric=raw_m)
-            out = PipelineOutput.from_metric_dict(
-                row,
-                question_id=question_id,
-                pipeline=pipeline_name,
-                question_date=question_date,
-            )
+            try:
+                out = PipelineOutput.from_metric_dict(
+                    row,
+                    question_id=question_id,
+                    pipeline=pipeline_name,
+                    question_date=question_date,
+                )
+            except (KeyError, ValueError, TypeError):
+                return payload
             return out.to_dict()
 
         raw_m = str(payload.get("metric", ""))
         norm_rows = []
-        for row in payload.get("rows", []):
+        for row in raw_rows:
             r = dict(row)
             rm = str(r.get("metric", raw_m))
             r["metric"] = normalize_metric_for_eval(rm)
@@ -144,24 +175,30 @@ def _normalize_semantic_payload(
             norm_rows.append(r)
         payload["metric"] = normalize_metric_for_eval(raw_m)
         payload["rows"] = norm_rows
-        out = PipelineOutput.from_multi_dict(
-            payload,
-            question_id=question_id,
-            pipeline=pipeline_name,
-            question_date=question_date,
-        )
+        try:
+            out = PipelineOutput.from_multi_dict(
+                payload,
+                question_id=question_id,
+                pipeline=pipeline_name,
+                question_date=question_date,
+            )
+        except (KeyError, ValueError, TypeError):
+            return payload
         return out.to_dict()
 
     if "answer_type" not in payload:
         raw_m = str(payload.get("metric", ""))
         payload["metric"] = normalize_metric_for_eval(raw_m)
         payload["period"] = normalize_period_label(payload.get("period"), metric=raw_m)
-        out = PipelineOutput.from_metric_dict(
-            payload,
-            question_id=question_id,
-            pipeline=pipeline_name,
-            question_date=question_date,
-        )
+        try:
+            out = PipelineOutput.from_metric_dict(
+                payload,
+                question_id=question_id,
+                pipeline=pipeline_name,
+                question_date=question_date,
+            )
+        except (KeyError, ValueError, TypeError):
+            return payload
         return out.to_dict()
 
     return payload
@@ -193,17 +230,27 @@ class _BaseCodeGenPipeline:
         max_repair_calls_override: int | None = None,
     ) -> PilotRunResult:
         rid = run_id or uuid.uuid4().hex[:12]
-        active_cfg = self.config
-        if seed_override is not None or max_repair_calls_override is not None:
-            active_cfg = replace(
-                self.config,
-                seed=seed_override if seed_override is not None else self.config.seed,
-                max_repair_calls=(
-                    max_repair_calls_override
-                    if max_repair_calls_override is not None
-                    else self.config.max_repair_calls
+        default_rf = {
+            "type": "json_schema",
+            "json_schema": {
+                "name": f"method_{self.pipeline_name.lower()}_response",
+                "schema": python_code_or_contract_response_schema(
+                    allow_unwrap_single_rank=(self.pipeline_name == "B")
                 ),
-            )
+            },
+        }
+        active_cfg = replace(
+            self.config,
+            seed=seed_override if seed_override is not None else self.config.seed,
+            max_repair_calls=(
+                max_repair_calls_override
+                if max_repair_calls_override is not None
+                else self.config.max_repair_calls
+            ),
+            response_format=(
+                self.config.response_format if self.config.response_format is not None else default_rf
+            ),
+        )
 
         current_prompt = user_prompt
         num_calls = 0
@@ -415,7 +462,8 @@ class MethodAPipeline(_BaseCodeGenPipeline):
         if wide_records_override is not None:
             df_records = wide_records_override
         elif self._wide_df is not None:
-            df_records = self._wide_df.to_dict("records")
+            wdf = normalize_wide_dataframe(self._wide_df, as_of=question_date)
+            df_records = wdf.to_dict("records")
         elif self._facts_df is not None and self._companies_df is not None:
             wdf = build_wide_table(self._facts_df, self._companies_df, as_of=question_date)
             df_records = wdf.to_dict("records")
@@ -553,202 +601,15 @@ class MethodBPipeline(_BaseCodeGenPipeline):
         ]
 
 
-METHOD_C_SYSTEM_PROMPT = (
-    "Bạn là hệ thống Phương pháp C: chuyển câu hỏi tài chính tiếng Việt thành truy vấn JSON "
-    "tuân theo schema của `Query` (không viết code Python, không tính nhẩm).\n"
-    f"Chỉ trả về duy nhất một JSON object tuân theo schema:\n"
-    f"{json.dumps(Query.json_schema(), ensure_ascii=False)}\n"
-    "Hoặc nếu câu hỏi yêu cầu làm rõ / ngoài phạm vi truy vấn, trả Output Contract action JSON."
-)
+# Phương pháp C do TV2 cài đặt trong ``fin_assistant.method_c`` (ngôn ngữ ``c-query-1.0``, bộ thực thi dùng
+# chung thư viện chỉ số với B). Re-export lười để tránh vòng import b0.output ↔ pipelines.
+def __getattr__(name: str) -> Any:
+    if name == "MethodCPipeline":
+        from fin_assistant.method_c.pipeline import MethodCPipeline
 
+        return MethodCPipeline
+    if name == "METHOD_C_SYSTEM_PROMPT":
+        from fin_assistant.method_c.prompt import SYSTEM_PROMPT
 
-class MethodCPipeline:
-    """Wrapper chạy Phương pháp C (LLM sinh Query JSON → semantic.query.execute → PipelineOutput)."""
-
-    def __init__(
-        self,
-        config: LLMConfig,
-        client: LLMClient,
-        *,
-        facts_df: pd.DataFrame,
-        companies_df: pd.DataFrame,
-        system_prompt: str | None = None,
-        logger: RunLogger | None = None,
-    ) -> None:
-        self.config = config
-        self.client = client
-        self.pipeline_name = "C"
-        self.system_prompt = system_prompt or METHOD_C_SYSTEM_PROMPT
-        self.logger = logger
-        self._store = build_fact_store(facts_df, companies_df)
-
-    def run_question(
-        self,
-        question_id: str,
-        question_text: str,
-        *,
-        question_date: str | None = None,
-        run_id: str | None = None,
-        seed_override: int | None = None,
-        max_repair_calls_override: int | None = None,
-    ) -> PilotRunResult:
-        rid = run_id or uuid.uuid4().hex[:12]
-        active_cfg = replace(
-            self.config,
-            seed=seed_override if seed_override is not None else self.config.seed,
-            max_repair_calls=(
-                max_repair_calls_override
-                if max_repair_calls_override is not None
-                else self.config.max_repair_calls
-            ),
-        )
-        tickers_avail = self._store.tickers()
-        base_prompt = (
-            f"question_id: {question_id}\n"
-            f"question_date: {question_date}\n"
-            f"available_tickers: {tickers_avail}\n"
-            f"question: {question_text}"
-        )
-        current_prompt = base_prompt
-        num_calls = 0
-        p_tok = c_tok = t_tok = 0
-        lat_ms = 0.0
-        model_ver = active_cfg.api_version or active_cfg.model
-        transcript: list[str] = []
-        last_err_type = "unknown_error"
-        last_errs: tuple[str, ...] = ()
-        last_parse = "ok"
-
-        for attempt in range(1 + max(0, active_cfg.max_repair_calls)):
-            resp = self.client.generate(self.system_prompt, current_prompt, active_cfg)
-            num_calls += 1
-            p_tok += resp.prompt_tokens
-            c_tok += resp.completion_tokens
-            t_tok += resp.total_tokens
-            lat_ms = round(lat_ms + resp.latency_ms, 2)
-            model_ver = resp.model_version
-            transcript.append(resp.text)
-
-            try:
-                raw_obj = extract_json_object(resp.text)
-            except Exception as exc:
-                last_parse = "parse_error"
-                last_err_type = "json_parse_error"
-                last_errs = (f"JSON parse error: {exc}",)
-                current_prompt = f"{base_prompt}\n\n[LỖI JSON]: {exc}"
-                continue
-
-            if "status" in raw_obj and "op" not in raw_obj:
-                raw_obj.setdefault("contract_version", CONTRACT_VERSION)
-                raw_obj.setdefault("question_id", question_id)
-                raw_obj.setdefault("question_date", question_date)
-                raw_obj.setdefault("pipeline", "C")
-                raw_obj["execution_meta"] = ExecutionMeta(
-                    model=active_cfg.model,
-                    model_version=model_ver,
-                    seed=active_cfg.seed,
-                    temperature=active_cfg.temperature,
-                    num_llm_calls=num_calls,
-                    latency_ms=lat_ms,
-                    prompt_tokens=p_tok,
-                    completion_tokens=c_tok,
-                    total_tokens=t_tok,
-                ).to_dict()
-                errs = validate_output_contract(raw_obj)
-                if not errs:
-                    out_obj = PipelineOutput.from_dict(raw_obj)
-                    rec = self._log(rid, question_id, question_date, active_cfg, model_ver, num_calls, lat_ms, p_tok, c_tok, t_tok, "ok", True, out_obj.status.value, None, "", transcript)
-                    return PilotRunResult(output=out_obj, validation_errors=(), log_record=rec)
-                last_err_type = "contract_validation_error"
-                last_errs = tuple(errs)
-                current_prompt = f"{base_prompt}\n\n[LỖI CONTRACT]: {'; '.join(errs)}"
-                continue
-
-            try:
-                if question_date and raw_obj.get("as_of") is None:
-                    raw_obj["as_of"] = question_date
-                query = Query.from_dict(raw_obj)
-                sem_res = execute_semantic_query(self._store, query)
-            except QueryError as exc:
-                last_err_type = "query_error"
-                last_errs = (str(exc),)
-                current_prompt = f"{base_prompt}\n\n[LỖI QUERY]: {exc}"
-                continue
-
-            unwrap_rank = query.op == "rank" and query.top_n == 1
-            payload = _normalize_semantic_payload(
-                sem_res.to_dict(),
-                question_id=question_id,
-                question_date=question_date,
-                pipeline_name="C",
-                unwrap_single_rank=unwrap_rank,
-            )
-            payload["execution_meta"] = ExecutionMeta(
-                model=active_cfg.model,
-                model_version=model_ver,
-                seed=active_cfg.seed,
-                temperature=active_cfg.temperature,
-                num_llm_calls=num_calls,
-                latency_ms=lat_ms,
-                prompt_tokens=p_tok,
-                completion_tokens=c_tok,
-                total_tokens=t_tok,
-            ).to_dict()
-            errs = validate_output_contract(payload)
-            if not errs:
-                out_obj = PipelineOutput.from_dict(payload)
-                rec = self._log(rid, question_id, question_date, active_cfg, model_ver, num_calls, lat_ms, p_tok, c_tok, t_tok, "ok", True, out_obj.status.value, None, "", transcript)
-                return PilotRunResult(output=out_obj, validation_errors=(), log_record=rec)
-            last_err_type = "contract_validation_error"
-            last_errs = tuple(errs)
-            current_prompt = f"{base_prompt}\n\n[LỖI CONTRACT]: {'; '.join(errs)}"
-
-        rec = self._log(rid, question_id, question_date, active_cfg, model_ver, num_calls, lat_ms, p_tok, c_tok, t_tok, last_parse, False, None, last_err_type, "; ".join(last_errs), transcript)
-        return PilotRunResult(output=None, validation_errors=last_errs, log_record=rec)
-
-    def _log(
-        self,
-        rid: str,
-        qid: str,
-        qdate: str | None,
-        cfg: LLMConfig,
-        model_ver: str,
-        calls: int,
-        lat: float,
-        pt: int,
-        ct: int,
-        tt: int,
-        parse_status: str,
-        valid: bool,
-        out_status: str | None,
-        err_type: str | None,
-        err_msg: str,
-        transcript: list[str],
-    ) -> RunLogRecord:
-        raw_text = transcript[0] if len(transcript) == 1 else json.dumps(transcript, ensure_ascii=False)
-        rec = RunLogRecord(
-            run_id=rid,
-            question_id=qid,
-            question_date=qdate,
-            pipeline_name="C",
-            model=cfg.model,
-            model_version=model_ver,
-            temperature=cfg.temperature,
-            seed=cfg.seed,
-            prompt_version=cfg.prompt_version,
-            num_llm_calls=calls,
-            latency_ms=lat,
-            prompt_tokens=pt,
-            completion_tokens=ct,
-            total_tokens=tt,
-            parse_status=parse_status,
-            contract_valid=valid,
-            sandbox_status="not_used",
-            output_status=out_status,
-            error_type=err_type,
-            error_message=err_msg,
-            raw_response=raw_text,
-        )
-        if self.logger is not None:
-            self.logger.write(rec)
-        return rec
+        return SYSTEM_PROMPT
+    raise AttributeError(name)

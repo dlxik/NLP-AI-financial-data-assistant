@@ -11,7 +11,6 @@ from dataclasses import dataclass
 from typing import Callable, Protocol
 
 from fin_assistant.pipelines.config import LLMConfig
-from fin_assistant.pipelines.contract import pilot_response_schema
 
 
 @dataclass(frozen=True)
@@ -77,28 +76,64 @@ class OpenAICompatibleClient:
         if not config.base_url.strip():
             raise ValueError("base_url is required for OpenAICompatibleClient")
         api_key = os.environ.get(config.api_key_env, "").strip()
-        local_ollama = config.provider == "ollama" and config.base_url.rstrip("/") == "http://127.0.0.1:11434/v1"
+        is_ollama = config.provider.strip().lower() == "ollama"
+        local_ollama = is_ollama and config.base_url.rstrip("/") in {
+            "http://127.0.0.1:11434/v1",
+            "http://127.0.0.1:11434",
+            "http://localhost:11434/v1",
+            "http://localhost:11434",
+        }
         if not api_key and not local_ollama:
             raise EnvironmentError(
                 f"Missing API key in environment variable '{config.api_key_env}'"
             )
 
-        url = config.base_url.rstrip("/") + "/chat/completions"
-        body: dict[str, object] = {
-            "model": config.model,
-            "temperature": config.temperature,
-            "max_tokens": config.max_tokens,
-            "messages": [
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_prompt},
-            ],
-        }
-        if config.seed is not None:
-            body["seed"] = config.seed
-        if local_ollama:
-            body["response_format"] = {"type": "json_schema", "json_schema": {
-                "name": "pilot_response", "schema": pilot_response_schema(),
-            }}
+        if is_ollama:
+            # Ollama /v1/chat/completions bỏ qua options.num_ctx và tự cắt prompt > 2048 token;
+            # dùng /api/chat truyền đủ num_ctx theo context_window_tokens và format theo từng phương pháp.
+            base = config.base_url.rstrip("/")
+            if base.endswith("/v1"):
+                base = base[:-3]
+            url = base if base.endswith("/api/chat") else base + "/api/chat"
+            options: dict[str, object] = {
+                "temperature": config.temperature,
+                "num_predict": config.max_tokens,
+                "num_ctx": config.context_window_tokens,
+            }
+            if config.seed is not None:
+                options["seed"] = config.seed
+            body: dict[str, object] = {
+                "model": config.model,
+                "stream": False,
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_prompt},
+                ],
+                "options": options,
+            }
+            if config.response_format is not None:
+                rf_type = config.response_format.get("type")
+                if rf_type == "json_schema" and isinstance(config.response_format.get("json_schema"), dict):
+                    body["format"] = config.response_format["json_schema"].get("schema", "json")
+                elif rf_type == "json_object":
+                    body["format"] = "json"
+            else:
+                body["format"] = "json"
+        else:
+            url = config.base_url.rstrip("/") + "/chat/completions"
+            body = {
+                "model": config.model,
+                "temperature": config.temperature,
+                "max_tokens": config.max_tokens,
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_prompt},
+                ],
+            }
+            if config.seed is not None:
+                body["seed"] = config.seed
+            if config.response_format is not None:
+                body["response_format"] = config.response_format
 
         data = json.dumps(body).encode("utf-8")
         headers = {
@@ -115,12 +150,18 @@ class OpenAICompatibleClient:
                 with urllib.request.urlopen(req, timeout=config.timeout_sec) as resp:
                     raw = json.loads(resp.read().decode("utf-8"))
                 latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
-                choices = raw.get("choices") or []
-                text = str(choices[0]["message"]["content"]) if choices else ""
-                usage = raw.get("usage") or {}
-                p_tok = int(usage.get("prompt_tokens", 0))
-                c_tok = int(usage.get("completion_tokens", 0))
-                t_tok = int(usage.get("total_tokens", p_tok + c_tok))
+                if is_ollama and isinstance(raw.get("message"), dict):
+                    text = str(raw["message"].get("content", ""))
+                    p_tok = int(raw.get("prompt_eval_count", 0))
+                    c_tok = int(raw.get("eval_count", 0))
+                    t_tok = p_tok + c_tok
+                else:
+                    choices = raw.get("choices") or []
+                    text = str(choices[0]["message"]["content"]) if choices else ""
+                    usage = raw.get("usage") or {}
+                    p_tok = int(usage.get("prompt_tokens", 0))
+                    c_tok = int(usage.get("completion_tokens", 0))
+                    t_tok = int(usage.get("total_tokens", p_tok + c_tok))
                 model_ver = str(raw.get("model", config.api_version or config.model))
                 return LLMResponse(
                     text=text,

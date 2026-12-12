@@ -52,7 +52,7 @@ def run_pilot_b0_integration(
         else:
             store = full_store
 
-        b0 = B0System(store, policy=policy)
+        b0 = B0System(store, policy=policy, roe_clarification_metric="roe_total")  # quy ước pilot GĐ1
         ans = b0.answer(q["question"], question_date=q.get("question_date"))
         out = b0_answer_to_pipeline_output(ans, question_id=qid)
         errs = validate_output_contract(out)

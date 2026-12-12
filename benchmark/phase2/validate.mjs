@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
+import {audit} from './audit-benchmark.mjs';
 
 export function validateCases(cases,split){
   assert(Array.isArray(cases)&&cases.length>0,'Empty case list');
@@ -70,7 +71,6 @@ if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.ur
     // Fixed ignored local destination. Never print hidden questions or Gold.
     const {private_directory:directory}=JSON.parse(fs.readFileSync(new URL('./decisions.json',import.meta.url),'utf8'));
     const pilot=JSON.parse(fs.readFileSync(new URL('../phase1/pilot_questions.json',import.meta.url),'utf8'));
-    const {audit}=await import('./audit-benchmark.mjs');
     audit(); // Check the committed question, case and preliminary Gold hashes first.
     console.log(lockTest(directory,dev,pilot));
   }else console.log(validateCases(dev,'dev'));

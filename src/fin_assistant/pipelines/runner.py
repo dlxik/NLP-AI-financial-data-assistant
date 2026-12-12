@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 import re
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from fin_assistant.pipelines.config import LLMConfig
@@ -18,6 +18,7 @@ from fin_assistant.pipelines.contract import (
     ExecutionMeta,
     PipelineOutput,
     make_invalid_prediction_record,
+    pilot_response_schema,
     validate_output_contract,
 )
 from fin_assistant.pipelines.llm_client import LLMClient
@@ -121,7 +122,18 @@ class PilotPipelineRunner:
             system_prompt += PILOT_CONTRACT_GUIDE
             if sandbox_context and "rows_data" in sandbox_context:
                 user_prompt += "\nrows_data: " + json.dumps(sandbox_context["rows_data"], ensure_ascii=False)
-        resp = self.client.generate(system_prompt, user_prompt, self.config)
+        active_cfg = (
+            self.config
+            if self.config.response_format is not None
+            else replace(
+                self.config,
+                response_format={
+                    "type": "json_schema",
+                    "json_schema": {"name": "pilot_response", "schema": pilot_response_schema()},
+                },
+            )
+        )
+        resp = self.client.generate(system_prompt, user_prompt, active_cfg)
         num_calls = 1
         sandbox_status = "not_used"
         sandbox_used = False

@@ -117,10 +117,37 @@ def pilot_response_schema() -> dict[str, Any]:
         variant(["ok"], "single", {"ticker": text, "period": text, "value": number,
                                     "unit": {"enum": sorted(CANONICAL_UNITS)}}),
         variant(["ok"], "table", {"rows": {"type": "array", "minItems": 1, "items": row}}),
-        variant(["empty_valid"], "table", {"rows": {"type": "array", "maxItems": 0, "items": row}}),
+        variant(["empty_valid"], "table", {"rows": {"type": "array", "items": row}}),
         variant(["needs_clarification"], "action", {"candidates": {"type": "array", "minItems": 1, "items": text}}),
         variant(sorted(s.value for s in _REASON_REQUIRED_STATUSES), "action", {}),
     ]}
+
+
+def python_code_or_contract_response_schema(*, allow_unwrap_single_rank: bool = False) -> dict[str, Any]:
+    """JSON Schema cho Phương pháp A/B: sinh ``python_code`` hoặc trả thẳng Output Contract."""
+    props: dict[str, Any] = {
+        "python_code": {"type": "string", "minLength": 1},
+    }
+    if allow_unwrap_single_rank:
+        props["unwrap_single_rank"] = {"type": "boolean"}
+    code_variant = {
+        "type": "object",
+        "required": ["python_code"],
+        "additionalProperties": False,
+        "properties": props,
+    }
+    return {"oneOf": [code_variant, *pilot_response_schema()["oneOf"]]}
+
+
+def sql_or_contract_response_schema() -> dict[str, Any]:
+    """JSON Schema cho Phương pháp D: sinh câu ``sql`` chỉ đọc hoặc trả thẳng Output Contract."""
+    sql_variant = {
+        "type": "object",
+        "required": ["sql"],
+        "additionalProperties": False,
+        "properties": {"sql": {"type": "string", "minLength": 1}},
+    }
+    return {"oneOf": [sql_variant, *pilot_response_schema()["oneOf"]]}
 
 
 def _is_finite_number(val: Any) -> bool:

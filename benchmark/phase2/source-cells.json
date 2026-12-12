@@ -18,7 +18,25 @@
       "basis": "VAS"
     },
     "verification": "assistant_visual_transcription_2026-11-29",
-    "human_verified_by": null
+    "human_verified_by": null,
+    "snapshot_comparison_review": {
+      "status": "version_mismatch",
+      "reviewed_at": "2026-12-06",
+      "benchmark_period": "2024-12-31",
+      "benchmark_report_version": "quarterly_unaudited",
+      "snapshot_observations": [
+        {
+          "value": "224489707553981.0",
+          "period_type": "Q",
+          "report_version": "audited",
+          "as_of_date": "2025-03-27",
+          "source_report_id": "HPG_2024Q4_CONSOL_AUDITED",
+          "source_ref": "vci:HPG:2024Q4:BS:bsa53"
+        }
+      ],
+      "disposition": "retain_benchmark_value_from_fixed_pdf",
+      "note": "Same fiscal period/item; value delta follows a different report version. Do not overwrite this fixed-PDF benchmark cell with the Snapshot value."
+    }
   },
   {
     "id": "HPG_assets23",
@@ -60,7 +78,25 @@
       "basis": "VAS"
     },
     "verification": "assistant_visual_transcription_2026-11-29",
-    "human_verified_by": null
+    "human_verified_by": null,
+    "snapshot_comparison_review": {
+      "status": "version_mismatch",
+      "reviewed_at": "2026-12-06",
+      "benchmark_period": "2024-12-31",
+      "benchmark_report_version": "quarterly_unaudited",
+      "snapshot_observations": [
+        {
+          "value": "109842249570282.0",
+          "period_type": "Q",
+          "report_version": "audited",
+          "as_of_date": "2025-03-27",
+          "source_report_id": "HPG_2024Q4_CONSOL_AUDITED",
+          "source_ref": "vci:HPG:2024Q4:BS:bsa54"
+        }
+      ],
+      "disposition": "retain_benchmark_value_from_fixed_pdf",
+      "note": "Same fiscal period/item; value delta follows a different report version. Do not overwrite this fixed-PDF benchmark cell with the Snapshot value."
+    }
   },
   {
     "id": "HPG_liabilities23",
@@ -102,7 +138,25 @@
       "basis": "VAS"
     },
     "verification": "assistant_visual_transcription_2026-11-29",
-    "human_verified_by": null
+    "human_verified_by": null,
+    "snapshot_comparison_review": {
+      "status": "version_mismatch",
+      "reviewed_at": "2026-12-06",
+      "benchmark_period": "2024-12-31",
+      "benchmark_report_version": "quarterly_unaudited",
+      "snapshot_observations": [
+        {
+          "value": "114647457983699.0",
+          "period_type": "Q",
+          "report_version": "audited",
+          "as_of_date": "2025-03-27",
+          "source_report_id": "HPG_2024Q4_CONSOL_AUDITED",
+          "source_ref": "vci:HPG:2024Q4:BS:bsa78"
+        }
+      ],
+      "disposition": "retain_benchmark_value_from_fixed_pdf",
+      "note": "Same fiscal period/item; value delta follows a different report version. Do not overwrite this fixed-PDF benchmark cell with the Snapshot value."
+    }
   },
   {
     "id": "HPG_equity23",
@@ -144,7 +198,25 @@
       "basis": "VAS"
     },
     "verification": "assistant_visual_transcription_2026-11-29",
-    "human_verified_by": null
+    "human_verified_by": null,
+    "snapshot_comparison_review": {
+      "status": "version_mismatch",
+      "reviewed_at": "2026-12-06",
+      "benchmark_period": "2024-12-31",
+      "benchmark_report_version": "quarterly_unaudited",
+      "snapshot_observations": [
+        {
+          "value": "290990632368.0",
+          "period_type": "Q",
+          "report_version": "audited",
+          "as_of_date": "2025-03-27",
+          "source_report_id": "HPG_2024Q4_CONSOL_AUDITED",
+          "source_ref": "vci:HPG:2024Q4:BS:bsa210"
+        }
+      ],
+      "disposition": "retain_benchmark_value_from_fixed_pdf",
+      "note": "Same fiscal period/item; value delta follows a different report version. Do not overwrite this fixed-PDF benchmark cell with the Snapshot value."
+    }
   },
   {
     "id": "HPG_nci_equity23",
@@ -165,7 +237,25 @@
       "basis": "VAS"
     },
     "verification": "assistant_visual_transcription_2026-11-29",
-    "human_verified_by": null
+    "human_verified_by": null,
+    "snapshot_comparison_review": {
+      "status": "version_mismatch",
+      "reviewed_at": "2026-12-06",
+      "benchmark_period": "2023-12-31",
+      "benchmark_report_version": "quarterly_unaudited",
+      "snapshot_observations": [
+        {
+          "value": "65769846489.0",
+          "period_type": "Q",
+          "report_version": "original",
+          "as_of_date": "2024-01-30",
+          "source_report_id": "HPG_2023Q4_CONSOL_ORIGINAL",
+          "source_ref": "vci:HPG:2023Q4:BS:bsa210"
+        }
+      ],
+      "disposition": "retain_benchmark_value_from_fixed_pdf",
+      "note": "Same fiscal period/item; value delta follows a different report version. Do not overwrite this fixed-PDF benchmark cell with the Snapshot value."
+    }
   },
   {
     "id": "HPG_revenue24",
@@ -270,7 +360,25 @@
       "basis": "VAS"
     },
     "verification": "assistant_visual_transcription_2026-11-29",
-    "human_verified_by": null
+    "human_verified_by": null,
+    "snapshot_comparison_review": {
+      "status": "version_mismatch",
+      "reviewed_at": "2026-12-06",
+      "benchmark_period": "FY2024",
+      "benchmark_report_version": "quarterly_unaudited",
+      "snapshot_observations": [
+        {
+          "value": "12020023621271.0",
+          "period_type": "FY",
+          "report_version": "audited",
+          "as_of_date": "2025-03-27",
+          "source_report_id": "HPG_FY2024_CONSOL_AUDITED",
+          "source_ref": "vci:HPG:FY2024:IS:isa20"
+        }
+      ],
+      "disposition": "retain_benchmark_value_from_fixed_pdf",
+      "note": "Same fiscal period/item; value delta follows a different report version. Do not overwrite this fixed-PDF benchmark cell with the Snapshot value."
+    }
   },
   {
     "id": "HPG_npat23",
@@ -291,7 +399,25 @@
       "basis": "VAS"
     },
     "verification": "assistant_visual_transcription_2026-11-29",
-    "human_verified_by": null
+    "human_verified_by": null,
+    "snapshot_comparison_review": {
+      "status": "version_mismatch",
+      "reviewed_at": "2026-12-06",
+      "benchmark_period": "FY2023",
+      "benchmark_report_version": "quarterly_unaudited",
+      "snapshot_observations": [
+        {
+          "value": "6800388315081.0",
+          "period_type": "FY",
+          "report_version": "audited",
+          "as_of_date": "2024-03-25",
+          "source_report_id": "HPG_FY2023_CONSOL_AUDITED",
+          "source_ref": "vci:HPG:FY2023:IS:isa20"
+        }
+      ],
+      "disposition": "retain_benchmark_value_from_fixed_pdf",
+      "note": "Same fiscal period/item; value delta follows a different report version. Do not overwrite this fixed-PDF benchmark cell with the Snapshot value."
+    }
   },
   {
     "id": "HPG_npat_parent24",
@@ -312,7 +438,25 @@
       "basis": "VAS"
     },
     "verification": "assistant_visual_transcription_2026-11-29",
-    "human_verified_by": null
+    "human_verified_by": null,
+    "snapshot_comparison_review": {
+      "status": "version_mismatch",
+      "reviewed_at": "2026-12-06",
+      "benchmark_period": "FY2024",
+      "benchmark_report_version": "quarterly_unaudited",
+      "snapshot_observations": [
+        {
+          "value": "12021443836074.0",
+          "period_type": "FY",
+          "report_version": "audited",
+          "as_of_date": "2025-03-27",
+          "source_report_id": "HPG_FY2024_CONSOL_AUDITED",
+          "source_ref": "vci:HPG:FY2024:IS:isa22"
+        }
+      ],
+      "disposition": "retain_benchmark_value_from_fixed_pdf",
+      "note": "Same fiscal period/item; value delta follows a different report version. Do not overwrite this fixed-PDF benchmark cell with the Snapshot value."
+    }
   },
   {
     "id": "HPG_npat_parent23",
@@ -333,7 +477,25 @@
       "basis": "VAS"
     },
     "verification": "assistant_visual_transcription_2026-11-29",
-    "human_verified_by": null
+    "human_verified_by": null,
+    "snapshot_comparison_review": {
+      "status": "version_mismatch",
+      "reviewed_at": "2026-12-06",
+      "benchmark_period": "FY2023",
+      "benchmark_report_version": "quarterly_unaudited",
+      "snapshot_observations": [
+        {
+          "value": "6835064334356.0",
+          "period_type": "FY",
+          "report_version": "audited",
+          "as_of_date": "2024-03-25",
+          "source_report_id": "HPG_FY2023_CONSOL_AUDITED",
+          "source_ref": "vci:HPG:FY2023:IS:isa22"
+        }
+      ],
+      "disposition": "retain_benchmark_value_from_fixed_pdf",
+      "note": "Same fiscal period/item; value delta follows a different report version. Do not overwrite this fixed-PDF benchmark cell with the Snapshot value."
+    }
   },
   {
     "id": "FPT_assets24",
@@ -354,7 +516,25 @@
       "basis": "VAS"
     },
     "verification": "assistant_visual_transcription_2026-11-29",
-    "human_verified_by": null
+    "human_verified_by": null,
+    "snapshot_comparison_review": {
+      "status": "version_mismatch",
+      "reviewed_at": "2026-12-06",
+      "benchmark_period": "2024-12-31",
+      "benchmark_report_version": "quarterly_unaudited",
+      "snapshot_observations": [
+        {
+          "value": "71999995678620.0",
+          "period_type": "Q",
+          "report_version": "audited",
+          "as_of_date": "2025-03-15",
+          "source_report_id": "FPT_2024Q4_CONSOL_AUDITED",
+          "source_ref": "vci:FPT:2024Q4:BS:bsa53"
+        }
+      ],
+      "disposition": "retain_benchmark_value_from_fixed_pdf",
+      "note": "Same fiscal period/item; value delta follows a different report version. Do not overwrite this fixed-PDF benchmark cell with the Snapshot value."
+    }
   },
   {
     "id": "FPT_assets23",
@@ -375,7 +555,25 @@
       "basis": "VAS"
     },
     "verification": "assistant_visual_transcription_2026-11-29",
-    "human_verified_by": null
+    "human_verified_by": null,
+    "snapshot_comparison_review": {
+      "status": "version_mismatch",
+      "reviewed_at": "2026-12-06",
+      "benchmark_period": "2023-12-31",
+      "benchmark_report_version": "quarterly_unaudited",
+      "snapshot_observations": [
+        {
+          "value": "60325276051932.0",
+          "period_type": "Q",
+          "report_version": "original",
+          "as_of_date": "2024-01-25",
+          "source_report_id": "FPT_2023Q4_CONSOL_ORIGINAL",
+          "source_ref": "vci:FPT:2023Q4:BS:bsa53"
+        }
+      ],
+      "disposition": "retain_benchmark_value_from_fixed_pdf",
+      "note": "Same fiscal period/item; value delta follows a different report version. Do not overwrite this fixed-PDF benchmark cell with the Snapshot value."
+    }
   },
   {
     "id": "FPT_liabilities24",
@@ -396,7 +594,25 @@
       "basis": "VAS"
     },
     "verification": "assistant_visual_transcription_2026-11-29",
-    "human_verified_by": null
+    "human_verified_by": null,
+    "snapshot_comparison_review": {
+      "status": "version_mismatch",
+      "reviewed_at": "2026-12-06",
+      "benchmark_period": "2024-12-31",
+      "benchmark_report_version": "quarterly_unaudited",
+      "snapshot_observations": [
+        {
+          "value": "36272455573820.0",
+          "period_type": "Q",
+          "report_version": "audited",
+          "as_of_date": "2025-03-15",
+          "source_report_id": "FPT_2024Q4_CONSOL_AUDITED",
+          "source_ref": "vci:FPT:2024Q4:BS:bsa54"
+        }
+      ],
+      "disposition": "retain_benchmark_value_from_fixed_pdf",
+      "note": "Same fiscal period/item; value delta follows a different report version. Do not overwrite this fixed-PDF benchmark cell with the Snapshot value."
+    }
   },
   {
     "id": "FPT_liabilities23",
@@ -417,7 +633,25 @@
       "basis": "VAS"
     },
     "verification": "assistant_visual_transcription_2026-11-29",
-    "human_verified_by": null
+    "human_verified_by": null,
+    "snapshot_comparison_review": {
+      "status": "version_mismatch",
+      "reviewed_at": "2026-12-06",
+      "benchmark_period": "2023-12-31",
+      "benchmark_report_version": "quarterly_unaudited",
+      "snapshot_observations": [
+        {
+          "value": "30376921097518.0",
+          "period_type": "Q",
+          "report_version": "original",
+          "as_of_date": "2024-01-25",
+          "source_report_id": "FPT_2023Q4_CONSOL_ORIGINAL",
+          "source_ref": "vci:FPT:2023Q4:BS:bsa54"
+        }
+      ],
+      "disposition": "retain_benchmark_value_from_fixed_pdf",
+      "note": "Same fiscal period/item; value delta follows a different report version. Do not overwrite this fixed-PDF benchmark cell with the Snapshot value."
+    }
   },
   {
     "id": "FPT_equity24",
@@ -438,7 +672,25 @@
       "basis": "VAS"
     },
     "verification": "assistant_visual_transcription_2026-11-29",
-    "human_verified_by": null
+    "human_verified_by": null,
+    "snapshot_comparison_review": {
+      "status": "version_mismatch",
+      "reviewed_at": "2026-12-06",
+      "benchmark_period": "2024-12-31",
+      "benchmark_report_version": "quarterly_unaudited",
+      "snapshot_observations": [
+        {
+          "value": "35727540104800.0",
+          "period_type": "Q",
+          "report_version": "audited",
+          "as_of_date": "2025-03-15",
+          "source_report_id": "FPT_2024Q4_CONSOL_AUDITED",
+          "source_ref": "vci:FPT:2024Q4:BS:bsa78"
+        }
+      ],
+      "disposition": "retain_benchmark_value_from_fixed_pdf",
+      "note": "Same fiscal period/item; value delta follows a different report version. Do not overwrite this fixed-PDF benchmark cell with the Snapshot value."
+    }
   },
   {
     "id": "FPT_equity23",
@@ -459,7 +711,25 @@
       "basis": "VAS"
     },
     "verification": "assistant_visual_transcription_2026-11-29",
-    "human_verified_by": null
+    "human_verified_by": null,
+    "snapshot_comparison_review": {
+      "status": "version_mismatch",
+      "reviewed_at": "2026-12-06",
+      "benchmark_period": "2023-12-31",
+      "benchmark_report_version": "quarterly_unaudited",
+      "snapshot_observations": [
+        {
+          "value": "29948354954414.0",
+          "period_type": "Q",
+          "report_version": "original",
+          "as_of_date": "2024-01-25",
+          "source_report_id": "FPT_2023Q4_CONSOL_ORIGINAL",
+          "source_ref": "vci:FPT:2023Q4:BS:bsa78"
+        }
+      ],
+      "disposition": "retain_benchmark_value_from_fixed_pdf",
+      "note": "Same fiscal period/item; value delta follows a different report version. Do not overwrite this fixed-PDF benchmark cell with the Snapshot value."
+    }
   },
   {
     "id": "FPT_nci_equity24",
@@ -480,7 +750,25 @@
       "basis": "VAS"
     },
     "verification": "assistant_visual_transcription_2026-11-29",
-    "human_verified_by": null
+    "human_verified_by": null,
+    "snapshot_comparison_review": {
+      "status": "version_mismatch",
+      "reviewed_at": "2026-12-06",
+      "benchmark_period": "2024-12-31",
+      "benchmark_report_version": "quarterly_unaudited",
+      "snapshot_observations": [
+        {
+          "value": "5933309621004.0",
+          "period_type": "Q",
+          "report_version": "audited",
+          "as_of_date": "2025-03-15",
+          "source_report_id": "FPT_2024Q4_CONSOL_AUDITED",
+          "source_ref": "vci:FPT:2024Q4:BS:bsa210"
+        }
+      ],
+      "disposition": "retain_benchmark_value_from_fixed_pdf",
+      "note": "Same fiscal period/item; value delta follows a different report version. Do not overwrite this fixed-PDF benchmark cell with the Snapshot value."
+    }
   },
   {
     "id": "FPT_nci_equity23",
@@ -501,7 +789,25 @@
       "basis": "VAS"
     },
     "verification": "assistant_visual_transcription_2026-11-29",
-    "human_verified_by": null
+    "human_verified_by": null,
+    "snapshot_comparison_review": {
+      "status": "version_mismatch",
+      "reviewed_at": "2026-12-06",
+      "benchmark_period": "2023-12-31",
+      "benchmark_report_version": "quarterly_unaudited",
+      "snapshot_observations": [
+        {
+          "value": "4958194500693.0",
+          "period_type": "Q",
+          "report_version": "original",
+          "as_of_date": "2024-01-25",
+          "source_report_id": "FPT_2023Q4_CONSOL_ORIGINAL",
+          "source_ref": "vci:FPT:2023Q4:BS:bsa210"
+        }
+      ],
+      "disposition": "retain_benchmark_value_from_fixed_pdf",
+      "note": "Same fiscal period/item; value delta follows a different report version. Do not overwrite this fixed-PDF benchmark cell with the Snapshot value."
+    }
   },
   {
     "id": "FPT_revenue24",
@@ -522,7 +828,25 @@
       "basis": "VAS"
     },
     "verification": "assistant_visual_transcription_2026-11-29",
-    "human_verified_by": null
+    "human_verified_by": null,
+    "snapshot_comparison_review": {
+      "status": "version_mismatch",
+      "reviewed_at": "2026-12-06",
+      "benchmark_period": "FY2024",
+      "benchmark_report_version": "quarterly_unaudited",
+      "snapshot_observations": [
+        {
+          "value": "62848794351367.0",
+          "period_type": "FY",
+          "report_version": "audited",
+          "as_of_date": "2025-03-15",
+          "source_report_id": "FPT_FY2024_CONSOL_AUDITED",
+          "source_ref": "vci:FPT:FY2024:IS:isa3"
+        }
+      ],
+      "disposition": "retain_benchmark_value_from_fixed_pdf",
+      "note": "Same fiscal period/item; value delta follows a different report version. Do not overwrite this fixed-PDF benchmark cell with the Snapshot value."
+    }
   },
   {
     "id": "FPT_revenue23",
@@ -564,7 +888,25 @@
       "basis": "VAS"
     },
     "verification": "assistant_visual_transcription_2026-11-29",
-    "human_verified_by": null
+    "human_verified_by": null,
+    "snapshot_comparison_review": {
+      "status": "version_mismatch",
+      "reviewed_at": "2026-12-06",
+      "benchmark_period": "FY2024",
+      "benchmark_report_version": "quarterly_unaudited",
+      "snapshot_observations": [
+        {
+          "value": "23698348369916.0",
+          "period_type": "FY",
+          "report_version": "audited",
+          "as_of_date": "2025-03-15",
+          "source_report_id": "FPT_FY2024_CONSOL_AUDITED",
+          "source_ref": "vci:FPT:FY2024:IS:isa5"
+        }
+      ],
+      "disposition": "retain_benchmark_value_from_fixed_pdf",
+      "note": "Same fiscal period/item; value delta follows a different report version. Do not overwrite this fixed-PDF benchmark cell with the Snapshot value."
+    }
   },
   {
     "id": "FPT_gross_profit23",
@@ -606,7 +948,25 @@
       "basis": "VAS"
     },
     "verification": "assistant_visual_transcription_2026-11-29",
-    "human_verified_by": null
+    "human_verified_by": null,
+    "snapshot_comparison_review": {
+      "status": "version_mismatch",
+      "reviewed_at": "2026-12-06",
+      "benchmark_period": "FY2024",
+      "benchmark_report_version": "quarterly_unaudited",
+      "snapshot_observations": [
+        {
+          "value": "9427422530444.0",
+          "period_type": "FY",
+          "report_version": "audited",
+          "as_of_date": "2025-03-15",
+          "source_report_id": "FPT_FY2024_CONSOL_AUDITED",
+          "source_ref": "vci:FPT:FY2024:IS:isa20"
+        }
+      ],
+      "disposition": "retain_benchmark_value_from_fixed_pdf",
+      "note": "Same fiscal period/item; value delta follows a different report version. Do not overwrite this fixed-PDF benchmark cell with the Snapshot value."
+    }
   },
   {
     "id": "FPT_npat23",
@@ -648,7 +1008,25 @@
       "basis": "VAS"
     },
     "verification": "assistant_visual_transcription_2026-11-29",
-    "human_verified_by": null
+    "human_verified_by": null,
+    "snapshot_comparison_review": {
+      "status": "version_mismatch",
+      "reviewed_at": "2026-12-06",
+      "benchmark_period": "FY2024",
+      "benchmark_report_version": "quarterly_unaudited",
+      "snapshot_observations": [
+        {
+          "value": "7856767812178.0",
+          "period_type": "FY",
+          "report_version": "audited",
+          "as_of_date": "2025-03-15",
+          "source_report_id": "FPT_FY2024_CONSOL_AUDITED",
+          "source_ref": "vci:FPT:FY2024:IS:isa22"
+        }
+      ],
+      "disposition": "retain_benchmark_value_from_fixed_pdf",
+      "note": "Same fiscal period/item; value delta follows a different report version. Do not overwrite this fixed-PDF benchmark cell with the Snapshot value."
+    }
   },
   {
     "id": "FPT_npat_parent23",
@@ -690,7 +1068,25 @@
       "basis": "VAS"
     },
     "verification": "assistant_visual_transcription_2026-11-29",
-    "human_verified_by": null
+    "human_verified_by": null,
+    "snapshot_comparison_review": {
+      "status": "version_mismatch",
+      "reviewed_at": "2026-12-06",
+      "benchmark_period": "2024-12-31",
+      "benchmark_report_version": "quarterly_unaudited",
+      "snapshot_observations": [
+        {
+          "value": "70437775721604.0",
+          "period_type": "Q",
+          "report_version": "audited",
+          "as_of_date": "2025-03-25",
+          "source_report_id": "MWG_2024Q4_CONSOL_AUDITED",
+          "source_ref": "vci:MWG:2024Q4:BS:bsa53"
+        }
+      ],
+      "disposition": "retain_benchmark_value_from_fixed_pdf",
+      "note": "Same fiscal period/item; value delta follows a different report version. Do not overwrite this fixed-PDF benchmark cell with the Snapshot value."
+    }
   },
   {
     "id": "MWG_assets23",
@@ -711,7 +1107,25 @@
       "basis": "VAS"
     },
     "verification": "assistant_visual_transcription_2026-11-29",
-    "human_verified_by": null
+    "human_verified_by": null,
+    "snapshot_comparison_review": {
+      "status": "version_mismatch",
+      "reviewed_at": "2026-12-06",
+      "benchmark_period": "2023-12-31",
+      "benchmark_report_version": "quarterly_unaudited",
+      "snapshot_observations": [
+        {
+          "value": "60107878446295.0",
+          "period_type": "Q",
+          "report_version": "original",
+          "as_of_date": "2024-01-30",
+          "source_report_id": "MWG_2023Q4_CONSOL_ORIGINAL",
+          "source_ref": "vci:MWG:2023Q4:BS:bsa53"
+        }
+      ],
+      "disposition": "retain_benchmark_value_from_fixed_pdf",
+      "note": "Same fiscal period/item; value delta follows a different report version. Do not overwrite this fixed-PDF benchmark cell with the Snapshot value."
+    }
   },
   {
     "id": "MWG_liabilities24",
@@ -732,7 +1146,25 @@
       "basis": "VAS"
     },
     "verification": "assistant_visual_transcription_2026-11-29",
-    "human_verified_by": null
+    "human_verified_by": null,
+    "snapshot_comparison_review": {
+      "status": "version_mismatch",
+      "reviewed_at": "2026-12-06",
+      "benchmark_period": "2024-12-31",
+      "benchmark_report_version": "quarterly_unaudited",
+      "snapshot_observations": [
+        {
+          "value": "42316198897749.0",
+          "period_type": "Q",
+          "report_version": "audited",
+          "as_of_date": "2025-03-25",
+          "source_report_id": "MWG_2024Q4_CONSOL_AUDITED",
+          "source_ref": "vci:MWG:2024Q4:BS:bsa54"
+        }
+      ],
+      "disposition": "retain_benchmark_value_from_fixed_pdf",
+      "note": "Same fiscal period/item; value delta follows a different report version. Do not overwrite this fixed-PDF benchmark cell with the Snapshot value."
+    }
   },
   {
     "id": "MWG_liabilities23",
@@ -753,7 +1185,25 @@
       "basis": "VAS"
     },
     "verification": "assistant_visual_transcription_2026-11-29",
-    "human_verified_by": null
+    "human_verified_by": null,
+    "snapshot_comparison_review": {
+      "status": "version_mismatch",
+      "reviewed_at": "2026-12-06",
+      "benchmark_period": "2023-12-31",
+      "benchmark_report_version": "quarterly_unaudited",
+      "snapshot_observations": [
+        {
+          "value": "36748320478957.0",
+          "period_type": "Q",
+          "report_version": "original",
+          "as_of_date": "2024-01-30",
+          "source_report_id": "MWG_2023Q4_CONSOL_ORIGINAL",
+          "source_ref": "vci:MWG:2023Q4:BS:bsa54"
+        }
+      ],
+      "disposition": "retain_benchmark_value_from_fixed_pdf",
+      "note": "Same fiscal period/item; value delta follows a different report version. Do not overwrite this fixed-PDF benchmark cell with the Snapshot value."
+    }
   },
   {
     "id": "MWG_equity24",
@@ -1047,7 +1497,25 @@
       "basis": "VAS"
     },
     "verification": "assistant_visual_transcription_2026-11-29",
-    "human_verified_by": null
+    "human_verified_by": null,
+    "snapshot_comparison_review": {
+      "status": "version_mismatch",
+      "reviewed_at": "2026-12-06",
+      "benchmark_period": "2023-12-31",
+      "benchmark_report_version": "annual_audited_2023_restated",
+      "snapshot_observations": [
+        {
+          "value": "1839223339000000.0",
+          "period_type": "Q",
+          "report_version": "original",
+          "as_of_date": "2024-01-30",
+          "source_report_id": "VCB_2023Q4_CONSOL_ORIGINAL",
+          "source_ref": "vci:VCB:2023Q4:BS:bsa53"
+        }
+      ],
+      "disposition": "retain_benchmark_value_from_fixed_pdf",
+      "note": "Same fiscal period/item; value delta follows a different report version. Do not overwrite this fixed-PDF benchmark cell with the Snapshot value."
+    }
   },
   {
     "id": "VCB_liabilities24",
@@ -1068,7 +1536,21 @@
       "basis": "VAS"
     },
     "verification": "assistant_visual_transcription_2026-11-29",
-    "human_verified_by": null
+    "human_verified_by": null,
+    "snapshot_comparison_review": {
+      "status": "no_direct_observation",
+      "reviewed_at": "2026-12-06",
+      "benchmark_period": "2024-12-31",
+      "benchmark_report_version": "annual_audited_2023_restated",
+      "disposition": "direct_source_value_exists_snapshot_fact_missing",
+      "note": "The value is directly present at the cited page/line in the benchmark source PDF; no corresponding direct fact exists in Snapshot v1.0.",
+      "direct_pdf_verification": {
+        "status": "visually_checked_against_local_report",
+        "page": 66,
+        "statement_line": "TOTAL LIABILITIES",
+        "visible_value": "1,889,664,354 million VND"
+      }
+    }
   },
   {
     "id": "VCB_liabilities23",
@@ -1089,7 +1571,21 @@
       "basis": "VAS"
     },
     "verification": "assistant_visual_transcription_2026-11-29",
-    "human_verified_by": null
+    "human_verified_by": null,
+    "snapshot_comparison_review": {
+      "status": "no_direct_observation",
+      "reviewed_at": "2026-12-06",
+      "benchmark_period": "2023-12-31",
+      "benchmark_report_version": "annual_audited_2023_restated",
+      "disposition": "direct_source_value_exists_snapshot_fact_missing",
+      "note": "The value is directly present at the cited page/line in the benchmark source PDF; no corresponding direct fact exists in Snapshot v1.0.",
+      "direct_pdf_verification": {
+        "status": "visually_checked_against_local_report",
+        "page": 66,
+        "statement_line": "TOTAL LIABILITIES",
+        "visible_value": "1,674,644,070 million VND (restated comparative)"
+      }
+    }
   },
   {
     "id": "VCB_equity24",
@@ -1131,7 +1627,25 @@
       "basis": "VAS"
     },
     "verification": "assistant_visual_transcription_2026-11-29",
-    "human_verified_by": null
+    "human_verified_by": null,
+    "snapshot_comparison_review": {
+      "status": "version_mismatch",
+      "reviewed_at": "2026-12-06",
+      "benchmark_period": "2023-12-31",
+      "benchmark_report_version": "annual_audited_2023_restated",
+      "snapshot_observations": [
+        {
+          "value": "168543324000000.0",
+          "period_type": "Q",
+          "report_version": "original",
+          "as_of_date": "2024-01-30",
+          "source_report_id": "VCB_2023Q4_CONSOL_ORIGINAL",
+          "source_ref": "vci:VCB:2023Q4:BS:bsa78"
+        }
+      ],
+      "disposition": "retain_benchmark_value_from_fixed_pdf",
+      "note": "Same fiscal period/item; value delta follows a different report version. Do not overwrite this fixed-PDF benchmark cell with the Snapshot value."
+    }
   },
   {
     "id": "VCB_nci_equity24",
@@ -1404,7 +1918,21 @@
       "basis": "VAS"
     },
     "verification": "assistant_visual_transcription_2026-11-29",
-    "human_verified_by": null
+    "human_verified_by": null,
+    "snapshot_comparison_review": {
+      "status": "no_direct_observation",
+      "reviewed_at": "2026-12-06",
+      "benchmark_period": "2024-12-31",
+      "benchmark_report_version": "annual_audited_2023_income_restated",
+      "disposition": "direct_source_value_exists_snapshot_fact_missing",
+      "note": "The value is directly present at the cited page/line in the benchmark source PDF; no corresponding direct fact exists in Snapshot v1.0.",
+      "direct_pdf_verification": {
+        "status": "visually_checked_against_local_report",
+        "page": 99,
+        "statement_line": "TONG NO PHAI TRA",
+        "visible_value": "830858928 million VND"
+      }
+    }
   },
   {
     "id": "TCB_liabilities23",
@@ -1425,7 +1953,21 @@
       "basis": "VAS"
     },
     "verification": "assistant_visual_transcription_2026-11-29",
-    "human_verified_by": null
+    "human_verified_by": null,
+    "snapshot_comparison_review": {
+      "status": "no_direct_observation",
+      "reviewed_at": "2026-12-06",
+      "benchmark_period": "2023-12-31",
+      "benchmark_report_version": "annual_audited_2023_income_restated",
+      "disposition": "direct_source_value_exists_snapshot_fact_missing",
+      "note": "The value is directly present at the cited page/line in the benchmark source PDF; no corresponding direct fact exists in Snapshot v1.0.",
+      "direct_pdf_verification": {
+        "status": "visually_checked_against_local_report",
+        "page": 99,
+        "statement_line": "TONG NO PHAI TRA",
+        "visible_value": "717865947 million VND"
+      }
+    }
   },
   {
     "id": "TCB_equity24",
@@ -1467,7 +2009,25 @@
       "basis": "VAS"
     },
     "verification": "assistant_visual_transcription_2026-11-29",
-    "human_verified_by": null
+    "human_verified_by": null,
+    "snapshot_comparison_review": {
+      "status": "version_mismatch",
+      "reviewed_at": "2026-12-06",
+      "benchmark_period": "2023-12-31",
+      "benchmark_report_version": "annual_audited_2023_income_restated",
+      "snapshot_observations": [
+        {
+          "value": "131628065000000.0",
+          "period_type": "Q",
+          "report_version": "original",
+          "as_of_date": "2024-01-22",
+          "source_report_id": "TCB_2023Q4_CONSOL_ORIGINAL",
+          "source_ref": "vci:TCB:2023Q4:BS:bsa78"
+        }
+      ],
+      "disposition": "retain_benchmark_value_from_fixed_pdf",
+      "note": "Same fiscal period/item; value delta follows a different report version. Do not overwrite this fixed-PDF benchmark cell with the Snapshot value."
+    }
   },
   {
     "id": "TCB_nci_equity24",

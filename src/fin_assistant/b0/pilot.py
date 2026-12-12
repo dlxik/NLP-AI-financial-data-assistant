@@ -50,7 +50,8 @@ def run_pilot(
         fixture = q.get("fixture_id") or q.get("snapshot_id") or DEFAULT_FIXTURE_ID
         if fixture not in systems:
             stores[fixture] = build_pilot_store(fixture, snapshot_facts=facts)
-            systems[fixture] = B0System(stores[fixture], policy=policy)
+            # Pilot GĐ1 đóng băng theo quy ước ROE 30/11/2026: hỏi lại ROE với chủ đề roe_total (P22).
+            systems[fixture] = B0System(stores[fixture], policy=policy, roe_clarification_metric="roe_total")
         out = answer_contract(systems[fixture], q["question"], question_id=q["id"],
                               question_date=q.get("question_date"))
         out.details["fixture_id"] = fixture

@@ -17,11 +17,13 @@ from typing import Any
 import pandas as pd
 
 from fin_assistant.etl.semantic_adapter import build_fact_store
+from fin_assistant.pipelines.auxiliary import MethodB1Pipeline, MethodDPipeline
 from fin_assistant.pipelines.config import LLMConfig
 from fin_assistant.pipelines.llm_client import LLMClient
 from fin_assistant.pipelines.logging import RunLogger
-from fin_assistant.pipelines.methods import MethodAPipeline, MethodBPipeline, MethodCPipeline
+from fin_assistant.pipelines.methods import MethodAPipeline, MethodBPipeline
 from fin_assistant.pipelines.runner import PilotRunResult
+from fin_assistant.pipelines.wide_table import normalize_wide_dataframe
 
 
 def build_protocol_record(
@@ -96,10 +98,15 @@ def execute_phase3_plan(
     raw_out_path: Path,
     detail_log_dir: Path | None = None,
     methods_filter: set[str] | None = None,
+    wide_df: pd.DataFrame | None = None,
+    raw_csv_path: Path | None = None,
+    duckdb_path: Path | None = None,
+    method_c_prompt: str | None = None,
 ) -> dict[str, Any]:
-    """Thực thi danh sách job từ ``plan.json`` và ghi ``raw.jsonl`` cho ``protocol.mjs collect``."""
+    """Thực thi danh sách job từ ``plan.json`` (B0, A, B, C, B1, D) và ghi ``raw.jsonl``."""
     from fin_assistant.b0.output import answer_contract
     from fin_assistant.b0.system import B0System
+    from fin_assistant.method_c.pipeline import MethodCPipeline
 
     plan = json.loads(plan_path.read_text(encoding="utf-8"))
     packets = json.loads(questions_path.read_text(encoding="utf-8"))
@@ -111,16 +118,43 @@ def execute_phase3_plan(
     def _logger(name: str) -> RunLogger | None:
         return RunLogger(detail_log_dir / f"{name}.jsonl") if detail_log_dir else None
 
+    norm_wide = normalize_wide_dataframe(wide_df) if wide_df is not None else None
     pipelines: dict[str, Any] = {}
     if llm_client is not None:
         pipelines["A"] = MethodAPipeline(
-            llm_config, llm_client, facts_df=facts_df, companies_df=companies_df, logger=_logger("A")
+            llm_config,
+            llm_client,
+            facts_df=facts_df,
+            companies_df=companies_df,
+            wide_df=norm_wide,
+            logger=_logger("A"),
         )
         pipelines["B"] = MethodBPipeline(
             llm_config, llm_client, facts_df=facts_df, companies_df=companies_df, logger=_logger("B")
         )
         pipelines["C"] = MethodCPipeline(
-            llm_config, llm_client, facts_df=facts_df, companies_df=companies_df, logger=_logger("C")
+            llm_config,
+            llm_client,
+            facts_df=facts_df,
+            companies_df=companies_df,
+            system_prompt=method_c_prompt,
+            logger=_logger("C"),
+        )
+        raw_text = (
+            raw_csv_path.read_text(encoding="utf-8")
+            if raw_csv_path is not None
+            else facts_df.to_csv(index=False)
+        )
+        pipelines["B1"] = MethodB1Pipeline(
+            llm_config, llm_client, raw_csv_text=raw_text, logger=_logger("B1")
+        )
+        pipelines["D"] = MethodDPipeline(
+            llm_config,
+            llm_client,
+            facts_df=facts_df,
+            companies_df=companies_df,
+            duckdb_path=duckdb_path,
+            logger=_logger("D"),
         )
 
     raw_out_path.parent.mkdir(parents=True, exist_ok=True)
