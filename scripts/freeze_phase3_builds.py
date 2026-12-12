@@ -22,7 +22,7 @@ TV2_FROZEN_BUILDS: dict[str, dict[str, Any]] = {
         "version": "b0-1.2",
         "artifact": {
             "path": "artifacts/tv2/b0-1.2.zip",
-            "sha256": "98b7f5a6fd13c0dc1af8e8b5be697f2f00c70a141d207015572a4f19d17c5370",
+            "sha256": "1c20a9fa3ddb5aeffafef48dacb9d32dd828d33e94be6c3fb774f0bda55488cd",
         },
     },
     "C": {
@@ -53,15 +53,8 @@ def _display_path(path: Path) -> str:
 
 
 def _clone_tv2_build(method: str) -> dict[str, Any]:
-    """Trả về bản build đóng băng của TV2 (ưu tiên đọc artifacts/tv2/manifest.json nếu đã dựng cục bộ)."""
+    """Đối chiếu ZIP trên máy với hash TV2/TV3 đã chốt."""
     spec = TV2_FROZEN_BUILDS[method]
-    tv2_manifest_path = ROOT / "artifacts" / "tv2" / "manifest.json"
-    if tv2_manifest_path.is_file():
-        tv2_manifest = json.loads(tv2_manifest_path.read_text(encoding="utf-8"))
-        for item in tv2_manifest.get("builds", []):
-            if item.get("method") == method and (ROOT / item["artifact"]["path"]).is_file():
-                spec = item
-                break
 
     entry: dict[str, Any] = {
         "method": spec["method"],

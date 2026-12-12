@@ -16,6 +16,8 @@ Commit TV3 `300890b` có sửa `contract.py`, `llm_client.py`, `methods.py` và 
 
 ## Điều kiện để TV5 chấm chính thức
 
+Cập nhật của TV4 sau lần kiểm tra trên: Hiền báo Cúc (TV2) và Lanh (TV3) đã xác nhận dùng `b0-1.2.zip` trên máy Hiền. SHA-256 đã đối chiếu với ZIP là `1c20a9fa3ddb5aeffafef48dacb9d32dd828d33e94be6c3fb774f0bda55488cd`. Xác nhận này áp dụng cho B0. Bản C vẫn chờ đối chiếu hoặc xác nhận hash mới.
+
 1. TV2/TV3 giải quyết lệch hash B0/C và nhóm khóa cấu hình chạy; TV4 xác nhận môi trường chạy tách khỏi Gold.
 2. Người phụ trách Output Contract cùng TV4/TV5 chốt tên `metric` cho 9 họ câu ghép trước khi xem dự đoán Test. Sau đó TV5 mới điền mapping riêng và chuyển Gold sang schema scorer, không thay ZIP niêm phong.
 3. TV4 chạy mù và bàn giao riêng nguyên session gồm `plan.json`, `custody.json`, `collected.jsonl`, `collection.json`. TV5 kiểm hash và chạy `scripts/score_phase3.py`; giữ mọi job thiếu/lỗi trong mẫu số, báo cáo theo run/họ, 5 cặp nhất quán và bootstrap theo họ. Không công bố điểm trước khi có log thật.
