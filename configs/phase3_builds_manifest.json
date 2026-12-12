@@ -65,7 +65,7 @@
       "version": "c-1.0",
       "artifact": {
         "path": "artifacts/tv2/c-1.0.zip",
-        "sha256": "c035af9b3172d932aa23f8da572156daa7d5d006161ce4dc93fa62872fb87ee3"
+        "sha256": "437fb8c1544681aac3bec3e326594747fa07f37fee2b67b869a46630f7b2eb6b"
       },
       "prompt": {
         "path": "configs/prompts/method_c_v1.txt",
