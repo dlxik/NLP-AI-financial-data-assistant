@@ -1,0 +1,21 @@
+# TV5 — kiểm tra sẵn sàng chấm Giai đoạn 3 (12/12/2026)
+
+Phạm vi: kiểm tra cục bộ trên nhánh `linh` sau khi đồng bộ `main` tại `c51a818`. Đây là kiểm tra đầu vào và công cụ chấm, **không phải kết quả Test mù**. Không đưa câu Test, Gold, nhãn từng câu hay log riêng vào Git.
+
+## Đã kiểm
+
+- Snapshot v1.0 `fact_financials_vn30_v1.0.csv` có SHA-256 khớp phiếu niêm phong của TV4. Gói Test/Gold v2 và cả ba thành viên được niêm phong bên trong ZIP đều khớp SHA-256; có 42 câu hỏi và 42 dòng Gold. Không sửa gói nguồn.
+- Bộ chấm TV5, bộ chuyển Gold và giao thức chuẩn bị/thu log chạy qua kiểm thử riêng; `node --test benchmark/phase3/protocol.test.mjs` đạt 6/6. `python -m pytest -q` qua toàn bộ khi chỉ dùng các tệp đang có trong repo; các phép thử này dùng fixture, chưa chấm Test thật.
+- `runs/phase3/` chưa có session Test mù, `collected.jsonl` hoặc cấu hình chạy chính thức. Mapping `metric_by_family` riêng vẫn ở trạng thái chưa duyệt: Gold niêm phong không chứa trường `metric`, trong khi scorer so khớp trường đó. Không tự suy tên `metric` từ câu Test hay đầu ra model.
+
+## Chặn bản build đóng băng
+
+`configs/phase3_builds_manifest.json` ghi SHA-256 B0 là `98b7f5a6fd13c0dc1af8e8b5be697f2f00c70a141d207015572a4f19d17c5370` và C là `c035af9b3172d932aa23f8da572156daa7d5d006161ce4dc93fa62872fb87ee3`. Hai ZIP này không có sẵn trên máy TV5 vì `artifacts/` bị Git ignore. Dựng thử bằng `python scripts/freeze_tv2.py` từ mã nguồn `main` hiện tại cho B0 `83c851f45e7773d8985f198f92bb19641ce344279520e3cf2c5c69497c13ed39` và C `83df0046f6b251766b12347045e58cfefab8fddeb68657b0a384d3d0d7e96fcf` — **không khớp manifest**. `freeze_tv2.py --check` chỉ xác nhận bản vừa dựng khớp chính mã nguồn hiện tại, không xác nhận nó là artifact đã niêm phong trước đó. Khi hai ZIP mới tồn tại, ca `test_freeze_phase3_builds_hashes_match_committed_artifacts` đỏ đúng theo thiết kế. TV5 đã xóa đúng ba tệp tạm do mình dựng (`b0-1.2.zip`, `c-1.0.zip`, `manifest.json`) để tránh vô tình dùng chúng làm bản chính thức.
+
+Commit TV3 `300890b` có sửa `contract.py`, `llm_client.py`, `methods.py` và manifest A/B; cần TV2/TV3 xác nhận lại bao đóng B0/C, chọn dùng đúng ZIP hash cũ hoặc phát hành build/hash mới có phê duyệt. TV5 không tự sửa hash của bản đóng băng.
+
+## Điều kiện để TV5 chấm chính thức
+
+1. TV2/TV3 giải quyết lệch hash B0/C và nhóm khóa cấu hình chạy; TV4 xác nhận môi trường chạy tách khỏi Gold.
+2. Người phụ trách Output Contract cùng TV4/TV5 chốt tên `metric` cho 9 họ câu ghép trước khi xem dự đoán Test. Sau đó TV5 mới điền mapping riêng và chuyển Gold sang schema scorer, không thay ZIP niêm phong.
+3. TV4 chạy mù và bàn giao riêng nguyên session gồm `plan.json`, `custody.json`, `collected.jsonl`, `collection.json`. TV5 kiểm hash và chạy `scripts/score_phase3.py`; giữ mọi job thiếu/lỗi trong mẫu số, báo cáo theo run/họ, 5 cặp nhất quán và bootstrap theo họ. Không công bố điểm trước khi có log thật.
