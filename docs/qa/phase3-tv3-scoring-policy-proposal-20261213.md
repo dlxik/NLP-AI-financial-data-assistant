@@ -115,7 +115,7 @@ Sau khi 4 bên ký duyệt bảng ở Mục 5, TV5 (Linh) chỉ cần thực hi�
    - Cập nhật `"scorer_version": "1.2"` tại `score_batch_by_family` ([scorer.py:L236](../../src/fin_assistant/evaluation/scorer.py#L236)) và đối chiếu lại với các fixture giả trong [test_phase3_contract_review_synthetic.py](../../tests/pipelines/test_phase3_contract_review_synthetic.py) và [test_phase3_label_parity_audit.py](../../tests/pipelines/test_phase3_label_parity_audit.py).
 3. **`src/fin_assistant/evaluation/phase3_gold.py`:**
    - Cho phép `metric_by_family[family]` nhận `None` nếu còn họ ghép nằm ngoài 56 tên chuẩn đã được 4 bên duyệt.
-   - Bổ sung bước chuẩn hóa đơn vị tất định: `pct` → `ratio` chia `value` và `abs_tol` cho `100`; `percentage_point` → `pp` (chia `100` nếu TV5 xác nhận Gold gốc dùng thang ×100, giữ nguyên nếu Gold gốc đã ở thang phân số).
+   - Bổ sung bước chuẩn hóa đơn vị tất định: `pct` → `ratio` chia `value` và `abs_tol` cho `100`; `percentage_point` → `pp` (chia `value` và `abs_tol` cho `100`, giữ `rel_tol` khi nguồn dùng công thức ×100; giữ nguyên nếu Gold gốc đã ở thang phân số). Các unit test `v1.2` của TV5 cho quy đổi `pp` cần bao phủ cả số âm, chia `abs_tol` (giữ `rel_tol`) và trường hợp đầu vào đã ở thang phân số.
    - Ánh xạ `source.get("required_warning")` sang `required_warning_codes` nếu nguồn có trường này.
 4. **`scripts/score_phase3.py`:**
    - Giữ nguyên toàn bộ cơ chế kiểm tra hash niêm phong; chạy với `mapping_v1.2.json` (có `reviewed_by` đủ 4 bên), `scorer_gold_v1.2.json`, và ghi kết quả ra tệp mới dưới `runs/` (ví dụ `tv5-score-v1.2.json`) để không ghi đè bản `v1.1`.
@@ -124,9 +124,16 @@ Sau khi 4 bên ký duyệt bảng ở Mục 5, TV5 (Linh) chỉ cần thực hi�
 
 ## 5. Bảng ký duyệt 4 bên (Sign-off)
 
+### Xác nhận cuối của TV3 (Lanh) ngày 14/12/2026
+Phía TV3 xác nhận đầy đủ các điểm chốt từ TV4 (Hiền) và kết quả rà soát của TV5 (Linh):
+1. **Kỳ `FY2024` cho 5 câu chênh lệch ROE/ROA và các họ ghép cả năm còn lại:** Đồng thuận giữ `FY2024` khi đề hỏi năm tài chính 2024 và công thức dùng lợi nhuận cả năm trên bình quân đầu/cuối năm (quy ước `TTM@2024-12-31` chỉ áp dụng khi yêu cầu cửa sổ 4 quý trượt). Giữ `FY2024` cho 2 câu hỏi làm rõ phạm vi ROE.
+2. **Hai câu hỏi làm rõ phạm vi ROE (`needs_clarification`):** Nhất trí tuyệt đối ở tầng chuyển Gold đặt `status = "needs_clarification"`, `metric = "roe_ttm"`, `period = "FY2024"` và chuẩn hóa hai lựa chọn cơ sở mẹ/tổng thành `["roe_ttm", "roe_total"]`. Căn cứ khớp 100% trên build đã khóa: hằng `ROE_CLARIFY_METRIC = "roe_ttm"` ([b0/parser.py:L35](../../src/fin_assistant/b0/parser.py#L35)) + Dev `D213` ([adapters.py:L383](../../src/fin_assistant/pipelines/adapters.py#L383)), còn từ vựng ứng viên của `AMBIG_ROE` là `("roe_ttm", "roe_total")` ([b0/lexicon.py:L125](../../src/fin_assistant/b0/lexicon.py#L125)), `method_c/prompt.py:L122` và quy ước prompt A/B ([wide_table.py:L90-L91](../../src/fin_assistant/pipelines/wide_table.py#L90-L91), [methods.py:L107](../../src/fin_assistant/pipelines/methods.py#L107)).
+3. **Tám họ ghép còn lại:** Đồng thuận đặt `metric = null` phía Gold theo đề xuất `v1.2`; đầu ra vẫn bắt buộc `metric` là chuỗi khác rỗng và khác `"unresolved"`.
+4. **Quy đổi `pp`, ứng viên ngân hàng/cảnh báo & bỏ độ nhạy `(b)`:** Đồng thuận chia `value` và `abs_tol` cho `100` (giữ `rel_tol`) ở tầng chuyển Gold đối với 15 Gold `pp` dùng công thức ×100; giữ nguyên `bank_interest_income`, không bổ sung thêm ứng viên ngân hàng hay cảnh báo bắt buộc; và bỏ bảng phân tích độ nhạy `(b)` vì hai số đếm của TV5 đều bằng `0`.
+
 | Thành viên | Vai trò | Phạm vi xác nhận | Trạng thái |
 |---|---|---|---|
-| **Lanh (TV3)** | Output Contract & Pipeline A/B | Đã chốt Quy tắc 1–6, rà Phương pháp A trên 5 dạng lệch nhãn & sửa `bank_interest_income` trong `output-contract.md` (13/12/2026) | **Đã xác nhận** |
-| **Cúc (TV2)** | Semantic Layer, B0 & C | Đã xác nhận `UNRESOLVED_METRIC`, `ok/table`, `labels.py`, 56 tên chuẩn, giữ `bank_interest_income`, thang `pp` phân số & đề xuất bảng độ nhạy `(a)/(b)` | **Đã xác nhận sơ bộ (chờ 6 mục TV5)** |
-| **Linh (TV5)** | Bộ chuyển Gold, Bộ chấm & Bootstrap | Trả lời 6 điểm kiểm Gold + số đếm 5 dạng lệch nhãn ở A/B, cài `v1.2` & chạy chấm chính thức | Chờ xác nhận |
-| **Hiền (TV4)** | Test Keeper & Runner | Rà `overrides` (`ok/table`, `period`, `warning`) & xác nhận hash `v1.2` / phương án `(b)` | Chờ xác nhận |
+| **Lanh (TV3)** | Output Contract & Pipeline A/B | Đã chốt Quy tắc 1–6, rà A/B, đính chính `output-contract.md`, và xác nhận chốt cuối phương án ROE (`roe_ttm` / `["roe_ttm", "roe_total"]`), `FY2024`, 8 họ `metric=null`, chia 100 cho 15 Gold `pp` & bỏ độ nhạy `(b)` (14/12/2026) | **Đã xác nhận chốt cuối** |
+| **Hiền (TV4)** | Test Keeper & Runner | Đã chốt `FY2024` cho ROE/ROA & các họ cả năm, `roe_ttm` + `["roe_ttm", "roe_total"]`, 8 họ `metric=null`, chia 100 cho 15 Gold `pp` & bỏ độ nhạy `(b)` (14/12/2026 — commit `6914836`) | **Đã xác nhận** |
+| **Cúc (TV2)** | Semantic Layer, B0 & C | Đã xác nhận `UNRESOLVED_METRIC`, `ok/table`, `labels.py`, 56 tên chuẩn, giữ `bank_interest_income`, thang `pp` phân số; chờ xác nhận chốt cuối cùng điểm ROE `roe_ttm` / `["roe_ttm", "roe_total"]` | Chờ xác nhận cuối |
+| **Linh (TV5)** | Bộ chuyển Gold, Bộ chấm & Bootstrap | Đã báo 2 số đếm `(b) = 0`, 15 Gold `pp` ×100 & không cần bổ sung ứng viên/cảnh báo; chờ khóa mapping & chấm chính thức `v1.2` sau khi Cúc xác nhận | Sẵn sàng khóa & chấm `v1.2` |
