@@ -127,6 +127,8 @@ Sau khi 4 bên ký duyệt bảng ở Mục 5, TV5 (Linh) chỉ cần thực hi�
 ## 5. Bảng ký duyệt 4 bên (Sign-off)
 
 ### Xác nhận cuối của TV3 (Lanh) ngày 14/12/2026
+
+Ghi chú TV4 sau phản hồi của Cúc. Ý kiến TV3 dưới đây thuộc phương án cũ tại 7827260. Hằng parser và Dev D213 không áp dụng cho nhánh xung đột cơ sở. Phiếu TV4 hiện chọn metric null và chờ Lanh, Linh xác nhận.
 Phía TV3 xác nhận đầy đủ các điểm chốt từ TV4 (Hiền) và kết quả rà soát của TV5 (Linh):
 1. **Kỳ `FY2024` cho 5 câu chênh lệch ROE/ROA và các họ ghép cả năm còn lại:** Đồng thuận giữ `FY2024` khi đề hỏi năm tài chính 2024 và công thức dùng lợi nhuận cả năm trên bình quân đầu/cuối năm (quy ước `TTM@2024-12-31` chỉ áp dụng khi yêu cầu cửa sổ 4 quý trượt). Giữ `FY2024` cho 2 câu hỏi làm rõ phạm vi ROE.
 2. **Hai câu hỏi làm rõ phạm vi ROE (`needs_clarification`):** Nhất trí tuyệt đối ở tầng chuyển Gold đặt `status = "needs_clarification"`, `metric = "roe_ttm"`, `period = "FY2024"` và chuẩn hóa hai lựa chọn cơ sở mẹ/tổng thành `["roe_ttm", "roe_total"]`. Căn cứ khớp 100% trên build đã khóa: hằng `ROE_CLARIFY_METRIC = "roe_ttm"` ([b0/parser.py:L35](../../src/fin_assistant/b0/parser.py#L35)) + Dev `D213` ([adapters.py:L383](../../src/fin_assistant/pipelines/adapters.py#L383)), còn từ vựng ứng viên của `AMBIG_ROE` là `("roe_ttm", "roe_total")` ([b0/lexicon.py:L125](../../src/fin_assistant/b0/lexicon.py#L125)), `method_c/prompt.py:L122` và quy ước prompt A/B ([wide_table.py:L90-L91](../../src/fin_assistant/pipelines/wide_table.py#L90-L91), [methods.py:L107](../../src/fin_assistant/pipelines/methods.py#L107)).
@@ -136,6 +138,6 @@ Phía TV3 xác nhận đầy đủ các điểm chốt từ TV4 (Hiền) và k�
 | Thành viên | Vai trò | Phạm vi xác nhận | Trạng thái |
 |---|---|---|---|
 | **Lanh (TV3)** | Output Contract & Pipeline A/B | Đã chốt Quy tắc 1–6, rà A/B, đính chính `output-contract.md`, và xác nhận chốt cuối phương án ROE (`roe_ttm` / `["roe_ttm", "roe_total"]`), `FY2024`, 8 họ `metric=null`, chia 100 cho 15 Gold `pp` & bỏ độ nhạy `(b)` (14/12/2026) | **Đã xác nhận chốt cuối** |
-| **Hiền (TV4)** | Test Keeper & Runner | Đã chốt `FY2024` cho ROE/ROA & các họ cả năm, `roe_ttm` + `["roe_ttm", "roe_total"]`, 8 họ `metric=null`, chia 100 cho 15 Gold `pp` & bỏ độ nhạy `(b)` (14/12/2026 — commit `6914836`) | **Đã xác nhận** |
+| **Hiền (TV4)** | Test Keeper & Runner | Theo phiếu TV4 cập nhật, chọn metric Gold null cho xung đột ROE và khai triển roe_basis khi kiểm candidates. | TV4 xác nhận. Chờ quyết định chung. |
 | **Cúc (TV2)** | Semantic Layer, B0 & C | Đã xác nhận `UNRESOLVED_METRIC`, `ok/table`, `labels.py`, 56 tên chuẩn, giữ `bank_interest_income`, thang `pp` phân số; chờ xác nhận chốt cuối cùng điểm ROE `roe_ttm` / `["roe_ttm", "roe_total"]` | Chờ xác nhận cuối |
 | **Linh (TV5)** | Bộ chuyển Gold, Bộ chấm & Bootstrap | Đã báo 2 số đếm `(b) = 0`, 15 Gold `pp` ×100 & không cần bổ sung ứng viên/cảnh báo; chờ khóa mapping & chấm chính thức `v1.2` sau khi Cúc xác nhận | Sẵn sàng khóa & chấm `v1.2` |
