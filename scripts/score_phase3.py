@@ -46,6 +46,7 @@ def score_session(
     mapping_path: Path,
     *,
     pairs: Path | None = None,
+    contrast_pairs: Path | None = None,
     output: Path | None = None,
     draws: int = 2000,
     seed: int = 20261207,
@@ -89,7 +90,9 @@ def score_session(
     gold = load_gold(scorer_gold)
     collected = load_records(collected_path)
     pair_map = _read(pairs) if pairs else None
-    report = evaluate_phase3(gold, plan, collected, pairs=pair_map, bootstrap_draws=draws, bootstrap_seed=seed)
+    contrast_map = _read(contrast_pairs) if contrast_pairs else None
+    report = evaluate_phase3(gold, plan, collected, pairs=pair_map,
+                             contrast_pairs=contrast_map, bootstrap_draws=draws, bootstrap_seed=seed)
     report["input_sha256"] = {
         "plan": digest(plan_path),
         "collected": digest(collected_path),
@@ -99,6 +102,7 @@ def score_session(
         "scorer_gold": digest(scorer_gold),
         "metric_mapping": digest(mapping_path),
         "pairs": digest(pairs) if pairs else None,
+        "contrast_pairs": digest(contrast_pairs) if contrast_pairs else None,
     }
     destination.parent.mkdir(parents=True, exist_ok=True)
     with destination.open("x", encoding="utf-8") as target:
@@ -115,12 +119,15 @@ def main() -> int:
     parser.add_argument("--scorer-gold", required=True, type=Path)
     parser.add_argument("--mapping", required=True, type=Path)
     parser.add_argument("--pairs", type=Path, help="Optional private pair_id -> [question_id, question_id] JSON")
+    parser.add_argument("--contrast-pairs", type=Path,
+                        help="Optional private contrast-pair JSON; Gold outcomes must differ")
     parser.add_argument("--output", type=Path, help="New report path under runs/ (default: session/tv5-score.json)")
     parser.add_argument("--draws", type=int, default=2000)
     parser.add_argument("--seed", type=int, default=20261207)
     args = parser.parse_args()
     result = score_session(args.session, args.handoff, args.seal, args.scorer_gold, args.mapping,
-                           pairs=args.pairs, output=args.output, draws=args.draws, seed=args.seed)
+                           pairs=args.pairs, contrast_pairs=args.contrast_pairs,
+                           output=args.output, draws=args.draws, seed=args.seed)
     print(f"TV5 aggregate report: {result}")
     return 0
 

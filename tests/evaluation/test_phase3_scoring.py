@@ -35,12 +35,16 @@ def fixture():
 def test_phase3_scores_each_run_and_shared_family_bootstrap():
     gold, plan, rows = fixture()
     report = evaluate_phase3(gold, plan, rows, pairs={"pair": ["SYN_0", "SYN_1"]},
+                             contrast_pairs={"opposite": ["SYN_2", "SYN_3"]},
                              bootstrap_draws=50, bootstrap_seed=4)
     assert report["question_count"] == 4
     assert report["family_count"] == 2
     assert report["per_run"]["A/first_pass/1"]["summary"]["N"] == 4
     assert report["per_run"]["B/first_pass/1"]["summary"]["W"] == 2
     assert report["per_run"]["A/first_pass/1"]["pair_accuracy"] == 1
+    assert report["per_run"]["A/first_pass/1"]["contrast_pair_accuracy"] == 1
+    assert report["per_run"]["B/first_pass/1"]["contrast_pair_accuracy"] == 0
+    assert report["pair_definitions"] == {"consistency": 1, "contrast": 1}
     assert report["by_method_mode"]["B/first_pass"]["metrics"]["overall_correct"]["mean"] == 0.5
     assert report["by_method_mode"]["B/first_pass"]["metrics"]["overall_correct"]["sample_variance"] == 0
     assert report["bootstrap"]["shared_draws"] is True
@@ -74,6 +78,17 @@ def test_rejects_changed_job_identity_or_dropped_collector_row():
         evaluate_phase3(gold, plan, changed)
     with pytest.raises(ValueError, match="invalid pair"):
         evaluate_phase3(gold, plan, rows, pairs={"bad": ["SYN_0", "missing"]})
+    with pytest.raises(ValueError, match="invalid contrast pair"):
+        evaluate_phase3(gold, plan, rows, contrast_pairs={"bad": ["SYN_0", "missing"]})
+
+
+def test_contrast_pairs_must_really_have_different_gold_outcomes():
+    gold, plan, rows = fixture()
+    gold[1] = GoldCase.from_dict({"question_id": "SYN_1", "status": "ok", "answer_type": "single",
+                                  "metric": "synthetic_metric", "ticker": "SYN", "period": "2024Q1",
+                                  "value": 0.0, "unit": "VND", "family": "family_0"})
+    with pytest.raises(ValueError, match="identical Gold outcomes"):
+        evaluate_phase3(gold, plan, rows, contrast_pairs={"not_opposite": ["SYN_0", "SYN_1"]})
 
 
 def test_malformed_collected_output_is_wrong_not_crash():
