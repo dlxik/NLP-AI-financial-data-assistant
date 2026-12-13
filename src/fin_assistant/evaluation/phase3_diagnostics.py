@@ -105,6 +105,10 @@ def classify_diagnostics(
                 category = "annotation_or_conversion_error"
             elif _correct(replace(gold, question_id=case_id), diag_predictions.get(case_id)):
                 category = "question_understanding_or_generation"
+            elif gold.status != "ok":
+                # Action cases have no numeric tree. A failed clarify/other action
+                # must not be misreported as an arithmetic or data problem.
+                category = "action_output_mismatch"
             else:
                 tree = record.get("tree_on_data") or {}
                 value = tree.get("value")
