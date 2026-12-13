@@ -128,7 +128,7 @@ Mỗi phần tử trong `warnings` có cấu trúc:
    - Xếp hạng 1 mã (`op="rank"`, `top_n=1` như P25/P26): adapter rút gọn `MultiResult` 1 dòng `ok` thành `answer_type = "single"`.
 4. **Quy đổi mã cảnh báo & lựa chọn làm rõ:**
    - TV4 `BANK_REVENUE_UNDEFINED` → `bank_no_net_revenue`; `MISSING_OPENING_EQUITY` → `missing_input`.
-   - TV2 `candidates`: `bank_nii` → `net_interest_income`, `bank_toi` → `total_operating_income`, `bank_interest_income` → `interest_income`.
+   - TV2 `candidates`: `bank_nii` → `net_interest_income`, `bank_toi` → `total_operating_income`. Ở **GĐ3** (`phase3_runner.py:178` → `answer_contract` → `labels.candidate_token`; nhánh A/B ở `_normalize_semantic_payload` chuyển thẳng `candidates`), `bank_interest_income` được **giữ nguyên**; adapter pilot **GĐ1** cũ (`adapters.py:21-25` qua `b0_answer_to_pipeline_output`, chỉ dùng ở `scripts/run_pilot_integration.py`) còn đổi sang `interest_income`, không dùng ở GĐ3.
 5. **Lỗi parse JSON / lỗi Sandbox khi xuất cho Bộ chấm:**
    - Khi lượt chạy LLM bị hỏng JSON hoặc lỗi Sandbox, runner ghi bản ghi chuẩn `make_invalid_prediction_record(...)` (`status: null`, `answer_type: null`, `metric: null`, kèm `error_type`) để Bộ chấm TV5 vẫn tính câu đó vào mẫu số `N` là không hợp lệ (`answered = false`, `behavior_correct = false`).
 6. **Ghi chú kỹ thuật gửi TV5 về P28 (`evaluation/warnings.py`):**
