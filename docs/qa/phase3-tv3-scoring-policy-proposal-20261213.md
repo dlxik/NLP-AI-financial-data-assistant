@@ -20,6 +20,8 @@
 ## 2. 6 Quy tắc chốt đề xuất cho Scorer Policy v1.2
 
 ### Quy tắc 1: So khớp `metric` (56 tên chuẩn B0/C vs họ ghép ngoài danh mục & `"unresolved"`)
+
+TV4 đề nghị ngoại lệ cho trường hợp `needs_clarification` do xung đột cơ sở ROE. Trường hợp này dùng metric Gold null và quy tắc candidates riêng, chờ các bên duyệt theo [phiếu TV4 ngày 14/12](tv4-de-xuat-ky-v12.md).
 - **Quy tắc chốt:**
   - Đối với các họ thuộc danh mục chuẩn của bản khóa (tập **56 tên** sinh bởi `labels.py`: 16 tên gốc + 10 tên VND kèm `_yoy`/`_qoq`/`_delta` + 5 tỷ lệ kèm `_yoy_pp`/`_qoq_pp`; mọi họ có Gold là `needs_clarification` dùng tên gốc; không có hậu tố `_yoy_delta`, `_ytd...`, `_ttm`): giữ nguyên so khớp chuỗi chính xác `prediction.get("metric") == gold.metric`.
   - Đối với họ ghép ngoài 56 tên chuẩn (nếu có): đặt `GoldCase.metric = None` (trong tệp `mapping_v1.2.json` ghi giá trị `null` kèm `reviewed_by` đủ 4 bên). Khi `gold.metric is None`, bộ chấm chỉ kiểm tra điều kiện hợp lệ Output Contract **và loại trừ `"unresolved"`**: `isinstance(m, str) and bool(m.strip()) and m != "unresolved"`; nếu vi phạm thì báo `"metric missing"` hoặc `"metric unresolved"`.
