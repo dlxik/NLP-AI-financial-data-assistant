@@ -201,9 +201,12 @@ class InputRef:
     as_of_date: str = ""
     is_restated: bool = False
     derived_from: str | None = None
+    # Mã báo cáo gốc (TV1 ``fact_financials.source_report_id``) cho Demo truy vết M5. Tùy chọn:
+    # chỉ xuất khi có, để đầu ra từ dữ liệu không có mã báo cáo giữ nguyên hình dạng cũ.
+    source_report_id: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        out: dict[str, Any] = {
             "item_code": self.item_code,
             "ticker": self.ticker,
             "period": self.period,
@@ -215,6 +218,9 @@ class InputRef:
             "is_restated": self.is_restated,
             "derived_from": self.derived_from,
         }
+        if self.source_report_id is not None:
+            out["source_report_id"] = self.source_report_id
+        return out
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> InputRef:
@@ -229,6 +235,8 @@ class InputRef:
             as_of_date=str(data.get("as_of_date", "")),
             is_restated=bool(data.get("is_restated", False)),
             derived_from=data.get("derived_from"),
+            source_report_id=(str(data["source_report_id"]).strip() or None)
+            if data.get("source_report_id") is not None else None,
         )
 
 
