@@ -68,7 +68,7 @@ class GoldCase:
     question_id: str
     status: str
     answer_type: str
-    metric: str
+    metric: str | None
     ticker: str | None = None
     period: str | None = None
     value: float | None = None
@@ -100,7 +100,7 @@ class GoldCase:
             question_id=str(data["question_id"]),
             status=str(data["status"]),
             answer_type=str(data["answer_type"]),
-            metric=str(data["metric"]),
+            metric=str(data["metric"]) if data["metric"] is not None else None,
             ticker=data.get("ticker"),
             period=data.get("period"),
             value=float(value) if value is not None else None,

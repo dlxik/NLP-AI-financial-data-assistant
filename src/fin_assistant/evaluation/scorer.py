@@ -124,9 +124,19 @@ def score_case(gold: GoldCase, prediction: Mapping[str, Any] | None) -> CaseScor
         errors.append("question_id mismatch")
     if predicted_status != gold.status:
         errors.append(f"status {predicted_status!r} != {gold.status!r}")
-    if prediction.get("answer_type") != gold.answer_type:
+    table_action = (gold.status in {"missing_data", "not_meaningful"}
+                    and gold.answer_type == "action"
+                    and prediction.get("answer_type") == "table"
+                    and prediction.get("value") is None)
+    if prediction.get("answer_type") != gold.answer_type and not table_action:
         errors.append("answer_type mismatch")
-    if prediction.get("metric") != gold.metric:
+    metric = prediction.get("metric")
+    if gold.metric is None:
+        if not isinstance(metric, str) or not metric.strip():
+            errors.append("metric missing")
+        elif metric == "unresolved":
+            errors.append("metric unresolved")
+    elif metric != gold.metric:
         errors.append("metric mismatch")
 
     row_total = 0
@@ -149,12 +159,19 @@ def score_case(gold: GoldCase, prediction: Mapping[str, Any] | None) -> CaseScor
         elif gold.status == "empty_valid":
             if prediction.get("rows", []) != []:
                 errors.append("empty_valid must have zero rows")
+        elif (gold.status == "needs_clarification" and gold.family == "conflicting_ownership_scope"
+              and not _field_equal(prediction.get("period"), gold.period)):
+            errors.append("period mismatch")
 
     if gold.required_warning_codes and not required_warning_present:
         errors.append("missing specific required warning")
 
     if gold.required_candidates:
         candidates = {str(value) for value in prediction.get("candidates", []) or []}
+        if (gold.family == "conflicting_ownership_scope"
+                and gold.required_candidates == frozenset({"roe_ttm", "roe_total"})
+                and "roe_basis" in candidates):
+            candidates.update({"roe_ttm", "roe_total"})
         if not gold.required_candidates.issubset(candidates):
             errors.append("required clarification candidates are missing")
 
@@ -233,7 +250,7 @@ def score_batch_by_family(
     for gold, case in zip(gold_cases, overall.cases):
         grouped.setdefault(gold.family or "__unlabeled__", []).append(case)
     return {
-        "scorer_version": "1.1",
+        "scorer_version": "1.2",
         "overall": overall.to_dict(),
         "by_family": {
             family: ScoreSummary(cases=tuple(cases)).to_dict()

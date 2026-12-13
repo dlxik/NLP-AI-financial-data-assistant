@@ -51,7 +51,8 @@ def prepare(handoff: Path, seal: Path, mapping_path: Path, output: Path) -> Path
     if not mapping.get("reviewed_by") or not mapping.get("metric_by_family"):
         raise ValueError("metric mapping requires reviewer and family metrics")
     rows = convert_keeper_gold(members["keeper/questions.json"], members["keeper/gold.json"],
-                               mapping["metric_by_family"], overrides=mapping.get("overrides"))
+                               mapping["metric_by_family"], overrides=mapping.get("overrides"),
+                               pp_source_scale_100=mapping.get("pp_source_scale_100", False))
     if len(rows) != seal_data["test_count"]:
         raise ValueError("converted Gold count differs from seal")
     output.parent.mkdir(parents=True, exist_ok=True)

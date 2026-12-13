@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import random
 import statistics
-from collections import defaultdict
+from collections import Counter, defaultdict
 from typing import Any, Mapping, Sequence
 
 from .models import CaseScore, GoldCase, ScoreSummary
@@ -223,14 +223,23 @@ def evaluate_phase3(
                         _percentile(differences, 0.025), _percentile(differences, 0.975)
                     ]
                 }
+    c_outcomes: Counter[str] = Counter()
+    for row in collected:
+        if (row.get("method") == "C" and row.get("mode") == "repair"
+                and row.get("collection_status") == "collected"
+                and isinstance(row.get("output"), Mapping)):
+            details = row["output"].get("details")
+            if isinstance(details, Mapping) and isinstance(details.get("c_outcome"), str):
+                c_outcomes[details["c_outcome"]] += 1
     return {
-        "report_version": "phase3-tv5-v1",
+        "report_version": "phase3-tv5-v1.2",
         "question_count": len(gold_cases),
         "family_count": len(family_names),
         "pair_definitions": {"consistency": len(pair_ids), "contrast": len(opposite_ids)},
         "bootstrap": {"unit": "family", "shared_draws": True, "draws": bootstrap_draws, "seed": bootstrap_seed, "by_method_mode": bootstrap, "paired_differences": paired_differences},
         "per_run": per_run,
         "by_method_mode": by_method_mode,
+        "c_repair_outcome_counts": dict(sorted(c_outcomes.items())),
         "faithfulness": "not_scored_without_swap_diagnostic",
         "diagnostic_error_matrix": "not_scored_without_annotated_diagnostics",
     }
