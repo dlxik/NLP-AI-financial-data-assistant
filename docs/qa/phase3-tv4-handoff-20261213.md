@@ -12,6 +12,8 @@ TV4 đã khởi động lại đúng container `hien-phase3-blind-1212` để ch
 
 ## Phạm vi và lịch đề xuất của TV4
 
+Ngày 13/12/2026, Hiền chuyển xác nhận của nhóm cho phương án và lịch tương đối bên dưới. Nhóm dùng session hiện có, cắt D rồi B1, thống nhất quy ước chấm trên fixture và giao Linh chấm lại từ log. Ngày T được xác định khi Linh có bảng điểm chính thức và Bootstrap.
+
 TV4 chọn cắt hai thí nghiệm phụ theo thứ tự D rồi B1 của Mục 9 để dành thời gian cho chấm, Bootstrap và chẩn đoán bốn hệ thống chính. Đây là phương án phía Hiền đưa ra để nhóm ghi vào biên bản cổng.
 
 - **Trước khi khóa bảng điểm** — Bốn bên dùng fixture tổng hợp của TV3 để chốt cách so metric, answer_type, kỳ, đơn vị và cảnh báo. Linh lưu phiên bản bộ chấm, hash đầu vào và lý do thay đổi so với lần chấm đầu.
