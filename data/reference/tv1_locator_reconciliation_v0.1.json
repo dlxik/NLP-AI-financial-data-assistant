@@ -1,0 +1,155 @@
+{
+  "artifact": "tv1-locator-reconciliation",
+  "version": "v0.1",
+  "generated_at": "2026-12-13",
+  "scope": "TV1 week 4 support for the TV5 100-value stratified audit; additive reconciliation only.",
+  "locked_sample": {
+    "path": "runs/tv5-audit/chi-locked-20261206/sample-100.json",
+    "sha256": "54ed9eb451fb52a87aa951facfaa7e524b8de93542c5fbfd6fa3fff724fb6220",
+    "rows": 100
+  },
+  "protected_hashes": {
+    "snapshot_long_csv": "f883d64e41e8ae789c956a0a14464994830f56492feb8a3c756b6a68b4b19352",
+    "snapshot_raw_csv": "65ebc43b20056d034ba05946d68c67a841d74e0a8a2181e262d9cfdf4fe03f58",
+    "phase1_pdf_archive_v0.3_lf_sha256": "0190723241f752fcfede97006d01efb0b565b1c69d6f469446e228a3d6870771"
+  },
+  "sources": {
+    "base_ledger": {
+      "path": "runs/tv5-audit/locked-rebuild-20261206/bang-doi-chieu-100-mau-locked.csv",
+      "sha256": "46153203457e497ffe361be706e5eb1ff46c22a8a8c25f062cb09c958a135ace"
+    },
+    "tv5_audit": {
+      "path": "runs/tv5-audit/linh-handoff-20261207/tv5-audit-100-linh-20261207.csv",
+      "sha256": "2684c830419a737145cb50def35b991800b0412d1cddbdfa034579fa97d806a2"
+    },
+    "five_case_evidence": {
+      "path": "runs/tv5-audit/five-cases-20261207/five-case-evidence.csv",
+      "sha256": "eb9a12671267cf9a998d89412624bd247c7c4ef39c12e0f1579a278bff56dde3"
+    },
+    "ocr_candidates": {
+      "path": "runs/tv5-audit/page-locator-candidates-locked.json",
+      "sha256": "c128bccbd8b73c9fc1d14933441b074a52e3f02db0304371429218815ee4bdb9"
+    }
+  },
+  "summary": {
+    "rows": 100,
+    "fact_id_order_matches_locked": true,
+    "expected_values_match_locked": true,
+    "pdf_files_present_and_hashed": 100,
+    "page_locators": 100,
+    "printed_page_locators": 90,
+    "line_locators": 100,
+    "coded_line_locators": 85,
+    "label_only_line_locators": 15,
+    "numeric_line_codes": 65,
+    "roman_line_codes": 20,
+    "line_locator_status_counts": {
+      "verified": 17,
+      "candidate": 20,
+      "reported": 62,
+      "partial": 1
+    },
+    "verified_line_locators": 17,
+    "partial_line_locators": 1,
+    "reported_line_locators": 62,
+    "candidate_line_locators": 20,
+    "locator_source_counts": {
+      "tv1_human_verified": 12,
+      "tv5_independent_review": 82,
+      "tv1_five_case": 5,
+      "tv1_visual_plus_tv5": 1
+    },
+    "line_locator_basis_counts": {
+      "human_base": 12,
+      "ocr_row_context_code": 15,
+      "tv5_note_code": 51,
+      "ocr_row_context_label": 3,
+      "human_tv5_combined": 1,
+      "tv5_note_label": 10,
+      "human_five_case": 5,
+      "human_tv1_partial_plus_tv5": 1,
+      "expected_template": 1,
+      "derived_components": 1
+    },
+    "verification_status_counts": {
+      "verified_derived": 5,
+      "tv5_reported_derived": 32,
+      "verified_direct": 6,
+      "tv5_reported_direct": 49,
+      "tv5_combined_evidence_pass": 1,
+      "flagged_vendor_1_dong": 1,
+      "verified_combined_evidence": 1,
+      "flagged_version_mismatch": 2,
+      "flagged_source_unverified": 1,
+      "verified_derived_cross_report": 2
+    },
+    "pass_true": 96,
+    "pass_false": 4,
+    "error_class_counts": {
+      "vendor_1_dong": 1,
+      "version_mismatch": 2,
+      "source_unverified": 1
+    },
+    "tv5_original_pass_true": 95,
+    "tv5_original_pass_false": 5,
+    "reconciled_pass_true": 96,
+    "reconciled_pass_false": 4,
+    "tv1_visual_verified_rows": 12,
+    "tv1_combined_evidence_rows": 1,
+    "tv1_five_case_rows": 5,
+    "tv5_only_reported_rows": 82
+  },
+  "policy_c": {
+    "BID-049": {
+      "fact_id": "3d2b2bcba92e036f",
+      "label": "version_mismatch"
+    },
+    "GVR-095": {
+      "fact_id": "41991e8108e536b9",
+      "label": "version_mismatch"
+    },
+    "GAS-054": {
+      "fact_id": "7721ad5a8a7a89eb",
+      "label": "source_unverified"
+    }
+  },
+  "additional_flag": {
+    "POW-024": {
+      "fact_id": "4503d58897b4725a",
+      "label": "vendor_1_dong",
+      "note": "One-VND vendor difference in VCI bsa210; disclosed, not a policy C label."
+    }
+  },
+  "limitations": [
+    "TV1 visual verification remains 12/100 plus 1 partial; 82 rows rely on TV5's independent PDF review, not a second TV1 visual pass.",
+    "The base package's 12 verified / 1 partial / 87 pending statistics are preserved; this reconciliation is additive and does not rewrite that package.",
+    "Printed page is absent in some PDFs; pdf_page is recorded for all 100 rows.",
+    "Line locators are recorded as printed codes or line labels. TV5 notes with an explicit code/label are reported; OCR-derived codes, template expectations, and item-label-only locators are candidates and are marked in line_locator_basis and line_locator_status.",
+    "No change was made to the locked sample, Snapshot v1.0, the five-case annex, the GAS Q1 trace, or phase1_pdf_archive_v0.3.csv.",
+    "TV5's original CSV had 95 TRUE / 5 FALSE. The reconciled 96 TRUE / 4 FALSE reflects the five-case annex resolution of TV5-100 and the corrected TV5-095 NCI value; it does not modify TV5's delivered CSV."
+  ],
+  "reproduction": {
+    "command": "python scripts/reconcile_tv5_locator_support.py --write",
+    "detail_csv": "runs/tv5-audit/locator-reconciliation-20261213/locator-reconciliation-100.csv",
+    "detail_json": "runs/tv5-audit/locator-reconciliation-20261213/locator-reconciliation-100.json"
+  },
+  "detail_outputs": {
+    "directory": "runs/tv5-audit/locator-reconciliation-20261213",
+    "csv": {
+      "path": "runs/tv5-audit/locator-reconciliation-20261213/locator-reconciliation-100.csv",
+      "sha256": "1e094c05f24ca06649ab8e3679502d3dd2787ec180dbb0cf83eb47422a9b3831"
+    },
+    "json": {
+      "path": "runs/tv5-audit/locator-reconciliation-20261213/locator-reconciliation-100.json",
+      "sha256": "bed087862db0deeb519a2ed6d71d35e089a29174a8b628322040099b50f9683c"
+    },
+    "readme": {
+      "path": "runs/tv5-audit/locator-reconciliation-20261213/README.md",
+      "sha256": "7bb4f1a80b2e3fc3d60ebf2f45a1cd468859b7372f41849f5914459d33f184a0"
+    },
+    "checksums": {
+      "path": "runs/tv5-audit/locator-reconciliation-20261213/SHA256SUMS.txt",
+      "sha256": "94551460e90ca22101aba111bf334e93a8a00170cf15f0a636bf08318f7741d6"
+    }
+  }
+}
