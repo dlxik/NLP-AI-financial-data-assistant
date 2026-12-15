@@ -6,6 +6,15 @@ import {sha,read} from './protocol.mjs';
 // Annotator query format proposal. Never evaluated here or inferred from model output.
 export function validateQuery(q,depth=0){
  assert(depth<32,'Query too deep');assert(q&&typeof q==='object');
+ if(q.kind==='clarify'){
+  assert(typeof q.metric==='string'&&q.metric.trim(),'Clarify metric required');
+  assert(typeof q.ticker==='string'&&q.ticker.trim(),'Clarify ticker required');
+  assert(Array.isArray(q.candidates)&&q.candidates.length>0,'Clarify candidates required');
+  assert(q.candidates.every(c=>typeof c==='string'&&c.trim()),'Invalid clarify candidate');
+  assert(new Set(q.candidates).size===q.candidates.length,'Duplicate clarify candidate');
+  assert(typeof q.reason==='string'&&q.reason.trim(),'Clarify reason required');
+  return;
+ }
  if(q.op==='input'){assert(typeof q.cell_id==='string'&&q.cell_id);return;}
  if(q.op==='constant'){assert(typeof q.value==='number'&&Number.isFinite(q.value));return;}
  assert(['add','subtract','multiply','divide'].includes(q.op),'Unsupported operator');

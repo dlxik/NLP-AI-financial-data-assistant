@@ -91,13 +91,13 @@ def test_syn_c02_unsupported_action_unresolved_metric() -> None:
     ]
     sealed = [{"question_id": "SYN_C02", "status": "not_applicable", "value": None, "unit": None}]
     gold = GoldCase.from_dict(
-        convert_keeper_gold(questions, sealed, {"conflicting_ownership_scope": "conflicting_ownership_scope"})[0]
+        convert_keeper_gold(questions, sealed, {"conflicting_ownership_scope": None})[0]
     )
 
     res = score_case(gold, pred)
     assert res.predicted_status == res.expected_status == "not_applicable"
     assert res.behavior_correct is False
-    assert res.errors == ("metric mismatch",)
+    assert res.errors == ("metric unresolved",)
 
 
 def test_syn_c03_ok_table_vs_converter_hardcoded_single() -> None:
@@ -132,7 +132,7 @@ def test_syn_c03_ok_table_vs_converter_hardcoded_single() -> None:
     assert "answer_type mismatch" in res.errors
 
 
-def test_syn_c04_from_multi_dict_non_ok_answer_type_table_vs_action() -> None:
+def test_syn_c04_from_multi_dict_non_ok_table_is_allowed() -> None:
     out = PipelineOutput.from_multi_dict(
         {
             "status": "missing_data",
@@ -162,8 +162,7 @@ def test_syn_c04_from_multi_dict_non_ok_answer_type_table_vs_action() -> None:
     assert gold.answer_type == "action"
     res = score_case(gold, out.to_dict())
     assert res.predicted_status == res.expected_status == "missing_data"
-    assert res.behavior_correct is False
-    assert "answer_type mismatch" in res.errors
+    assert res.behavior_correct is True
 
 
 def test_syn_c05_keeper_period_not_normalized_like_export_dev() -> None:
@@ -186,7 +185,7 @@ def test_syn_c05_keeper_period_not_normalized_like_export_dev() -> None:
     assert res.errors == ("period mismatch",)
 
 
-def test_syn_c06_keeper_unit_pct_and_percentage_point_not_canonicalized() -> None:
+def test_syn_c06_keeper_unit_pct_is_canonicalized() -> None:
     pred = _valid_single_ok(
         question_id="SYN_C06",
         pipeline="A",
@@ -200,9 +199,7 @@ def test_syn_c06_keeper_unit_pct_and_percentage_point_not_canonicalized() -> Non
     sealed = [{"question_id": "SYN_C06", "status": "ok", "value": 15.0, "unit": "pct", "abs_tol": 0.01, "rel_tol": 0.0}]
     gold = GoldCase.from_dict(convert_keeper_gold(questions, sealed, {"syn_pct_family": "syn_pct"})[0])
 
-    assert gold.unit == "pct"
-    assert gold.value == 15.0
+    assert gold.unit == "ratio"
+    assert gold.value == 0.15
     res = score_case(gold, pred)
-    assert res.behavior_correct is False
-    assert "unit mismatch" in res.errors
-    assert "value outside tolerance" in res.errors
+    assert res.behavior_correct is True

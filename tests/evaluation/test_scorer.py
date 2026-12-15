@@ -253,12 +253,12 @@ def test_duplicate_predictions_are_rejected():
     assert "duplicate prediction question_id" in report.cases[0].errors
 
 
-def test_v11_scores_100_cases_by_family_without_dropping_missing_predictions():
+def test_v12_scores_100_cases_by_family_without_dropping_missing_predictions():
     gold = [gold_single(question_id=f"q{i}", family=f"family_{i % 4}") for i in range(100)]
     predictions = [pred_single(question_id=f"q{i}") for i in range(80)]
     report = score_batch_by_family(gold, predictions)
 
-    assert report["scorer_version"] == "1.1"
+    assert report["scorer_version"] == "1.2"
     assert report["overall"]["N"] == 100
     assert report["overall"]["A"] == 80
     assert report["overall"]["behavior_correct_count"] == 80
