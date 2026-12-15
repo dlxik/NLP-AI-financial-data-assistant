@@ -1,10 +1,41 @@
-# Bộ Slide Báo Cáo Tiến Độ (15 Trang) — Trợ Lý Hỏi Đáp Dữ Liệu Tài Chính Tiếng Việt
+# Bộ Slide Báo Cáo Tiến Độ (16 Trang) — Trợ Lý Hỏi Đáp Dữ Liệu Tài Chính Tiếng Việt
 
 > **Cách dùng:** Phần đầu mỗi slide giữ chữ thật gọn để chiếu trên màn hình; ngay bên dưới từng slide có quyết định kỹ thuật là mục **Đối chiếu nghiên cứu & Lý giải quyết định kỹ thuật** (nêu rõ: *bài báo trước giải quyết gì* → *điểm khác biệt của nhóm* → *tại sao nhóm chọn làm như vậy*), tiếp theo là **Gợi ý bố cục** và **Gợi ý lời nói** để trình bày & phản biện. Toàn bộ ví dụ đều dùng số liệu giả lập công khai, không lộ dữ liệu Test.
 
 ---
 
-## Slide 01 · Trợ lý AI Hỏi Đáp Dữ Liệu Tài Chính Tiếng Việt (VN30)
+## Mục lục bộ slide (16 Trang · 5 Phần)
+
+- **[Mở đầu & Tổng quan](#phan-0)**
+  - [Slide 01 · Trang bìa: Trợ lý AI Hỏi Đáp Dữ Liệu Tài Chính Tiếng Việt (VN30)](#slide-01)
+  - [Slide 02 · Mục lục & Cấu trúc bài báo cáo (5 Phần)](#slide-02)
+- **[Phần I · Đặt vấn đề, Bẫy tài chính VN & Định vị nghiên cứu](#phan-1)**
+  - [Slide 03 · Mở đầu: *"Từ 10% lên 12% là tăng bao nhiêu?"*](#slide-03) — *Xử lý mơ hồ `policy="clarify"` (Poelitz et al., 2025)*
+  - [Slide 04 · Bốn "bẫy tài chính" khiến AI dễ trả lời sai âm thầm](#slide-04) — *Chuẩn hóa BCTC VN30, `YTD→Q` & đặc thù ngành (FinanceBench, 2023; ViNumQA, 2025)*
+  - [Slide 05 · Đặt cạnh sản phẩm thị trường, Nghiên cứu học thuật & Giá trị riêng](#slide-05) — *Kiến trúc kiểm soát rủi ro vs Fine-tune (FinQA, FinanceBench, ViNumQA)*
+- **[Phần II · Kiến trúc hệ thống, Thiết kế đối chứng 4 nhánh & Quy tắc dừng](#phan-2)**
+  - [Slide 06 · Kiến trúc tổng thể 5 tầng của hệ thống](#slide-06) — *`Semantic Layer` trung tâm & Output Contract 6 trạng thái (Rumiantsau & Fokeev, 2026)*
+  - [Slide 07 · Thiết kế đối chứng 4 phương pháp & 3 cặp so sánh](#slide-07) — *`B0, A, B, C` (PoT, 2023; BINDER, 2023; SMQ, 2026; FinQA, 2021)*
+  - [Slide 08 · Ví dụ minh họa 1: Cùng 1 câu hỏi qua 4 phương pháp (`SYN_B`)](#slide-08) — *Bộ toán tử biến đổi đóng `[ytd|ttm][_][yoy|qoq][_pp]`*
+  - [Slide 09 · Ví dụ minh họa 2: Khi nào hệ thống PHẢI dừng lại?](#slide-09) — *Từ chối trả lời & ràng buộc toàn vẹn dữ liệu (Wen et al., 2025; Chen et al., 2025)*
+- **[Phần III · Hạ tầng đã hoàn thiện, Thiết lập Test mù & Kết quả chính thức](#phan-3)**
+  - [Slide 10 · Thành quả đã hoàn thiện qua 3 giai đoạn (GĐ1 → GĐ3)](#slide-10) — *`Snapshot v1.0` toàn cục, Không Fine-tune `qwen2.5:3b` & Sandbox `12/12`*
+  - [Slide 11 · Cơ chế Test mù độc lập & Bộ 4 đại lượng đánh giá](#slide-11) — *Khung `Coverage – Selective Risk – Silent Error` thay vì chỉ đo `EA`*
+  - [Slide 12 · Kết quả chính thức trên 42 câu Test ghép (`Scorer v1.2`)](#slide-12) — *Phân hóa hành vi rủi ro khi `EA = 0%`*
+- **[Phần IV · Phân tích chuyên sâu & Chẩn đoán cơ chế lỗi gốc](#phan-4)**
+  - [Slide 13 · Phát hiện 1: *"Sửa lỗi chạy"* lại phóng đại Sai âm thầm](#slide-13) — *Đối chứng `Self-Repair` trên sinh mã tự do (`A`) vs truy vấn đóng (`C`)*
+  - [Slide 14 · Phát hiện 2: Chẩn đoán độc lập 16 lượt lỗi mẫu (Mục 6.5)](#slide-14) — *Lệch `report_version` vs Trần biểu đạt `c-query-1.0` vs Ngữ cảnh clarify*
+- **[Phần V · Tiến độ tổng thể, Demo truy vết & Định hướng Giai đoạn 4](#phan-5)**
+  - [Slide 15 · Tiến độ 5 Mục tiêu (`M1–M5`), Giới hạn & Demo truy vết GĐ4](#slide-15) — *Thiết kế truy vết 5 lớp `source_ref` về ô PDF gốc (BINDER, 2023)*
+  - [Slide 16 · Phân công Giai đoạn 4 & Xin ý kiến Giảng viên](#slide-16) — *Lộ trình ưu tiên giữa mở rộng phép ghép `c-query` và đồng nhất `report_version`*
+
+---
+
+<a id="phan-0"></a>
+## Mở đầu & Tổng quan
+
+<a id="slide-01"></a>
+### Slide 01 · Trợ lý AI Hỏi Đáp Dữ Liệu Tài Chính Tiếng Việt (VN30)
 
 *Báo cáo Tiến độ Giai đoạn 1–3 • Ngày 15/12/2026*
 
@@ -17,7 +48,29 @@
 
 ---
 
-## Slide 02 · Mở đầu: *"Từ 10% lên 12% là tăng bao nhiêu?"*
+<a id="slide-02"></a>
+### Slide 02 · Mục lục & Cấu trúc bài báo cáo
+
+*Hành trình từ bài toán sai âm thầm trên BCTC Việt Nam đến thực nghiệm đối chứng 4 kiến trúc*
+
+| Phần | Nội dung trọng tâm | Trang |
+|---|---|---:|
+| **Phần I** | **Đặt vấn đề & Định vị nghiên cứu:** Câu hỏi đa nghĩa, 4 bẫy BCTC VN & khoảng trống học thuật | `Slide 03–05` |
+| **Phần II** | **Kiến trúc & Đối chứng:** Hệ thống 5 tầng (`Semantic Layer`), 4 nhánh (`B0, A, B, C`) & quy tắc dừng | `Slide 06–09` |
+| **Phần III** | **Thực nghiệm & Kết quả:** Hạ tầng GĐ1–GĐ3, cơ chế Test mù 4 đại lượng & bảng điểm `798` lượt | `Slide 10–12` |
+| **Phần IV** | **Chẩn đoán cơ chế lỗi:** Nghịch lý *"tự sửa code tăng sai âm thầm"* & rà soát độc lập `16` ca lỗi | `Slide 13–14` |
+| **Phần V** | **Tổng kết & Giai đoạn 4:** Tiến độ `M1–M5`, thiết kế Demo truy vết 5 lớp & xin ý kiến Giảng viên | `Slide 15–16` |
+
+- **Gợi ý bố cục:** Lộ trình 5 thẻ ngang đánh số `I → V`, tô đậm màu nhấn ở **Phần II** (thiết kế kiến trúc đối chứng) và **Phần III–IV** (kết quả & phát hiện thực nghiệm Giai đoạn 3).
+- **Gợi ý lời nói:** *"Bài báo cáo hôm nay đi qua 5 phần: từ các bẫy số liệu đặc thù của BCTC Việt Nam và đối chiếu nghiên cứu liên quan, nhóm trình bày kiến trúc đối chứng 4 phương pháp, kết quả 798 lượt chạy Test mù, chẩn đoán nguyên nhân gốc và kế hoạch hoàn thiện Demo ở Giai đoạn 4."*
+
+---
+
+<a id="phan-1"></a>
+## Phần I · Đặt vấn đề, Bẫy tài chính VN & Định vị nghiên cứu
+
+<a id="slide-03"></a>
+### Slide 03 · Mở đầu: *"Từ 10% lên 12% là tăng bao nhiêu?"*
 
 *Cùng một câu hỏi tiếng Việt — Hai đáp số đúng toán học nhưng khác bản chất*
 
@@ -38,7 +91,8 @@
 
 ---
 
-## Slide 03 · Bốn "bẫy tài chính" khiến AI dễ trả lời sai âm thầm
+<a id="slide-04"></a>
+### Slide 04 · Bốn "bẫy tài chính" khiến AI dễ trả lời sai âm thầm
 
 *Sai âm thầm = Con số nghe hợp lý, nhưng sai kỳ, sai đơn vị hoặc sai phạm vi mà không cảnh báo*
 
@@ -61,7 +115,8 @@
 
 ---
 
-## Slide 04 · Đặt cạnh sản phẩm thị trường, Nghiên cứu học thuật & Giá trị riêng
+<a id="slide-05"></a>
+### Slide 05 · Đặt cạnh sản phẩm thị trường, Nghiên cứu học thuật & Giá trị riêng
 
 *Không chỉ trích dẫn tài liệu hay fine-tune đọc bảng lẻ — Nhóm kiểm chứng toàn chuỗi qua 4 kiến trúc*
 
@@ -83,7 +138,11 @@
 
 ---
 
-## Slide 05 · Kiến trúc tổng thể 5 tầng của hệ thống
+<a id="phan-2"></a>
+## Phần II · Kiến trúc hệ thống, Thiết kế đối chứng 4 nhánh & Quy tắc dừng
+
+<a id="slide-06"></a>
+### Slide 06 · Kiến trúc tổng thể 5 tầng của hệ thống
 
 *Cùng đầu vào dữ liệu — Khác nhau ở mức độ "tự do" của mô hình ngôn ngữ*
 
@@ -122,7 +181,8 @@ flowchart TD
 
 ---
 
-## Slide 06 · Thiết kế đối chứng 4 phương pháp & 3 cặp so sánh
+<a id="slide-07"></a>
+### Slide 07 · Thiết kế đối chứng 4 phương pháp & 3 cặp so sánh
 
 *Thay đổi từng biến số kiến trúc để biết lỗi phát sinh ở khâu nào*
 
@@ -152,7 +212,8 @@ flowchart TD
 
 ---
 
-## Slide 07 · Ví dụ minh họa 1: Cùng 1 câu hỏi qua 4 phương pháp (`SYN_B`)
+<a id="slide-08"></a>
+### Slide 08 · Ví dụ minh họa 1: Cùng 1 câu hỏi qua 4 phương pháp (`SYN_B`)
 
 *Câu hỏi giả lập: "Biên lợi nhuận năm 2024 tăng bao nhiêu điểm phần trăm so với 2023?" (`20% → 25%`)*
 
@@ -173,7 +234,8 @@ flowchart TD
 
 ---
 
-## Slide 08 · Ví dụ minh họa 2: Khi nào hệ thống PHẢI dừng lại?
+<a id="slide-09"></a>
+### Slide 09 · Ví dụ minh họa 2: Khi nào hệ thống PHẢI dừng lại?
 
 *Trả lời trung thực "thiếu / không xác định / cần làm rõ" quan trọng hơn đoán bừa 1 con số*
 
@@ -195,7 +257,11 @@ flowchart TD
 
 ---
 
-## Slide 09 · Thành quả đã hoàn thiện qua 3 giai đoạn (GĐ1 → GĐ3)
+<a id="phan-3"></a>
+## Phần III · Hạ tầng đã hoàn thiện, Thiết lập Test mù & Kết quả chính thức
+
+<a id="slide-10"></a>
+### Slide 10 · Thành quả đã hoàn thiện qua 3 giai đoạn (GĐ1 → GĐ3)
 
 *Bốn trụ cột kỹ thuật đã khóa chuẩn bị cho GĐ4*
 
@@ -217,7 +283,8 @@ flowchart TD
 
 ---
 
-## Slide 10 · Cơ chế Test mù độc lập & Bộ 4 đại lượng đánh giá
+<a id="slide-11"></a>
+### Slide 11 · Cơ chế Test mù độc lập & Bộ 4 đại lượng đánh giá
 
 *Tách 3 vai trò để đảm bảo mô hình không "học tủ" câu Test*
 
@@ -239,7 +306,8 @@ flowchart TD
 
 ---
 
-## Slide 11 · Kết quả chính thức trên 42 câu Test ghép (`Scorer v1.2`)
+<a id="slide-12"></a>
+### Slide 12 · Kết quả chính thức trên 42 câu Test ghép (`Scorer v1.2`)
 
 *Cả bốn phương pháp đều đạt `0%` đúng đầy đủ — Nhưng hành vi rủi ro phân hóa hoàn toàn*
 
@@ -263,7 +331,11 @@ flowchart TD
 
 ---
 
-## Slide 12 · Phát hiện 1: *"Sửa lỗi chạy"* lại phóng đại Sai âm thầm
+<a id="phan-4"></a>
+## Phần IV · Phân tích chuyên sâu & Chẩn đoán cơ chế lỗi gốc
+
+<a id="slide-13"></a>
+### Slide 13 · Phát hiện 1: *"Sửa lỗi chạy"* lại phóng đại Sai âm thầm
 
 *Tại sao tỷ lệ trả lời tăng vọt không đồng nghĩa với tăng độ đúng?*
 
@@ -285,7 +357,8 @@ flowchart TD
 
 ---
 
-## Slide 13 · Phát hiện 2: Chẩn đoán độc lập 16 lượt lỗi mẫu (Mục 6.5)
+<a id="slide-14"></a>
+### Slide 14 · Phát hiện 2: Chẩn đoán độc lập 16 lượt lỗi mẫu (Mục 6.5)
 
 *Ba cơ chế gốc giải thích vì sao hệ thống chưa trả lời đúng câu ghép*
 
@@ -313,7 +386,11 @@ flowchart TD
 
 ---
 
-## Slide 14 · Tiến độ 5 Mục tiêu (`M1–M5`), Giới hạn & Demo truy vết GĐ4
+<a id="phan-5"></a>
+## Phần V · Tiến độ tổng thể, Demo truy vết & Định hướng Giai đoạn 4
+
+<a id="slide-15"></a>
+### Slide 15 · Tiến độ 5 Mục tiêu (`M1–M5`), Giới hạn & Demo truy vết GĐ4
 
 *Bốn mục tiêu đã có kết quả định lượng — Trọng tâm tiếp theo là hoàn thiện Demo M5*
 
@@ -325,14 +402,15 @@ flowchart TD
 - **Đối chiếu nghiên cứu & Lý giải quyết định kỹ thuật (Thiết kế truy vết 5 lớp `source_ref` & Cắt tỉa phạm vi có kiểm soát):**
   - **Bài báo trước giải quyết gì:** *BINDER (Cheng et al., ICLR 2023)* đề cao tính diễn giải (*interpretability*) thông qua chương trình ký hiệu trung gian; *Rumiantsau & Fokeev (2026)* và *FinanceBench (Islam et al., 2023)* nhấn mạnh yêu cầu đáng tin cậy và đối chiếu nguồn gốc trên báo cáo tài chính.
   - **Điểm khác biệt của nhóm:** Không dừng ở việc hiển thị đoạn code trung gian (như *BINDER* / *PoT*) hay chỉ dẫn về trang văn bản (như RAG truyền thống), giao diện M5 kết nối xuyên suốt từ **cách hiểu ngữ nghĩa (`c-query-1.0` / hàm chỉ số) → phiên bản báo cáo (`report_version`) → công thức → cảnh báo cụ thể → tọa độ ô số trên BCTC PDF gốc (`source_ref`)**. Đồng thời nhóm chủ động cắt hai nhánh phụ (`B1`, `D`) và công bố trung thực `faithfulness = N/A` thay vì ước lượng thiếu kiểm chứng.
-  - **Tại sao nhóm làm như thế:** Như đã chứng minh ở Slide 02, 03 và 13, một con số tài chính đứng một mình là vô nghĩa hoặc nguy hiểm nếu người đọc không biết nó được tính theo cách hiểu nào (`%` hay `pp`), dùng công thức nào và lấy từ báo cáo quý gốc hay báo cáo kiểm toán trình bày lại. Hiển thị đủ 5 lớp truy vết giúp người dùng kiểm toán ngay kết quả, còn việc cắt `B1/D` giúp tập trung trọn vẹn độ sâu kiểm định cho 4 kiến trúc cốt lõi (`B0, A, B, C`).
+  - **Tại sao nhóm làm như thế:** Như đã chứng minh ở Slide 03, 04 và 14, một con số tài chính đứng một mình là vô nghĩa hoặc nguy hiểm nếu người đọc không biết nó được tính theo cách hiểu nào (`%` hay `pp`), dùng công thức nào và lấy từ báo cáo quý gốc hay báo cáo kiểm toán trình bày lại. Hiển thị đủ 5 lớp truy vết giúp người dùng kiểm toán ngay kết quả, còn việc cắt `B1/D` giúp tập trung trọn vẹn độ sâu kiểm định cho 4 kiến trúc cốt lõi (`B0, A, B, C`).
 
 - **Gợi ý bố cục:** Cột trái là thanh checklist 5 mục tiêu (`M1–M5`); cột phải là khung wireframe minh họa 5 vùng thông tin của giao diện Demo truy vết M5.
 - **Gợi ý lời nói:** *"Kế thừa yêu cầu về tính khả giải của BINDER nhưng đi xa hơn tới tận quản trị phiên bản kế toán, giao diện Demo M5 ở GĐ4 hiển thị đủ 5 lớp từ câu hiểu lại, công thức, phiên bản báo cáo đến tận ô PDF gốc để người đọc tự kiểm chứng được ngay."*
 
 ---
 
-## Slide 15 · Phân công Giai đoạn 4 & Xin ý kiến Giảng viên
+<a id="slide-16"></a>
+### Slide 16 · Phân công Giai đoạn 4 & Xin ý kiến Giảng viên
 
 *Hoàn thiện giải trình cơ chế lỗi & Định hướng ưu tiên tiếp theo*
 
@@ -344,7 +422,7 @@ flowchart TD
 | **Hiền** (Benchmark) | Nối câu minh họa với **kỳ, công thức và ô nguồn gốc** để người xem tự kiểm |
 | **Linh** (Đánh giá) | Hoàn thiện **bảng số liệu công bố 4 đại lượng**, định nghĩa mẫu số & kiểm thử chéo Demo |
 
-**Xin ý kiến Thầy:** Từ hai nút thắt thực nghiệm ở Slide 13, hướng nghiên cứu tiếp theo nên ưu tiên **mở rộng phép ghép có kiểm soát cho DSL `c-query-1.0`** *(mở trần biểu đạt kiểu FinQA/SMQ nhưng giữ chặn sai âm thầm)* trước, hay **đồng nhất chính sách phiên bản nguồn báo cáo (`report_version`)** trước khi mở rộng ngôn ngữ?
+**Xin ý kiến Thầy:** Từ hai nút thắt thực nghiệm ở Slide 14, hướng nghiên cứu tiếp theo nên ưu tiên **mở rộng phép ghép có kiểm soát cho DSL `c-query-1.0`** *(mở trần biểu đạt kiểu FinQA/SMQ nhưng giữ chặn sai âm thầm)* trước, hay **đồng nhất chính sách phiên bản nguồn báo cáo (`report_version`)** trước khi mở rộng ngôn ngữ?
 
 - **Đối chiếu nghiên cứu & Lý giải quyết định kỹ thuật (Định hướng mở rộng có kiểm soát sau GĐ3):**
   - **Bài báo trước giải quyết gì:** *FinQA (Chen et al., 2021)* và *Kim et al. (2026 — SMQ)* cho phép ghép nhiều bước tính toán/truy vấn có cấu trúc để tăng độ phủ câu phức hợp; *FinanceBench (Islam et al., 2023)* đặt ra bài toán đối chiếu chính xác tài liệu báo cáo chuẩn theo thời điểm công bố.
