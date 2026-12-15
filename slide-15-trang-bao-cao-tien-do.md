@@ -321,6 +321,20 @@ flowchart TD
 
 *(Số liệu A, B, C là trung bình 3 seed. Chưa có cơ sở đưa nguyên mẫu hiện tại vào dùng cho câu tài chính phức hợp.)*
 
+<!-- phase4-slide12-results -->
+
+**Đối chiếu hậu kiểm GĐ4 trên cùng 42 câu.** Snapshot v2.0, nhánh C dùng c-query-2.0, A/B bật kiểm tra nghiệp vụ. Chấm theo Gold và scorer v1.2 của bảng GĐ3. Bộ câu đã được mở trước lần chạy này.
+
+Đã chấm 42/798 lượt trong các nhóm hoàn tất. Mỗi dòng A/B/C tổng hợp đủ 3 seed; B0 chạy một lượt.
+
+| Cách chạy | Số lượt | Tỷ lệ trả lời | Sai trong số đã trả lời | Đúng toàn bộ | Sai âm thầm |
+|---|---:|---:|---:|---:|---:|
+| B0 · first_pass | 42 | 14,3% | 100,0% | 0,0% | 14,3% |
+
+<!-- /phase4-slide12-results -->
+
+**Riêng C2 ở lần đầu, seed 11:** đã chấm đủ 42 câu. Có 8 câu được tính là trả lời, cả 8 sai theo Gold v1.2 (sai âm thầm 19,0%); đúng toàn bộ 0/42. Đây là số của một seed.
+
 - **Đối chiếu nghiên cứu & Lý giải quyết định kỹ thuật (Chấm khớp toàn phần nghiêm ngặt & Công bố phân hóa hành vi ở `EA = 0%`):**
   - **Bài báo trước giải quyết gì:** *PoT (Chen et al., 2023)* và *FinQA (Chen et al., 2021)* chấm khớp giá trị số cuối cùng (*EA*); *FinanceBench (Islam et al., 2023)* phân tách *Correct*, *Incorrect (Hallucination)* và *Refusal*.
   - **Điểm khác biệt của nhóm:** `Scorer v1.2` chấm khớp đồng thời **đáp số + đơn vị + kỳ + thực thể/cảnh báo chuẩn** trên tập `42` câu Test ghép nhiều bước (9 họ câu phức hợp). Khi cột *Đúng toàn bộ* đều bằng `0%`, bảng 4 đại lượng lập tức phơi bày sự đối lập giữa `A · được sửa` (`95,2%` sai âm thầm) với `B` (`0%–2,4%`) và `C` (`14,3%`).
@@ -336,6 +350,9 @@ flowchart TD
 
 <a id="slide-13"></a>
 ### Slide 13 · Phát hiện 1: *"Sửa lỗi chạy"* lại phóng đại Sai âm thầm
+
+**Lời nói ngắn:** “Trong 42 câu, A sau sửa đưa ra 40 câu trả lời mỗi seed. Cả 40 đều sai theo bộ chấm. Với C, cả 126 lượt sau sửa đều có đầu ra hợp lệ, nhưng độ đúng trên Test vẫn bằng 0%. Vì vậy cần đo riêng lỗi chạy và lỗi nghiệp vụ.”
+
 
 *Tại sao tỷ lệ trả lời tăng vọt không đồng nghĩa với tăng độ đúng?*
 
@@ -359,6 +376,11 @@ flowchart TD
 
 <a id="slide-14"></a>
 ### Slide 14 · Phát hiện 2: Chẩn đoán độc lập 16 lượt lỗi mẫu (Mục 6.5)
+
+**Minh họa hậu kiểm GĐ4:** C2 đã có thể lấy hiệu, tổng, tỷ số của hai chỉ tiêu ở hai kỳ, hoặc lọc rồi xếp hạng cùng chỉ tiêu. Trong ví dụ giả lập, lợi nhuận gộp tăng từ 360 lên 450 tỷ đồng, hệ thống tính chênh lệch 90 tỷ và lưu hai ô đầu vào. Trên cùng ví dụ giả lập và cùng Ollama qwen2.5:3b, bản C GĐ3 gặp lỗi truy vấn sau 3 lần gọi; bản C2 trả đúng 90 tỷ đồng ngay lần gọi đầu. Bảng điểm GĐ3 tiếp tục mô tả bản đã khóa.
+
+**Vì sao cần đối chiếu nguồn:** Trong 14 ca số học được rà, cùng công thức cho 14 kết quả khớp Gold khi dùng ô niêm phong. Trên Snapshot v1.0 có 6 ca khớp, 7 lệch và 1 thiếu ô. Snapshot v2.0 ghi rõ chính sách chọn bản công bố và cách ly ngoại lệ đã biết. Hai ca hỏi lại ROE cho thấy cần mang theo cả mã doanh nghiệp và kỳ đã biết.
+
 
 *Ba cơ chế gốc giải thích vì sao hệ thống chưa trả lời đúng câu ghép*
 

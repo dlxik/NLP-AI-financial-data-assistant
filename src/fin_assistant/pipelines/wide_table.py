@@ -8,12 +8,14 @@ from typing import Any
 import pandas as pd
 
 from fin_assistant.etl.semantic_adapter import (
+    REPORT_VERSION_TO_INT,
     SCOPE_TO_TV2,
     TV1_TO_TV2_ITEM_CODE,
     to_fact_store_companies,
     to_fact_store_facts,
 )
 from fin_assistant.semantic.periods import to_date
+from fin_assistant.semantic.store import VERSION_POLICIES
 
 
 # Ánh xạ ngược TV2 item_code -> tên cột chuẩn trong bảng wide của TV1 (vn30_etl.py).
@@ -112,6 +114,7 @@ def normalize_wide_dataframe(
     wide_df: pd.DataFrame,
     *,
     as_of: str | None = None,
+    version_policy: str = "latest_as_of",
 ) -> pd.DataFrame:
     """Chuẩn hóa bảng wide của TV1 (``fact_financials_wide_v1.0.csv``) về schema thống nhất của Phương pháp A.
 
@@ -120,6 +123,8 @@ def normalize_wide_dataframe(
     - Đồng bộ cặp tên cột ``net_income_total``/``npat`` và ``net_income_parent``/``npat_parent``.
     - Lọc theo thời gian ``as_of_date <= as_of`` (nếu có ``as_of``) để tránh rò rỉ tương lai.
     """
+    if version_policy not in VERSION_POLICIES:
+        raise ValueError(f"Unknown version policy: {version_policy}")
     if wide_df.empty:
         cols = list(WIDE_KEY_COLUMNS) + list(WIDE_METRIC_COLUMNS) + ["source_refs_json"]
         return pd.DataFrame(columns=cols)
@@ -157,6 +162,17 @@ def normalize_wide_dataframe(
         cutoff = to_date(as_of)
         parsed_dates = df["as_of_date"].map(to_date)
         df = df[parsed_dates <= cutoff].reset_index(drop=True)
+
+    # Snapshot v2.0 có thể chứa nhiều dòng phiên bản cho cùng một kỳ (số gốc + số trình bày lại):
+    # giữ đúng một dòng/kỳ theo chính sách phiên bản (mặc định bản muộn nhất tới ngày hỏi).
+    key = [c for c in ("ticker", "period", "period_type", "scope") if c in df.columns]
+    if "as_of_date" in df.columns and len(key) == 4 and df.duplicated(subset=key).any():
+        keep = "first" if version_policy == "original_as_of" else "last"
+        priority = df.get("report_version", pd.Series(0, index=df.index)).replace(REPORT_VERSION_TO_INT)
+        df = (df.assign(_d=df["as_of_date"].map(to_date), _v=pd.to_numeric(priority))
+              .sort_values(["_d", "_v"], kind="stable")
+              .drop_duplicates(subset=key, keep=keep).drop(columns=["_d", "_v"])
+              .sort_values(key).reset_index(drop=True))
 
     return df
 

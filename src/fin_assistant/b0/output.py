@@ -162,20 +162,37 @@ def to_pipeline_output(
             period_policy = result.period_policy
     elif query is not None:
         period = ctx.period(_query_period(query))
+    else:
+        if len(answer.clarification_tickers) == 1:
+            ticker = answer.clarification_tickers[0]
+        if answer.clarification_period is not None:
+            period = answer.clarification_period
 
     if ctx.internal_notes:
         details["b0_internal_warnings"] = ctx.internal_notes
 
-    tickers = tuple(query.tickers) if query else ()
-    interpreted = InterpretedQuery(
-        ticker=tickers[0] if len(tickers) == 1 else None,
-        tickers=tickers,
-        metric=ctx.contract_metric if query else None,
-        period=period or (query.period if query else None),
-        transform=query.transform if query else None,
-        scope=scope,
-        assumptions=tuple(answer.assumptions),
-    ) if query else InterpretedQuery(scope=scope, assumptions=tuple(answer.assumptions))
+    tickers = tuple(query.tickers) if query else tuple(answer.clarification_tickers)
+    if query:
+        interpreted = InterpretedQuery(
+            ticker=tickers[0] if len(tickers) == 1 else None,
+            tickers=tickers,
+            metric=ctx.contract_metric,
+            period=period or query.period,
+            transform=query.transform,
+            scope=scope,
+            assumptions=tuple(answer.assumptions),
+        )
+    elif tickers or period or answer.clarification_metric:
+        interpreted = InterpretedQuery(
+            ticker=tickers[0] if len(tickers) == 1 else None,
+            tickers=tickers,
+            metric=ctx.contract_metric if answer.clarification_metric else None,
+            period=period,
+            scope=scope,
+            assumptions=tuple(answer.assumptions),
+        )
+    else:
+        interpreted = InterpretedQuery(scope=scope, assumptions=tuple(answer.assumptions))
 
     return PipelineOutput(
         question_id=question_id,
@@ -222,6 +239,6 @@ def answer_contract(
     start = time.perf_counter()
     answer = system.answer(question, question_date)
     latency_ms = (time.perf_counter() - start) * 1000
-    tickers = answer.query.tickers if answer.query else ()
+    tickers = answer.query.tickers if answer.query else answer.clarification_tickers
     scope = system.store.scope_of(tickers[0]) if len(tickers) == 1 else "consolidated"
     return to_pipeline_output(answer, question_id=question_id, scope=scope, latency_ms=latency_ms)

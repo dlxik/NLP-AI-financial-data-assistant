@@ -15,6 +15,7 @@ Mỗi lượt chạy ghi ``details.c_outcome`` để thống kê khả năng bi�
 
 from __future__ import annotations
 
+import hashlib
 import json
 import uuid
 from dataclasses import dataclass, replace
@@ -27,6 +28,7 @@ from ..pipelines.logging import RunLogger, RunLogRecord
 from ..pipelines.runner import PilotRunResult, extract_json_object
 from ..semantic.rules import RuleConfig
 from ..semantic.store import FactStore
+from . import v2, v21
 from .executor import run_request
 from .language import (
     C_LANGUAGE_VERSION,
@@ -35,11 +37,11 @@ from .language import (
     json_schema as c_query_json_schema,
     parse_request,
 )
-from .prompt import PROMPT_SHA256, PROMPT_VERSION, REPAIR_TEMPLATE, SYSTEM_PROMPT, user_prompt
+from .prompt import PROMPT_VERSION, REPAIR_TEMPLATE, SYSTEM_PROMPT, user_prompt
 
 
 def outcome_of(request: CRequest) -> str:
-    if request.kind == "query":
+    if request.kind in ("query", "compose", "formula"):
         return "expressed"
     if request.kind == "clarify":
         return "clarify"
@@ -71,13 +73,19 @@ class MethodC:
 
     def __init__(self, config: LLMConfig, client: LLMClient, store: FactStore, *,
                  rules: RuleConfig | None = None, logger: RunLogger | None = None,
-                 system_prompt: str = SYSTEM_PROMPT) -> None:
+                 system_prompt: str | None = None, language_version: str = C_LANGUAGE_VERSION) -> None:
         self.config = config
         self.client = client
         self.store = store
         self.rules = rules
         self.logger = logger
-        self.system_prompt = system_prompt
+        if language_version not in (C_LANGUAGE_VERSION, v2.VERSION, v21.VERSION):
+            raise ValueError(f"Unknown query language: {language_version}")
+        self.language_version = language_version
+        self.extension = {v2.VERSION: v2, v21.VERSION: v21}.get(language_version)
+        self.system_prompt = system_prompt or (self.extension.PROMPT if self.extension else SYSTEM_PROMPT)
+        self.prompt_version = language_version.replace("query", "prompt") if self.extension else PROMPT_VERSION
+        self.prompt_hash = hashlib.sha256(self.system_prompt.encode("utf-8")).hexdigest()
 
     def run_question(
         self,
@@ -93,7 +101,8 @@ class MethodC:
         store = store or self.store
         default_rf = {
             "type": "json_schema",
-            "json_schema": {"name": "c_query_1_0", "schema": c_query_json_schema()},
+            "json_schema": {"name": self.language_version.replace("-", "_").replace(".", "_"),
+                            "schema": self.extension.schema() if self.extension else c_query_json_schema()},
         }
         cfg = replace(
             self.config,
@@ -122,15 +131,15 @@ class MethodC:
                 parse_status, err_type, err_msg = "parse_error", "json_parse_error", f"JSON không đọc được: {exc}"
                 attempts.append({"error_type": err_type, "error": err_msg})
                 prompt = REPAIR_TEMPLATE.format(base=base, category="malformed", error=err_msg,
-                                                language=C_LANGUAGE_VERSION)
+                                                language=self.language_version)
                 continue
             try:
-                request = parse_request(raw, as_of=question_date)
+                request = (self.extension.parse if self.extension else parse_request)(raw, as_of=question_date)
             except CLanguageError as exc:
                 err_type, err_msg = "c_language_error", f"[{exc.category}] {exc}"
                 attempts.append({"error_type": err_type, "category": exc.category, "error": str(exc), "json": raw})
                 prompt = REPAIR_TEMPLATE.format(base=base, category=exc.category, error=exc,
-                                                language=C_LANGUAGE_VERSION)
+                                                language=self.language_version)
                 continue
 
             meta = ExecutionMeta(
@@ -138,11 +147,11 @@ class MethodC:
                 num_llm_calls=usage.calls, latency_ms=usage.latency_ms, prompt_tokens=usage.prompt_tokens,
                 completion_tokens=usage.completion_tokens, total_tokens=usage.total_tokens,
             )
-            out = run_request(store, request, question=question_text, question_id=question_id,
+            out = (self.extension.execute if self.extension else run_request)(store, request, question=question_text, question_id=question_id,
                               question_date=question_date, config=self.rules, pipeline=self.pipeline_name,
                               execution_meta=meta,
                               extra_details={"c_outcome": outcome_of(request), "c_attempts": attempts,
-                                             "c_prompt": {"version": PROMPT_VERSION, "sha256": PROMPT_SHA256}})
+                                             "c_prompt": {"version": self.prompt_version, "sha256": self.prompt_hash}})
             errs = validate_output_contract(out)
             if errs:  # pragma: no cover - bộ thực thi dùng chung với B0 luôn sinh contract hợp lệ
                 err_type, err_msg = "contract_validation_error", "; ".join(errs)
@@ -162,7 +171,7 @@ class MethodC:
         rec = RunLogRecord(
             run_id=rid, question_id=qid, question_date=qdate, pipeline_name=self.pipeline_name,
             model=cfg.model, model_version=usage.model_version, temperature=cfg.temperature, seed=cfg.seed,
-            prompt_version=f"{cfg.prompt_version}|{PROMPT_VERSION}", num_llm_calls=usage.calls,
+            prompt_version=f"{cfg.prompt_version}|{self.prompt_version}", num_llm_calls=usage.calls,
             latency_ms=usage.latency_ms, prompt_tokens=usage.prompt_tokens,
             completion_tokens=usage.completion_tokens, total_tokens=usage.total_tokens,
             parse_status=parse_status, contract_valid=valid, sandbox_status="not_used",
@@ -174,10 +183,14 @@ class MethodC:
 
 
 def run_offline(store: FactStore, request_json: dict[str, Any], *, question: str, question_id: str,
-                question_date: str | None, pipeline: str = "C") -> PipelineOutput:
+                question_date: str | None, pipeline: str = "C", language_version: str = C_LANGUAGE_VERSION) -> PipelineOutput:
     """Chạy một JSON C đã có sẵn (không gọi LLM) — dùng cho kiểm thử bộ thực thi và bộ chạy chẩn đoán."""
-    request = parse_request(request_json, as_of=question_date)
-    return run_request(store, request, question=question, question_id=question_id,
+    if language_version not in (C_LANGUAGE_VERSION, v2.VERSION, v21.VERSION):
+        raise ValueError(f"Unknown query language: {language_version}")
+    extension = {v2.VERSION: v2, v21.VERSION: v21}.get(language_version)
+    parser, executor = (extension.parse, extension.execute) if extension else (parse_request, run_request)
+    request = parser(request_json, as_of=question_date)
+    return executor(store, request, question=question, question_id=question_id,
                        question_date=question_date, pipeline=pipeline,
                        extra_details={"c_outcome": outcome_of(request)})
 
@@ -188,8 +201,8 @@ class MethodCPipeline(MethodC):
 
     def __init__(self, config: LLMConfig, client: LLMClient, *, facts_df: Any, companies_df: Any,
                  system_prompt: str | None = None, logger: RunLogger | None = None,
-                 rules: RuleConfig | None = None) -> None:
+                 rules: RuleConfig | None = None, language_version: str = C_LANGUAGE_VERSION) -> None:
         from ..etl.semantic_adapter import build_fact_store
 
         super().__init__(config, client, build_fact_store(facts_df, companies_df), rules=rules, logger=logger,
-                         system_prompt=system_prompt or SYSTEM_PROMPT)
+                         system_prompt=system_prompt, language_version=language_version)

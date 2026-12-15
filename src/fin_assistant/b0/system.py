@@ -37,6 +37,8 @@ class B0Answer:
     text: str = ""
     method: str = field(default="B0")
     clarification_metric: str | None = None
+    clarification_tickers: tuple[str, ...] = ()
+    clarification_period: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -48,10 +50,32 @@ class B0Answer:
             "assumptions": list(self.assumptions),
             "candidates": list(self.candidates),
             "reason": self.reason,
+            "ticker": self.clarification_tickers[0] if len(self.clarification_tickers) == 1 else None,
+            "tickers": list(self.clarification_tickers),
+            "period": self.clarification_period,
             "query": self.query.to_dict() if self.query else None,
             "result": self.result.to_dict() if self.result else None,
             "text": self.text,
         }
+
+
+def format_clarification_message(
+    reason: str | None,
+    tickers: tuple[str, ...] = (),
+    period: str | None = None,
+) -> str:
+    """Đính kèm tường minh mã công ty và kỳ báo cáo vào thông điệp NEEDS_CLARIFICATION."""
+    base = (reason or "Câu hỏi chưa rõ, vui lòng làm rõ.").strip()
+    parts: list[str] = []
+    if tickers:
+        ticker_str = ", ".join(tickers)
+        if not all(t in base for t in tickers):
+            parts.append(ticker_str)
+    if period and period not in base:
+        parts.append(period)
+    if parts:
+        return f"[{' · '.join(parts)}] {base}"
+    return base
 
 
 def interpret(query: Query) -> str:
@@ -95,12 +119,28 @@ class B0System:
         if parsed.query is None:
             status = parsed.status or Status.NOT_APPLICABLE
             if status is Status.NEEDS_CLARIFICATION:
-                text = parsed.reason or "Câu hỏi chưa rõ, vui lòng làm rõ."
+                text = format_clarification_message(
+                    parsed.reason,
+                    parsed.clarification_tickers,
+                    parsed.clarification_period,
+                )
             else:
                 text = f"B0 không trả lời câu này: {parsed.reason}."
-            return B0Answer(question, qdate, status, None, None, interpretation="(không dựng được truy vấn)",
-                            assumptions=assumptions, candidates=parsed.candidates, reason=parsed.reason,
-                            text=text, clarification_metric=parsed.clarification_metric)
+            return B0Answer(
+                question,
+                qdate,
+                status,
+                None,
+                None,
+                interpretation="(không dựng được truy vấn)",
+                assumptions=assumptions,
+                candidates=parsed.candidates,
+                reason=parsed.reason,
+                text=text,
+                clarification_metric=parsed.clarification_metric,
+                clarification_tickers=parsed.clarification_tickers,
+                clarification_period=parsed.clarification_period,
+            )
 
         return answer_from_query(self.store, question, qdate, parsed.query, self.config, assumptions=assumptions)
 
