@@ -325,11 +325,17 @@ flowchart TD
 
 **Đối chiếu hậu kiểm GĐ4 trên cùng 42 câu.** Snapshot v2.0, nhánh C dùng c-query-2.0, A/B bật kiểm tra nghiệp vụ. Chấm theo Gold và scorer v1.2 của bảng GĐ3. Bộ câu đã được mở trước lần chạy này.
 
-Đã chấm 42/798 lượt trong các nhóm hoàn tất. Mỗi dòng A/B/C tổng hợp đủ 3 seed; B0 chạy một lượt.
+Đã chấm 798/798 lượt trong các nhóm hoàn tất. Mỗi dòng A/B/C tổng hợp đủ 3 seed; B0 chạy một lượt.
 
 | Cách chạy | Số lượt | Tỷ lệ trả lời | Sai trong số đã trả lời | Đúng toàn bộ | Sai âm thầm |
 |---|---:|---:|---:|---:|---:|
 | B0 · first_pass | 42 | 14,3% | 100,0% | 0,0% | 14,3% |
+| A · first_pass | 126 | 33,3% | 100,0% | 0,0% | 33,3% |
+| A · repair | 126 | 92,9% | 100,0% | 0,0% | 92,9% |
+| B · first_pass | 126 | 2,4% | 100,0% | 0,0% | 2,4% |
+| B · repair | 126 | 0,8% | 100,0% | 0,0% | 0,8% |
+| C · first_pass | 126 | 19,8% | 100,0% | 0,0% | 19,8% |
+| C · repair | 126 | 18,3% | 100,0% | 0,0% | 18,3% |
 
 <!-- /phase4-slide12-results -->
 
