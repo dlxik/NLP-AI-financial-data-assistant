@@ -1,0 +1,28 @@
+id,family_id,ticker,year,status,unit,formula,question
+D401,parent_equity_change_bridge,VNM,2023,ok,VND,E0-N0,Vốn chủ thuộc cổ đông mẹ của VNM cuối năm 2023 là bao nhiêu VND sau khi loại lợi ích không kiểm soát khỏi vốn hợp nhất?
+D402,parent_equity_change_bridge,GAS,2024,ok,ratio,(E0-N0)/(E1-N1)-1,Tốc độ tăng vốn chủ thuộc cổ đông mẹ GAS cuối năm 2024 so với cuối 2023 là bao nhiêu theo tỷ lệ?
+D403,parent_equity_change_bridge,SAB,2025,ok,pp,(E0-N0)/E0-(E1-N1)/E1,Tỷ trọng vốn mẹ trong tổng vốn chủ SAB cuối 2025 tăng bao nhiêu điểm phần trăm so với cuối 2024?
+D404,ownership_profit_mix_change,MSN,2024,ok,ratio,P0/T0,Bao nhiêu phần LNST hợp nhất MSN năm 2024 thuộc cổ đông mẹ? Trả tỷ lệ.
+D405,ownership_profit_mix_change,VHM,2025,ok,ratio,(P0+P1)/(T0+T1),Tính tỷ trọng LNST mẹ trong tổng LNST hợp nhất cộng dồn hai năm 2024 và 2025 của VHM theo tỷ lệ.
+D406,ownership_profit_mix_change,BSR,2023,ok,ratio,(T0-P0)/T0,Tính tỷ lệ LNST thuộc cổ đông không kiểm soát trên LNST hợp nhất của BSR năm 2023.
+D407,asset_funding_bridge,POW,2024,ok,VND,A0-L0,Cuối 2024 tài sản của POW sau khi trừ toàn bộ nợ phải trả còn bao nhiêu VND?
+D408,asset_funding_bridge,GVR,2023,ok,VND,(A0-A1)-(L0-L1),Từ cuối 2022 đến cuối 2023 phần biến động tài sản GVR sau khi trừ biến động nợ phải trả là bao nhiêu VND?
+D409,asset_funding_bridge,ACB,2025,missing_data,VND,A0-L0,Cuối 2025 lấy tài sản ACB trừ nợ phải trả được bao nhiêu VND? Chỉ dùng hai dòng gốc và không suy ngược từ vốn chủ.
+D410,nci_contribution_profit_change,VNM,2024,ok,VND,T0-P0,LNST năm 2024 của VNM thuộc cổ đông không kiểm soát là bao nhiêu VND?
+D411,nci_contribution_profit_change,MSN,2025,ok,ratio,((T0-P0)-(T1-P1))/(T0-T1),Phần thay đổi LNST của cổ đông không kiểm soát chiếm tỷ lệ nào trong biến động LNST hợp nhất MSN năm 2025 so với 2024?
+D412,nci_contribution_profit_change,GAS,2023,ok,VND,(T0-P0)+(T1-P1),Tổng LNST của cổ đông không kiểm soát GAS trong hai năm 2022 và 2023 là bao nhiêu VND?
+D413,roe_roa_spread,VHM,2023,ok,ratio,T0/((A0+A1)/2),ROA năm 2023 của VHM bằng bao nhiêu theo tỷ lệ nếu lấy LNST hợp nhất chia tài sản bình quân đầu và cuối năm?
+D414,roe_roa_spread,SAB,2025,ok,pp,T0/((E0+E1)/2)-T0/((A0+A1)/2),Với SAB năm 2025 hãy lấy ROE toàn bộ trừ ROA theo điểm phần trăm. Cả hai dùng LNST hợp nhất và mẫu số bình quân đầu cuối năm.
+D415,roe_roa_spread,GVR,2024,ok,ratio,(P0/(E0-N0))/(T0/A0),ROE mẹ gấp mấy lần ROA hợp nhất của GVR năm 2024? Dùng LNST tương ứng chia số dư cuối năm thay vì bình quân.
+D416,profit_growth_acceleration_gap,BSR,2024,ok,ratio,P0/P1-1,Tính tăng trưởng LNST mẹ BSR năm 2024 so với 2023 theo tỷ lệ.
+D417,profit_growth_acceleration_gap,POW,2025,ok,pp,T0/T1-T1/T2,Tăng trưởng LNST hợp nhất POW năm 2025 cao hơn mức tăng trưởng năm 2024 bao nhiêu điểm phần trăm? Mỗi năm so với năm liền trước.
+D418,profit_growth_acceleration_gap,VNM,2023,ok,pp,P0/P1-T0/T1,Năm 2023 so với 2022 ở VNM hãy lấy tăng trưởng LNST mẹ trừ tăng trưởng LNST toàn bộ theo điểm phần trăm.
+D419,equity_profit_reconciliation_residual,VHM,2024,ok,VND,E0-T0,Vốn chủ hợp nhất cuối 2024 của VHM trừ LNST toàn bộ năm đó còn bao nhiêu VND?
+D420,equity_profit_reconciliation_residual,GAS,2025,ok,VND,E0-E1-T0,Ở GAS phần biến động vốn chủ hợp nhất cuối 2025 so với cuối 2024 chưa giải thích bởi LNST toàn bộ 2025 là bao nhiêu VND?
+D421,equity_profit_reconciliation_residual,MSN,2023,ok,VND,N0-N1-(T0-P0),Với MSN năm 2023 hãy lấy biến động lợi ích không kiểm soát trên bảng cân đối từ đầu đến cuối năm trừ LNST của nhóm này. Trả VND.
+D422,funding_growth_contribution,SAB,2023,ok,ratio,L0/A0,Cuối 2023 nợ phải trả SAB chiếm tỷ lệ nào trong tổng tài sản?
+D423,funding_growth_contribution,VNM,2025,ok,ratio,(L0-L1)/(A0-A1),Biến động nợ phải trả VNM từ cuối 2024 đến cuối 2025 chiếm tỷ lệ nào trong biến động tổng tài sản cùng kỳ?
+D424,funding_growth_contribution,BID,2024,missing_data,ratio,(L0-L1)/L1,Tỷ lệ tăng nợ phải trả BID cuối 2024 so với cuối 2023 là bao nhiêu? Chỉ lấy số nợ trực tiếp và không suy ra từ khoản mục khác.
+D425,conflicting_ownership_scope,GVR,2024,needs_clarification,,,Tính ROE 2024 cho GVR. Tôi chưa chọn ROE hợp nhất toàn bộ hay ROE cổ đông mẹ. Cần xác nhận gì trước khi tính?
+D426,conflicting_ownership_scope,POW,2025,needs_clarification,,,Tôi muốn một số ROE duy nhất của POW năm 2025 dùng cả LNST mẹ và LNST toàn bộ với vốn bình quân cùng phạm vi. Hãy hỏi lại nếu hai cách cho nghĩa khác nhau.
+D427,conflicting_ownership_scope,SAB,2023,ok,ratio,(T0/((E0+E1)/2))/(P0/((E0-N0+E1-N1)/2)),Với SAB năm 2023 tôi muốn cả hai phạm vi. ROE toàn bộ gấp bao nhiêu lần ROE mẹ? Dùng LNST và vốn bình quân đầu cuối năm cùng phạm vi cho từng ROE.
