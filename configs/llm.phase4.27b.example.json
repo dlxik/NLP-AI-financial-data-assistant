@@ -1,0 +1,20 @@
+{
+  "config_version": "1.0",
+  "status": "phase4_parallel_27b_pilot_template",
+  "provider": "openai_compatible",
+  "model": "TBD_27B_MODEL",
+  "api_version": "TBD_27B_VERSION",
+  "base_url": "https://api.example.com/v1",
+  "api_key_env": "LLM_27B_API_KEY",
+  "temperature": 0.0,
+  "seed": 11,
+  "max_tokens": 1024,
+  "timeout_sec": 180.0,
+  "max_retries": 1,
+  "max_repair_calls": 2,
+  "prompt_version": "c22-prompt-0.1",
+  "log_format": "jsonl",
+  "context_window_tokens": 8192,
+  "input_cost_per_1m": null,
+  "output_cost_per_1m": null
+}
