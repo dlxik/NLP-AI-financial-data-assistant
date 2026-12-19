@@ -55,7 +55,9 @@ python scripts/build_tv4_phase4.py
 python -m pytest -q tests/test_tv4_phase4.py
 ```
 
-Lệnh dựng ghi đè bản nháp Dev tại `runs/phase4/tv4-v1/dev/`. Chỉ truyền `questions.for-runner.json` cho mô hình. Cúc dùng `solutions.json` để tra từng ô, phép tính, giá trị trung gian và đơn vị. Lanh so kế hoạch sinh ra với lời giải mẫu. Linh dùng `gold.json` với scorer hỗ trợ metric null. Khi Snapshot đổi phải tạo đợt mới, kiểm lại ca thiếu dữ liệu và mọi hash.
+Lệnh dựng ghi đè bản nháp Dev tại `runs/phase4/tv4-v1/dev-v1.1/`. Chỉ truyền `questions.for-runner.json` cho mô hình. Cúc dùng `solutions.json` để tra từng ô, phép tính, giá trị trung gian và đơn vị. Lanh so kế hoạch sinh ra với lời giải mẫu. Linh dùng `gold.json` với scorer hỗ trợ metric null. Khi Snapshot đổi phải tạo đợt mới, kiểm lại ca thiếu dữ liệu và mọi hash.
+
+**Cập nhật TV4 ngày 19/12/2026.** Theo [Output Contract, mục đơn vị](../specs/output-contract.md#L123), D415 và D427 hỏi số lần nên dùng `times` cho thương cuối. ROE và ROA trung gian vẫn là `ratio`. Giữ nguyên công thức, giá trị, dung sai và câu hỏi. Bước cuối trong lời giải ghi cùng đơn vị với Gold, kể cả `pp`. Chờ Cúc và Lanh xác nhận trước khi khóa. Gói rà độc lập 36 câu giữ nguyên.
 
 **Tái tạo sổ cũ** trên máy TV4 có gói keeper v2, bản đối chiếu và phiên hậu kiểm gốc.
 
@@ -72,7 +74,7 @@ Các gói nằm trong `runs/phase4/tv4-v1/handoff/` trên máy TV4. Mỗi ZIP c�
 | Người nhận | Gói | Phản hồi cần có |
 |---|---|---|
 | Chi | `tv1-source-review.zip` | Quyết định từng ô kèm bằng chứng hoặc lý do chưa xác minh. Gửi hash Snapshot ứng viên nếu thay đổi. |
-| Cúc và Lanh | `dev-27.zip` | Kết quả kế hoạch chuẩn, kết quả C2.1/C2.2 trên Dev, cấu hình, chi phí và lỗi đầu tiên. |
+| Cúc và Lanh | `dev-27-v1.1.zip` | Kết quả kế hoạch chuẩn, kết quả C2.1/C2.2 trên Dev, cấu hình, chi phí và lỗi đầu tiên. |
 | Linh | `tv5-review-36.zip` | Điền phiếu độc lập, ghi ô nguồn, PDF, công thức, kết quả, đơn vị và lý do. Gửi lại nhãn gốc trước khi xem lời giải TV4. |
 
 Bản nháp giữ riêng có 36 câu, mỗi họ 4 câu. Có 30 câu số, 3 câu thiếu và 3 câu hỏi lại. Sáu cặp đối lập nằm trong 36 câu. Đã kiểm mỗi cặp cùng mã, kỳ, họ, đơn vị và khác kết quả vượt dung sai. Đã so văn bản sau chuẩn hóa với 30 pilot, 38 Dev thực, 20 Dev giả lập, 27 Dev mới và 42 Test cũ. Đã thử phát hiện công thức tương đương bằng 8 bộ số giả lập thỏa đẳng thức tài sản bằng nợ cộng vốn cho Dev mới, tập giữ riêng và công thức Test cũ. Các kiểm tra này có thể bỏ sót trùng nghĩa. TV5 rà thêm trước khi khóa.

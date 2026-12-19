@@ -19,6 +19,15 @@ class Phase4Dev(unittest.TestCase):
         self.assertEqual(result["display_pp"], -40)
         self.assertEqual(result["steps"][0]["value"], 0.6)
 
+    def test_times(self):
+        rows = read_csv(BASE / "tasks.csv")
+        self.assertEqual({r["id"] for r in rows if r["unit"] == "times"}, {"D415", "D427"})
+        result = solve(dict(self.task, formula="T0/P0", unit="times"), self.index)
+        self.assertEqual(result["gold"]["unit"], "times")
+        self.assertEqual(result["steps"][-1]["unit"], "times")
+        self.assertEqual(result["gold"]["value"], 100 / 60)
+        self.assertIsNone(result["display_pp"])
+
     def test_missing_and_zero_are_different(self):
         with self.assertRaises(ZeroDivisionError):
             solve(dict(self.task, formula="T0/N0"), self.index)

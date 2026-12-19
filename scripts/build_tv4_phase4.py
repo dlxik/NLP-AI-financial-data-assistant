@@ -95,8 +95,10 @@ def solve(task, index):
     if formula:
         value, dimension = visit(ast.parse(formula, mode="eval").body)
         unit = task["unit"]
-        if unit not in ("VND", "ratio", "pp") or dimension != int(unit == "VND"):
+        if unit not in ("VND", "ratio", "pp", "times") or dimension != int(unit == "VND"):
             raise ValueError("Unexpected output unit")
+        if steps:
+            steps[-1]["unit"] = unit
         status = "missing_data" if value is None else "ok"
     else:
         status, value, unit = "needs_clarification", None, None
@@ -138,5 +140,5 @@ def build(tasks, size, out):
 
 if __name__ == "__main__":
     rows = read_csv(BASE / "tasks.csv")
-    build(rows, 3, WORK / "dev")
-    print((WORK / "dev/manifest.json").read_text(encoding="utf8"))
+    build(rows, 3, WORK / "dev-v1.1")
+    print((WORK / "dev-v1.1/manifest.json").read_text(encoding="utf8"))
