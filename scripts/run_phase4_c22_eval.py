@@ -10,6 +10,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+import zipfile
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
@@ -332,6 +333,7 @@ def run_eval(
     timeout_override: float | None = None,
     overwrite: bool = False,
     client_override: LLMClient | None = None,
+    dev_zip_path: Path | None = None,
 ) -> dict[str, Any]:
     if out_dir.exists() and any(out_dir.iterdir()) and not overwrite:
         raise FileExistsError(f"Thư mục kết quả đã có dữ liệu: {out_dir}. Dùng --overwrite nếu muốn ghi đè.")
@@ -365,25 +367,64 @@ def run_eval(
     work_items: list[dict[str, Any]] = []
     real_store = None
     real_count = 0
+    dev_zip_manifest: dict[str, Any] | None = None
     if not synthetic_only:
         if facts_path is None or not facts_path.is_file():
             raise FileNotFoundError(f"Không thấy Snapshot CSV: {facts_path}")
         _, _, vn30 = load_reference_tables()
         facts_df = pd.read_csv(facts_path)
         real_store = build_fact_store(facts_df, vn30)
-        all_real = json.loads((ROOT / "benchmark/dev/phase2/real-cases.json").read_text(encoding="utf-8"))
-        chosen_real = select_stratified_cases(all_real, sample_size)
-        real_count = len(chosen_real)
-        for item in chosen_real:
-            work_items.append(
-                {
-                    "question_id": item["id"],
-                    "question": item["question"],
-                    "question_date": item.get("question_date"),
-                    "gold": GoldCase.from_dict(dev_case_to_gold_dict(item)),
-                    "store": real_store,
+        if dev_zip_path is not None:
+            if not dev_zip_path.is_file():
+                raise FileNotFoundError(f"Không thấy Dev ZIP: {dev_zip_path}")
+            with zipfile.ZipFile(dev_zip_path, "r") as zf:
+                dev_zip_manifest = json.loads(zf.read("manifest.json").decode("utf-8"))
+                q_list = json.loads(zf.read("questions.for-runner.json").decode("utf-8"))
+                g_map = {
+                    item["question_id"]: item
+                    for item in json.loads(zf.read("gold.json").decode("utf-8"))
                 }
-            )
+            combined: list[dict[str, Any]] = []
+            for q_item in q_list:
+                qid = q_item["question_id"]
+                g_raw = dict(g_map[qid])
+                if g_raw.get("metric") is None:
+                    g_raw["metric"] = "__non_empty__"
+                combined.append(
+                    {
+                        "question_id": qid,
+                        "family_id": g_raw.get("family", "unknown"),
+                        "question": q_item["question"],
+                        "question_date": q_item.get("question_date"),
+                        "gold_dict": g_raw,
+                    }
+                )
+            chosen_zip = select_stratified_cases(combined, sample_size)
+            real_count = len(chosen_zip)
+            for item in chosen_zip:
+                work_items.append(
+                    {
+                        "question_id": item["question_id"],
+                        "question": item["question"],
+                        "question_date": item["question_date"],
+                        "gold": GoldCase.from_dict(item["gold_dict"]),
+                        "store": real_store,
+                    }
+                )
+        else:
+            all_real = json.loads((ROOT / "benchmark/dev/phase2/real-cases.json").read_text(encoding="utf-8"))
+            chosen_real = select_stratified_cases(all_real, sample_size)
+            real_count = len(chosen_real)
+            for item in chosen_real:
+                work_items.append(
+                    {
+                        "question_id": item["id"],
+                        "question": item["question"],
+                        "question_date": item.get("question_date"),
+                        "gold": GoldCase.from_dict(dev_case_to_gold_dict(item)),
+                        "store": real_store,
+                    }
+                )
 
     syn_count = 0
     if synthetic_only or include_synthetic:
@@ -512,6 +553,8 @@ def run_eval(
                 )
             )
 
+    facts_sha = _sha256_file(facts_path) if (not synthetic_only and facts_path and facts_path.is_file()) else None
+    dev_zip_sha = _sha256_file(dev_zip_path) if (not synthetic_only and dev_zip_path and dev_zip_path.is_file()) else None
     summary: dict[str, Any] = {
         "model": cfg.model,
         "model_version": cfg.api_version,
@@ -519,8 +562,14 @@ def run_eval(
         "config_path": str(config_path),
         "input_sha256": {
             "config": _sha256_file(config_path),
-            "facts": _sha256_file(facts_path) if (not synthetic_only and facts_path and facts_path.is_file()) else None,
+            "facts": facts_sha,
             "wide_csv": _sha256_file(wide_path) if (not synthetic_only and wide_path and wide_path.is_file()) else None,
+            "dev_zip": dev_zip_sha,
+            "snapshot_matches_dev_zip": (
+                (facts_sha == dev_zip_manifest.get("snapshot_sha256"))
+                if (dev_zip_manifest is not None and facts_sha is not None)
+                else None
+            ),
         },
         "question_count": len(work_items),
         "real_question_count": real_count,
@@ -540,6 +589,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Đánh giá đối chứng GĐ4 (B0, C1, C2.2) trên Dev & giả lập.")
     parser.add_argument("--facts", default="data/snapshots/v1.0/fact_financials_vn30_v1.0.csv")
     parser.add_argument("--wide-csv", default="data/snapshots/v1.0/fact_financials_wide_v1.0.csv")
+    parser.add_argument("--dev-zip", default=None)
     parser.add_argument("--config", default="configs/llm.phase3.ollama.json")
     parser.add_argument("--methods", default="B0,C1,C2.2")
     parser.add_argument("--modes", default="first_pass,repair")
@@ -571,6 +621,7 @@ def main() -> int:
         out_dir=Path(args.out_dir),
         timeout_override=args.timeout,
         overwrite=args.overwrite,
+        dev_zip_path=Path(args.dev_zip) if args.dev_zip else None,
     )
     print((Path(args.out_dir) / "eval_summary.md").read_text(encoding="utf-8"))
     return 0 if summary["question_count"] > 0 else 1

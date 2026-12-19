@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date
 import re
 from collections import deque
 from dataclasses import dataclass, field
@@ -15,11 +16,30 @@ from ..method_c.language import (
 )
 from ..semantic.api import UNIVERSES
 from ..semantic.catalog import METRICS
+from ..semantic.periods import Period
 from ..semantic.query import OPS
 from ..semantic.rules import SCREEN_OPS
 
 C22_LANGUAGE_VERSION = "c-query-2.2"
 C22_EXECUTOR_VERSION = "c-exec-2.2-proto"
+
+C22_EXTRA_METRICS: dict[str, dict[str, str]] = {
+    "equity_total": {
+        "item_code": "BS.EQUITY_TOTAL",
+        "kind": "stock",
+        "unit": "VND",
+        "name_vi": "Vốn chủ sở hữu (hợp nhất)",
+        "groups": "cả hai",
+    },
+    "nci": {
+        "item_code": "BS.NCI",
+        "kind": "stock",
+        "unit": "VND",
+        "name_vi": "Lợi ích cổ đông không kiểm soát",
+        "groups": "cả hai",
+    },
+}
+C22_ALLOWED_METRICS: tuple[str, ...] = tuple(sorted(set(METRICS) | set(C22_EXTRA_METRICS)))
 
 LOOKUP_OPS: frozenset[str] = frozenset({"lookup", "rank", "screen"})
 CALC_OPS: frozenset[str] = frozenset({"add", "subtract", "multiply", "divide", "avg", "pct_change", "diff_pp"})
@@ -286,6 +306,50 @@ def _parse_lookup_step(
     unit: str | None,
     as_of: str | None,
 ) -> PlanStep:
+    if isinstance(raw.get("operands"), (list, tuple)) and raw["operands"]:
+        raise CLanguageError(f"Bước tra cứu '{step_id}' ({op}) không được có 'operands'")
+
+    metric_raw = _clean_str(raw.get("metric"))
+    if metric_raw in C22_EXTRA_METRICS:
+        if op != "lookup":
+            raise CLanguageError(
+                f"Chỉ số bổ sung '{metric_raw}' ở bước '{step_id}' chỉ hỗ trợ op='lookup'",
+                "operation_outside_language",
+            )
+        if raw.get("change") is not None or raw.get("change_unit") is not None:
+            raise CLanguageError(
+                "Chỉ số bổ sung chỉ hỗ trợ tra cứu trực tiếp; dùng bước subtract/pct_change để tính biến động",
+                "transform_outside_language",
+            )
+        tickers = _clean_tickers(raw.get("tickers"), raw.get("ticker"))
+        if len(tickers) != 1:
+            raise CLanguageError(f"Bước '{step_id}' ({metric_raw}) cần đúng 1 mã trong 'tickers'")
+        period = _validate_period_label(raw.get("period")) or "latest"
+        if re.match(r"^(?:3|6|9|12)M\d{4}$", period, re.IGNORECASE) or period.upper().startswith("TTM@"):
+            raise CLanguageError(
+                f"{metric_raw!r} là số dư cuối quý, không hỗ trợ kỳ {period!r}",
+                "transform_outside_language",
+            )
+        if re.match(r"^\d{4}-\d{2}-\d{2}$", period):
+            try:
+                d = date.fromisoformat(period)
+            except ValueError:
+                raise CLanguageError(f"ngày không hợp lệ: {period!r}") from None
+            p = Period(d.year, (d.month - 1) // 3 + 1)
+            if p.end_date() != d:
+                raise CLanguageError(f"{period}: chỉ nhận ngày cuối quý", "period_outside_language")
+        return PlanStep(
+            step_id=step_id,
+            op="lookup",
+            metric=metric_raw,
+            ticker=tickers[0],
+            tickers=tickers,
+            period=period,
+            unit=unit or C22_EXTRA_METRICS[metric_raw]["unit"],
+            request=None,
+            source=raw,
+        )
+
     q_obj: dict[str, Any] = {"kind": "query", "op": op}
     for key in (
         "metric",
@@ -302,8 +366,6 @@ def _parse_lookup_step(
     ):
         if raw.get(key) is not None:
             q_obj[key] = raw[key]
-    if isinstance(raw.get("operands"), (list, tuple)) and raw["operands"]:
-        raise CLanguageError(f"Bước tra cứu '{step_id}' ({op}) không được có 'operands'")
     req = parse_request(q_obj, as_of=as_of)
     assert req.query is not None
     tickers = req.query.tickers
@@ -411,7 +473,7 @@ def _parse_plan(raw: Any, *, as_of: str | None) -> SubQueryPlan:
                 f"plan.category phải thuộc {sorted(UNSUPPORTED_CATEGORIES)}, nhận {category!r}"
             )
         metric_raw = _clean_str(raw.get("metric"))
-        metric = metric_raw if metric_raw in METRICS else None
+        metric = metric_raw if metric_raw in C22_ALLOWED_METRICS else None
         tickers = _clean_tickers(raw.get("tickers"), raw.get("ticker"))
         period = _validate_period_label(raw.get("period"))
         return SubQueryPlan(
@@ -514,7 +576,7 @@ def c22_response_json_schema() -> dict[str, Any]:
         "properties": {
             "step_id": {"type": "string"},
             "op": {"enum": sorted(ALL_OPS)},
-            "metric": {"enum": [*sorted(METRICS), None]},
+            "metric": {"enum": [*C22_ALLOWED_METRICS, None]},
             "ticker": nullable_str,
             "tickers": {"type": ["array", "null"], "items": {"type": "string"}},
             "universe": {"enum": [*UNIVERSES, None]},
@@ -569,7 +631,7 @@ def c22_response_json_schema() -> dict[str, Any]:
                     "output_period": nullable_str,
                     "output_metric": nullable_str,
                     "output_unit": {"enum": [*UNITS, None]},
-                    "metric": {"enum": [*sorted(METRICS), None]},
+                    "metric": {"enum": [*C22_ALLOWED_METRICS, None]},
                     "tickers": {"type": ["array", "null"], "items": {"type": "string"}},
                     "period": nullable_str,
                     "candidates": {"type": ["array", "null"], "items": {"type": "string"}},

@@ -1,0 +1,703 @@
+"""Kiểm thử đơn vị và xác minh 27/27 kế hoạch vàng (gold plans) cho ``dev-27-v1.1.zip``."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import sys
+import zipfile
+from pathlib import Path
+from typing import Any
+
+import pandas as pd
+import pytest
+
+from fin_assistant.c22 import (
+    C22_ALLOWED_METRICS,
+    C22_EXTRA_METRICS,
+    c22_response_json_schema,
+    parse_c22_response,
+    run_c22_offline,
+    verify_c22_response,
+)
+from fin_assistant.etl.pilot_snapshot import load_reference_tables
+from fin_assistant.etl.semantic_adapter import build_fact_store
+from fin_assistant.evaluation import GoldCase
+from fin_assistant.method_c.language import CLanguageError
+from fin_assistant.pipelines.contract import validate_output_contract
+from fin_assistant.semantic.store import FactStore, make_companies
+from tests.c22.conftest import QDATE
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT / "scripts") not in sys.path:
+    sys.path.insert(0, str(ROOT / "scripts"))
+from run_phase4_c22_eval import score_phase4_case  # noqa: E402
+
+SNAPSHOT_V2_PATH = ROOT / "data/snapshots/v2.0/fact_financials_vn30_v2.0.csv"
+DEV27_ZIP_PATH = ROOT / "runs/phase4/dev-27-v1.1.zip"
+
+
+def _sha256_file(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _lk(sid: str, metric: str, ticker: str, period: str, unit: str = "VND") -> dict[str, Any]:
+    return {
+        "step_id": sid,
+        "op": "lookup",
+        "metric": metric,
+        "tickers": [ticker],
+        "period": period,
+        "unit": unit,
+    }
+
+
+def _op(sid: str, op: str, left: str, right: str, unit: str | None = None) -> dict[str, Any]:
+    row: dict[str, Any] = {
+        "step_id": sid,
+        "op": op,
+        "operands": [left, right],
+        "depends_on": [left, right],
+    }
+    if unit is not None:
+        row["unit"] = unit
+    return row
+
+
+def _plan(
+    steps: list[dict[str, Any]],
+    output_step: str,
+    *,
+    ticker: str,
+    period: str,
+    unit: str,
+) -> dict[str, Any]:
+    return {
+        "decomposition": {
+            "intent": "derived_metric",
+            "tickers": [ticker],
+            "periods": [period],
+            "ownership_scope": "not_applicable",
+            "expected_unit": unit,
+            "sub_questions": [s["step_id"] for s in steps],
+        },
+        "plan": {
+            "kind": "plan",
+            "steps": steps,
+            "output_step": output_step,
+            "output_ticker": ticker,
+            "output_period": period,
+            "output_metric": "formula",
+            "output_unit": unit,
+        },
+    }
+
+
+def _build_dev27_synthetic_store() -> FactStore:
+    rows = [
+        ("AAA", 2024, 4, "Q", "BS.EQUITY_TOTAL", "stock", 500e9, "VND", "consolidated", "2025-01-30", 1, "syn:eq"),
+        ("AAA", 2024, 4, "Q", "BS.NCI", "stock", 80e9, "VND", "consolidated", "2025-01-30", 1, "syn:nci"),
+        ("AAA", 2024, 4, "Q", "BS.EQUITY_PARENT", "stock", 420e9, "VND", "consolidated", "2025-01-30", 1, "syn:ep"),
+        ("AAA", 2024, 4, "Q", "BS.TOTAL_ASSETS", "stock", 1000e9, "VND", "consolidated", "2025-01-30", 1, "syn:ta"),
+        ("AAA", 2024, 4, "YTD", "IS.NPAT", "flow", 100e9, "VND", "consolidated", "2025-01-30", 1, "syn:npat"),
+        ("AAA", 2024, 4, "YTD", "IS.NPAT_PARENT", "flow", 84e9, "VND", "consolidated", "2025-01-30", 1, "syn:np"),
+        ("SYN_B", 2024, 4, "Q", "BS.TOTAL_ASSETS", "stock", 2000e9, "VND", "consolidated", "2025-01-30", 1, "syn:b_ta"),
+    ]
+    cols = [
+        "ticker",
+        "fiscal_year",
+        "fiscal_quarter",
+        "period_type",
+        "item_code",
+        "item_type",
+        "value",
+        "unit",
+        "scope",
+        "as_of_date",
+        "report_version",
+        "source_ref",
+    ]
+    companies = make_companies([("AAA", "non_financial"), ("SYN_B", "bank")])
+    return FactStore(pd.DataFrame(rows, columns=cols), companies)
+
+
+def test_c22_extra_metrics_and_schema() -> None:
+    assert "equity_total" in C22_EXTRA_METRICS
+    assert "nci" in C22_EXTRA_METRICS
+    schema = c22_response_json_schema()
+    step_metric_enum = schema["properties"]["plan"]["properties"]["steps"]["items"]["properties"]["metric"]["enum"]
+    plan_metric_enum = schema["properties"]["plan"]["properties"]["metric"]["enum"]
+    for extra in ("equity_total", "nci"):
+        assert extra in C22_ALLOWED_METRICS
+        assert extra in step_metric_enum
+        assert extra in plan_metric_enum
+
+    with pytest.raises(CLanguageError):
+        parse_c22_response(
+            {"plan": {"kind": "plan", "steps": [{"step_id": "Q1", "op": "lookup", "metric": "nci", "tickers": ["AAA"], "period": "9M2024"}], "output_step": "Q1"}}
+        )
+    with pytest.raises(CLanguageError):
+        parse_c22_response(
+            {"plan": {"kind": "plan", "steps": [{"step_id": "Q1", "op": "rank", "metric": "equity_total", "universe": "VN30", "order": "desc", "top_n": 3}], "output_step": "Q1"}}
+        )
+    with pytest.raises(CLanguageError):
+        parse_c22_response(
+            {"plan": {"kind": "plan", "steps": [{"step_id": "Q1", "op": "lookup", "metric": "equity_total", "tickers": ["AAA"], "period": "2024Q4", "change": "yoy"}], "output_step": "Q1"}}
+        )
+
+    s = _build_dev27_synthetic_store()
+    # equity_total - nci == equity_parent
+    p_eq = _plan(
+        [_lk("Q1", "equity_total", "AAA", "FY2024"), _lk("Q2", "nci", "AAA", "FY2024"), _op("Q3", "subtract", "Q1", "Q2", "VND")],
+        "Q3",
+        ticker="AAA",
+        period="FY2024",
+        unit="VND",
+    )
+    out = run_c22_offline(s, p_eq, question="Vốn chủ cổ đông mẹ của AAA cuối năm 2024?", question_id="T_EQ", question_date=QDATE)
+    assert validate_output_contract(out) == []
+    assert out.status.value == "ok"
+    assert out.value == pytest.approx(420e9)
+    assert out.period == "FY2024"
+    assert len(out.inputs) == 2
+
+    # Bank direct total_liabilities -> missing_data (NOT not_applicable)
+    p_bank = _plan(
+        [_lk("Q1", "total_assets", "SYN_B", "FY2024"), _lk("Q2", "total_liabilities", "SYN_B", "FY2024"), _op("Q3", "subtract", "Q1", "Q2", "VND")],
+        "Q3",
+        ticker="SYN_B",
+        period="FY2024",
+        unit="VND",
+    )
+    out_bank = run_c22_offline(s, p_bank, question="Cuối 2024 lấy tài sản SYN_B trừ nợ phải trả?", question_id="T_BANK", question_date=QDATE)
+    assert validate_output_contract(out_bank) == []
+    assert out_bank.status.value == "missing_data"
+    assert any(w.code.value == "missing_input" for w in out_bank.warnings)
+    assert out_bank.details["c22_trace"]["first_error_step"] == "Q2"
+
+    # divide(ratio, ratio) -> times
+    p_times = _plan(
+        [
+            _lk("Q1", "npat", "AAA", "FY2024"),
+            _lk("Q2", "total_assets", "AAA", "FY2024"),
+            _lk("Q3", "npat_parent", "AAA", "FY2024"),
+            _lk("Q4", "equity_parent", "AAA", "FY2024"),
+            _op("Q5", "divide", "Q1", "Q2", "ratio"),
+            _op("Q6", "divide", "Q3", "Q4", "ratio"),
+            _op("Q7", "divide", "Q6", "Q5", "times"),
+        ],
+        "Q7",
+        ticker="AAA",
+        period="FY2024",
+        unit="times",
+    )
+    out_times = run_c22_offline(s, p_times, question="ROE mẹ gấp mấy lần ROA của AAA năm 2024?", question_id="T_TIMES", question_date=QDATE, verify=True)
+    assert validate_output_contract(out_times) == []
+    assert out_times.status.value == "ok"
+    assert out_times.unit == "times"
+    assert out_times.value == pytest.approx((84.0 / 420.0) / (100.0 / 1000.0))
+
+    # Fallback via plan.output_unit == "times"
+    p_times_fb = _plan(
+        [
+            _lk("Q1", "npat", "AAA", "FY2024"),
+            _lk("Q2", "total_assets", "AAA", "FY2024"),
+            _lk("Q3", "npat_parent", "AAA", "FY2024"),
+            _lk("Q4", "equity_parent", "AAA", "FY2024"),
+            _op("Q5", "divide", "Q1", "Q2", "ratio"),
+            _op("Q6", "divide", "Q3", "Q4", "ratio"),
+            _op("Q7", "divide", "Q6", "Q5", "ratio"),
+        ],
+        "Q7",
+        ticker="AAA",
+        period="FY2024",
+        unit="times",
+    )
+    out_fb = run_c22_offline(s, p_times_fb, question="ROE mẹ gấp mấy lần ROA của AAA năm 2024?", question_id="T_TIMES_FB", question_date=QDATE, verify=False)
+    assert out_fb.unit == "times"
+
+
+def test_c22_verifier_dev27_rules() -> None:
+    known = {"AAA", "SYN_B"}
+
+    # ROE conflict must clarify (D425 / D426 style)
+    bad_plan = _plan([_lk("Q1", "roe_ttm", "AAA", "FY2024", "ratio")], "Q1", ticker="AAA", period="FY2024", unit="ratio")
+    issues_426 = verify_c22_response(
+        "Tôi muốn một số ROE duy nhất của AAA năm 2024 dùng cả LNST mẹ và LNST toàn bộ với vốn bình quân cùng phạm vi.",
+        parse_c22_response(bad_plan),
+        known_tickers=known,
+    )
+    assert any(i.code == "ownership_scope_conflict" for i in issues_426)
+
+    # Dual-scope ratio (D427 style) must NOT trigger conflict, MUST require unit='times'
+    dual_wrong_unit = _plan(
+        [
+            _lk("Q1", "npat", "AAA", "FY2024"),
+            _lk("Q2", "equity_total", "AAA", "FY2024"),
+            _lk("Q3", "npat_parent", "AAA", "FY2024"),
+            _lk("Q4", "equity_parent", "AAA", "FY2024"),
+            _op("Q5", "divide", "Q1", "Q2", "ratio"),
+            _op("Q6", "divide", "Q3", "Q4", "ratio"),
+            _op("Q7", "divide", "Q5", "Q6", "ratio"),
+        ],
+        "Q7",
+        ticker="AAA",
+        period="FY2024",
+        unit="ratio",
+    )
+    issues_427_bad = verify_c22_response(
+        "Với AAA năm 2024 tôi muốn cả hai phạm vi. ROE toàn bộ gấp bao nhiêu lần ROE mẹ?",
+        parse_c22_response(dual_wrong_unit),
+        known_tickers=known,
+    )
+    assert not any(i.code == "ownership_scope_conflict" for i in issues_427_bad)
+    assert any(i.code == "unit_mismatch" for i in issues_427_bad)
+
+    dual_ok = _plan(
+        [
+            _lk("Q1", "npat", "AAA", "FY2024"),
+            _lk("Q2", "equity_total", "AAA", "FY2024"),
+            _lk("Q3", "npat_parent", "AAA", "FY2024"),
+            _lk("Q4", "equity_parent", "AAA", "FY2024"),
+            _op("Q5", "divide", "Q1", "Q2", "ratio"),
+            _op("Q6", "divide", "Q3", "Q4", "ratio"),
+            _op("Q7", "divide", "Q5", "Q6", "times"),
+        ],
+        "Q7",
+        ticker="AAA",
+        period="FY2024",
+        unit="times",
+    )
+    assert (
+        verify_c22_response(
+            "Với AAA năm 2024 tôi muốn cả hai phạm vi. ROE toàn bộ gấp bao nhiêu lần ROE mẹ?",
+            parse_c22_response(dual_ok),
+            known_tickers=known,
+        )
+        == []
+    )
+
+    # D421-style "từ đầu đến cuối năm" allows year - 1
+    p_421 = _plan(
+        [
+            _lk("Q1", "nci", "AAA", "FY2023"),
+            _lk("Q2", "nci", "AAA", "FY2022"),
+            _op("Q3", "subtract", "Q1", "Q2", "VND"),
+        ],
+        "Q3",
+        ticker="AAA",
+        period="FY2023",
+        unit="VND",
+    )
+    assert (
+        verify_c22_response(
+            "Với AAA năm 2023 hãy lấy biến động lợi ích không kiểm soát từ đầu đến cuối năm.",
+            parse_c22_response(p_421),
+            known_tickers=known,
+        )
+        == []
+    )
+
+    # D417-style acceleration allows min_year - 2
+    p_417 = _plan(
+        [
+            _lk("Q1", "npat", "AAA", "FY2025"),
+            _lk("Q2", "npat", "AAA", "FY2024"),
+            _lk("Q3", "npat", "AAA", "FY2023"),
+            _op("Q4", "pct_change", "Q1", "Q2", "ratio"),
+            _op("Q5", "pct_change", "Q2", "Q3", "ratio"),
+            _op("Q6", "diff_pp", "Q4", "Q5", "pp"),
+        ],
+        "Q6",
+        ticker="AAA",
+        period="FY2025",
+        unit="pp",
+    )
+    assert (
+        verify_c22_response(
+            "Tăng trưởng LNST hợp nhất AAA năm 2025 cao hơn mức tăng trưởng năm 2024 bao nhiêu điểm phần trăm? Mỗi năm so với năm liền trước.",
+            parse_c22_response(p_417),
+            known_tickers=known,
+        )
+        == []
+    )
+
+
+def _gold_plan_for_case(qid: str, ticker: str, period: str) -> dict[str, Any]:
+    y0 = int(period[2:])
+    p0, p1, p2 = f"FY{y0}", f"FY{y0 - 1}", f"FY{y0 - 2}"
+
+    if qid == "D401":  # E0-N0
+        return _plan([_lk("E0", "equity_total", ticker, p0), _lk("N0", "nci", ticker, p0), _op("R", "subtract", "E0", "N0", "VND")], "R", ticker=ticker, period=p0, unit="VND")
+    if qid == "D402":  # (E0-N0)/(E1-N1)-1
+        return _plan(
+            [
+                _lk("E0", "equity_total", ticker, p0),
+                _lk("N0", "nci", ticker, p0),
+                _lk("E1", "equity_total", ticker, p1),
+                _lk("N1", "nci", ticker, p1),
+                _op("P0", "subtract", "E0", "N0", "VND"),
+                _op("P1", "subtract", "E1", "N1", "VND"),
+                _op("R", "pct_change", "P0", "P1", "ratio"),
+            ],
+            "R",
+            ticker=ticker,
+            period=p0,
+            unit="ratio",
+        )
+    if qid == "D403":  # (E0-N0)/E0-(E1-N1)/E1
+        return _plan(
+            [
+                _lk("E0", "equity_total", ticker, p0),
+                _lk("N0", "nci", ticker, p0),
+                _lk("E1", "equity_total", ticker, p1),
+                _lk("N1", "nci", ticker, p1),
+                _op("P0", "subtract", "E0", "N0", "VND"),
+                _op("P1", "subtract", "E1", "N1", "VND"),
+                _op("S0", "divide", "P0", "E0", "ratio"),
+                _op("S1", "divide", "P1", "E1", "ratio"),
+                _op("R", "diff_pp", "S0", "S1", "pp"),
+            ],
+            "R",
+            ticker=ticker,
+            period=p0,
+            unit="pp",
+        )
+    if qid == "D404":  # P0/T0
+        return _plan([_lk("P0", "npat_parent", ticker, p0), _lk("T0", "npat", ticker, p0), _op("R", "divide", "P0", "T0", "ratio")], "R", ticker=ticker, period=p0, unit="ratio")
+    if qid == "D405":  # (P0+P1)/(T0+T1)
+        return _plan(
+            [
+                _lk("P0", "npat_parent", ticker, p0),
+                _lk("P1", "npat_parent", ticker, p1),
+                _lk("T0", "npat", ticker, p0),
+                _lk("T1", "npat", ticker, p1),
+                _op("SP", "add", "P0", "P1", "VND"),
+                _op("ST", "add", "T0", "T1", "VND"),
+                _op("R", "divide", "SP", "ST", "ratio"),
+            ],
+            "R",
+            ticker=ticker,
+            period=p0,
+            unit="ratio",
+        )
+    if qid == "D406":  # (T0-P0)/T0
+        return _plan(
+            [
+                _lk("T0", "npat", ticker, p0),
+                _lk("P0", "npat_parent", ticker, p0),
+                _op("NC0", "subtract", "T0", "P0", "VND"),
+                _op("R", "divide", "NC0", "T0", "ratio"),
+            ],
+            "R",
+            ticker=ticker,
+            period=p0,
+            unit="ratio",
+        )
+    if qid in ("D407", "D409"):  # A0-L0
+        return _plan([_lk("A0", "total_assets", ticker, p0), _lk("L0", "total_liabilities", ticker, p0), _op("R", "subtract", "A0", "L0", "VND")], "R", ticker=ticker, period=p0, unit="VND")
+    if qid == "D408":  # (A0-A1)-(L0-L1)
+        return _plan(
+            [
+                _lk("A0", "total_assets", ticker, p0),
+                _lk("A1", "total_assets", ticker, p1),
+                _lk("L0", "total_liabilities", ticker, p0),
+                _lk("L1", "total_liabilities", ticker, p1),
+                _op("DA", "subtract", "A0", "A1", "VND"),
+                _op("DL", "subtract", "L0", "L1", "VND"),
+                _op("R", "subtract", "DA", "DL", "VND"),
+            ],
+            "R",
+            ticker=ticker,
+            period=p0,
+            unit="VND",
+        )
+    if qid == "D410":  # T0-P0
+        return _plan([_lk("T0", "npat", ticker, p0), _lk("P0", "npat_parent", ticker, p0), _op("R", "subtract", "T0", "P0", "VND")], "R", ticker=ticker, period=p0, unit="VND")
+    if qid == "D411":  # ((T0-P0)-(T1-P1))/(T0-T1)
+        return _plan(
+            [
+                _lk("T0", "npat", ticker, p0),
+                _lk("P0", "npat_parent", ticker, p0),
+                _lk("T1", "npat", ticker, p1),
+                _lk("P1", "npat_parent", ticker, p1),
+                _op("NC0", "subtract", "T0", "P0", "VND"),
+                _op("NC1", "subtract", "T1", "P1", "VND"),
+                _op("DNC", "subtract", "NC0", "NC1", "VND"),
+                _op("DT", "subtract", "T0", "T1", "VND"),
+                _op("R", "divide", "DNC", "DT", "ratio"),
+            ],
+            "R",
+            ticker=ticker,
+            period=p0,
+            unit="ratio",
+        )
+    if qid == "D412":  # (T0-P0)+(T1-P1)
+        return _plan(
+            [
+                _lk("T0", "npat", ticker, p0),
+                _lk("P0", "npat_parent", ticker, p0),
+                _lk("T1", "npat", ticker, p1),
+                _lk("P1", "npat_parent", ticker, p1),
+                _op("NC0", "subtract", "T0", "P0", "VND"),
+                _op("NC1", "subtract", "T1", "P1", "VND"),
+                _op("R", "add", "NC0", "NC1", "VND"),
+            ],
+            "R",
+            ticker=ticker,
+            period=p0,
+            unit="VND",
+        )
+    if qid == "D413":  # T0/((A0+A1)/2)
+        return _plan(
+            [
+                _lk("T0", "npat", ticker, p0),
+                _lk("A0", "total_assets", ticker, p0),
+                _lk("A1", "total_assets", ticker, p1),
+                _op("AAVG", "avg", "A0", "A1", "VND"),
+                _op("R", "divide", "T0", "AAVG", "ratio"),
+            ],
+            "R",
+            ticker=ticker,
+            period=p0,
+            unit="ratio",
+        )
+    if qid == "D414":  # T0/((E0+E1)/2)-T0/((A0+A1)/2)
+        return _plan(
+            [
+                _lk("T0", "npat", ticker, p0),
+                _lk("E0", "equity_total", ticker, p0),
+                _lk("E1", "equity_total", ticker, p1),
+                _lk("A0", "total_assets", ticker, p0),
+                _lk("A1", "total_assets", ticker, p1),
+                _op("EAVG", "avg", "E0", "E1", "VND"),
+                _op("AAVG", "avg", "A0", "A1", "VND"),
+                _op("ROE", "divide", "T0", "EAVG", "ratio"),
+                _op("ROA", "divide", "T0", "AAVG", "ratio"),
+                _op("R", "diff_pp", "ROE", "ROA", "pp"),
+            ],
+            "R",
+            ticker=ticker,
+            period=p0,
+            unit="pp",
+        )
+    if qid == "D415":  # (P0/(E0-N0))/(T0/A0)
+        return _plan(
+            [
+                _lk("P0", "npat_parent", ticker, p0),
+                _lk("E0", "equity_total", ticker, p0),
+                _lk("N0", "nci", ticker, p0),
+                _lk("T0", "npat", ticker, p0),
+                _lk("A0", "total_assets", ticker, p0),
+                _op("EP0", "subtract", "E0", "N0", "VND"),
+                _op("ROEP", "divide", "P0", "EP0", "ratio"),
+                _op("ROA", "divide", "T0", "A0", "ratio"),
+                _op("R", "divide", "ROEP", "ROA", "times"),
+            ],
+            "R",
+            ticker=ticker,
+            period=p0,
+            unit="times",
+        )
+    if qid == "D416":  # P0/P1-1
+        return _plan(
+            [_lk("P0", "npat_parent", ticker, p0), _lk("P1", "npat_parent", ticker, p1), _op("R", "pct_change", "P0", "P1", "ratio")],
+            "R",
+            ticker=ticker,
+            period=p0,
+            unit="ratio",
+        )
+    if qid == "D417":  # T0/T1-T1/T2
+        return _plan(
+            [
+                _lk("T0", "npat", ticker, p0),
+                _lk("T1", "npat", ticker, p1),
+                _lk("T2", "npat", ticker, p2),
+                _op("G0", "pct_change", "T0", "T1", "ratio"),
+                _op("G1", "pct_change", "T1", "T2", "ratio"),
+                _op("R", "diff_pp", "G0", "G1", "pp"),
+            ],
+            "R",
+            ticker=ticker,
+            period=p0,
+            unit="pp",
+        )
+    if qid == "D418":  # P0/P1-T0/T1
+        return _plan(
+            [
+                _lk("P0", "npat_parent", ticker, p0),
+                _lk("P1", "npat_parent", ticker, p1),
+                _lk("T0", "npat", ticker, p0),
+                _lk("T1", "npat", ticker, p1),
+                _op("GP", "pct_change", "P0", "P1", "ratio"),
+                _op("GT", "pct_change", "T0", "T1", "ratio"),
+                _op("R", "diff_pp", "GP", "GT", "pp"),
+            ],
+            "R",
+            ticker=ticker,
+            period=p0,
+            unit="pp",
+        )
+    if qid == "D419":  # E0-T0
+        return _plan([_lk("E0", "equity_total", ticker, p0), _lk("T0", "npat", ticker, p0), _op("R", "subtract", "E0", "T0", "VND")], "R", ticker=ticker, period=p0, unit="VND")
+    if qid == "D420":  # E0-E1-T0
+        return _plan(
+            [
+                _lk("E0", "equity_total", ticker, p0),
+                _lk("E1", "equity_total", ticker, p1),
+                _lk("T0", "npat", ticker, p0),
+                _op("DE", "subtract", "E0", "E1", "VND"),
+                _op("R", "subtract", "DE", "T0", "VND"),
+            ],
+            "R",
+            ticker=ticker,
+            period=p0,
+            unit="VND",
+        )
+    if qid == "D421":  # N0-N1-(T0-P0)
+        return _plan(
+            [
+                _lk("N0", "nci", ticker, p0),
+                _lk("N1", "nci", ticker, p1),
+                _lk("T0", "npat", ticker, p0),
+                _lk("P0", "npat_parent", ticker, p0),
+                _op("DN", "subtract", "N0", "N1", "VND"),
+                _op("NC0", "subtract", "T0", "P0", "VND"),
+                _op("R", "subtract", "DN", "NC0", "VND"),
+            ],
+            "R",
+            ticker=ticker,
+            period=p0,
+            unit="VND",
+        )
+    if qid == "D422":  # L0/A0
+        return _plan([_lk("L0", "total_liabilities", ticker, p0), _lk("A0", "total_assets", ticker, p0), _op("R", "divide", "L0", "A0", "ratio")], "R", ticker=ticker, period=p0, unit="ratio")
+    if qid == "D423":  # (L0-L1)/(A0-A1)
+        return _plan(
+            [
+                _lk("L0", "total_liabilities", ticker, p0),
+                _lk("L1", "total_liabilities", ticker, p1),
+                _lk("A0", "total_assets", ticker, p0),
+                _lk("A1", "total_assets", ticker, p1),
+                _op("DL", "subtract", "L0", "L1", "VND"),
+                _op("DA", "subtract", "A0", "A1", "VND"),
+                _op("R", "divide", "DL", "DA", "ratio"),
+            ],
+            "R",
+            ticker=ticker,
+            period=p0,
+            unit="ratio",
+        )
+    if qid == "D424":  # (L0-L1)/L1
+        return _plan(
+            [_lk("L0", "total_liabilities", ticker, p0), _lk("L1", "total_liabilities", ticker, p1), _op("R", "pct_change", "L0", "L1", "ratio")],
+            "R",
+            ticker=ticker,
+            period=p0,
+            unit="ratio",
+        )
+    if qid in ("D425", "D426"):  # clarify ROE ownership scope
+        return {
+            "decomposition": {
+                "intent": "clarify",
+                "tickers": [ticker],
+                "periods": [p0],
+                "ownership_scope": "ambiguous",
+                "expected_unit": "ratio",
+                "sub_questions": ["Xác định cơ sở ROE cổ đông mẹ hay toàn tập đoàn"],
+                "ambiguity_reason": "Chưa xác định phạm vi sở hữu ROE.",
+                "clarify_candidates": ["roe_ttm", "roe_total"],
+            },
+            "plan": {
+                "kind": "clarify",
+                "metric": "roe_ttm",
+                "tickers": [ticker],
+                "period": p0,
+                "candidates": ["roe_ttm", "roe_total"],
+                "reason": "Bạn muốn tính ROE theo cổ đông công ty mẹ (roe_ttm) hay toàn tập đoàn (roe_total)?",
+            },
+        }
+    if qid == "D427":  # (T0/((E0+E1)/2))/(P0/((E0-N0+E1-N1)/2))
+        return _plan(
+            [
+                _lk("T0", "npat", ticker, p0),
+                _lk("P0", "npat_parent", ticker, p0),
+                _lk("E0", "equity_total", ticker, p0),
+                _lk("E1", "equity_total", ticker, p1),
+                _lk("N0", "nci", ticker, p0),
+                _lk("N1", "nci", ticker, p1),
+                _op("EP0", "subtract", "E0", "N0", "VND"),
+                _op("EP1", "subtract", "E1", "N1", "VND"),
+                _op("EAVG", "avg", "E0", "E1", "VND"),
+                _op("EPAVG", "avg", "EP0", "EP1", "VND"),
+                _op("ROET", "divide", "T0", "EAVG", "ratio"),
+                _op("ROEP", "divide", "P0", "EPAVG", "ratio"),
+                _op("R", "divide", "ROET", "ROEP", "times"),
+            ],
+            "R",
+            ticker=ticker,
+            period=p0,
+            unit="times",
+        )
+    raise AssertionError(f"Thiếu gold plan cho {qid}")
+
+
+@pytest.mark.skipif(
+    not (SNAPSHOT_V2_PATH.is_file() and DEV27_ZIP_PATH.is_file()),
+    reason="Cần Snapshot v2.0 và runs/phase4/dev-27-v1.1.zip trên máy local",
+)
+def test_dev27_all_gold_plans_pass_on_snapshot_v2() -> None:
+    with zipfile.ZipFile(DEV27_ZIP_PATH, "r") as zf:
+        manifest = json.loads(zf.read("manifest.json").decode("utf-8"))
+        questions = json.loads(zf.read("questions.for-runner.json").decode("utf-8"))
+        gold_map = {
+            item["question_id"]: item
+            for item in json.loads(zf.read("gold.json").decode("utf-8"))
+        }
+
+    assert _sha256_file(SNAPSHOT_V2_PATH) == manifest["snapshot_sha256"]
+
+    _, _, vn30 = load_reference_tables()
+    store = build_fact_store(pd.read_csv(SNAPSHOT_V2_PATH), vn30)
+    known_tickers = set(store.tickers())
+
+    assert len(questions) == 27
+    failures: list[str] = []
+    for q_item in questions:
+        qid = q_item["question_id"]
+        q_text = q_item["question"]
+        q_date = q_item["question_date"]
+        g_raw = dict(gold_map[qid])
+        if g_raw.get("metric") is None:
+            g_raw["metric"] = "__non_empty__"
+        gold = GoldCase.from_dict(g_raw)
+
+        payload = _gold_plan_for_case(qid, gold.ticker or "", gold.period or "")
+        parsed = parse_c22_response(payload, as_of=q_date)
+        v_issues = verify_c22_response(q_text, parsed, known_tickers=known_tickers)
+        if v_issues:
+            failures.append(f"{qid} verifier: {[i.to_dict() for i in v_issues]}")
+            continue
+
+        out = run_c22_offline(
+            store,
+            payload,
+            question=q_text,
+            question_id=qid,
+            question_date=q_date,
+            verify=True,
+        )
+        contract_errors = validate_output_contract(out)
+        if contract_errors:
+            failures.append(f"{qid} contract: {contract_errors}")
+            continue
+
+        score = score_phase4_case(gold, out.to_dict())
+        if not score.behavior_correct:
+            failures.append(
+                f"{qid} score: errors={score.errors} pred_status={out.status.value} "
+                f"pred_val={out.value} gold_val={gold.value} pred_unit={out.unit} gold_unit={gold.unit} "
+                f"pred_period={out.period} gold_period={gold.period}"
+            )
+
+    assert not failures, "\n".join(failures)

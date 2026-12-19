@@ -60,7 +60,9 @@
 - Với `kind = "plan"`, mỗi phần tử trong `plan.steps` có các trường theo thỏa thuận mục 2 (`ke-hoach-cai-thien-gd4.md`):
   - `step_id`: định danh bước hợp lệ (`^[A-Za-z][A-Za-z0-9_]{0,15}$`, không trùng lặp).
   - `op`: thuộc 10 thao tác hợp lệ:
-    - **Nhóm tra cứu Semantic Layer (dùng chung `c-query-1.0`):** `lookup`, `rank`, `screen`.
+    - **Nhóm tra cứu Semantic Layer (dùng chung `c-query-1.0` + 2 khoản mục BS gốc):** `lookup`, `rank`, `screen`.
+      - Ngoài 16 chỉ số chuẩn của Semantic Layer (`METRICS`), `c-query-2.2` hỗ trợ `op = "lookup"` trực tiếp từ `FactStore` cho 2 khoản mục bảng cân đối gốc: `equity_total` (`BS.EQUITY_TOTAL`) và `nci` (`BS.NCI`).
+      - Riêng `lookup` trực tiếp `total_liabilities` (`BS.TOTAL_LIABILITIES`) của ngân hàng (không suy từ khoản mục khác, không kèm `change`) tra thẳng `FactStore` để trả `status = "missing_data"` kèm `missing_input` thay vì `not_applicable` khi thiếu dòng gốc.
     - **Nhóm ghép bước có thứ tự (chỉ nhận tham chiếu `step_id`, không nhận số thô):** `add`, `subtract`, `multiply`, `divide`, `avg`, `pct_change`, `diff_pp`.
   - `metric`, `ticker`, `tickers`, `universe`, `period`, `change`, `change_unit`, `cmp`, `threshold`, `order`, `top_n` (dùng cho `lookup`/`rank`/`screen`).
   - `operands`: danh sách có thứ tự đúng 2 `step_id` `[left, right]` (bắt buộc cho các phép không giao hoán `subtract`, `divide`, `pct_change`, `diff_pp`; nếu bỏ trống khi `depends_on` có đúng 2 bước thì lấy theo thứ tự `depends_on`).
@@ -83,7 +85,7 @@
    - Quy tắc kiểm tra đơn vị khi thực thi phép ghép:
      - `add`, `subtract`, `avg`, `pct_change`: yêu cầu hai toán hạng cùng đơn vị (`VND` với `VND`, `ratio` với `ratio`). Riêng `subtract` trên hai toán hạng `ratio` trả đơn vị `"pp"`.
      - `diff_pp`: yêu cầu hai toán hạng đều có đơn vị `"ratio"`, trả đơn vị `"pp"`.
-     - `divide`: nếu mẫu số `== 0` → `status = "not_meaningful"`, cảnh báo `denominator_near_zero`; nếu cùng đơn vị → trả `"ratio"`, nếu mẫu số là `"ratio"` → trả đơn vị tử số, khác nữa → `metric_not_applicable`.
+     - `divide`: nếu mẫu số `== 0` → `status = "not_meaningful"`, cảnh báo `denominator_near_zero`; nếu hai toán hạng đều là `"ratio"` và `step.unit == "times"` (hoặc `plan.output_unit == "times"` ở bước đầu ra) → trả `"times"`; nếu cùng đơn vị → trả `"ratio"`; nếu mẫu số là `"ratio"` → trả đơn vị tử số; khác nữa → `metric_not_applicable`.
      - `multiply`: yêu cầu ít nhất một toán hạng là `"ratio"`, trả đơn vị của toán hạng còn lại.
 3. **Phân biệt `missing_data` với `unsupported` và lan truyền lỗi:**
    - Nếu bất kỳ bước tra cứu lá (`Q1`, `Q2`, ...) trả `missing_data` / `not_meaningful` / `needs_clarification` / `not_applicable`, bước phụ thuộc dừng tính toán số, ghi nhận **`first_error_step`** và truyền nguyên trạng thái (`missing_data` ≠ `not_applicable`) kèm cảnh báo định vị lên đầu ra cuối.
@@ -94,11 +96,11 @@
 ## 3. Bộ kiểm tra trước thực thi (`verifier.py`) & Dấu vết chẩn đoán (`c22_trace`)
 
 Trước khi chạy bộ thực thi, lớp kiểm tra đối chiếu kế hoạch với câu hỏi gốc:
-1. **`ownership_scope_conflict`:** Câu hỏi nhắc `ROE` kèm đồng thời tín hiệu cổ đông mẹ và toàn tập đoàn → bắt buộc `kind = "clarify"` với `{"roe_ttm", "roe_total"}` hoặc `"roe_basis"`.
+1. **`ownership_scope_conflict`:** Câu hỏi nhắc `ROE` kèm đồng thời tín hiệu cổ đông mẹ và toàn tập đoàn → bắt buộc `kind = "clarify"` với `{"roe_ttm", "roe_total"}` hoặc `"roe_basis"`; **ngoại trừ** câu yêu cầu rõ ràng **cả hai phạm vi** để so sánh/chia (`muon ca hai pham vi`, `ca hai pham vi`, `gap may lan`, `gap bao nhieu lan`).
 2. **`unknown_ticker` / `ticker_not_in_question`:** Mã trong bước tra cứu phải nằm trong kho dữ liệu và khớp mã nêu trong câu hỏi (nếu câu nêu tường minh mã).
-3. **`period_not_in_question` & `quarter_vs_ytd_mismatch`:** Kiểm năm nhắc trong câu hỏi (cho phép năm `t-1` nếu có so sánh `YoY`/`bình quân`), chặn nhầm `riêng quý N` với `9M/6M/3M` hoặc `lũy kế` với `YYYYQn`.
+3. **`period_not_in_question` & `quarter_vs_ytd_mismatch`:** Kiểm năm nhắc trong câu hỏi (cho phép năm `t-1` nếu có tín hiệu so sánh `YoY`/`bình quân`/`đầu cuối`/`từ đầu đến cuối`/`biến động`, và `t-2` khi có tín hiệu gia tốc tăng trưởng như `cao hơn mức tăng trưởng`/`mỗi năm so với năm liền trước`), chặn nhầm `riêng quý N` với `9M/6M/3M` hoặc `lũy kế` với `YYYYQn`.
 4. **`subtraction_direction_mismatch` & `division_direction_mismatch`:** So thứ tự `operands = [left, right]` với cấu trúc câu (`<A> trừ <B>`, `<P1> so với <P0>`, `<A> chiếm bao nhiêu phần trăm <B>`, `<A> chia cho <B>`, kể cả khái niệm phái sinh `giá vốn = doanh thu thuần − lợi nhuận gộp`).
-5. **`unit_mismatch`:** Câu hỏi `điểm phần trăm` / `điểm %` không được dùng `pct_change` hay trả đơn vị `ratio`; hai toán hạng cộng/trừ phải tương thích đơn vị.
+5. **`unit_mismatch`:** Câu hỏi `điểm phần trăm` / `điểm %` không được dùng `pct_change` hay trả đơn vị `ratio`; câu hỏi `gấp mấy lần` / `gấp bao nhiêu lần` yêu cầu đơn vị đầu ra `"times"`; hai toán hạng cộng/trừ phải tương thích đơn vị.
 6. **`clarify_missing_context`:** Khi `kind = "clarify"`, bắt buộc giữ `ticker` và `period` nếu câu hỏi đã nêu rõ.
 
 Khi phát hiện lỗi ở `json_parse`, `plan_parse` hoặc `verifier`, chế độ `repair` gửi lại đúng thông báo lỗi và bước vi phạm cho LLM trong giới hạn ngân sách đã chốt. Mỗi lượt chạy lưu `details["c22_trace"]` gồm: `steps` (trạng thái, giá trị, đơn vị, nguồn từng bước), `first_error_step`, `decomposition`, và `attempts`.

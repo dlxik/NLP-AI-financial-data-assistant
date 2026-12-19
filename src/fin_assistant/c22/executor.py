@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import math
+import re
 from dataclasses import replace
+from datetime import date
 from typing import Any
 
 from ..b0.output import UNRESOLVED_METRIC, to_pipeline_output
@@ -20,9 +22,179 @@ from ..pipelines.contract import (
     WarnCode,
     WarningItem,
 )
+from ..semantic.periods import Period
 from ..semantic.rules import RuleConfig
 from ..semantic.store import FactStore
-from .schema import LOOKUP_OPS, C22_EXECUTOR_VERSION, C22_LANGUAGE_VERSION, DecompositionResult, PlanStep, SubQueryPlan, topological_order
+from .schema import (
+    C22_EXECUTOR_VERSION,
+    C22_EXTRA_METRICS,
+    C22_LANGUAGE_VERSION,
+    LOOKUP_OPS,
+    DecompositionResult,
+    PlanStep,
+    SubQueryPlan,
+    topological_order,
+)
+
+_FY_LABEL_RE = re.compile(r"^FY(\d{4})$", re.IGNORECASE)
+_DATE_LABEL_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def _resolve_stock_period(
+    store: FactStore,
+    ticker: str,
+    period_label: str | None,
+    as_of: str | None,
+) -> tuple[Period | None, str | None]:
+    text = (period_label or "latest").strip()
+    if text.lower() == "latest":
+        p = store.latest_period(ticker, as_of)
+        return (p, p.end_date().isoformat() if p else None)
+    if m := _FY_LABEL_RE.match(text):
+        p = Period(int(m.group(1)), 4)
+        return p, p.end_date().isoformat()
+    if _DATE_LABEL_RE.match(text):
+        d = date.fromisoformat(text)
+        p = Period(d.year, (d.month - 1) // 3 + 1)
+        return p, p.end_date().isoformat()
+    p = Period.parse(text)
+    return p, p.end_date().isoformat()
+
+
+def _execute_direct_stock_lookup(
+    store: FactStore,
+    step: PlanStep,
+    *,
+    item_code: str,
+    question_id: str,
+    question_date: str | None,
+    execution_meta: ExecutionMeta | None,
+) -> PipelineOutput:
+    ticker = step.tickers[0]
+    metric = step.metric or item_code
+    if not store.has_ticker(ticker):
+        msg = f"Mã {ticker} không nằm trong danh mục dữ liệu."
+        return PipelineOutput(
+            question_id=question_id,
+            question_date=question_date,
+            pipeline="C2.2",
+            status=Status.MISSING_DATA,
+            answer_type=AnswerType.ACTION,
+            metric=metric,
+            ticker=ticker,
+            period=step.period,
+            value=None,
+            unit=None,
+            inputs=(),
+            warnings=(WarningItem(WarnCode.OUT_OF_SCOPE_TICKER, msg, ticker, step.period, item_code),),
+            message=msg,
+            execution_meta=execution_meta,
+        )
+
+    period, period_str = _resolve_stock_period(store, ticker, step.period, question_date)
+    if period is None:
+        msg = f"Chưa có dữ liệu đã công bố cho {ticker} tới ngày {question_date}."
+        return PipelineOutput(
+            question_id=question_id,
+            question_date=question_date,
+            pipeline="C2.2",
+            status=Status.MISSING_DATA,
+            answer_type=AnswerType.ACTION,
+            metric=metric,
+            ticker=ticker,
+            period=step.period,
+            value=None,
+            unit=None,
+            inputs=(),
+            warnings=(WarningItem(WarnCode.MISSING_INPUT, msg, ticker, step.period, item_code),),
+            message=msg,
+            execution_meta=execution_meta,
+        )
+
+    fact = store.lookup(ticker, item_code, period, as_of=question_date, period_type="Q")
+    if fact is None:
+        if store.is_published_later(ticker, period, question_date):
+            code = WarnCode.NOT_YET_PUBLISHED
+            msg = f"Số liệu {metric} ({item_code}) của {ticker} kỳ {period} công bố sau ngày hỏi {question_date}."
+        else:
+            code = WarnCode.MISSING_INPUT
+            msg = f"Thiếu số liệu {metric} ({item_code}) của {ticker} kỳ {period}."
+        return PipelineOutput(
+            question_id=question_id,
+            question_date=question_date,
+            pipeline="C2.2",
+            status=Status.MISSING_DATA,
+            answer_type=AnswerType.ACTION,
+            metric=metric,
+            ticker=ticker,
+            period=period_str,
+            value=None,
+            unit=None,
+            inputs=(),
+            warnings=(WarningItem(code, msg, ticker, str(period), item_code),),
+            message=msg,
+            execution_meta=execution_meta,
+        )
+
+    inp = InputRef(
+        item_code=fact.item_code,
+        ticker=fact.ticker,
+        period=str(fact.period),
+        value=fact.value,
+        unit=fact.unit,
+        source_ref=fact.source_ref,
+        report_version=fact.report_version,
+        as_of_date=fact.as_of_date.isoformat(),
+        is_restated=fact.is_restated,
+        derived_from=fact.derived_from,
+    )
+    warns: list[WarningItem] = []
+    if fact.is_restated:
+        warns.append(
+            WarningItem(
+                WarnCode.RESTATED_VALUE,
+                f"{fact.item_code} {fact.ticker} {fact.period} đã điều chỉnh hồi tố (v{fact.report_version}).",
+                fact.ticker,
+                str(fact.period),
+                fact.item_code,
+                severity="info",
+            )
+        )
+    if fact.derived_from:
+        warns.append(
+            WarningItem(
+                WarnCode.DERIVED_VALUE,
+                f"{fact.item_code} {fact.ticker} {fact.period} là chỉ tiêu suy xuất.",
+                fact.ticker,
+                str(fact.period),
+                fact.item_code,
+                severity="info",
+            )
+        )
+    return PipelineOutput(
+        question_id=question_id,
+        question_date=question_date,
+        pipeline="C2.2",
+        status=Status.OK,
+        answer_type=AnswerType.SINGLE,
+        metric=metric,
+        ticker=ticker,
+        period=period_str,
+        value=fact.value,
+        unit=fact.unit,
+        formula=item_code,
+        inputs=(inp,),
+        warnings=tuple(warns),
+        interpreted_query=InterpretedQuery(
+            ticker=ticker,
+            tickers=(ticker,),
+            metric=metric,
+            period=period_str,
+            scope=store.scope_of(ticker),
+        ),
+        message=f"{metric} ({ticker}, {period_str}) = {fact.value:g} {fact.unit}",
+        execution_meta=execution_meta,
+    )
 
 
 class _PlanArithmeticError(ValueError):
@@ -188,7 +360,10 @@ def _eval_calc_op(
         if ua != ub and ub != "ratio":
             raise _PlanArithmeticError(WarnCode.METRIC_NOT_APPLICABLE, f"Không thể chia {ua} cho {ub}.")
         val = a / b
-        unit = "ratio" if ua == ub else (ua or "ratio")
+        if ua == "ratio" and ub == "ratio" and step.unit == "times":
+            unit = "times"
+        else:
+            unit = "ratio" if ua == ub else (ua or "ratio")
         expr = f"({left.formula or left.metric}) / ({right.formula or right.metric})"
     elif step.op == "pct_change":
         if ua != ub:
@@ -237,17 +412,42 @@ def execute_plan(
 
     for step in ordered:
         if step.op in LOOKUP_OPS:
-            assert step.request is not None
-            step_out = run_request(
-                store,
-                step.request,
-                question=question,
-                question_id=question_id,
-                question_date=question_date,
-                config=config,
-                pipeline="C2.2",
-                execution_meta=execution_meta,
-            )
+            if step.metric in C22_EXTRA_METRICS:
+                step_out = _execute_direct_stock_lookup(
+                    store,
+                    step,
+                    item_code=C22_EXTRA_METRICS[step.metric]["item_code"],
+                    question_id=question_id,
+                    question_date=question_date,
+                    execution_meta=execution_meta,
+                )
+            elif (
+                step.op == "lookup"
+                and step.metric == "total_liabilities"
+                and step.change is None
+                and len(step.tickers) == 1
+                and store.group_of(step.tickers[0]) == "bank"
+            ):
+                step_out = _execute_direct_stock_lookup(
+                    store,
+                    step,
+                    item_code="BS.TOTAL_LIABILITIES",
+                    question_id=question_id,
+                    question_date=question_date,
+                    execution_meta=execution_meta,
+                )
+            else:
+                assert step.request is not None
+                step_out = run_request(
+                    store,
+                    step.request,
+                    question=question,
+                    question_id=question_id,
+                    question_date=question_date,
+                    config=config,
+                    pipeline="C2.2",
+                    execution_meta=execution_meta,
+                )
             step_outputs[step.step_id] = step_out
             if step_out.status not in (Status.OK, Status.EMPTY_VALID) and first_error_step is None:
                 first_error_step = step.step_id
@@ -361,11 +561,20 @@ def execute_plan(
         ticker = plan.output_ticker or final_out.ticker or (tickers[0] if len(tickers) == 1 else None)
         period = plan.output_period or final_out.period
         scope = store.scope_of(ticker) if ticker else "consolidated"
+        out_unit = final_out.unit
+        if (
+            final_out.status is Status.OK
+            and plan.output_unit == "times"
+            and final_out.unit == "ratio"
+            and plan.step_map()[plan.output_step].op == "divide"
+        ):
+            out_unit = "times"
         final_out = replace(
             final_out,
             metric=plan.output_metric or "formula",
             ticker=ticker,
             period=period,
+            unit=out_unit,
             interpreted_query=InterpretedQuery(
                 ticker=ticker,
                 tickers=tickers,
@@ -375,6 +584,8 @@ def execute_plan(
                 assumptions=plan.assumptions,
             ),
         )
+    elif ordered[0].metric in C22_EXTRA_METRICS and plan.output_period:
+        final_out = replace(final_out, period=plan.output_period)
 
     details = dict(final_out.details)
     details["c_outcome"] = "expressed"

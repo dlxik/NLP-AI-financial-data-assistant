@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from ..semantic.catalog import METRICS
-from .schema import CALC_OPS, LOOKUP_OPS, C22Response, PlanStep
+from .schema import CALC_OPS, C22_EXTRA_METRICS, LOOKUP_OPS, C22Response, PlanStep
 
 _YEAR_RE = re.compile(r"\b(20[1-3]\d)\b")
 _QUARTER_RE = re.compile(r"\b(?:q|quy\s*)([1-4])\s*[/\-]?\s*(20[1-3]\d)?\b")
@@ -17,17 +17,20 @@ _Q_ONLY_PHRASE_RE = re.compile(r"\b(?:rieng\s*(?:q|quy)\s*[1-4]|(?:q|quy)\s*[1-4
 _STEP_YEAR_RE = re.compile(r"(20[1-3]\d)")
 _PERIOD_YTD_RE = re.compile(r"^(?:3|6|9|12)M20\d{2}$", re.IGNORECASE)
 _PERIOD_Q_RE = re.compile(r"^20\d{2}Q[1-4]$", re.IGNORECASE)
-_PARENT_ROE_CUES = re.compile(r"\b(co dong me|cong ty me|von me|cua me)\b")
-_TOTAL_ROE_CUES = re.compile(r"\b(toan tap doan|tong von|von tong|loi ich co dong khong kiem soat|tong lnst)\b")
+_PARENT_ROE_CUES = re.compile(r"\b(co dong me|cong ty me|von me|cua me|roe me|lnst me)\b")
+_TOTAL_ROE_CUES = re.compile(
+    r"\b(toan tap doan|hop nhat toan bo|roe toan bo|lnst toan bo|tong von|von tong|loi ich co dong khong kiem soat|tong lnst)\b"
+)
 
 _METRIC_ALIASES: dict[str, tuple[str, ...]] = {
     "net_revenue": ("doanh thu thuan", "net_revenue"),
     "gross_profit": ("loi nhuan gop", "lai gop", "gross_profit"),
-    "npat": ("loi nhuan sau thue toan tap doan", "lnst toan bo", "loi nhuan sau thue", "npat"),
-    "npat_parent": ("loi nhuan sau thue co dong me", "lnst co dong me", "lnst cua co dong me", "npat_parent"),
+    "npat": ("loi nhuan sau thue toan tap doan", "lnst toan bo", "lnst hop nhat", "loi nhuan sau thue", "npat"),
+    "npat_parent": ("loi nhuan sau thue co dong me", "lnst co dong me", "lnst cua co dong me", "lnst me", "npat_parent"),
     "total_assets": ("tong tai san", "total_assets"),
     "total_liabilities": ("tong no", "no phai tra", "total_liabilities"),
-    "equity_total": ("tong von chu so huu", "tong vcsh", "equity_total"),
+    "equity_total": ("tong von chu so huu", "tong vcsh", "von chu hop nhat", "tong von chu", "von chu so huu", "equity_total"),
+    "nci": ("loi ich co dong khong kiem soat", "loi ich khong kiem soat", "nci"),
     "equity_parent": ("von chu so huu co dong me", "vcsh co dong me", "equity_parent"),
     "bank_nii": ("thu nhap lai thuan", "nii", "bank_nii"),
     "bank_toi": ("tong thu nhap hoat dong", "toi", "bank_toi"),
@@ -63,7 +66,12 @@ def _norm_vi(text: str) -> str:
 def _step_signature(step: PlanStep, by_id: dict[str, PlanStep]) -> tuple[str | None, str | None, str]:
     """Xác định loại chỉ số (kể cả khái niệm phái sinh ``cogs``) và kỳ đại diện của bước."""
     if step.op in LOOKUP_OPS:
-        return step.metric, step.period, step.unit or (METRICS[step.metric].unit if step.metric in METRICS else "")
+        default_unit = (
+            METRICS[step.metric].unit
+            if step.metric in METRICS
+            else (C22_EXTRA_METRICS[step.metric]["unit"] if step.metric in C22_EXTRA_METRICS else "")
+        )
+        return step.metric, step.period, step.unit or default_unit
     if step.op == "subtract" and len(step.operands) == 2:
         left = by_id[step.operands[0]]
         right = by_id[step.operands[1]]
@@ -75,6 +83,8 @@ def _step_signature(step: PlanStep, by_id: dict[str, PlanStep]) -> tuple[str | N
 def _infer_static_unit(step: PlanStep, by_id: dict[str, PlanStep]) -> str | None:
     if step.unit:
         return step.unit
+    if step.op in LOOKUP_OPS and step.metric in C22_EXTRA_METRICS:
+        return C22_EXTRA_METRICS[step.metric]["unit"]
     if step.op in LOOKUP_OPS and step.metric in METRICS:
         if step.change_unit == "pp":
             return "pp"
@@ -99,6 +109,8 @@ def _infer_static_unit(step: PlanStep, by_id: dict[str, PlanStep]) -> str | None
         if step.op == "avg":
             return ua if ua == ub else None
         if step.op == "divide" and ua and ub:
+            if ua == "ratio" and ub == "ratio" and step.unit == "times":
+                return "times"
             return "ratio" if ua == ub else (ua if ub == "ratio" else None)
         if step.op == "multiply" and ua and ub:
             return ub if ua == "ratio" else (ua if ub == "ratio" else None)
@@ -133,6 +145,11 @@ def _step_matches_concept(step: PlanStep, concept: str, by_id: dict[str, PlanSte
 
 def _has_roe_conflict(q_norm: str) -> bool:
     if "roe" not in q_norm or "khong gom" in q_norm:
+        return False
+    if any(
+        cue in q_norm
+        for cue in ("muon ca hai pham vi", "ca hai pham vi", "gap may lan", "gap bao nhieu lan")
+    ):
         return False
     return bool(_PARENT_ROE_CUES.search(q_norm) and _TOTAL_ROE_CUES.search(q_norm))
 
@@ -277,11 +294,38 @@ def verify_c22_response(
     by_id = plan.step_map()
     has_lag_cue = any(
         cue in q_norm
-        for cue in ("yoy", "cung ky", "so voi", "binh quan", "dau ky", "cuoi ky", "dau/cuoi", "truoc")
+        for cue in (
+            "yoy",
+            "cung ky",
+            "so voi",
+            "binh quan",
+            "dau ky",
+            "cuoi ky",
+            "dau/cuoi",
+            "dau cuoi",
+            "dau va cuoi",
+            "dau den cuoi",
+            "tu dau den cuoi",
+            "dau nam",
+            "truoc",
+            "bien dong",
+        )
+    )
+    has_accel_cue = any(
+        cue in q_norm
+        for cue in (
+            "cao hon muc tang truong",
+            "tang toc",
+            "gia toc",
+            "moi nam so voi nam lien truoc",
+        )
     )
     allowed_years = set(mentioned_years)
     if mentioned_years and has_lag_cue:
-        allowed_years.add(str(min(int(y) for y in mentioned_years) - 1))
+        min_year = min(int(y) for y in mentioned_years)
+        allowed_years.add(str(min_year - 1))
+        if has_accel_cue:
+            allowed_years.add(str(min_year - 2))
 
     ask_quarter_only = bool(_Q_ONLY_PHRASE_RE.search(q_norm))
     ask_ytd = bool(_YTD_PHRASE_RE.search(q_norm))
@@ -383,6 +427,18 @@ def verify_c22_response(
                     message=(
                         "Câu hỏi yêu cầu 'điểm phần trăm' (đơn vị 'pp'), nhưng bước đầu ra "
                         f"'{out_step.step_id}' đang là '{out_step.op}' / đơn vị '{inferred_out_unit}'."
+                    ),
+                )
+            )
+        asks_times = "gap may lan" in q_norm or "gap bao nhieu lan" in q_norm
+        if asks_times and inferred_out_unit != "times":
+            issues.append(
+                VerificationIssue(
+                    code="unit_mismatch",
+                    step_id=out_step.step_id,
+                    message=(
+                        "Câu hỏi yêu cầu tỷ số 'gấp bao nhiêu lần' (đơn vị 'times'), "
+                        "hãy đặt unit='times' ở bước divide cuối và output_unit='times'."
                     ),
                 )
             )

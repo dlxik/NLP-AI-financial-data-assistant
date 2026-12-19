@@ -8,9 +8,9 @@ import json
 from ..method_c.language import CLARIFY_TOKENS, UNSUPPORTED_CATEGORIES
 from ..semantic.api import UNIVERSES
 from ..semantic.catalog import BANK, METRICS
-from .schema import ALL_OPS, C22_LANGUAGE_VERSION
+from .schema import ALL_OPS, C22_EXTRA_METRICS, C22_LANGUAGE_VERSION
 
-C22_PROMPT_VERSION = "c22-prompt-0.1"
+C22_PROMPT_VERSION = "c22-prompt-0.2"
 
 _KIND_PERIODS = {
     "flow": "YYYYQn | FYYYYY | 3M/6M/9MYYYY | TTM@YYYY-MM-DD",
@@ -26,6 +26,8 @@ def _catalog_table() -> str:
     for m in METRICS.values():
         groups = "ngân hàng" if m.groups == {BANK} else ("phi tài chính" if BANK not in m.groups else "cả hai")
         lines.append(f"| {m.id} | {m.name_vi} | {m.unit} | {groups} | {_KIND_PERIODS[m.kind]} |")
+    for mid, meta in C22_EXTRA_METRICS.items():
+        lines.append(f"| {mid} | {meta['name_vi']} | {meta['unit']} | {meta['groups']} | {_KIND_PERIODS[meta['kind']]} |")
     return "\n".join(lines)
 
 
@@ -236,11 +238,15 @@ Trả về DUY NHẤT một JSON object hợp lệ gồm 2 khóa: `decomposition
    - Thao tác ghép nhiều bước (`add`, `subtract`, `multiply`, `divide`, `avg`, `pct_change`, `diff_pp`): CHỈ dùng `operands: [left_step_id, right_step_id]` và `depends_on: [...]`, TUYỆT ĐỐI KHÔNG đặt số thô vào `operands`.
    - Chú ý thứ tự `operands`: phép `subtract` = `left - right`; phép `divide` = `left / right` (tử số đứng trước, mẫu số đứng sau); phép `pct_change` = `(left - right) / right` (kỳ mới/đích đứng trước, kỳ gốc đứng sau).
    - Câu hỏi dùng "điểm phần trăm" / "điểm %" dùng `diff_pp` hoặc `subtract` hai tỷ lệ `ratio` (đơn vị `pp`), KHÔNG dùng `pct_change`.
-   - Chỉ số số dư (`total_assets`, `total_liabilities`, `equity_total`, `equity_parent`, `liabilities_to_equity`) có `period` là `YYYY-MM-DD` (vd `2024-12-31`), `YYYYQn` hoặc `FY<YYYY>`.
-2. `kind="clarify"`: khi câu hỏi mơ hồ (vd ngân hàng hỏi doanh thu thuần -> `["bank_nii","bank_toi"]`; ROE mâu thuẫn mẹ/tổng -> `["roe_ttm","roe_total"]`). Bắt buộc giữ `metric`, `tickers`, `period` (nếu câu đã nêu), `candidates` (thuộc {sorted(CLARIFY_TOKENS)}, mã chỉ số hoặc nhãn kỳ) và `reason`.
+   - Câu hỏi "gấp mấy lần" / "gấp bao nhiêu lần" giữa hai tỷ lệ (`ratio / ratio`): dùng `op="divide"` với `unit="times"` và `output_unit="times"`.
+   - Chỉ số số dư (`total_assets`, `total_liabilities`, `equity_total`, `nci`, `equity_parent`, `liabilities_to_equity`) có `period` là `YYYY-MM-DD` (vd `2024-12-31`), `YYYYQn` hoặc `FY<YYYY>`.
+   - Quan hệ vốn chủ & lợi nhuận: `equity_total` (vốn chủ hợp nhất), `nci` (lợi ích CĐKKS), `equity_parent = equity_total - nci`; `npat` (LNST hợp nhất), `npat_parent` (LNST mẹ), LNST CĐKKS = `subtract(npat, npat_parent)`.
+   - Khi ngân hàng được hỏi trực tiếp `total_liabilities` (không suy từ khoản mục khác), vẫn lập bước `lookup` `total_liabilities` để bộ thực thi trả `missing_data` khi thiếu dòng gốc.
+   - Câu hỏi tính theo cả năm `YYYY` (hoặc biến động từ đầu đến cuối năm `YYYY` dùng số dư `FY(YYYY-1)` và `FY(YYYY)`): đặt `output_period="FY<YYYY>"`.
+2. `kind="clarify"`: khi câu hỏi mơ hồ (vd ngân hàng hỏi doanh thu thuần -> `["bank_nii","bank_toi"]`; đòi MỘT số ROE duy nhất nhưng lẫn hai phạm vi hoặc nói chưa chọn cơ sở mẹ/tổng -> `["roe_ttm","roe_total"]`). Nếu câu yêu cầu rõ ràng CẢ HAI phạm vi để so sánh hoặc chia, lập `kind="plan"`. Bắt buộc giữ `metric`, `tickers`, `period` (nếu câu đã nêu), `candidates` (thuộc {sorted(CLARIFY_TOKENS)}, mã chỉ số hoặc nhãn kỳ) và `reason`.
 3. `kind="unsupported"`: khi câu thực sự nằm ngoài tập thao tác {sorted(ALL_OPS)} và không thể phân rã. Nêu `category` thuộc {list(UNSUPPORTED_CATEGORIES)}, `reason`, giữ `tickers`/`period` nếu có.
 
-## Danh mục 16 chỉ số chuẩn (Semantic Layer)
+## Danh mục 18 chỉ số tra cứu (16 Semantic Layer + 2 khoản mục BS gốc)
 {_catalog_table()}
 
 ## Ví dụ mẫu (chỉ dùng mã giả lập)

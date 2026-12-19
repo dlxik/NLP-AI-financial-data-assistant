@@ -5,7 +5,9 @@ from .pipeline import MethodC22, MethodC22Pipeline, run_c22_offline
 from .prompt import C22_PROMPT_SHA256, C22_PROMPT_VERSION, C22_SYSTEM_PROMPT
 from .schema import (
     ALL_OPS,
+    C22_ALLOWED_METRICS,
     C22_EXECUTOR_VERSION,
+    C22_EXTRA_METRICS,
     C22_LANGUAGE_VERSION,
     CALC_OPS,
     LOOKUP_OPS,
@@ -21,7 +23,9 @@ from .verifier import VerificationIssue, verify_c22_response
 
 __all__ = [
     "ALL_OPS",
+    "C22_ALLOWED_METRICS",
     "C22_EXECUTOR_VERSION",
+    "C22_EXTRA_METRICS",
     "C22_LANGUAGE_VERSION",
     "C22_PROMPT_SHA256",
     "C22_PROMPT_VERSION",
