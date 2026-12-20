@@ -46,6 +46,8 @@ class ParseResult:
     status: Status | None = None  # None = có truy vấn để chạy; khác None = dừng ở lớp hiểu câu
     reason: str | None = None
     clarification_metric: str | None = None
+    clarification_tickers: tuple[str, ...] = ()
+    clarification_period: str | None = None
     candidates: tuple[str, ...] = ()
     assumptions: list[str] = field(default_factory=list)
     trace: dict = field(default_factory=dict)
@@ -114,6 +116,8 @@ class B0Parser:
             excluded = buf.take(lx.EXCLUSION_RE)
             metric = self._metric(question, buf, out)
             if metric is None:
+                out.clarification_tickers = tuple(tickers)
+                out.clarification_period = self._clarification_period(pspec, out.candidates)
                 return out  # hỏi làm rõ chỉ số
             self._check_exclusions(metric, excluded)
             order, is_rank, rank_all = self._rank(buf, top_n)
@@ -141,6 +145,8 @@ class B0Parser:
                 out.assumptions.clear()
                 out.clarification_metric = (self.roe_clarification_metric if "roe_basis" in out.candidates
                                             else metric)
+                out.clarification_tickers = tuple(tickers)
+                out.clarification_period = self._clarification_period(pspec, out.candidates)
                 return out
             if absolute and (mdef.unit != "VND" or change not in ("yoy", "qoq")):
                 raise _Unsupported("Chênh lệch tiền cần chỉ số tiền và kỳ gốc xác định.")
@@ -390,6 +396,11 @@ class B0Parser:
                 out.status = Status.NEEDS_CLARIFICATION
                 out.candidates = tuple(amb["candidates"])
                 out.reason = amb["question"]
+                out.clarification_metric = (
+                    self.roe_clarification_metric
+                    if hit.target == lx.AMBIG_ROE
+                    else (amb["default"] or amb["candidates"][0])
+                )
                 return None
             out.assumptions.append(amb["assumption"])
             return amb["default"]
@@ -445,6 +456,23 @@ class B0Parser:
         if buf.take(lx.DESC_RE):
             return "desc", True, rank_all
         return "desc", rank_all or top_n is not None, rank_all
+
+    @staticmethod
+    def _clarification_period(spec: _PeriodSpec, candidates: tuple[str, ...]) -> str | None:
+        """Chuẩn hóa nhãn kỳ ngữ nghĩa cho trạng thái hỏi làm rõ (NEEDS_CLARIFICATION)."""
+        if "period" in candidates:
+            return None
+        if spec.year is not None and set(candidates) == {f"{spec.year}Q4", f"FY{spec.year}"}:
+            return str(spec.year)
+        if spec.kind == "fy" and spec.year is not None:
+            p = Period(spec.year, 4)
+            return f"TTM@{p.end_date().isoformat()}" if spec.ttm else f"FY{spec.year}"
+        if spec.kind == "ytd" and spec.year is not None and spec.quarter is not None:
+            return f"FY{spec.year}" if spec.quarter == 4 else f"{spec.quarter * 3}M{spec.year}"
+        if spec.kind == "quarter" and spec.year is not None and spec.quarter is not None:
+            p = Period(spec.year, spec.quarter)
+            return f"TTM@{p.end_date().isoformat()}" if spec.ttm else str(p)
+        return None
 
     # ------------------------------------------------------------------ dựng truy vấn
     def _resolve_year(self, quarter: int, tickers: list[str], as_of: date | None, out: ParseResult) -> int:

@@ -127,6 +127,7 @@ def _convert_inputs(raw_inputs: Any) -> tuple[InputRef, ...]:
                 as_of_date=str(d.get("as_of_date", "")),
                 is_restated=bool(d.get("is_restated", False)),
                 derived_from=d.get("derived_from"),
+                source_report_id=d.get("source_report_id") or None,
             )
         )
     return tuple(converted)

@@ -118,6 +118,7 @@ class _Collector:
                 as_of_date=fact.as_of_date.isoformat(),
                 is_restated=fact.is_restated,
                 derived_from=fact.derived_from,
+                source_report_id=fact.source_report_id,
             )
         )
         if fact.is_restated:

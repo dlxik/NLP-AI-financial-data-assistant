@@ -1,0 +1,22 @@
+{
+  "version": "2.0",
+  "policy": "latest published as_of_date <= question_date; latest report_version breaks ties",
+  "source_sha256": "f883d64e41e8ae789c956a0a14464994830f56492feb8a3c756b6a68b4b19352",
+  "quarantined": {
+    "3d2b2bcba92e036f": "version_mismatch",
+    "41991e8108e536b9": "version_mismatch",
+    "7721ad5a8a7a89eb": "source_unverified",
+    "4742490d4ce4ed15": "quarantined_input"
+  },
+  "files": {
+    "fact_financials_vn30_v2.0.csv": {
+      "rows": 9578,
+      "sha256": "9e299c28f7fccb73a552b8885887cb146b240e29cff721d0b3b6b34dfcc1765e"
+    },
+    "fact_financials_wide_v2.0.csv": {
+      "rows": 868,
+      "sha256": "99fd77b173f906922c2ab7bab0568c432621fea662d3670f2b326e87bd5393c3"
+    }
+  },
+  "scope": "Post-hoc research view of available v1 releases; missing historical publications remain unknown."
+}

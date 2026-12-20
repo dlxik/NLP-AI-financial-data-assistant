@@ -78,30 +78,43 @@ class CLanguageError(ValueError):
 
 @dataclass(frozen=True)
 class CRequest:
-    """Yêu cầu đã kiểm tra: truy vấn chạy được, hỏi làm rõ, hoặc ghi nhận không biểu đạt được."""
+    """Yêu cầu đã kiểm tra: truy vấn chạy được, ghép nhiều bước, hỏi làm rõ, hoặc không biểu đạt được."""
 
     kind: str
     query: Query | None = None
     metric: str | None = None
+    period: str | None = None
     candidates: tuple[str, ...] = ()
     reason: str | None = None
     category: str | None = None
     tickers: tuple[str, ...] = ()
     assumptions: tuple[str, ...] = ()
+    compose: dict[str, Any] | None = None
+    post_rank: dict[str, Any] | None = None
+    base_period: str | None = None
+    change_unit: str | None = None
     source: dict[str, Any] = field(default_factory=dict, compare=False)
 
     def to_dict(self) -> dict[str, Any]:
-        return {
-            "language": C_LANGUAGE_VERSION,
+        out: dict[str, Any] = {
+            "language": self.source.get("_language", C_LANGUAGE_VERSION),
             "kind": self.kind,
             "query": self.query.to_dict() if self.query else None,
             "metric": self.metric,
+            "period": self.period,
             "candidates": list(self.candidates),
             "reason": self.reason,
             "category": self.category,
             "tickers": list(self.tickers),
             "assumptions": list(self.assumptions),
         }
+        if self.compose is not None:
+            out["compose"] = {key: operand.to_dict() for key, operand in self.compose.items()}
+        if self.post_rank is not None:
+            out["post_rank"] = self.post_rank
+        if self.base_period is not None:
+            out["base_period"] = self.base_period
+        return out
 
 
 # ---------------------------------------------------------------------------
@@ -289,6 +302,33 @@ def _parse_legacy(obj: dict[str, Any], as_of: str | None) -> CRequest:
     return CRequest("query", query=query, metric=query.metric, assumptions=tuple(query.assumptions), source=obj)
 
 
+def _normalize_clarify_period(raw: Any) -> str | None:
+    if raw is None:
+        return None
+    if not isinstance(raw, str) or not raw.strip():
+        raise CLanguageError("'period' trong clarify phải là chuỗi nhãn kỳ")
+    text = raw.strip()
+    if text.lower() == LATEST:
+        return None
+    if m := _FY.match(text):
+        return f"FY{m.group('y')}"
+    if m := _YTD.match(text):
+        months = int(m.group("m"))
+        return f"FY{m.group('y')}" if months == 12 else f"{months}M{m.group('y')}"
+    if m := _TTM.match(text):
+        _quarter_of_date(m.group("d"))
+        return f"TTM@{m.group('d')}"
+    if _DATE.match(text):
+        _quarter_of_date(text)
+        return text
+    if re.match(r"^\d{4}$", text):
+        return text
+    try:
+        return str(Period.parse(text))
+    except ValueError:
+        raise CLanguageError(f"nhãn kỳ không thuộc ngôn ngữ: {text!r}", "period_outside_language") from None
+
+
 def _candidate_ok(token: str) -> bool:
     if token in CLARIFY_TOKENS or token in METRICS:
         return True
@@ -315,7 +355,7 @@ def parse_request(obj: Any, *, as_of: str | None = None) -> CRequest:
     if not isinstance(reason, str) or not reason.strip():
         raise CLanguageError(f"kind={kind} cần 'reason' (lý do bằng lời)")
     if kind == "clarify":
-        extra = set(obj) - {"kind", "metric", "candidates", "reason", "ticker", "tickers"}
+        extra = set(obj) - {"kind", "metric", "candidates", "reason", "ticker", "tickers", "period"}
         if extra:
             raise CLanguageError(f"trường không thuộc ngôn ngữ: {sorted(extra)}")
         metric = _metric(obj.get("metric"))
@@ -326,17 +366,21 @@ def parse_request(obj: Any, *, as_of: str | None = None) -> CRequest:
         if bad:
             raise CLanguageError(f"ứng viên ngoài từ vựng: {bad}; nhận mã chỉ số, nhãn kỳ, {sorted(CLARIFY_TOKENS)}")
         tickers = tuple(t.upper() for t in _str_list(obj.get("tickers"), "tickers") + _str_list(obj.get("ticker"), "ticker"))
-        return CRequest("clarify", metric=metric, candidates=candidates, reason=reason.strip(),
+        period = _normalize_clarify_period(obj.get("period"))
+        return CRequest("clarify", metric=metric, period=period, candidates=candidates, reason=reason.strip(),
                         tickers=tuple(dict.fromkeys(tickers)), source=obj)
 
-    extra = set(obj) - {"kind", "category", "reason", "metric"}
+    extra = set(obj) - {"kind", "category", "reason", "metric", "ticker", "tickers", "period"}
     if extra:
         raise CLanguageError(f"trường không thuộc ngôn ngữ: {sorted(extra)}")
     category = obj.get("category")
     if category not in UNSUPPORTED_CATEGORIES:
         raise CLanguageError(f"category phải thuộc {sorted(UNSUPPORTED_CATEGORIES)}")
     metric = obj.get("metric") if obj.get("metric") in METRICS else None
-    return CRequest("unsupported", metric=metric, reason=reason.strip(), category=category, source=obj)
+    tickers = tuple(t.upper() for t in _str_list(obj.get("tickers"), "tickers") + _str_list(obj.get("ticker"), "ticker"))
+    period = _normalize_clarify_period(obj.get("period")) if obj.get("period") is not None else None
+    return CRequest("unsupported", metric=metric, period=period, reason=reason.strip(), category=category,
+                    tickers=tuple(dict.fromkeys(tickers)), source=obj)
 
 
 def json_schema() -> dict[str, Any]:

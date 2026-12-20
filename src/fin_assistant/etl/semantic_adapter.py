@@ -81,7 +81,7 @@ def to_fact_store_facts(df: pd.DataFrame) -> pd.DataFrame:
 
     # Drop any exact composite-key duplicates caused by FY->Q4 normalization,
     # keeping the latest as_of_date / non-empty derived_from entry.
-    key_cols = ["ticker", "fiscal_year", "fiscal_quarter", "period_type", "item_code", "scope", "report_version"]
+    key_cols = ["ticker", "fiscal_year", "fiscal_quarter", "period_type", "item_code", "scope", "report_version", "as_of_date"]
     out = out.sort_values(["as_of_date", "report_version"], ascending=[True, True])
     out = out.drop_duplicates(subset=key_cols, keep="last").reset_index(drop=True)
 
@@ -128,6 +128,7 @@ def build_fact_store(
     *,
     keep_only: bool = True,
     tickers: Iterable[str] | None = None,
+    version_policy: str = "latest_as_of",
 ) -> FactStore:
     """Validate and instantiate TV2 `FactStore` directly from TV1 ETL tables."""
     companies_tv2 = to_fact_store_companies(vn30_df, keep_only=keep_only, tickers=tickers)
@@ -135,4 +136,4 @@ def build_fact_store(
     if not facts_tv2.empty and not companies_tv2.empty:
         valid_tickers = set(companies_tv2["ticker"])
         facts_tv2 = facts_tv2[facts_tv2["ticker"].isin(valid_tickers)].reset_index(drop=True)
-    return FactStore(facts_tv2, companies_tv2)
+    return FactStore(facts_tv2, companies_tv2, version_policy=version_policy)
