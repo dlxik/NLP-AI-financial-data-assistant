@@ -1,0 +1,315 @@
+"""Pipeline ``MethodC22`` / ``MethodC22Pipeline`` cho thử nghiệm GĐ4 (tách khỏi bản khóa GĐ3)."""
+
+from __future__ import annotations
+
+import json
+import uuid
+from dataclasses import dataclass, replace
+from typing import Any
+
+from ..method_c.language import CLanguageError
+from ..pipelines.config import LLMConfig
+from ..pipelines.contract import ExecutionMeta, PipelineOutput, validate_output_contract
+from ..pipelines.llm_client import LLMClient
+from ..pipelines.logging import RunLogger, RunLogRecord
+from ..pipelines.runner import PilotRunResult, extract_json_object
+from ..semantic.rules import RuleConfig
+from ..semantic.store import FactStore
+from .executor import execute_plan
+from .prompt import (
+    C22_PROMPT_SHA256,
+    C22_PROMPT_VERSION,
+    C22_REPAIR_TEMPLATE,
+    C22_SYSTEM_PROMPT,
+    build_user_prompt,
+)
+from .schema import C22_LANGUAGE_VERSION, C22Response, c22_response_json_schema, parse_c22_response
+from .verifier import verify_c22_response
+
+
+@dataclass
+class _Usage:
+    calls: int = 0
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
+    total_tokens: int = 0
+    latency_ms: float = 0.0
+    model_version: str = ""
+
+    def add(self, resp: Any) -> None:
+        self.calls += 1
+        self.prompt_tokens += resp.prompt_tokens
+        self.completion_tokens += resp.completion_tokens
+        self.total_tokens += resp.total_tokens
+        self.latency_ms = round(self.latency_ms + resp.latency_ms, 2)
+        self.model_version = resp.model_version
+
+
+class MethodC22:
+    """Pipeline C2.2: LLM phân rã + lập kế hoạch con → kiểm tra → bộ thực thi Semantic Layer."""
+
+    pipeline_name = "C2.2"
+
+    def __init__(
+        self,
+        config: LLMConfig,
+        client: LLMClient,
+        store: FactStore,
+        *,
+        rules: RuleConfig | None = None,
+        logger: RunLogger | None = None,
+        system_prompt: str | None = None,
+        use_json_schema: bool = True,
+    ) -> None:
+        self.config = config
+        self.client = client
+        self.store = store
+        self.rules = rules
+        self.logger = logger
+        self.system_prompt = system_prompt or C22_SYSTEM_PROMPT
+        self.use_json_schema = use_json_schema
+
+    def run_question(
+        self,
+        question_id: str,
+        question_text: str,
+        *,
+        question_date: str | None = None,
+        run_id: str | None = None,
+        seed_override: int | None = None,
+        max_repair_calls_override: int | None = None,
+        store: FactStore | None = None,
+    ) -> PilotRunResult:
+        active_store = store or self.store
+        if self.use_json_schema:
+            default_rf: dict[str, Any] = {
+                "type": "json_schema",
+                "json_schema": {"name": "c_query_2_2", "schema": c22_response_json_schema()},
+            }
+        else:
+            default_rf = {"type": "json_object"}
+
+        cfg = replace(
+            self.config,
+            seed=seed_override if seed_override is not None else self.config.seed,
+            max_repair_calls=(
+                max_repair_calls_override
+                if max_repair_calls_override is not None
+                else self.config.max_repair_calls
+            ),
+            response_format=(
+                self.config.response_format if self.config.response_format is not None else default_rf
+            ),
+        )
+        rid = run_id or uuid.uuid4().hex[:12]
+        known_tickers = active_store.tickers()
+        known_set = set(known_tickers)
+        base = build_user_prompt(question_text, question_date, known_tickers)
+        prompt = base
+        usage = _Usage(model_version=cfg.api_version or cfg.model)
+        transcript: list[str] = []
+        attempts: list[dict[str, Any]] = []
+        err_type, err_msg, parse_status = "unknown_error", "", "ok"
+        max_attempts = 1 + max(0, cfg.max_repair_calls)
+
+        for attempt_idx in range(max_attempts):
+            resp = self.client.generate(self.system_prompt, prompt, cfg)
+            usage.add(resp)
+            transcript.append(resp.text)
+
+            try:
+                raw = extract_json_object(resp.text)
+                parse_status = "ok"
+            except Exception as exc:  # noqa: BLE001 - mọi lỗi đọc JSON đều tính vào lỗi định dạng
+                parse_status = "parse_error"
+                err_type = "json_parse_error"
+                err_msg = f"JSON không đọc được: {exc}"
+                attempts.append({"attempt": attempt_idx + 1, "stage": "json_parse", "error_type": err_type, "error": err_msg})
+                prompt = C22_REPAIR_TEMPLATE.format(
+                    base=base,
+                    stage="json_parse",
+                    category="malformed",
+                    error=err_msg,
+                    language=C22_LANGUAGE_VERSION,
+                )
+                continue
+
+            try:
+                c22_resp: C22Response = parse_c22_response(raw, as_of=question_date)
+            except CLanguageError as exc:
+                err_type = "c_language_error"
+                err_msg = f"[{exc.category}] {exc}"
+                attempts.append(
+                    {
+                        "attempt": attempt_idx + 1,
+                        "stage": "plan_parse",
+                        "error_type": err_type,
+                        "category": exc.category,
+                        "error": str(exc),
+                        "json": raw,
+                    }
+                )
+                prompt = C22_REPAIR_TEMPLATE.format(
+                    base=base,
+                    stage="plan_parse",
+                    category=exc.category,
+                    error=exc,
+                    language=C22_LANGUAGE_VERSION,
+                )
+                continue
+
+            issues = verify_c22_response(question_text, c22_resp, known_tickers=known_set)
+            if issues:
+                err_type = "c22_verification_error"
+                issue_msgs = "; ".join(f"[{i.code}@{i.step_id or 'plan'}] {i.message}" for i in issues)
+                err_msg = issue_msgs
+                attempts.append(
+                    {
+                        "attempt": attempt_idx + 1,
+                        "stage": "verifier",
+                        "error_type": err_type,
+                        "issues": [i.to_dict() for i in issues],
+                        "error": issue_msgs,
+                        "json": raw,
+                    }
+                )
+                prompt = C22_REPAIR_TEMPLATE.format(
+                    base=base,
+                    stage="verifier",
+                    category=issues[0].code,
+                    error=issue_msgs,
+                    language=C22_LANGUAGE_VERSION,
+                )
+                continue
+
+            meta = ExecutionMeta(
+                model=cfg.model,
+                model_version=usage.model_version,
+                seed=cfg.seed,
+                temperature=cfg.temperature,
+                num_llm_calls=usage.calls,
+                latency_ms=usage.latency_ms,
+                prompt_tokens=usage.prompt_tokens,
+                completion_tokens=usage.completion_tokens,
+                total_tokens=usage.total_tokens,
+            )
+            out = execute_plan(
+                active_store,
+                c22_resp.plan,
+                question=question_text,
+                question_id=question_id,
+                question_date=question_date,
+                config=self.rules,
+                execution_meta=meta,
+                decomposition=c22_resp.decomposition,
+                extra_details={
+                    "c_attempts": attempts,
+                    "c_prompt": {"version": C22_PROMPT_VERSION, "sha256": C22_PROMPT_SHA256},
+                },
+            )
+            errs = validate_output_contract(out)
+            if errs:  # pragma: no cover
+                err_type, err_msg = "contract_validation_error", "; ".join(errs)
+                break
+            rec = self._log(rid, question_id, question_date, cfg, usage, "ok", True, out.status.value, None, "", transcript)
+            return PilotRunResult(output=out, validation_errors=(), log_record=rec)
+
+        rec = self._log(rid, question_id, question_date, cfg, usage, parse_status, False, None, err_type, err_msg, transcript)
+        return PilotRunResult(output=None, validation_errors=(err_msg,), log_record=rec)
+
+    def _log(
+        self,
+        rid: str,
+        qid: str,
+        qdate: str | None,
+        cfg: LLMConfig,
+        usage: _Usage,
+        parse_status: str,
+        valid: bool,
+        out_status: str | None,
+        err_type: str | None,
+        err_msg: str,
+        transcript: list[str],
+    ) -> RunLogRecord:
+        raw = transcript[0] if len(transcript) == 1 else json.dumps(transcript, ensure_ascii=False)
+        rec = RunLogRecord(
+            run_id=rid,
+            question_id=qid,
+            question_date=qdate,
+            pipeline_name=self.pipeline_name,
+            model=cfg.model,
+            model_version=usage.model_version,
+            temperature=cfg.temperature,
+            seed=cfg.seed,
+            prompt_version=f"{cfg.prompt_version}|{C22_PROMPT_VERSION}",
+            num_llm_calls=usage.calls,
+            latency_ms=usage.latency_ms,
+            prompt_tokens=usage.prompt_tokens,
+            completion_tokens=usage.completion_tokens,
+            total_tokens=usage.total_tokens,
+            parse_status=parse_status,
+            contract_valid=valid,
+            sandbox_status="not_used",
+            output_status=out_status,
+            error_type=err_type,
+            error_message=err_msg,
+            raw_response=raw,
+        )
+        if self.logger is not None:
+            self.logger.write(rec)
+        return rec
+
+
+class MethodC22Pipeline(MethodC22):
+    """Giao diện khởi tạo ``MethodC22`` từ bảng ``facts_df`` (TV1) + danh mục VN30."""
+
+    def __init__(
+        self,
+        config: LLMConfig,
+        client: LLMClient,
+        *,
+        facts_df: Any,
+        companies_df: Any,
+        system_prompt: str | None = None,
+        logger: RunLogger | None = None,
+        rules: RuleConfig | None = None,
+        use_json_schema: bool = True,
+    ) -> None:
+        from ..etl.semantic_adapter import build_fact_store
+
+        super().__init__(
+            config,
+            client,
+            build_fact_store(facts_df, companies_df),
+            rules=rules,
+            logger=logger,
+            system_prompt=system_prompt,
+            use_json_schema=use_json_schema,
+        )
+
+
+def run_c22_offline(
+    store: FactStore,
+    plan_obj: dict[str, Any],
+    *,
+    question: str,
+    question_id: str,
+    question_date: str | None,
+    config: RuleConfig | None = None,
+    verify: bool = False,
+) -> PipelineOutput:
+    """Chạy offline một JSON ``c-query-2.2`` đã có sẵn (không gọi LLM) cho kiểm thử & Demo M5."""
+    c22_resp = parse_c22_response(plan_obj, as_of=question_date)
+    if verify:
+        issues = verify_c22_response(question, c22_resp, known_tickers=set(store.tickers()))
+        if issues:
+            raise CLanguageError("; ".join(f"[{i.code}] {i.message}" for i in issues))
+    return execute_plan(
+        store,
+        c22_resp.plan,
+        question=question,
+        question_id=question_id,
+        question_date=question_date,
+        config=config,
+        decomposition=c22_resp.decomposition,
+    )
