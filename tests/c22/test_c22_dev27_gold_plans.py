@@ -34,7 +34,9 @@ if str(ROOT / "scripts") not in sys.path:
 from run_phase4_c22_eval import score_phase4_case  # noqa: E402
 
 SNAPSHOT_V2_PATH = ROOT / "data/snapshots/v2.0/fact_financials_vn30_v2.0.csv"
-DEV27_ZIP_PATH = ROOT / "runs/phase4/dev-27-v1.1.zip"
+DEV27_ZIP_PATH = ROOT / "runs/phase4/tv4-v1/handoff/dev-27-v1.1.zip"
+if not DEV27_ZIP_PATH.is_file():
+    DEV27_ZIP_PATH = ROOT / "runs/phase4/dev-27-v1.1.zip"
 
 
 def _sha256_file(path: Path) -> str:
@@ -714,7 +716,7 @@ def _gold_plan_for_case(qid: str, ticker: str, period: str) -> dict[str, Any]:
 
 @pytest.mark.skipif(
     not (SNAPSHOT_V2_PATH.is_file() and DEV27_ZIP_PATH.is_file()),
-    reason="Cần Snapshot v2.0 và runs/phase4/dev-27-v1.1.zip trên máy local",
+    reason="Cần Snapshot v2.0 và dev-27-v1.1.zip trong runs/phase4/tv4-v1/handoff hoặc runs/phase4",
 )
 def test_dev27_all_gold_plans_pass_on_snapshot_v2() -> None:
     with zipfile.ZipFile(DEV27_ZIP_PATH, "r") as zf:
@@ -758,6 +760,8 @@ def test_dev27_all_gold_plans_pass_on_snapshot_v2() -> None:
             verify=True,
         )
         contract_errors = validate_output_contract(out)
+        if out.status.value == "ok" and (not out.inputs or any(not ref.source_report_id for ref in out.inputs)):
+            failures.append(f"{qid} missing source_report_id")
         if contract_errors:
             failures.append(f"{qid} contract: {contract_errors}")
             continue

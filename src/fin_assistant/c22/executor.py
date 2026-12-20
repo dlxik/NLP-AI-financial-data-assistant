@@ -145,6 +145,7 @@ def _execute_direct_stock_lookup(
         value=fact.value,
         unit=fact.unit,
         source_ref=fact.source_ref,
+        source_report_id=fact.source_report_id,
         report_version=fact.report_version,
         as_of_date=fact.as_of_date.isoformat(),
         is_restated=fact.is_restated,
