@@ -133,3 +133,7 @@ Mỗi phần tử trong `warnings` có cấu trúc:
    - Khi lượt chạy LLM bị hỏng JSON hoặc lỗi Sandbox, runner ghi bản ghi chuẩn `make_invalid_prediction_record(...)` (`status: null`, `answer_type: null`, `metric: null`, kèm `error_type`) để Bộ chấm TV5 vẫn tính câu đó vào mẫu số `N` là không hợp lệ (`answered = false`, `behavior_correct = false`).
 6. **Ghi chú kỹ thuật gửi TV5 về P28 (`evaluation/warnings.py`):**
    - Trong `benchmark/phase1/evaluation/gold.json`, `P28` đang đặt `period = "2023-12-31"` (ngày cân đối đầu kỳ thiếu) còn câu gốc hỏi `TTM` cuối 2024 và Semantic Layer của TV2 gắn `warning.period = "Q4/2023"` (`"2023Q4"` sau chuẩn hóa). Vì `has_required_warning` trong `evaluation/warnings.py` đang so khớp chuỗi chính xác `warning_period != period`, cần TV5 thống nhất chuẩn so khớp `2023Q4` ↔ `2023-12-31` (hoặc tách `expected_warning_period` như README của TV4 đã nêu).
+7. **`inputs[].source_report_id` (tùy chọn, bổ sung GĐ4 cho Demo truy vết M5 — chờ TV3 duyệt):**
+   - Mã báo cáo gốc lấy từ cột `fact_financials.source_report_id` của TV1 (vd `FPT_2024Q4_CONSOL_ORIGINAL`), đi qua `FactStore` → `InputRef` của Semantic Layer → `InputRef` của contract (B0, C và adapter A/B).
+   - Chỉ xuất khi dữ liệu có mã; dữ liệu không có cột này cho đầu ra đúng hình dạng cũ. Validator không bắt buộc trường này; Bộ chấm không đọc `inputs`, nên điểm không đổi.
+   - Không áp dụng ngược cho bản đóng băng GĐ3 (`b0-1.2.zip`, `c-1.0.zip`): log Test mù giữ nguyên, không có trường này.

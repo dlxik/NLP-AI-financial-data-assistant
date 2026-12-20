@@ -33,7 +33,9 @@ FACT_COLUMNS = (
     "report_version",
     "source_ref",
 )
-OPTIONAL_FACT_COLUMNS = ("is_restated", "derived_from")
+# ``source_report_id``: mã báo cáo gốc của TV1 (vd ``FPT_2024Q4_CONSOL_ORIGINAL``), chỉ để truy vết
+# (Demo M5) — không tham gia chọn phiên bản hay tính toán.
+OPTIONAL_FACT_COLUMNS = ("is_restated", "derived_from", "source_report_id")
 COMPANY_COLUMNS = ("ticker", "group")
 PERIOD_TYPES = frozenset({"Q", "YTD"})
 KEY_COLUMNS = ("ticker", "fiscal_year", "fiscal_quarter", "period_type", "item_code", "scope", "report_version")
@@ -58,6 +60,7 @@ class Fact:
     source_ref: str
     is_restated: bool
     derived_from: str | None
+    source_report_id: str | None = None
 
 
 def validate_facts(facts: pd.DataFrame, companies: pd.DataFrame) -> list[str]:
@@ -155,6 +158,7 @@ class FactStore:
                 source_ref=str(rec["source_ref"]),
                 is_restated=_as_bool(rec.get("is_restated")),
                 derived_from=_none_if_blank(rec.get("derived_from")),
+                source_report_id=_none_if_blank(rec.get("source_report_id")),
             )
             key = (fact.ticker, fact.item_code, fact.period, fact.period_type, fact.scope)
             self._index[key].append(fact)

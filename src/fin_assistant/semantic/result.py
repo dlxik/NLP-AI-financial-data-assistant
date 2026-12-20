@@ -100,9 +100,13 @@ class InputRef:
     as_of_date: str
     is_restated: bool = False
     derived_from: str | None = None
+    source_report_id: str | None = None  # mã báo cáo gốc (TV1); None khi dữ liệu không có cột này
 
     def to_dict(self) -> dict[str, Any]:
-        return dict(self.__dict__)
+        d = dict(self.__dict__)
+        if d["source_report_id"] is None:  # giữ nguyên hình dạng cũ khi dữ liệu không có mã báo cáo
+            del d["source_report_id"]
+        return d
 
 
 @dataclass(frozen=True)
