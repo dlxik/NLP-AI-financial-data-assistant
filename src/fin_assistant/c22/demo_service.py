@@ -350,15 +350,18 @@ def run_custom_question(
         out = run_c22_offline(
             store, obj, question=question, question_id=question_id, question_date=question_date, verify=True
         )
-    elif method in ("C1 (LLM)", "C2.2 (LLM)"):
+    elif method in ("C1 (LLM)", "C2.1 (LLM)", "C2.2 (LLM)"):
         if llm_config is None:
             raise ValueError("Thiếu LLMConfig cho chế độ gọi LLM.")
         client = create_llm_client(llm_config)
-        pipe = (
-            MethodC(llm_config, client, store)
-            if method == "C1 (LLM)"
-            else MethodC22(llm_config, client, store)
-        )
+        if method == "C1 (LLM)":
+            pipe: Any = MethodC(llm_config, client, store)
+        elif method == "C2.1 (LLM)":
+            from ..method_c.v21 import VERSION as V21_VERSION
+
+            pipe = MethodC(llm_config, client, store, language_version=V21_VERSION)
+        else:
+            pipe = MethodC22(llm_config, client, store)
         res = pipe.run_question(
             question_id=question_id,
             question_text=question,
@@ -375,6 +378,15 @@ def run_custom_question(
                 "disclaimer": DISCLAIMER,
             }
         out = res.output
+        return {
+            "output": out,
+            "output_dict": out.to_dict(),
+            "error_message": error_message,
+            "log_record": res.log_record.to_dict(),
+            "step_rows": format_step_rows(out),
+            "input_rows": format_input_rows(out, source_report_lookup),
+            "disclaimer": DISCLAIMER,
+        }
     else:
         raise ValueError(f"Chưa hỗ trợ phương pháp: {method!r}")
 

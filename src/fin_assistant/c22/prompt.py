@@ -10,7 +10,7 @@ from ..semantic.api import UNIVERSES
 from ..semantic.catalog import BANK, METRICS
 from .schema import ALL_OPS, C22_EXTRA_METRICS, C22_LANGUAGE_VERSION
 
-C22_PROMPT_VERSION = "c22-prompt-0.4"
+C22_PROMPT_VERSION = "c22-prompt-0.5"
 
 _KIND_PERIODS = {
     "flow": "2024Q3 | FY2024 | 3M/6M/9M2024 | TTM@2024-12-31",
@@ -288,7 +288,8 @@ Trả về DUY NHẤT một JSON object hợp lệ gồm 2 khóa: `decomposition
    - Thao tác ghép nhiều bước (`add`, `subtract`, `multiply`, `divide`, `avg`, `pct_change`, `diff_pp`): CHỈ dùng `operands: [left_step_id, right_step_id]` và `depends_on: [...]`, TUYỆT ĐỐI KHÔNG đặt số thô vào `operands`.
    - Chú ý thứ tự `operands`: phép `subtract` = `left - right`; phép `divide` = `left / right` (tử số đứng trước, mẫu số đứng sau); phép `pct_change` = `(left - right) / right` (kỳ mới/đích đứng trước, kỳ gốc đứng sau).
    - Câu hỏi dùng "điểm phần trăm" / "điểm %" dùng `diff_pp` hoặc `subtract` hai tỷ lệ `ratio` (đơn vị `pp`), KHÔNG dùng `pct_change`.
-   - Câu hỏi "gấp mấy lần" / "gấp bao nhiêu lần" giữa hai tỷ lệ (`ratio / ratio`): dùng `op="divide"` với `unit="times"` và `output_unit="times"`.
+   - Câu hỏi "gấp mấy lần" / "gấp bao nhiêu lần" / "bằng bao nhiêu lần" khi chia hai giá trị cùng đơn vị (`ratio / ratio` hoặc `VND / VND`, vd tài sản/tài sản hoặc nợ/vốn): dùng `op="divide"` với `unit="times"` và `output_unit="times"`.
+   - Với chỉ số đã có sẵn trong bảng 18 chỉ số (như `gross_margin`, `net_margin`, `roe_ttm`, `roa_ttm`, `liabilities_to_equity`) và đề không đổi công thức chuẩn, ưu tiên dùng 1 bước `lookup` trực tiếp; nếu ghép thủ công bằng `divide`, luôn nhớ nối đủ bước cuối vào `output_step` và đặt `output_unit` khớp đơn vị thật của bước cuối.
    - Chỉ số số dư (`total_assets`, `total_liabilities`, `equity_total`, `nci`, `equity_parent`, `liabilities_to_equity`) có `period` là `YYYY-MM-DD` (vd `2024-12-31`), `YYYYQn` hoặc `FY<YYYY>`.
    - **`nci` là số dư Vốn trên Bảng cân đối (`BS.NCI`), TUYỆT ĐỐI KHÔNG phải LNST!** Để tính **LNST cổ đông không kiểm soát** luôn dùng `lookup npat` + `lookup npat_parent` + `subtract [npat, npat_parent]`.
    - **Vốn chủ cổ đông mẹ:** dùng duy nhất 1 bước `lookup equity_parent` HOẶC `lookup equity_total` + `lookup nci` + `subtract [equity_total, nci]` (không tra cả `equity_parent` lẫn `nci` dư thừa).

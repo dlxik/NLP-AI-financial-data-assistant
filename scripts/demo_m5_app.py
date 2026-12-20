@@ -33,6 +33,8 @@ def _format_value(val: float | None, unit: str | None) -> str:
         return f"{val:.6f} ratio ({val * 100:.2f}%)"
     if unit == "pp":
         return f"{val:.6f} pp ({val * 100:+.2f} điểm %)"
+    if unit == "times":
+        return f"{val:.4f} lần (times)"
     return f"{val:g} {unit or ''}".strip()
 
 
@@ -45,7 +47,11 @@ def main() -> None:
 
     with st.sidebar:
         st.header("Cấu hình nguồn & mô hình")
-        default_csv = "data/snapshots/v1.0/fact_financials_vn30_v1.0.csv"
+        default_csv = (
+            "data/snapshots/v2.0/fact_financials_vn30_v2.0.csv"
+            if (ROOT / "data/snapshots/v2.0/fact_financials_vn30_v2.0.csv").is_file()
+            else "data/snapshots/v1.0/fact_financials_vn30_v1.0.csv"
+        )
         facts_input = st.text_input("Tệp Snapshot CSV", value=default_csv)
         facts_path = (ROOT / facts_input) if not Path(facts_input).is_absolute() else Path(facts_input)
 
@@ -63,11 +69,24 @@ def main() -> None:
 
         method = st.selectbox(
             "Phương pháp chạy câu hỏi tùy chỉnh",
-            ["B0", "C2.2 (Offline JSON)", "C2.2 (LLM)", "C1 (LLM)"],
+            ["B0", "C2.2 (Offline JSON)", "C2.2 (LLM)", "C2.1 (LLM)", "C1 (LLM)"],
             index=0,
         )
-        cfg_path_str = st.text_input("Cấu hình LLM (khi chọn LLM)", value="configs/llm.phase3.ollama.json")
-        default_date = st.text_input("Ngày hỏi (as_of_date)", value="2025-02-15")
+        cfg_presets = {
+            "Ollama qwen2.5:3b (nhanh)": "configs/llm.phase3.ollama.json",
+            "Ollama qwen2.5:7b (mạnh hơn)": "configs/llm.phase4.ollama7b.json",
+            "27B API (mẫu)": "configs/llm.phase4.27b.example.json",
+            "Tùy chỉnh": "",
+        }
+        chosen_preset = st.selectbox("Cấu hình mô hình LLM", list(cfg_presets.keys()), index=0)
+        cfg_path_str = st.text_input(
+            "Đường dẫn cấu hình LLM",
+            value=cfg_presets[chosen_preset] or "configs/llm.phase3.ollama.json",
+        )
+        default_date = st.text_input(
+            "Ngày hỏi (as_of_date)",
+            value=st.session_state.get("last_date", "2026-12-18"),
+        )
 
     st.subheader("4 Ca mẫu kiểm chứng nhanh (1 chạm — dùng dữ liệu giả lập hoặc Snapshot)")
     cols = st.columns(len(DEMO_PRESETS))
@@ -116,7 +135,7 @@ def main() -> None:
         try:
             st.session_state["last_result"] = run_custom_question(
                 q_text,
-                question_date=st.session_state.get("last_date", default_date),
+                question_date=default_date,
                 method=method,
                 store=run_store,
                 source_report_lookup=run_lookup,
@@ -131,6 +150,9 @@ def main() -> None:
         return
     if res.get("error_message"):
         st.error(f"Lỗi: {res['error_message']}")
+        if res.get("log_record"):
+            with st.expander("Chi tiết log lỗi & lượt gọi LLM"):
+                st.json(res["log_record"])
         return
 
     out = res["output"]
@@ -178,11 +200,21 @@ def main() -> None:
 
     st.markdown("### 5. Truy vết về tận ô số trên báo cáo gốc")
     if res["input_rows"]:
+        n_srid = sum(1 for r in res["input_rows"] if r.get("source_report_id") and r["source_report_id"] != "(chưa gắn mã báo cáo)")
+        st.caption(f"Đã truy vết {len(res['input_rows'])} ô nguồn ({n_srid}/{len(res['input_rows'])} ô gắn mã `source_report_id`).")
         st.dataframe(res["input_rows"], use_container_width=True)
     else:
         st.write("Không có ô số đầu vào được truy xuất (ví dụ: câu hỏi lại trước khi tra cứu hoặc thiếu toàn bộ ô).")
 
-    if out.execution_meta:
+    attempts = out.details.get("c_attempts") or []
+    if attempts:
+        with st.expander(f"Lịch sử kiểm tra & tự sửa ({len(attempts)} lỗi đã bắt trước khi đạt)"):
+            st.json(attempts)
+
+    if res.get("log_record"):
+        with st.expander("Chi tiết vận hành LLM (Số lượt gọi, Token, Độ trễ, Phiên bản)"):
+            st.json(res["log_record"])
+    elif out.execution_meta:
         with st.expander("Thông tin vận hành (Model, Seed, Độ trễ, Token)"):
             st.json(out.execution_meta.to_dict())
 

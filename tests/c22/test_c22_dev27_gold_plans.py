@@ -394,6 +394,14 @@ def test_c22_verifier_dev27_rules() -> None:
     nci_codes = {i.code for i in verify_c22_response("LNST năm 2024 của AAA thuộc cổ đông không kiểm soát là bao nhiêu VND?", parse_c22_response(nci_bad), known_tickers=known)}
     assert "metric_confusion" in nci_codes
 
+    # v0.5 prompt covers VND/VND -> times and 'bằng bao nhiêu lần'
+    from fin_assistant.c22.prompt import C22_PROMPT_VERSION, C22_SYSTEM_PROMPT
+
+    assert C22_PROMPT_VERSION == "c22-prompt-0.5"
+    assert "VND / VND" in C22_SYSTEM_PROMPT
+    assert "bằng bao nhiêu lần" in C22_SYSTEM_PROMPT
+    assert 'output_unit="times"' in C22_SYSTEM_PROMPT
+
 
 def _gold_plan_for_case(qid: str, ticker: str, period: str) -> dict[str, Any]:
     y0 = int(period[2:])
