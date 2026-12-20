@@ -85,8 +85,14 @@
    - Quy tắc kiểm tra đơn vị khi thực thi phép ghép:
      - `add`, `subtract`, `avg`, `pct_change`: yêu cầu hai toán hạng cùng đơn vị (`VND` với `VND`, `ratio` với `ratio`). Riêng `subtract` trên hai toán hạng `ratio` trả đơn vị `"pp"`.
      - `diff_pp`: yêu cầu hai toán hạng đều có đơn vị `"ratio"`, trả đơn vị `"pp"`.
-     - `divide`: nếu mẫu số `== 0` → `status = "not_meaningful"`, cảnh báo `denominator_near_zero`; nếu hai toán hạng đều là `"ratio"` và `step.unit == "times"` (hoặc `plan.output_unit == "times"` ở bước đầu ra) → trả `"times"`; nếu cùng đơn vị → trả `"ratio"`; nếu mẫu số là `"ratio"` → trả đơn vị tử số; khác nữa → `metric_not_applicable`.
-     - `multiply`: yêu cầu ít nhất một toán hạng là `"ratio"`, trả đơn vị của toán hạng còn lại.
+     - `divide`: hai toán hạng cùng đơn vị → trả `"ratio"`, hoặc `"times"` nếu `step.unit == "times"` (hay `plan.output_unit == "times"` ở bước đầu ra); mẫu số là `"ratio"` hoặc `"times"` → trả đơn vị tử số; khác nữa → `metric_not_applicable`.
+     - `multiply`: yêu cầu ít nhất một toán hạng là `"ratio"` hoặc `"times"`, trả đơn vị của toán hạng còn lại.
+     - Bộ thực thi và verifier dùng chung hàm `schema.calc_unit`. Verifier suy đơn vị thật từ chỉ số và phép tính, không tin `unit` do mô hình khai.
+   - Quy tắc mẫu số (trả `status = "not_meaningful"`, không có số):
+     - `divide` có mẫu `== 0`, hoặc mẫu là VND với trị tuyệt đối dưới `RuleConfig.near_zero_abs_vnd` (1 tỷ) → `denominator_near_zero`.
+     - `divide` có mẫu là số dư vốn chủ (`equity_total`, `equity_parent`, `equity_total − nci`, hoặc tổng/bình quân các số đó) và có điểm nào `<= 0` → `negative_equity`.
+     - `pct_change` có gốc `<= 0` → `non_positive_base`; gốc VND dương dưới ngưỡng → `denominator_near_zero`.
+     - Mẫu số âm khác, ví dụ mức giảm tài sản, vẫn hợp lệ.
 3. **Phân biệt `missing_data` với `unsupported` và lan truyền lỗi:**
    - Nếu bất kỳ bước tra cứu lá (`Q1`, `Q2`, ...) trả `missing_data` / `not_meaningful` / `needs_clarification` / `not_applicable`, bước phụ thuộc dừng tính toán số, ghi nhận **`first_error_step`** và truyền nguyên trạng thái (`missing_data` ≠ `not_applicable`) kèm cảnh báo định vị lên đầu ra cuối.
    - `unsupported` chỉ dùng khi câu hỏi vượt ngoài ngôn ngữ phép toán của `c-query-2.2`, không dùng để thay cho dữ liệu bị thiếu.
@@ -100,7 +106,7 @@ Trước khi chạy bộ thực thi, lớp kiểm tra đối chiếu kế hoạc
 2. **`unknown_ticker` / `ticker_not_in_question`:** Mã trong bước tra cứu phải nằm trong kho dữ liệu và khớp mã nêu trong câu hỏi (nếu câu nêu tường minh mã).
 3. **`period_not_in_question` & `quarter_vs_ytd_mismatch`:** Kiểm năm nhắc trong câu hỏi (cho phép năm `t-1` nếu có tín hiệu so sánh `YoY`/`bình quân`/`đầu cuối`/`từ đầu đến cuối`/`biến động`, và `t-2` khi có tín hiệu gia tốc tăng trưởng như `cao hơn mức tăng trưởng`/`mỗi năm so với năm liền trước`), chặn nhầm `riêng quý N` với `9M/6M/3M` hoặc `lũy kế` với `YYYYQn`.
 4. **`subtraction_direction_mismatch` & `division_direction_mismatch`:** So thứ tự `operands = [left, right]` với cấu trúc câu (`<A> trừ <B>`, `<P1> so với <P0>`, `<A> chiếm bao nhiêu phần trăm <B>`, `<A> chia cho <B>`, kể cả khái niệm phái sinh `giá vốn = doanh thu thuần − lợi nhuận gộp`).
-5. **`unit_mismatch`:** Câu hỏi `điểm phần trăm` / `điểm %` không được dùng `pct_change` hay trả đơn vị `ratio`; câu hỏi `gấp mấy lần` / `gấp bao nhiêu lần` yêu cầu đơn vị đầu ra `"times"`; hai toán hạng cộng/trừ phải tương thích đơn vị.
+5. **`unit_mismatch`:** Câu hỏi `điểm phần trăm` / `điểm %` không được dùng `pct_change` hay trả đơn vị `ratio`; câu hỏi `gấp/bằng mấy lần` / `gấp/bằng bao nhiêu lần` yêu cầu đơn vị đầu ra `"times"`; hai toán hạng cộng/trừ phải tương thích đơn vị; `output_unit` khai khác đơn vị tính ra thì báo lỗi, trừ khi kết quả đã đúng đơn vị câu hỏi yêu cầu.
 6. **`clarify_missing_context`:** Khi `kind = "clarify"`, bắt buộc giữ `ticker` và `period` nếu câu hỏi đã nêu rõ.
 
-Khi phát hiện lỗi ở `json_parse`, `plan_parse` hoặc `verifier`, chế độ `repair` gửi lại đúng thông báo lỗi và bước vi phạm cho LLM trong giới hạn ngân sách đã chốt. Mỗi lượt chạy lưu `details["c22_trace"]` gồm: `steps` (trạng thái, giá trị, đơn vị, nguồn từng bước), `first_error_step`, `decomposition`, và `attempts`.
+Khi phát hiện lỗi ở `json_parse`, `plan_parse` hoặc `verifier`, chế độ `repair` gửi lại đúng thông báo lỗi và bước vi phạm cho LLM trong giới hạn ngân sách đã chốt. Mỗi lượt chạy lưu `details["c22_trace"]` gồm: `steps` (trạng thái, giá trị, đơn vị, mã và kỳ của chính bước đó, danh sách ô nguồn `inputs`), `first_error_step`, `decomposition`, và `attempts`.

@@ -8,12 +8,13 @@ from dataclasses import dataclass
 from typing import Any
 
 from ..semantic.catalog import METRICS
-from .schema import CALC_OPS, C22_EXTRA_METRICS, LOOKUP_OPS, C22Response, PlanStep
+from .schema import CALC_OPS, C22_EXTRA_METRICS, LOOKUP_OPS, C22Response, PlanStep, SubQueryPlan, calc_unit
 
 _YEAR_RE = re.compile(r"\b(20[1-3]\d)\b")
 _QUARTER_RE = re.compile(r"\b(?:q|quy\s*)([1-4])\s*[/\-]?\s*(20[1-3]\d)?\b")
 _YTD_PHRASE_RE = re.compile(r"\bluy ke\s*(3|6|9|12)\s*thang\b")
 _Q_ONLY_PHRASE_RE = re.compile(r"\b(?:rieng\s*(?:q|quy)\s*[1-4]|(?:q|quy)\s*[1-4]\s*rieng)\b")
+_TIMES_CUE_RE = re.compile(r"\b(?:gap|bang)\s+(?:may|bao nhieu)\s+lan\b")
 _STEP_YEAR_RE = re.compile(r"(20[1-3]\d)")
 _PERIOD_YTD_RE = re.compile(r"^(?:3|6|9|12)M20\d{2}$", re.IGNORECASE)
 _PERIOD_Q_RE = re.compile(r"^20\d{2}Q[1-4]$", re.IGNORECASE)
@@ -81,8 +82,7 @@ def _step_signature(step: PlanStep, by_id: dict[str, PlanStep]) -> tuple[str | N
 
 
 def _infer_static_unit(step: PlanStep, by_id: dict[str, PlanStep]) -> str | None:
-    if step.unit:
-        return step.unit
+    """Đơn vị mà bộ thực thi sẽ trả, suy từ chỉ số và phép tính; không tin ``step.unit`` do mô hình khai."""
     if step.op in LOOKUP_OPS and step.metric in C22_EXTRA_METRICS:
         return C22_EXTRA_METRICS[step.metric]["unit"]
     if step.op in LOOKUP_OPS and step.metric in METRICS:
@@ -96,27 +96,18 @@ def _infer_static_unit(step: PlanStep, by_id: dict[str, PlanStep]) -> str | None
             return "ratio" if METRICS[step.metric].unit == "VND" else "pp"
         return METRICS[step.metric].unit
     if step.op in CALC_OPS and len(step.operands) == 2:
-        ua = _infer_static_unit(by_id[step.operands[0]], by_id)
-        ub = _infer_static_unit(by_id[step.operands[1]], by_id)
-        if step.op == "add":
-            return ua if ua == ub else None
-        if step.op == "subtract":
-            if ua == ub:
-                return "pp" if ua == "ratio" else ua
-            return None
-        if step.op in ("diff_pp",):
-            return "pp"
-        if step.op == "pct_change":
-            return "ratio"
-        if step.op == "avg":
-            return ua if ua == ub else None
-        if step.op == "divide" and ua and ub:
-            if ua == "ratio" and ub == "ratio" and step.unit == "times":
-                return "times"
-            return "ratio" if ua == ub else (ua if ub == "ratio" else None)
-        if step.op == "multiply" and ua and ub:
-            return ub if ua == "ratio" else (ua if ub == "ratio" else None)
+        left, right = (_infer_static_unit(by_id[sid], by_id) for sid in step.operands)
+        return calc_unit(step.op, left, right, step.unit)
     return None
+
+
+def _infer_output_unit(plan: SubQueryPlan, by_id: dict[str, PlanStep]) -> str | None:
+    """Đơn vị đầu ra thật, kể cả quy tắc ``output_unit='times'`` ở bước chia cuối của bộ thực thi."""
+    step = by_id[plan.output_step or ""]
+    unit = _infer_static_unit(step, by_id)
+    if unit == "ratio" and step.op == "divide" and plan.output_unit == "times":
+        return "times"
+    return unit
 
 
 def _match_concept(phrase: str) -> str | None:
@@ -498,9 +489,9 @@ def verify_c22_response(
 
     if plan.output_step and plan.output_step in by_id:
         out_step = by_id[plan.output_step]
-        inferred_out_unit = plan.output_unit or _infer_static_unit(out_step, by_id)
+        inferred_out_unit = _infer_output_unit(plan, by_id)
         asks_pp = "diem phan tram" in q_norm or "diem %" in q_norm
-        if asks_pp and (out_step.op == "pct_change" or inferred_out_unit == "ratio"):
+        if asks_pp and inferred_out_unit == "ratio":
             issues.append(
                 VerificationIssue(
                     code="unit_mismatch",
@@ -511,14 +502,30 @@ def verify_c22_response(
                     ),
                 )
             )
-        asks_times = "gap may lan" in q_norm or "gap bao nhieu lan" in q_norm
+        asks_times = bool(_TIMES_CUE_RE.search(q_norm))
+        asks_ratio = (
+            "vnd" not in q_norm
+            and not asks_pp
+            and not asks_times
+            and any(
+                cue in q_norm
+                for cue in (
+                    "toc do tang",
+                    "tang truong",
+                    "ty le",
+                    "ty trong",
+                    "bao nhieu phan",
+                    "chiem bao nhieu phan tram",
+                )
+            )
+        )
         if asks_times and inferred_out_unit != "times":
             issues.append(
                 VerificationIssue(
                     code="unit_mismatch",
                     step_id=out_step.step_id,
                     message=(
-                        "Câu hỏi yêu cầu tỷ số 'gấp bao nhiêu lần' (đơn vị 'times'), "
+                        "Câu hỏi yêu cầu số lần ('gấp/bằng bao nhiêu lần', đơn vị 'times'), "
                         "hãy đặt unit='times' ở bước divide cuối và output_unit='times'."
                     ),
                 )
@@ -535,23 +542,7 @@ def verify_c22_response(
                     ),
                 )
             )
-        elif (
-            "vnd" not in q_norm
-            and not asks_pp
-            and not asks_times
-            and any(
-                cue in q_norm
-                for cue in (
-                    "toc do tang",
-                    "tang truong",
-                    "ty le",
-                    "ty trong",
-                    "bao nhieu phan",
-                    "chiem bao nhieu phan tram",
-                )
-            )
-            and inferred_out_unit == "VND"
-        ):
+        elif asks_ratio and inferred_out_unit == "VND":
             issues.append(
                 VerificationIssue(
                     code="unit_mismatch",
@@ -560,6 +551,26 @@ def verify_c22_response(
                         f"Câu hỏi yêu cầu tỷ lệ/tăng trưởng (đơn vị 'ratio'), nhưng bước đầu ra "
                         f"'{out_step.step_id}' đang trả 'VND'. Hãy thêm bước 'divide' hoặc 'pct_change' "
                         "và cập nhật output_step."
+                    ),
+                )
+            )
+        # Kế hoạch tự mâu thuẫn: khai một đơn vị, tính ra đơn vị khác. Bỏ qua khi kết quả đã đúng
+        # đơn vị câu hỏi yêu cầu (chỉ khai nhầm nhãn) hoặc khi đã có lỗi đơn vị ở bước này.
+        asked = "pp" if asks_pp else "times" if asks_times else "ratio" if asks_ratio else None
+        if (
+            plan.output_unit
+            and inferred_out_unit
+            and plan.output_unit != inferred_out_unit
+            and inferred_out_unit != asked
+            and not any(i.code == "unit_mismatch" and i.step_id == out_step.step_id for i in issues)
+        ):
+            issues.append(
+                VerificationIssue(
+                    code="unit_mismatch",
+                    step_id=out_step.step_id,
+                    message=(
+                        f"plan.output_unit='{plan.output_unit}' nhưng bước đầu ra '{out_step.step_id}' "
+                        f"({out_step.op}) trả đơn vị '{inferred_out_unit}'. Hãy sửa phép tính hoặc output_unit."
                     ),
                 )
             )

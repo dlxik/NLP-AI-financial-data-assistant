@@ -6,7 +6,7 @@ import math
 import re
 from dataclasses import replace
 from datetime import date
-from typing import Any
+from typing import Any, Iterable
 
 from ..b0.output import UNRESOLVED_METRIC, to_pipeline_output
 from ..b0.system import DISCLAIMER, B0Answer
@@ -23,7 +23,7 @@ from ..pipelines.contract import (
     WarningItem,
 )
 from ..semantic.periods import Period
-from ..semantic.rules import RuleConfig
+from ..semantic.rules import DEFAULT_RULES, RuleConfig
 from ..semantic.store import FactStore
 from .schema import (
     C22_EXECUTOR_VERSION,
@@ -33,6 +33,7 @@ from .schema import (
     DecompositionResult,
     PlanStep,
     SubQueryPlan,
+    calc_unit,
     topological_order,
 )
 
@@ -141,7 +142,7 @@ def _execute_direct_stock_lookup(
     inp = InputRef(
         item_code=fact.item_code,
         ticker=fact.ticker,
-        period=str(fact.period),
+        period=period_str,
         value=fact.value,
         unit=fact.unit,
         source_ref=fact.source_ref,
@@ -320,67 +321,96 @@ def _build_action_output(
     return out
 
 
+def _equity_has_non_positive(
+    step: PlanStep,
+    out: PipelineOutput,
+    by_id: dict[str, PlanStep],
+    known: dict[str, bool],
+) -> bool | None:
+    """``None`` nếu bước không phải số dư vốn chủ; ngược lại cho biết có điểm vốn chủ nào ≤ 0 không.
+
+    Nhận vốn chủ tra trực tiếp, ``vốn chủ − lợi ích không kiểm soát`` và tổng/bình quân các số đó.
+    Biến động vốn chủ (cuối kỳ − đầu kỳ) không phải số dư nên không tính.
+    """
+    non_positive = out.value is not None and out.value <= 0
+    if step.op == "lookup" and step.metric in ("equity_total", "equity_parent") and step.change is None:
+        return non_positive
+    if step.op == "subtract" and step.operands[0] in known and by_id[step.operands[1]].metric == "nci":
+        return non_positive
+    if step.op in ("add", "avg") and all(sid in known for sid in step.operands):
+        return non_positive or any(known[sid] for sid in step.operands)
+    return None
+
+
 def _eval_calc_op(
     step: PlanStep,
     left: PipelineOutput,
     right: PipelineOutput,
+    *,
+    config: RuleConfig,
+    negative_equity_base: bool = False,
 ) -> tuple[float, str, str]:
     a, ua = left.value, left.unit
     b, ub = right.value, right.unit
     if a is None or b is None:
         raise _PlanArithmeticError(WarnCode.MISSING_INPUT, "Thiếu giá trị số ở bước phụ thuộc.")
 
+    unit = calc_unit(step.op, ua, ub, step.unit)
+    if unit is None:
+        raise _PlanArithmeticError(WarnCode.METRIC_NOT_APPLICABLE, f"Không thể thực hiện '{step.op}' giữa {ua} và {ub}.")
+
+    # R2 — ngưỡng "gần 0" là số tiền, chỉ áp cho mẫu số VND. Mẫu âm vẫn hợp lệ (vd mức tăng tài sản < 0).
+    near_zero = ub == "VND" and abs(b) < config.near_zero_abs_vnd
+    lf, rf = left.formula or left.metric, right.formula or right.metric
     if step.op == "add":
-        if ua != ub:
-            raise _PlanArithmeticError(WarnCode.METRIC_NOT_APPLICABLE, f"Không thể cộng {ua} với {ub}.")
-        val, unit = a + b, ua or "VND"
-        expr = f"({left.formula or left.metric} + {right.formula or right.metric})"
+        val, expr = a + b, f"({lf} + {rf})"
     elif step.op == "subtract":
-        if ua != ub:
-            raise _PlanArithmeticError(WarnCode.METRIC_NOT_APPLICABLE, f"Không thể trừ {ua} cho {ub}.")
-        val = a - b
-        unit = "pp" if ua == "ratio" else (ua or "VND")
-        expr = f"({left.formula or left.metric} - {right.formula or right.metric})"
+        val, expr = a - b, f"({lf} - {rf})"
     elif step.op == "diff_pp":
-        if ua != "ratio" or ub != "ratio":
-            raise _PlanArithmeticError(WarnCode.METRIC_NOT_APPLICABLE, "diff_pp yêu cầu hai tỷ lệ 'ratio'.")
-        val, unit = a - b, "pp"
-        expr = f"({left.formula or left.metric} - {right.formula or right.metric}) [pp]"
+        val, expr = a - b, f"({lf} - {rf}) [pp]"
     elif step.op == "avg":
-        if ua != ub:
-            raise _PlanArithmeticError(WarnCode.METRIC_NOT_APPLICABLE, f"Không thể lấy trung bình {ua} và {ub}.")
-        val, unit = (a + b) / 2.0, ua or "VND"
-        expr = f"avg({left.formula or left.metric}, {right.formula or right.metric})"
+        val, expr = (a + b) / 2.0, f"avg({lf}, {rf})"
     elif step.op == "multiply":
-        if "ratio" not in (ua, ub):
-            raise _PlanArithmeticError(WarnCode.METRIC_NOT_APPLICABLE, "Phép nhân cần ít nhất một toán hạng 'ratio'.")
-        val = a * b
-        unit = (ub if ua == "ratio" else ua) or "VND"
-        expr = f"({left.formula or left.metric} * {right.formula or right.metric})"
+        val, expr = a * b, f"({lf} * {rf})"
     elif step.op == "divide":
+        if negative_equity_base:
+            raise _PlanArithmeticError(WarnCode.NEGATIVE_EQUITY, "Vốn chủ sở hữu ở mẫu số <= 0, tỷ số không có ý nghĩa.")
         if b == 0:
             raise _PlanArithmeticError(WarnCode.DENOMINATOR_NEAR_ZERO, "Mẫu số bằng 0.")
-        if ua != ub and ub != "ratio":
-            raise _PlanArithmeticError(WarnCode.METRIC_NOT_APPLICABLE, f"Không thể chia {ua} cho {ub}.")
-        val = a / b
-        if ua == "ratio" and ub == "ratio" and step.unit == "times":
-            unit = "times"
-        else:
-            unit = "ratio" if ua == ub else (ua or "ratio")
-        expr = f"({left.formula or left.metric}) / ({right.formula or right.metric})"
+        if near_zero:
+            raise _PlanArithmeticError(WarnCode.DENOMINATOR_NEAR_ZERO, f"Mẫu số gần 0 ({b:g} VND).")
+        val, expr = a / b, f"({lf}) / ({rf})"
     elif step.op == "pct_change":
-        if ua != ub:
-            raise _PlanArithmeticError(WarnCode.METRIC_NOT_APPLICABLE, f"Không thể tính % thay đổi giữa {ua} và {ub}.")
         if b <= 0:
             raise _PlanArithmeticError(WarnCode.NON_POSITIVE_BASE, f"Giá trị gốc <= 0 ({b}).")
-        val, unit = (a - b) / b, "ratio"
-        expr = f"(({left.formula or left.metric}) - ({right.formula or right.metric})) / ({right.formula or right.metric})"
+        if near_zero:
+            raise _PlanArithmeticError(WarnCode.DENOMINATOR_NEAR_ZERO, f"Giá trị gốc gần 0 ({b:g} VND).")
+        val, expr = (a - b) / b, f"(({lf}) - ({rf})) / ({rf})"
     else:  # pragma: no cover
         raise _PlanArithmeticError(WarnCode.METRIC_NOT_APPLICABLE, f"Phép toán không hỗ trợ: {step.op}")
 
     if not math.isfinite(val):
         raise _PlanArithmeticError(WarnCode.EXTREME_VALUE, "Kết quả phép tính vượt phạm vi hữu hạn.")
     return val, unit, expr
+
+
+def _unique(items: Iterable[str | None]) -> tuple[str, ...]:
+    return tuple(dict.fromkeys(x for x in items if x))
+
+
+def _trace_inputs(out: PipelineOutput) -> list[dict[str, Any]]:
+    """Các ô nguồn mà giá trị của bước này dựa vào (kể cả qua các bước trước)."""
+    return [
+        {
+            "item_code": ref.item_code,
+            "ticker": ref.ticker,
+            "period": ref.period,
+            "value": ref.value,
+            "source_ref": ref.source_ref,
+            "source_report_id": ref.source_report_id,
+        }
+        for ref in out.inputs
+    ]
 
 
 def execute_plan(
@@ -412,6 +442,17 @@ def execute_plan(
     step_outputs: dict[str, PipelineOutput] = {}
     trace_rows: list[dict[str, Any]] = []
     first_error_step: str | None = None
+    by_id = plan.step_map()
+    rules = config or DEFAULT_RULES
+    # Mã và kỳ của các ô mà mỗi bước dựa vào, để bước trung gian không mang nhãn của đầu ra.
+    step_tickers: dict[str, tuple[str, ...]] = {}
+    step_periods: dict[str, tuple[str, ...]] = {}
+    equity_steps: dict[str, bool] = {}
+
+    def note_equity(step: PlanStep, out: PipelineOutput) -> None:
+        flag = _equity_has_non_positive(step, out, by_id, equity_steps)
+        if flag is not None:
+            equity_steps[step.step_id] = flag
 
     for step in ordered:
         if step.op in LOOKUP_OPS:
@@ -452,6 +493,9 @@ def execute_plan(
                     execution_meta=execution_meta,
                 )
             step_outputs[step.step_id] = step_out
+            step_tickers[step.step_id] = _unique([step_out.ticker])
+            step_periods[step.step_id] = _unique([step_out.period])
+            note_equity(step, step_out)
             if step_out.status not in (Status.OK, Status.EMPTY_VALID) and first_error_step is None:
                 first_error_step = step.step_id
             trace_rows.append(
@@ -465,6 +509,7 @@ def execute_plan(
                     "value": step_out.value,
                     "unit": step_out.unit,
                     "inputs_count": len(step_out.inputs),
+                    "inputs": _trace_inputs(step_out),
                     "warnings": [w.code.value for w in step_out.warnings],
                 }
             )
@@ -474,6 +519,12 @@ def execute_plan(
         right_out = step_outputs[step.operands[1]]
         all_inputs = _dedupe_inputs([*left_out.inputs, *right_out.inputs])
         all_warnings = _dedupe_warnings([*left_out.warnings, *right_out.warnings])
+        left_id, right_id = step.operands
+        tickers = step_tickers[step.step_id] = _unique([*step_tickers[left_id], *step_tickers[right_id]])
+        periods = step_periods[step.step_id] = _unique([*step_periods[left_id], *step_periods[right_id]])
+        is_output = step.step_id == plan.output_step
+        out_ticker = plan.output_ticker if is_output else None
+        out_period = plan.output_period if is_output else None
 
         failed = next(
             (src for src in (left_out, right_out) if src.status is not Status.OK),
@@ -482,8 +533,8 @@ def execute_plan(
         if failed is not None:
             if first_error_step is None:
                 first_error_step = step.step_id
-            err_ticker = plan.output_ticker or failed.ticker or left_out.ticker or right_out.ticker
-            err_period = plan.output_period or failed.period or left_out.period or right_out.period
+            err_ticker = out_ticker or failed.ticker or left_out.ticker or right_out.ticker
+            err_period = out_period or failed.period or left_out.period or right_out.period
             step_out = replace(
                 failed,
                 answer_type=AnswerType.ACTION,
@@ -497,10 +548,16 @@ def execute_plan(
                 formula=f"{left_out.metric} {step.op} {right_out.metric}",
             )
         else:
-            ticker = plan.output_ticker or left_out.ticker or right_out.ticker
-            period = plan.output_period or left_out.period or right_out.period
+            ticker = out_ticker or left_out.ticker or right_out.ticker
+            period = out_period or left_out.period or right_out.period
             try:
-                val, unit, expr = _eval_calc_op(step, left_out, right_out)
+                val, unit, expr = _eval_calc_op(
+                    step,
+                    left_out,
+                    right_out,
+                    config=rules,
+                    negative_equity_base=equity_steps.get(right_id, False),
+                )
                 step_out = PipelineOutput(
                     question_id=question_id,
                     question_date=question_date,
@@ -541,17 +598,19 @@ def execute_plan(
                 )
 
         step_outputs[step.step_id] = step_out
+        note_equity(step, step_out)
         trace_rows.append(
             {
                 "step_id": step.step_id,
                 "op": step.op,
                 "operands": list(step.operands),
-                "ticker": step_out.ticker,
-                "period": step_out.period,
+                "ticker": step_out.ticker if is_output else "; ".join(tickers) or None,
+                "period": step_out.period if is_output else "; ".join(periods) or None,
                 "status": step_out.status.value,
                 "value": step_out.value,
                 "unit": step_out.unit,
                 "inputs_count": len(step_out.inputs),
+                "inputs": _trace_inputs(step_out),
                 "warnings": [w.code.value for w in step_out.warnings],
             }
         )

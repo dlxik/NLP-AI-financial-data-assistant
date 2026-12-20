@@ -21,7 +21,7 @@ from ..semantic.query import OPS
 from ..semantic.rules import SCREEN_OPS
 
 C22_LANGUAGE_VERSION = "c-query-2.2"
-C22_EXECUTOR_VERSION = "c-exec-2.2-proto"
+C22_EXECUTOR_VERSION = "c-exec-2.2-proto.1"
 
 C22_EXTRA_METRICS: dict[str, dict[str, str]] = {
     "equity_total": {
@@ -63,6 +63,37 @@ _PERIOD_RE = re.compile(
     r"^(?:latest|FY\d{4}|(?:3|6|9|12)M\d{4}|\d{4}Q[1-4]|TTM@\d{4}-\d{2}-\d{2}|\d{4}-\d{2}-\d{2})$",
     re.IGNORECASE,
 )
+
+
+def calc_unit(op: str, left: str | None, right: str | None, declared: str | None = None) -> str | None:
+    """Đơn vị thật của một phép ghép, dùng chung cho bộ thực thi và verifier. ``None`` = không ghép được.
+
+    ``declared`` chỉ có tác dụng ở phép chia hai số cùng đơn vị: khai ``times`` thì thương là số lần.
+    """
+    if left is None or right is None:
+        return None
+    if op in ("add", "avg"):
+        return left if left == right else None
+    if op == "subtract":
+        if left != right:
+            return None
+        return "pp" if left == "ratio" else left
+    if op == "diff_pp":
+        return "pp" if left == right == "ratio" else None
+    if op == "pct_change":
+        return "ratio" if left == right else None
+    if op == "multiply":
+        for factor in ("ratio", "times"):
+            if left == factor:
+                return right
+            if right == factor:
+                return left
+        return None
+    if op == "divide":
+        if left == right:
+            return "times" if declared == "times" else "ratio"
+        return left if right in ("ratio", "times") else None
+    return None
 
 
 def _clean_str(val: Any) -> str | None:
