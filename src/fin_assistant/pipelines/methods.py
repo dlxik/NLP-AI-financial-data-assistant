@@ -204,6 +204,26 @@ def _normalize_semantic_payload(
     return payload
 
 
+def _business_errors(payload, bank_tickers):
+    """Validate scalar/table claims that can be checked from trusted metadata."""
+    from ..semantic.catalog import METRICS
+    errors = []
+    metric = payload.get("metric", "")
+    for row in [payload, *(payload.get("rows") or [])]:
+        ticker = row.get("ticker") or payload.get("ticker")
+        period = row.get("period") or payload.get("period")
+        if row.get("status") == "ok" and ticker:
+            if ticker in bank_tickers and metric == "net_revenue":
+                errors.append(f"bank_no_net_revenue: {ticker}, {period}, {metric}")
+            if metric in METRICS and row.get("unit") and METRICS[metric].unit != row["unit"]:
+                errors.append(f"unit_mismatch: {ticker}, {period}, {metric}: expected {METRICS[metric].unit}")
+        for warning in row.get("warnings") or []:
+            if warning.get("code") in {"missing_input", "denominator_near_zero", "bank_no_net_revenue"}:
+                if not all(warning.get(key) for key in ("ticker", "period", "item_code")):
+                    errors.append(f"{warning['code']}: {ticker}, {period}, {metric}: warning needs ticker, period, item_code")
+    return errors
+
+
 @dataclass
 class _BaseCodeGenPipeline:
     """Khung dùng chung cho Phương pháp A và Phương pháp B (cùng model/seed/log/contract)."""
@@ -213,6 +233,7 @@ class _BaseCodeGenPipeline:
     pipeline_name: str
     sandbox: SandboxExecutor
     logger: RunLogger | None = None
+    business_checks: bool = False
 
     def _call_and_execute(
         self,
@@ -350,6 +371,14 @@ class _BaseCodeGenPipeline:
                 else json.dumps(raw_transcript, ensure_ascii=False)
             )
             errs = validate_output_contract(payload)
+            if self.business_checks and not errs:
+                population = semantic_companies_records or dataframe_records or []
+                banks = {r["ticker"] for r in population if r.get("group", r.get("entity_group")) == "bank"}
+                issues = _business_errors(payload, banks)
+                if issues:
+                    last_error_type = "business_validation_error"
+                    last_errors = tuple(issues)
+                    break
             if not errs:
                 output_obj = PipelineOutput.from_dict(payload)
                 rec = RunLogRecord(
@@ -432,6 +461,7 @@ class MethodAPipeline(_BaseCodeGenPipeline):
         wide_df: pd.DataFrame | None = None,
         sandbox_config: SandboxConfig | None = None,
         logger: RunLogger | None = None,
+        business_checks: bool = False,
     ) -> None:
         sb_cfg = sandbox_config or SandboxConfig(timeout_sec=10.0, enable_semantic=False)
         if sb_cfg.enable_semantic:
@@ -441,7 +471,7 @@ class MethodAPipeline(_BaseCodeGenPipeline):
             client=client,
             pipeline_name="A",
             sandbox=SandboxExecutor(sb_cfg),
-            logger=logger,
+            logger=logger, business_checks=business_checks,
         )
         self._facts_df = facts_df
         self._companies_df = companies_df
@@ -517,6 +547,7 @@ class MethodBPipeline(_BaseCodeGenPipeline):
         companies_df: pd.DataFrame,
         sandbox_config: SandboxConfig | None = None,
         logger: RunLogger | None = None,
+        business_checks: bool = False,
     ) -> None:
         base_cfg = sandbox_config or SandboxConfig(timeout_sec=10.0, enable_semantic=True)
         if not base_cfg.enable_semantic:
@@ -532,7 +563,7 @@ class MethodBPipeline(_BaseCodeGenPipeline):
             client=client,
             pipeline_name="B",
             sandbox=SandboxExecutor(base_cfg),
-            logger=logger,
+            logger=logger, business_checks=business_checks,
         )
         if "consolidation_scope" in facts_df.columns:
             self._facts_tv2 = to_fact_store_facts(facts_df)

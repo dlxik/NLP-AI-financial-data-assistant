@@ -38,7 +38,13 @@ FACT_COLUMNS = (
 OPTIONAL_FACT_COLUMNS = ("is_restated", "derived_from", "source_report_id")
 COMPANY_COLUMNS = ("ticker", "group")
 PERIOD_TYPES = frozenset({"Q", "YTD"})
-KEY_COLUMNS = ("ticker", "fiscal_year", "fiscal_quarter", "period_type", "item_code", "scope", "report_version")
+KEY_COLUMNS = ("ticker", "fiscal_year", "fiscal_quarter", "period_type", "item_code", "scope", "report_version", "as_of_date")
+
+# Chính sách chọn phiên bản khi một ô có nhiều bản công bố (Snapshot v2.0, áp dụng đồng nhất toàn kho):
+# - ``latest_as_of``: bản công bố MUỘN nhất tới ngày hỏi (gồm số trình bày lại/kiểm toán) — mặc định, = T2;
+# - ``original_as_of``: bản công bố ĐẦU TIÊN tới ngày hỏi (số gốc lúc phát hành, bỏ qua trình bày lại).
+VERSION_POLICIES = ("latest_as_of", "original_as_of")
+DEFAULT_VERSION_POLICY = "latest_as_of"
 
 
 class DataContractError(ValueError):
@@ -120,7 +126,11 @@ def validate_facts(facts: pd.DataFrame, companies: pd.DataFrame) -> list[str]:
 class FactStore:
     """Kho số liệu chỉ đọc, đánh chỉ mục sẵn để tra cứu O(1)."""
 
-    def __init__(self, facts: pd.DataFrame, companies: pd.DataFrame) -> None:
+    def __init__(self, facts: pd.DataFrame, companies: pd.DataFrame, *,
+                 version_policy: str = DEFAULT_VERSION_POLICY) -> None:
+        if version_policy not in VERSION_POLICIES:
+            raise ValueError(f"version_policy phải thuộc {VERSION_POLICIES}, nhận {version_policy!r}")
+        self.version_policy = version_policy
         problems = validate_facts(facts, companies)
         if problems:
             raise DataContractError("; ".join(problems))
@@ -191,17 +201,17 @@ class FactStore:
         as_of: date | str | None = None,
         period_type: str = "Q",
     ) -> Fact | None:
-        """Phiên bản mới nhất của một ô số đã công bố tới ngày ``as_of`` (T1, T2)."""
+        """Phiên bản của một ô số đã công bố tới ngày ``as_of`` (T1) theo ``version_policy`` (T2)."""
         ticker = ticker.upper()
         key = (ticker, item_code, period, period_type, self.scope_of(ticker))
         versions = self._index.get(key)
         if not versions:
             return None
         cutoff = to_date(as_of)
-        if cutoff is None:
-            return versions[-1]
-        visible = [f for f in versions if f.as_of_date <= cutoff]
-        return visible[-1] if visible else None
+        visible = versions if cutoff is None else [f for f in versions if f.as_of_date <= cutoff]
+        if not visible:
+            return None
+        return visible[0] if self.version_policy == "original_as_of" else visible[-1]
 
     def is_published_later(self, ticker: str, period: Period, as_of: date | str | None) -> bool:
         """Kỳ đã có dữ liệu trong kho nhưng công bố **sau** ngày hỏi (phân biệt với khoảng trống dữ liệu)."""

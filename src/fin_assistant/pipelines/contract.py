@@ -107,19 +107,24 @@ def pilot_response_schema() -> dict[str, Any]:
                                              "status": {"const": "ok"}, "unit": text},
            "required": ["ticker", "period", "status", "value", "unit"]}
 
-    def variant(statuses, answer_type, fields):
+    def variant(statuses, answer_type, fields, optional_fields=None):
         properties = {"status": {"enum": statuses}, "answer_type": {"const": answer_type},
                       "metric": text, **fields, "message": text}
-        return {"type": "object", "required": list(properties), "additionalProperties": False,
+        required = list(properties)
+        if optional_fields:
+            properties.update(optional_fields)
+        return {"type": "object", "required": required, "additionalProperties": False,
                 "properties": {**properties, "warnings": {"type": "array", "items": warning}}}
 
+    opt_ctx = {"ticker": {"type": ["string", "null"]}, "period": {"type": ["string", "null"]}}
     return {"oneOf": [
         variant(["ok"], "single", {"ticker": text, "period": text, "value": number,
                                     "unit": {"enum": sorted(CANONICAL_UNITS)}}),
-        variant(["ok"], "table", {"rows": {"type": "array", "minItems": 1, "items": row}}),
-        variant(["empty_valid"], "table", {"rows": {"type": "array", "items": row}}),
-        variant(["needs_clarification"], "action", {"candidates": {"type": "array", "minItems": 1, "items": text}}),
-        variant(sorted(s.value for s in _REASON_REQUIRED_STATUSES), "action", {}),
+        variant(["ok"], "table", {"rows": {"type": "array", "minItems": 1, "items": row}}, opt_ctx),
+        variant(["empty_valid"], "table", {"rows": {"type": "array", "items": row}}, opt_ctx),
+        variant(["needs_clarification"], "action",
+                {"candidates": {"type": "array", "minItems": 1, "items": text}}, opt_ctx),
+        variant(sorted(s.value for s in _REASON_REQUIRED_STATUSES), "action", {}, opt_ctx),
     ]}
 
 
