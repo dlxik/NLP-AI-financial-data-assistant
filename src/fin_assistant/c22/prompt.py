@@ -10,14 +10,14 @@ from ..semantic.api import UNIVERSES
 from ..semantic.catalog import BANK, METRICS
 from .schema import ALL_OPS, C22_EXTRA_METRICS, C22_LANGUAGE_VERSION
 
-C22_PROMPT_VERSION = "c22-prompt-0.2"
+C22_PROMPT_VERSION = "c22-prompt-0.4"
 
 _KIND_PERIODS = {
-    "flow": "YYYYQn | FYYYYY | 3M/6M/9MYYYY | TTM@YYYY-MM-DD",
-    "ratio_window": "YYYYQn | FYYYYY | 3M/6M/9MYYYY | TTM@YYYY-MM-DD",
-    "stock": "YYYY-MM-DD (cuối quý) | YYYYQn | FYYYYY",
-    "ratio_stock": "YYYY-MM-DD (cuối quý) | YYYYQn | FYYYYY",
-    "ratio_ttm": "TTM@YYYY-MM-DD | YYYYQn | FYYYYY",
+    "flow": "2024Q3 | FY2024 | 3M/6M/9M2024 | TTM@2024-12-31",
+    "ratio_window": "2024Q3 | FY2024 | 3M/6M/9M2024 | TTM@2024-12-31",
+    "stock": "2024-12-31 | 2024Q4 | FY2024",
+    "ratio_stock": "2024-12-31 | 2024Q4 | FY2024",
+    "ratio_ttm": "TTM@2024-12-31 | 2024Q4 | FY2024",
 }
 
 
@@ -172,6 +172,56 @@ _EXAMPLES = [
         },
     ),
     (
+        "Tốc độ tăng doanh thu thuần năm 2024 so với năm 2023 của SYN_X theo tỷ lệ?",
+        {
+            "decomposition": {
+                "intent": "compare_change",
+                "tickers": ["SYN_X"],
+                "periods": ["FY2024", "FY2023"],
+                "ownership_scope": "not_applicable",
+                "expected_unit": "ratio",
+                "sub_questions": [
+                    "Tra doanh thu thuần SYN_X năm FY2024",
+                    "Tra doanh thu thuần SYN_X năm FY2023",
+                    "Tính tốc độ tăng = (Q1 - Q2) / Q2 bằng pct_change",
+                ],
+            },
+            "plan": {
+                "kind": "plan",
+                "steps": [
+                    {
+                        "step_id": "Q1",
+                        "op": "lookup",
+                        "metric": "net_revenue",
+                        "tickers": ["SYN_X"],
+                        "period": "FY2024",
+                        "unit": "VND",
+                    },
+                    {
+                        "step_id": "Q2",
+                        "op": "lookup",
+                        "metric": "net_revenue",
+                        "tickers": ["SYN_X"],
+                        "period": "FY2023",
+                        "unit": "VND",
+                    },
+                    {
+                        "step_id": "Q3",
+                        "op": "pct_change",
+                        "operands": ["Q1", "Q2"],
+                        "depends_on": ["Q1", "Q2"],
+                        "unit": "ratio",
+                    },
+                ],
+                "output_step": "Q3",
+                "output_ticker": "SYN_X",
+                "output_period": "FY2024",
+                "output_metric": "formula",
+                "output_unit": "ratio",
+            },
+        },
+    ),
+    (
         "ROE toàn tập đoàn trên vốn cổ đông mẹ năm 2024 của SYN_X là bao nhiêu?",
         {
             "decomposition": {
@@ -240,9 +290,14 @@ Trả về DUY NHẤT một JSON object hợp lệ gồm 2 khóa: `decomposition
    - Câu hỏi dùng "điểm phần trăm" / "điểm %" dùng `diff_pp` hoặc `subtract` hai tỷ lệ `ratio` (đơn vị `pp`), KHÔNG dùng `pct_change`.
    - Câu hỏi "gấp mấy lần" / "gấp bao nhiêu lần" giữa hai tỷ lệ (`ratio / ratio`): dùng `op="divide"` với `unit="times"` và `output_unit="times"`.
    - Chỉ số số dư (`total_assets`, `total_liabilities`, `equity_total`, `nci`, `equity_parent`, `liabilities_to_equity`) có `period` là `YYYY-MM-DD` (vd `2024-12-31`), `YYYYQn` hoặc `FY<YYYY>`.
-   - Quan hệ vốn chủ & lợi nhuận: `equity_total` (vốn chủ hợp nhất), `nci` (lợi ích CĐKKS), `equity_parent = equity_total - nci`; `npat` (LNST hợp nhất), `npat_parent` (LNST mẹ), LNST CĐKKS = `subtract(npat, npat_parent)`.
+   - **`nci` là số dư Vốn trên Bảng cân đối (`BS.NCI`), TUYỆT ĐỐI KHÔNG phải LNST!** Để tính **LNST cổ đông không kiểm soát** luôn dùng `lookup npat` + `lookup npat_parent` + `subtract [npat, npat_parent]`.
+   - **Vốn chủ cổ đông mẹ:** dùng duy nhất 1 bước `lookup equity_parent` HOẶC `lookup equity_total` + `lookup nci` + `subtract [equity_total, nci]` (không tra cả `equity_parent` lẫn `nci` dư thừa).
+   - **Số dư bình quân đầu và cuối năm YYYY:** tra 2 bước `FY<YYYY>` và `FY<YYYY-1>` rồi dùng `op="avg"` (KHÔNG lặp cùng 1 bước trong `add`).
+   - Trong mỗi bước JSON, **chỉ ghi các trường cần thiết** (KHÔNG thêm `order`, `top_n`, `cmp`, `threshold` vào bước `lookup`/`add`/`subtract`/`divide`/`avg`/`pct_change`/`diff_pp`).
+   - Với công thức ghép nhiều bước hỏi theo năm `YYYY` (hoặc cuối `YYYY`), luôn đặt `output_period="FY<YYYY>"`.
    - Khi ngân hàng được hỏi trực tiếp `total_liabilities` (không suy từ khoản mục khác), vẫn lập bước `lookup` `total_liabilities` để bộ thực thi trả `missing_data` khi thiếu dòng gốc.
-   - Câu hỏi tính theo cả năm `YYYY` (hoặc biến động từ đầu đến cuối năm `YYYY` dùng số dư `FY(YYYY-1)` và `FY(YYYY)`): đặt `output_period="FY<YYYY>"`.
+   - Nhãn kỳ `period` CHỈ dùng đúng mẫu: `FY2024` (cả năm 4 chữ số), `2024Q4` (quý), `2024-12-31` (ngày cuối quý), `9M2024` (lũy kế), `TTM@2024-12-31`. **CẤM** viết `FY2024Q4`, `FY25`, `FY2023-12-31`, `FY2023-FY2022`.
+   - **Mọi bước `Q1, Q2, ...` trong `steps` PHẢI được nối vào `output_step` cuối cùng** — không dừng sau bước `lookup` nếu đề hỏi tăng trưởng (`pct_change`), tỷ lệ (`divide`), chênh lệch (`subtract`/`diff_pp`), hay tổng (`add`).
 2. `kind="clarify"`: khi câu hỏi mơ hồ (vd ngân hàng hỏi doanh thu thuần -> `["bank_nii","bank_toi"]`; đòi MỘT số ROE duy nhất nhưng lẫn hai phạm vi hoặc nói chưa chọn cơ sở mẹ/tổng -> `["roe_ttm","roe_total"]`). Nếu câu yêu cầu rõ ràng CẢ HAI phạm vi để so sánh hoặc chia, lập `kind="plan"`. Bắt buộc giữ `metric`, `tickers`, `period` (nếu câu đã nêu), `candidates` (thuộc {sorted(CLARIFY_TOKENS)}, mã chỉ số hoặc nhãn kỳ) và `reason`.
 3. `kind="unsupported"`: khi câu thực sự nằm ngoài tập thao tác {sorted(ALL_OPS)} và không thể phân rã. Nêu `category` thuộc {list(UNSUPPORTED_CATEGORIES)}, `reason`, giữ `tickers`/`period` nếu có.
 

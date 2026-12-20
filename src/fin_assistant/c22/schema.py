@@ -294,7 +294,12 @@ def _validate_period_label(period: str | None) -> str | None:
     if label is None:
         return None
     if not _PERIOD_RE.match(label):
-        raise CLanguageError(f"nhãn kỳ không thuộc ngôn ngữ: {label!r}", "period_outside_language")
+        raise CLanguageError(
+            f"nhãn kỳ không thuộc ngôn ngữ: {label!r}. CHỈ dùng định dạng hợp lệ: "
+            "'FY2024' (cả năm), '2024Q4' (quý), '2024-12-31' (ngày cuối quý), '9M2024' (lũy kế), "
+            "'TTM@2024-12-31', hoặc 'latest' (KHÔNG viết 'FY2024Q4', 'FY25', 'FY2023-12-31', hay 'FY2023-FY2022').",
+            "period_outside_language",
+        )
     return label
 
 

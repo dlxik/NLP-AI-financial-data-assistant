@@ -38,6 +38,8 @@ from .schema import (
 
 _FY_LABEL_RE = re.compile(r"^FY(\d{4})$", re.IGNORECASE)
 _DATE_LABEL_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_YEAR_END_DATE_RE = re.compile(r"^(\d{4})-12-31$")
+_QUARTER_OR_DATE_CUE_RE = re.compile(r"(?:\b(?:q|quý|quy)\s*[1-4]\b|31/12|31-12|-12-31)", re.IGNORECASE)
 
 
 def _resolve_stock_period(
@@ -560,6 +562,8 @@ def execute_plan(
         tickers = tuple(dict.fromkeys(t for s in plan.steps for t in s.tickers))
         ticker = plan.output_ticker or final_out.ticker or (tickers[0] if len(tickers) == 1 else None)
         period = plan.output_period or final_out.period
+        if period and (m_ye := _YEAR_END_DATE_RE.match(period)) and not _QUARTER_OR_DATE_CUE_RE.search(question):
+            period = f"FY{m_ye.group(1)}"
         scope = store.scope_of(ticker) if ticker else "consolidated"
         out_unit = final_out.unit
         if (

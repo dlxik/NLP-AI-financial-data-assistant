@@ -322,6 +322,76 @@ def test_c22_verifier_dev27_rules() -> None:
         == []
     )
 
+    # Orphan / unused steps and expected_unit='ratio' vs VND output detection (v0.3)
+    orphan_plan = _plan(
+        [
+            _lk("Q1", "npat_parent", "AAA", "FY2024", "VND"),
+            _lk("Q2", "npat_parent", "AAA", "FY2023", "VND"),
+        ],
+        "Q1",
+        ticker="AAA",
+        period="FY2024",
+        unit="VND",
+    )
+    orphan_plan["decomposition"]["expected_unit"] = "ratio"
+    issues_orphan = verify_c22_response(
+        "Tốc độ tăng LNST mẹ AAA năm 2024 so với 2023 theo tỷ lệ?",
+        parse_c22_response(orphan_plan),
+        known_tickers=known,
+    )
+    orphan_codes = {i.code for i in issues_orphan}
+    assert "unused_steps" in orphan_codes
+    assert "unit_mismatch" in orphan_codes
+
+    # v0.4: multi-step YYYY-12-31 -> FY<YYYY> normalization (only when no explicit date/quarter cue)
+    s_norm = _build_dev27_synthetic_store()
+    p_ye = _plan(
+        [_lk("Q1", "equity_total", "AAA", "2024-12-31"), _lk("Q2", "nci", "AAA", "2024-12-31"), _op("Q3", "subtract", "Q1", "Q2", "VND")],
+        "Q3",
+        ticker="AAA",
+        period="2024-12-31",
+        unit="VND",
+    )
+    out_fy = run_c22_offline(s_norm, p_ye, question="Cuối 2024 vốn chủ AAA trừ CĐKKS là bao nhiêu?", question_id="T_YE_FY", question_date=QDATE)
+    assert out_fy.period == "FY2024"
+    out_date = run_c22_offline(s_norm, p_ye, question="Ngày 31/12/2024 vốn chủ AAA trừ CĐKKS là bao nhiêu?", question_id="T_YE_DATE", question_date=QDATE)
+    assert out_date.period == "2024-12-31"
+    p_single_ye = _plan([_lk("Q1", "equity_total", "AAA", "2024-12-31")], "Q1", ticker="AAA", period="2024-12-31", unit="VND")
+    out_single_ye = run_c22_offline(s_norm, p_single_ye, question="Vốn chủ AAA năm 2024?", question_id="T_SINGLE_YE", question_date=QDATE)
+    assert out_single_ye.period == "2024-12-31"
+
+    # v0.4: duplicate_operands, missing_avg_step (with 'thay vì bình quân' bypass), and nci metric_confusion
+    dup_avg = _plan(
+        [
+            _lk("Q1", "npat", "AAA", "FY2024"),
+            _lk("Q2", "total_assets", "AAA", "2024-12-31"),
+            _op("Q3", "add", "Q2", "Q2", "VND"),
+            _op("Q4", "divide", "Q1", "Q3", "ratio"),
+        ],
+        "Q4",
+        ticker="AAA",
+        period="FY2024",
+        unit="ratio",
+    )
+    dup_codes = {i.code for i in verify_c22_response("ROA năm 2024 của AAA tính theo tài sản bình quân đầu và cuối năm?", parse_c22_response(dup_avg), known_tickers=known)}
+    assert {"duplicate_operands", "missing_avg_step"}.issubset(dup_codes)
+
+    no_avg_ok = _plan(
+        [_lk("Q1", "npat", "AAA", "FY2024"), _lk("Q2", "total_assets", "AAA", "2024-12-31"), _op("Q3", "divide", "Q1", "Q2", "ratio")],
+        "Q3",
+        ticker="AAA",
+        period="FY2024",
+        unit="ratio",
+    )
+    assert not any(
+        i.code == "missing_avg_step"
+        for i in verify_c22_response("ROA năm 2024 của AAA dùng số dư cuối năm thay vì bình quân?", parse_c22_response(no_avg_ok), known_tickers=known)
+    )
+
+    nci_bad = _plan([_lk("Q1", "nci", "AAA", "FY2024")], "Q1", ticker="AAA", period="FY2024", unit="VND")
+    nci_codes = {i.code for i in verify_c22_response("LNST năm 2024 của AAA thuộc cổ đông không kiểm soát là bao nhiêu VND?", parse_c22_response(nci_bad), known_tickers=known)}
+    assert "metric_confusion" in nci_codes
+
 
 def _gold_plan_for_case(qid: str, ticker: str, period: str) -> dict[str, Any]:
     y0 = int(period[2:])

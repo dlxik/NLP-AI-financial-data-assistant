@@ -92,6 +92,8 @@ def _infer_static_unit(step: PlanStep, by_id: dict[str, PlanStep]) -> str | None
             return "ratio"
         if step.change_unit == "vnd":
             return "VND"
+        if step.change in ("yoy", "qoq"):
+            return "ratio" if METRICS[step.metric].unit == "VND" else "pp"
         return METRICS[step.metric].unit
     if step.op in CALC_OPS and len(step.operands) == 2:
         ua = _infer_static_unit(by_id[step.operands[0]], by_id)
@@ -389,6 +391,40 @@ def verify_c22_response(
                             ),
                         )
                     )
+            if (
+                step.metric == "nci"
+                and ("lnst" in q_norm or "loi nhuan" in q_norm)
+                and "khong kiem soat" in q_norm
+                and not any(cue in q_norm for cue in ("bang can doi", "von chu", "vcsh", "tai san"))
+            ):
+                issues.append(
+                    VerificationIssue(
+                        code="metric_confusion",
+                        step_id=step.step_id,
+                        message=(
+                            "'nci' là số dư trên Bảng cân đối (BS.NCI), KHÔNG phải lợi nhuận (IS). "
+                            "Để tính LNST cổ đông không kiểm soát, hãy tra 'npat' và 'npat_parent' "
+                            "rồi dùng op='subtract' [npat, npat_parent]."
+                        ),
+                    )
+                )
+
+        if (
+            step.op in ("add", "subtract", "avg", "divide", "pct_change", "diff_pp")
+            and len(step.operands) == 2
+            and step.operands[0] == step.operands[1]
+        ):
+            issues.append(
+                VerificationIssue(
+                    code="duplicate_operands",
+                    step_id=step.step_id,
+                    message=(
+                        f"Bước '{step.step_id}' ({step.op}) đang lặp cùng một toán hạng "
+                        f"[{step.operands[0]}, {step.operands[0]}]. Nếu tính bình quân đầu/cuối năm YYYY, "
+                        "phải tra hai kỳ 'FY<YYYY>' và 'FY<YYYY-1>' rồi dùng op='avg'."
+                    ),
+                )
+            )
 
         if step.op in ("add", "subtract", "avg", "pct_change", "diff_pp") and len(step.operands) == 2:
             ua = _infer_static_unit(by_id[step.operands[0]], by_id)
@@ -415,6 +451,51 @@ def verify_c22_response(
 
     issues.extend(_check_directions(q_norm, response, by_id))
 
+    if len(plan.steps) >= 2 and plan.output_step and plan.output_step in by_id:
+        reachable: set[str] = set()
+        stack = [plan.output_step]
+        while stack:
+            cur = stack.pop()
+            if cur in reachable or cur not in by_id:
+                continue
+            reachable.add(cur)
+            cur_step = by_id[cur]
+            for dep in (*cur_step.operands, *cur_step.depends_on):
+                if dep not in reachable:
+                    stack.append(dep)
+        unused = [s.step_id for s in plan.steps if s.step_id not in reachable]
+        if unused:
+            issues.append(
+                VerificationIssue(
+                    code="unused_steps",
+                    step_id=plan.output_step,
+                    message=(
+                        f"Các bước {unused} không được nối vào bước đầu ra '{plan.output_step}': "
+                        "hãy XÓA các bước tra cứu dư thừa (vd nếu đã tra trực tiếp 'equity_parent') "
+                        "HOẶC nối chúng bằng bước tính toán ghép (subtract/divide/pct_change/diff_pp/add/avg) "
+                        "và cập nhật output_step."
+                    ),
+                )
+            )
+
+    if (
+        "binh quan" in q_norm
+        and "thay vi binh quan" not in q_norm
+        and "khong dung binh quan" not in q_norm
+        and not any(s.op == "avg" for s in plan.steps)
+        and not any(s.metric in ("roe_ttm", "roe_total", "roa_ttm") for s in plan.steps)
+    ):
+        issues.append(
+            VerificationIssue(
+                code="missing_avg_step",
+                step_id=plan.output_step,
+                message=(
+                    "Câu hỏi yêu cầu số dư 'bình quân' đầu và cuối năm: hãy tra kỳ cuối năm YYYY ('FY<YYYY>') "
+                    "và cuối năm trước ('FY<YYYY-1>'), rồi dùng op='avg' (không dùng add cùng một kỳ)."
+                ),
+            )
+        )
+
     if plan.output_step and plan.output_step in by_id:
         out_step = by_id[plan.output_step]
         inferred_out_unit = plan.output_unit or _infer_static_unit(out_step, by_id)
@@ -439,6 +520,46 @@ def verify_c22_response(
                     message=(
                         "Câu hỏi yêu cầu tỷ số 'gấp bao nhiêu lần' (đơn vị 'times'), "
                         "hãy đặt unit='times' ở bước divide cuối và output_unit='times'."
+                    ),
+                )
+            )
+        if response.decomposition.expected_unit in ("ratio", "pp", "times") and inferred_out_unit == "VND":
+            issues.append(
+                VerificationIssue(
+                    code="unit_mismatch",
+                    step_id=out_step.step_id,
+                    message=(
+                        f"decomposition.expected_unit='{response.decomposition.expected_unit}' nhưng bước đầu ra "
+                        f"'{out_step.step_id}' trả đơn vị 'VND'. Hãy thêm bước tính tỷ lệ/biến động "
+                        "(divide, pct_change, diff_pp) và cập nhật output_step."
+                    ),
+                )
+            )
+        elif (
+            "vnd" not in q_norm
+            and not asks_pp
+            and not asks_times
+            and any(
+                cue in q_norm
+                for cue in (
+                    "toc do tang",
+                    "tang truong",
+                    "ty le",
+                    "ty trong",
+                    "bao nhieu phan",
+                    "chiem bao nhieu phan tram",
+                )
+            )
+            and inferred_out_unit == "VND"
+        ):
+            issues.append(
+                VerificationIssue(
+                    code="unit_mismatch",
+                    step_id=out_step.step_id,
+                    message=(
+                        f"Câu hỏi yêu cầu tỷ lệ/tăng trưởng (đơn vị 'ratio'), nhưng bước đầu ra "
+                        f"'{out_step.step_id}' đang trả 'VND'. Hãy thêm bước 'divide' hoặc 'pct_change' "
+                        "và cập nhật output_step."
                     ),
                 )
             )
