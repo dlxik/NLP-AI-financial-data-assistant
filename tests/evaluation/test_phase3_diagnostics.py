@@ -79,6 +79,21 @@ def test_diagnostics_do_not_call_a_successful_original_run_an_error():
     assert report["cases"][0]["category"] == "not_original_error"
 
 
+def test_clarify_failure_is_not_classified_as_numeric_or_data_error():
+    args = list(_fixtures())
+    args[0][0] = GoldCase.from_dict({
+        "question_id": "SYN_0", "status": "needs_clarification", "answer_type": "action",
+        "metric": None, "ticker": "SYN", "period": "FY2024", "value": None,
+        "unit": None, "family": "synthetic_family",
+        "required_candidates": ["roe_ttm", "roe_total"],
+    })
+    args[3][0]["gold_query"] = {"kind": "clarify", "metric": "roe_ttm",
+                                "ticker": "SYN", "candidates": ["roe_ttm", "roe_total"]}
+    args[4][0]["tree_on_data"] = {"status": "missing"}
+    report = classify_diagnostics(*args, origin_log_sha256=HASH)
+    assert report["cases"][0]["category"] == "action_output_mismatch"
+
+
 def test_diagnostic_cli_checks_official_score_custody_and_writes_private_report(tmp_path, monkeypatch):
     monkeypatch.setattr(score_phase3_diagnostics, "RUNS", tmp_path.resolve())
     gold, plan, collected, register, records, predictions = _fixtures()

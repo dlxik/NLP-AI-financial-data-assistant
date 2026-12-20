@@ -84,7 +84,8 @@ def score_session(
         raise ValueError("metric mapping has no reviewer")
     expected_scorer_gold = convert_keeper_gold(json.loads(question_bytes), json.loads(gold_bytes),
                                                 mapping.get("metric_by_family", {}),
-                                                overrides=mapping.get("overrides"))
+                                                overrides=mapping.get("overrides"),
+                                                pp_source_scale_100=mapping.get("pp_source_scale_100", False))
     if load_records(scorer_gold) != expected_scorer_gold:
         raise ValueError("scorer Gold differs from sealed source and reviewed mapping")
     gold = load_gold(scorer_gold)
@@ -103,6 +104,16 @@ def score_session(
         "metric_mapping": digest(mapping_path),
         "pairs": digest(pairs) if pairs else None,
         "contrast_pairs": digest(contrast_pairs) if contrast_pairs else None,
+    }
+    report["scorer_code_sha256"] = {
+        name: digest(ROOT / name) for name in (
+            "src/fin_assistant/evaluation/models.py",
+            "src/fin_assistant/evaluation/scorer.py",
+            "src/fin_assistant/evaluation/phase3_gold.py",
+            "src/fin_assistant/evaluation/phase3.py",
+            "scripts/prepare_phase3_scorer_gold.py",
+            "scripts/score_phase3.py",
+        )
     }
     destination.parent.mkdir(parents=True, exist_ok=True)
     with destination.open("x", encoding="utf-8") as target:
