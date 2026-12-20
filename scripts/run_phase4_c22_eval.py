@@ -293,8 +293,9 @@ def _aggregate_run_metrics(
 
 def _render_markdown_summary(summary: dict[str, Any]) -> str:
     lines = [
-        "# Kết quả đối chứng GĐ4 (C2.2 / C1 / B0)",
+        "# Kết quả đối chứng GĐ4",
         "",
+        f"- **Nguồn Dev 38:** `{summary.get('dev38_source') or 'không dùng'}`",
         f"- **Model:** `{summary['model']}` (`{summary['model_version']}`)",
         f"- **Số câu:** `{summary['question_count']}` (thật: `{summary['real_question_count']}`, giả lập: `{summary['synthetic_question_count']}`)",
         f"- **Tổng thời gian chạy:** `{summary['elapsed_sec']} s`",
@@ -334,7 +335,12 @@ def run_eval(
     overwrite: bool = False,
     client_override: LLMClient | None = None,
     dev_zip_path: Path | None = None,
+    dev38_source: str = "snapshot",
 ) -> dict[str, Any]:
+    if dev38_source not in ("snapshot", "legacy", "pdf-candidate"):
+        raise ValueError("Unknown Dev38 source")
+    if dev38_source != "snapshot" and (dev_zip_path is not None or synthetic_only):
+        raise ValueError("Fixed Dev38 source cannot be combined with Dev ZIP or synthetic-only")
     if out_dir.exists() and any(out_dir.iterdir()) and not overwrite:
         raise FileExistsError(f"Thư mục kết quả đã có dữ liệu: {out_dir}. Dùng --overwrite nếu muốn ghi đè.")
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -368,12 +374,21 @@ def run_eval(
     real_store = None
     real_count = 0
     dev_zip_manifest: dict[str, Any] | None = None
+    dev38_meta = None
     if not synthetic_only:
-        if facts_path is None or not facts_path.is_file():
-            raise FileNotFoundError(f"Không thấy Snapshot CSV: {facts_path}")
-        _, _, vn30 = load_reference_tables()
-        facts_df = pd.read_csv(facts_path)
-        real_store = build_fact_store(facts_df, vn30)
+        if dev38_source != "snapshot":
+            if __package__:
+                from .tv4_dev38 import fixed_dev38
+            else:
+                from tv4_dev38 import fixed_dev38
+            real_store, all_real, dev38_meta = fixed_dev38(dev38_source == "pdf-candidate")
+            facts_path = wide_path = None
+        else:
+            if facts_path is None or not facts_path.is_file():
+                raise FileNotFoundError(f"Không thấy Snapshot CSV: {facts_path}")
+            _, _, vn30 = load_reference_tables()
+            facts_df = pd.read_csv(facts_path)
+            real_store = build_fact_store(facts_df, vn30)
         if dev_zip_path is not None:
             if not dev_zip_path.is_file():
                 raise FileNotFoundError(f"Không thấy Dev ZIP: {dev_zip_path}")
@@ -412,7 +427,8 @@ def run_eval(
                     }
                 )
         else:
-            all_real = json.loads((ROOT / "benchmark/dev/phase2/real-cases.json").read_text(encoding="utf-8"))
+            if dev38_source == "snapshot":
+                all_real = json.loads((ROOT / "benchmark/dev/phase2/real-cases.json").read_text(encoding="utf-8"))
             chosen_real = select_stratified_cases(all_real, sample_size)
             real_count = len(chosen_real)
             for item in chosen_real:
@@ -556,6 +572,8 @@ def run_eval(
     facts_sha = _sha256_file(facts_path) if (not synthetic_only and facts_path and facts_path.is_file()) else None
     dev_zip_sha = _sha256_file(dev_zip_path) if (not synthetic_only and dev_zip_path and dev_zip_path.is_file()) else None
     summary: dict[str, Any] = {
+        "dev38_source": None if synthetic_only or dev_zip_path else dev38_source,
+        "dev38_manifest": dev38_meta,
         "model": cfg.model,
         "model_version": cfg.api_version,
         "provider": cfg.provider,
@@ -590,6 +608,7 @@ def main() -> int:
     parser.add_argument("--facts", default="data/snapshots/v1.0/fact_financials_vn30_v1.0.csv")
     parser.add_argument("--wide-csv", default="data/snapshots/v1.0/fact_financials_wide_v1.0.csv")
     parser.add_argument("--dev-zip", default=None)
+    parser.add_argument("--dev38-source", choices=("snapshot", "legacy", "pdf-candidate"), default="snapshot")
     parser.add_argument("--config", default="configs/llm.phase3.ollama.json")
     parser.add_argument("--methods", default="B0,C1,C2.2")
     parser.add_argument("--modes", default="first_pass,repair")
@@ -622,6 +641,7 @@ def main() -> int:
         timeout_override=args.timeout,
         overwrite=args.overwrite,
         dev_zip_path=Path(args.dev_zip) if args.dev_zip else None,
+        dev38_source=args.dev38_source,
     )
     print((Path(args.out_dir) / "eval_summary.md").read_text(encoding="utf-8"))
     return 0 if summary["question_count"] > 0 else 1
