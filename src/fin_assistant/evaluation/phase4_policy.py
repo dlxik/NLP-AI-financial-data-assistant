@@ -170,5 +170,7 @@ def evaluate_phase4(
         gold_cases, plan, collected, contrast_pairs=contrast_pairs,
         bootstrap_draws=bootstrap_draws, bootstrap_seed=bootstrap_seed,
         case_scorer=score_phase4_case, report_version="phase4-tv5-v1",
-        pipeline_by_method={"C1": "C", "C2.1": "C", "C2.2": "C"},
+        # TV4 protocol v2 names both pipelines explicitly. Preserve legacy labels for old plans.
+        pipeline_by_method=({"C1": "C"} if plan.get("version") == "tv4-gd4-2"
+                            else {"C1": "C", "C2.1": "C", "C2.2": "C"}),
     )
