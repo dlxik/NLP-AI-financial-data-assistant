@@ -398,6 +398,31 @@ def _unique(items: Iterable[str | None]) -> tuple[str, ...]:
     return tuple(dict.fromkeys(x for x in items if x))
 
 
+def _infer_canonical_metric(plan: SubQueryPlan, by_id: dict[str, PlanStep], out_unit: str | None) -> str:
+    """Suy mã chỉ số chuẩn khi kế hoạch ghép đúng công thức 1 bước của danh mục (vd nợ/vốn, biên gộp/ròng)."""
+    if plan.output_metric and plan.output_metric.strip() and plan.output_metric.strip() != "formula":
+        return plan.output_metric.strip()
+    out_step = by_id.get(plan.output_step or "")
+    if out_step and out_step.op == "divide" and len(out_step.operands) == 2:
+        left = by_id[out_step.operands[0]]
+        right = by_id[out_step.operands[1]]
+        if (
+            left.op == "lookup"
+            and right.op == "lookup"
+            and left.change is None
+            and right.change is None
+            and left.tickers == right.tickers
+        ):
+            pair = (left.metric, right.metric)
+            if pair == ("total_liabilities", "equity_total") and out_unit == "times":
+                return "liabilities_to_equity"
+            if pair == ("gross_profit", "net_revenue"):
+                return "gross_margin"
+            if pair == ("npat", "net_revenue"):
+                return "net_margin"
+    return "formula"
+
+
 def _trace_inputs(out: PipelineOutput) -> list[dict[str, Any]]:
     """Các ô nguồn mà giá trị của bước này dựa vào (kể cả qua các bước trước)."""
     return [
@@ -633,16 +658,17 @@ def execute_plan(
             and plan.step_map()[plan.output_step].op == "divide"
         ):
             out_unit = "times"
+        out_metric = _infer_canonical_metric(plan, by_id, out_unit)
         final_out = replace(
             final_out,
-            metric=plan.output_metric or "formula",
+            metric=out_metric,
             ticker=ticker,
             period=period,
             unit=out_unit,
             interpreted_query=InterpretedQuery(
                 ticker=ticker,
                 tickers=tickers,
-                metric=plan.output_metric or "formula",
+                metric=out_metric,
                 period=period,
                 scope=scope,
                 assumptions=plan.assumptions,
