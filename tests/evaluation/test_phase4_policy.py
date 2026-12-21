@@ -107,6 +107,8 @@ def test_correct_roe_clarification_needs_candidates_and_original_context():
     assert not score_phase4_case(expected, {**good, "period": None}).behavior_correct
     assert not score_phase4_case(expected, {**good, "ticker": None}).behavior_correct
     assert not score_phase4_case(expected, {**good, "candidates": ["period"]}).behavior_correct
+    excessive = score_phase4_case(expected, {**good, "candidates": ["period", "roe_basis", "net_revenue"]})
+    assert "irrelevant clarification candidate" in excessive.errors
 
 
 def test_unnecessary_clarification_and_refusal_do_not_become_answers():
@@ -203,7 +205,7 @@ def test_phase4_bootstrap_and_contrast_reuse_frozen_job_accounting():
             **prediction(question_id=job["question_id"], unit="times",
                          value=(2.0 if job["question_id"] == "SYN_A" else
                                 3.0 if job["method"] == "C2.2" else 2.0)),
-            "contract_version": "0.1", "pipeline": "C",
+            "contract_version": "0.1", "pipeline": job["method"],
         }}
         for job in jobs
     ]
@@ -216,3 +218,31 @@ def test_phase4_bootstrap_and_contrast_reuse_frozen_job_accounting():
     assert report["per_run"]["C2.1/repair/1"]["contrast_pair_accuracy"] == 0
     assert report["per_run"]["C2.2/repair/1"]["contrast_pair_accuracy"] == 1
     assert "cases" not in report["per_run"]["C2.2/repair/1"]["summary"]
+
+
+def test_phase4_pipeline_label_must_match_planned_method():
+    case = gold(question_id="SYN_A")
+    job = {"job_id": "C2.1.repair.11.SYN_A", "method": "C2.1", "mode": "repair",
+           "run": 1, "seed": 11, "question_id": "SYN_A"}
+    row = {**job, "collection_status": "collected", "output": {
+        **prediction(question_id="SYN_A"), "contract_version": "0.1", "pipeline": "C2.1"}}
+    good = evaluate_phase4([case], {"jobs": [job]}, [row], bootstrap_draws=5)
+    assert good["per_run"]["C2.1/repair/1"]["summary"]["behavior_correct_count"] == 1
+    row["output"] = {**row["output"], "pipeline": "C"}
+    bad = evaluate_phase4([case], {"jobs": [job]}, [row], bootstrap_draws=5)
+    assert bad["per_run"]["C2.1/repair/1"]["contract_invalid_count"] == 1
+
+
+def test_registered_period_equivalence_is_case_specific_and_year_specific():
+    case = gold(accepted_periods=["FY2024", "TTM@2024-12-31"])
+    assert score_phase4_case(case, prediction(period="TTM@2024-12-31")).behavior_correct
+    assert "period mismatch" in score_phase4_case(
+        case, prediction(period="TTM@2023-12-31")
+    ).errors
+    strict = gold()
+    assert "period mismatch" in score_phase4_case(
+        strict, prediction(period="TTM@2024-12-31")
+    ).errors
+    assert "period mismatch" in score_phase4_case(
+        case, prediction(period="2024Q4")
+    ).errors

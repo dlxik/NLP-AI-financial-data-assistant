@@ -2,6 +2,11 @@
 
 **Trạng thái:** ứng viên N1–N2, chưa có xác nhận của cả nhóm; không dùng để thay điểm GĐ3 đã niêm phong. Ngày lập: 19/12/2026. Căn cứ: [kế hoạch GĐ4](ke-hoach-cai-thien-gd4.md), bản nháp [bàn giao TV4](https://github.com/dlxik/NLP-AI-financial-data-assistant/blob/4c31918/docs/qa/tv4-gd4-ban-giao.md), Output Contract v0.1 và scorer v1.2. Mọi ngoại lệ sau khi xem đầu ra mù phải ghi như phân tích hậu kiểm, không được âm thầm đổi Gold hoặc quy tắc chấm chính.
 
+**Cập nhật triển khai vòng 2, 21/12:** mã ứng viên đã nhận nhãn pipeline đúng
+`C2.1`/`C2.2`, hỗ trợ `accepted_periods` đăng ký **theo từng Gold case**,
+từ chối ứng viên hỏi lại ROE ngoài bốn token đã duyệt, và có lệnh chấm
+`scripts/score_phase4.py`. Đây là kiểm thử mã, **chưa phải chữ ký khóa quy ước**.
+
 ## 1. Mẫu số và các đại lượng
 
 Chấm **từng job** theo `(question_id, phương pháp, phiên bản, first_pass/repair, seed)`. Job lỗi, thiếu, JSON sai hoặc Output Contract không hợp lệ vẫn nằm trong mẫu số `N`. Không gộp ba seed thành 108 câu độc lập. Dùng cùng một bộ Gold và cùng mã scorer cho C2.1/C2.2; B0/A/B chỉ là đối chứng nếu cấu hình đã đăng ký.
@@ -30,7 +35,42 @@ Chấm **từng job** theo `(question_id, phương pháp, phiên bản, first_pa
 
 Mã ứng viên GĐ4 nằm ở `src/fin_assistant/evaluation/phase4_policy.py`; nó bọc scorer v1.2, không sửa hành vi chấm GĐ3. Test tổng hợp ở `tests/evaluation/test_phase4_policy.py` bao phủ số sai, kỳ, mã, đơn vị, `pp` lệch ×100, ô thiếu, bảng rỗng, hỏi thừa và hỏi lại đúng. Các ca này không lấy từ Test riêng.
 
-`evaluate_phase4` tái dùng kiểm job/Output Contract và bootstrap cụm theo họ của GĐ3, nhưng tiêm quy tắc ca GĐ4; tên job `C2.1`/`C2.2` được đối chiếu với `output.pipeline="C"`. Hàm GĐ3 mặc định giữ nguyên scorer và nhãn báo cáo cũ. **Không dùng số điểm từ `scripts/run_phase4_c22_eval.py` làm điểm chính thức:** wrapper Dev của TV3 hiện ép metric-null thành sentinel `__non_empty__`, chưa bắt mã/kỳ trong mọi hành động và nạp VND qua `GoldCase.from_dict` kiểu float. Nó còn có thể nhận `" unresolved "` trong khi bộ chấm TV5 bác bỏ. TV3 có thể giữ công cụ này để gỡ lỗi Dev, nhưng trước khi báo điểm phải chuyển sang cùng scorer TV5 hoặc đối chiếu từng trường hợp khác biệt.
+`evaluate_phase4` tái dùng kiểm job/Output Contract và bootstrap cụm theo họ của GĐ3, nhưng tiêm quy tắc ca GĐ4; tên job `C2.1`/`C2.2` phải khớp đúng `output.pipeline` (không đổi chung thành `C`). Hàm GĐ3 mặc định giữ nguyên scorer và nhãn báo cáo cũ. **Không dùng số điểm từ `scripts/run_phase4_c22_eval.py` làm điểm chính thức:** wrapper Dev của TV3 hiện ép metric-null thành sentinel `__non_empty__`, chưa bắt mã/kỳ trong mọi hành động và nạp VND qua `GoldCase.from_dict` kiểu float. Nó còn có thể nhận `" unresolved "` trong khi bộ chấm TV5 bác bỏ. TV3 có thể giữ công cụ này để gỡ lỗi Dev, nhưng trước khi báo điểm phải chuyển sang cùng scorer TV5 hoặc đối chiếu từng trường hợp khác biệt.
+
+Vòng 2 chỉ cho phép `accepted_periods` khi TV4/TV5 ghi rõ vào Gold GĐ4
+trước khi khóa, sau khi xác nhận cùng ô nguồn, cửa sổ tính, phiên bản báo cáo
+và phạm vi sở hữu. Scorer không tự coi `FY2024`, `2024Q4` và
+`TTM@2024-12-31` là tương đương. Kỳ năm khác vẫn sai. Với xung đột ROE,
+`candidates` ngoài `roe_ttm`, `roe_total`, `roe_basis`, `period` bị từ chối.
+
+Lệnh chấm mới nhận log Dev hoặc phiên mù và xuất ba tệp **chỉ trong `runs/`**:
+`aggregate.json`, `decisions.jsonl` cho job thực, và
+`derived-first-pass-decisions.jsonl` cho lượt suy từ `repair`. Lượt cần hơn
+một lần gọi không được tính đạt `first_pass`. Bảng tổng hợp có số câu số
+đúng giá trị/đơn vị, số đúng toàn bộ, số đúng giá trị nhưng sai nhãn, từ chối,
+hỏi thừa, thời gian, lượt gọi, chi phí ước tính nếu log có, số câu chuyển
+từ sai sang đúng và từ đúng sang sai theo từng seed, CI bootstrap theo họ
+cho chênh lệch C2.2–C2.1 và C2.2–B0. Chỉ số đúng giá trị không thay thế
+`behavior_correct`. Ca
+`missing_data` có cảnh báo và truy vấn diễn giải trong quyết định để rà ô
+thiếu; nó **chưa** được tự động cộng điểm vì thiếu đúng ô.
+
+```powershell
+# Chấm lại Dev 38 từ log đã chạy; không gọi lại mô hình.
+python scripts/score_phase4.py --dev-run runs/phase4/<dev38-run> --dev38-source pdf-candidate --out runs/tv5-audit/<dev38-score>
+
+# Chấm Dev 27 với Gold trong ZIP nội bộ, trên đúng log của nguồn đó.
+python scripts/score_phase4.py --dev-run runs/phase4/<dev27-run> --dev-zip runs/phase4/dev-27-v1.1.zip --out runs/tv5-audit/<dev27-score>
+
+# Phiên mù: Gold đã duyệt và hash phải được cung cấp rõ ràng.
+python scripts/score_phase4.py --session runs/phase4/<blind-session> --gold runs/tv5-audit/<approved-gold>.json --expected-gold-sha256 <64-hex> --out runs/tv5-audit/<blind-score>
+```
+
+Mỗi lần dùng thư mục đích mới. `aggregate.json` ghi hash đầu vào, từng tệp
+scorer, và hash manifest gồm danh sách bảy tệp scorer/contract/script.
+Không đưa Gold, log, PDF hay quyết định từng job lên Git. Phải chạy thử
+với phiên giả lập từ runner 252 lượt sau khi TV4 cập nhật lịch và
+`tv4_compare.py` trước khi gọi là sẵn sàng cho phiên mù.
 
 ## 3. Trình tự rà độc lập và niêm phong
 
@@ -40,6 +80,13 @@ Mã ứng viên GĐ4 nằm ở `src/fin_assistant/evaluation/phase4_policy.py`; 
 4. Chỉ khi N7 đạt, khóa hash của câu hỏi, Gold, Snapshot, scorer, mã chạy, cấu hình model, seed và ngân sách. Chạy thử tái lập trên Dev trước; TV4 chỉ giao câu hỏi cho runner và gửi log riêng cho TV5. Mọi phiên lỗi được giữ nguyên trong hồ sơ.
 
 **Tình trạng đầu vào ngày 20/12/2026:** đã nhận và kiểm SHA-256 của gói 36 câu (`3bedf6b3…`) và Snapshot v2.0 (`feb42aa1…`); CSV Snapshot khớp hash công bố `9e299c28…`. TV5 đã lập phiếu tính độc lập sơ bộ 30 số/3 thiếu/3 hỏi lại và sáu cặp đối lập trong `runs/tv5-audit/`, chưa mở Gold TV4 hoặc log mô hình. Phân tích ô nguồn có 52 mã báo cáo riêng biệt; gói Chi hiện chỉ có 12 PDF bằng chứng cho ca đối soát cũ, **chưa có PDF của 52 báo cáo dùng cho bộ 36 câu mới**. Bảng yêu cầu nguồn chi tiết kèm SHA đã chuẩn bị riêng cho TV1. Vì vậy phiếu còn `pdf_checked=false` và không được gọi là Gold đã khóa. `D415`/`D427` đã được TV4/TV2 đồng ý dùng `times` và Dev v1.1 trên main đã cập nhật. Hash nháp không phải chữ ký nghiệm thu.
+
+**Kiểm lại ngày 21/12:** addendum 26+4 của Chi có 5 PDF HPG/FPT/MWG/VCB/TCB
+phục vụ đối chiếu ô cũ, không trùng mã nào trong 52 `source_report_id` của
+phiếu 36 câu. ZIP addendum và 13 tệp bên trong đã khớp SHA; việc này **không**
+thay được bàn giao 52 PDF cho phiếu 36 câu. TV5 không mở Gold TV4 để bù
+thiếu nguồn. Phần xác nhận 26 ô lệch + 4 ô thiếu thuộc TV1/Chi theo kế hoạch
+vòng 2; TV5 chỉ xác minh độc lập 3 ô HPG đã ghi biên bản riêng.
 
 ## 4. Báo cáo khi có phiên mù
 

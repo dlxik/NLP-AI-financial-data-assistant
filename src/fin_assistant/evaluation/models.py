@@ -80,6 +80,7 @@ class GoldCase:
     rel_tol: float = 1e-6
     row_key_fields: tuple[str, ...] = ("ticker", "period")
     family: str | None = None
+    accepted_periods: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if self.status not in VALID_STATUSES:
@@ -92,10 +93,17 @@ class GoldCase:
             raise ValueError("table Gold with status 'ok' must have rows")
         if self.status == "empty_valid" and self.rows:
             raise ValueError("empty_valid Gold must not have rows")
+        if any(not isinstance(period, str) or not period.strip() for period in self.accepted_periods):
+            raise ValueError("accepted_periods must contain nonempty strings")
+        if len(set(self.accepted_periods)) != len(self.accepted_periods):
+            raise ValueError("accepted_periods contains duplicates")
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> "GoldCase":
         value = data.get("value")
+        accepted_periods = data.get("accepted_periods") or ()
+        if not isinstance(accepted_periods, (list, tuple)):
+            raise ValueError("accepted_periods must be a list")
         return cls(
             question_id=str(data["question_id"]),
             status=str(data["status"]),
@@ -112,6 +120,7 @@ class GoldCase:
             rel_tol=float(data.get("rel_tol", 1e-6)),
             row_key_fields=tuple(data.get("row_key_fields", ("ticker", "period"))),
             family=data.get("family"),
+            accepted_periods=tuple(accepted_periods),
         )
 
 
