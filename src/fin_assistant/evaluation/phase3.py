@@ -5,7 +5,7 @@ from __future__ import annotations
 import random
 import statistics
 from collections import Counter, defaultdict
-from typing import Any, Mapping, Sequence
+from typing import Any, Callable, Mapping, Sequence
 
 from .models import CaseScore, GoldCase, ScoreSummary
 from .scorer import score_case
@@ -65,6 +65,9 @@ def evaluate_phase3(
     contrast_pairs: Mapping[str, Sequence[str]] | None = None,
     bootstrap_draws: int = 2000,
     bootstrap_seed: int = 20261207,
+    case_scorer: Callable[[GoldCase, Mapping[str, Any] | None], CaseScore] = score_case,
+    report_version: str = "phase3-tv5-v1.2",
+    pipeline_by_method: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
     """Score each planned job, then paired-cluster bootstrap questions by family.
 
@@ -126,13 +129,14 @@ def evaluate_phase3(
                 contract_errors = validate_output_contract(dict(row["output"]))
                 if row["output"].get("contract_version") != CONTRACT_VERSION:
                     contract_errors.append("contract_version mismatch")
-                if row["output"].get("pipeline") != job["method"]:
+                expected_pipeline = (pipeline_by_method or {}).get(job["method"], job["method"])
+                if row["output"].get("pipeline") != expected_pipeline:
                     contract_errors.append("pipeline mismatch")
                 if contract_errors:
                     contract_invalid[key] += 1
                     case = _rejected(gold_by_id[qid], "invalid output contract")
                 else:
-                    case = score_case(gold_by_id[qid], row["output"])
+                    case = case_scorer(gold_by_id[qid], row["output"])
             except (TypeError, ValueError, AttributeError, KeyError):
                 contract_invalid[key] += 1
                 case = _rejected(gold_by_id[qid], "malformed output contract")
@@ -232,7 +236,7 @@ def evaluate_phase3(
             if isinstance(details, Mapping) and isinstance(details.get("c_outcome"), str):
                 c_outcomes[details["c_outcome"]] += 1
     return {
-        "report_version": "phase3-tv5-v1.2",
+        "report_version": report_version,
         "question_count": len(gold_cases),
         "family_count": len(family_names),
         "pair_definitions": {"consistency": len(pair_ids), "contrast": len(opposite_ids)},
