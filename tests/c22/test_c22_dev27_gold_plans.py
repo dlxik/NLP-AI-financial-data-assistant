@@ -394,13 +394,308 @@ def test_c22_verifier_dev27_rules() -> None:
     nci_codes = {i.code for i in verify_c22_response("LNST năm 2024 của AAA thuộc cổ đông không kiểm soát là bao nhiêu VND?", parse_c22_response(nci_bad), known_tickers=known)}
     assert "metric_confusion" in nci_codes
 
-    # v0.5 prompt covers VND/VND -> times and 'bằng bao nhiêu lần'
+    # v0.6: prompt, actionable errors, verifier guards, canonical metric inference, surgical repair
+    from fin_assistant.c22 import MethodC22
     from fin_assistant.c22.prompt import C22_PROMPT_VERSION, C22_SYSTEM_PROMPT
+    from fin_assistant.pipelines.config import LLMConfig
+    from fin_assistant.pipelines.llm_client import MockLLMClient
 
-    assert C22_PROMPT_VERSION == "c22-prompt-0.5"
+    assert C22_PROMPT_VERSION == "c22-prompt-0.7"
     assert "VND / VND" in C22_SYSTEM_PROMPT
     assert "bằng bao nhiêu lần" in C22_SYSTEM_PROMPT
     assert 'output_unit="times"' in C22_SYSTEM_PROMPT
+
+    # Reserved step_id rejected
+    with pytest.raises(CLanguageError, match="không được đặt là"):
+        parse_c22_response(
+            {"plan": {"kind": "plan", "steps": [_lk("output_step", "equity_total", "AAA", "FY2024")], "output_step": "output_step"}}
+        )
+
+    # Canonicalize unambiguous hybrid year-end aliases (FY2025-12-31, FY2024Q4 -> FY2025, FY2024)
+    p_hyb_extra = parse_c22_response(
+        {"plan": {"kind": "plan", "steps": [_lk("Q1", "equity_total", "AAA", "FY2025-12-31")], "output_step": "Q1", "output_period": "FY2025-12-31"}}
+    )
+    assert p_hyb_extra.plan.steps[0].period == "FY2025"
+    assert p_hyb_extra.plan.output_period == "FY2025"
+    p_hyb_std = parse_c22_response(
+        {"plan": {"kind": "plan", "steps": [_lk("Q1", "total_assets", "AAA", "FY2024Q4")], "output_step": "Q1", "output_period": "FY2024Q4"}}
+    )
+    assert p_hyb_std.plan.steps[0].period == "FY2024"
+    assert p_hyb_std.plan.output_period == "FY2024"
+    for bad_per in ("FY25", "FY2024-12", "FY2024Q2", "2024-11-29"):
+        with pytest.raises(CLanguageError) as exc_info:
+            parse_c22_response(
+                {"plan": {"kind": "plan", "steps": [_lk("Q1", "equity_total", "AAA", bad_per)], "output_step": "Q1"}}
+            )
+        assert exc_info.value.category == "period_outside_language"
+
+    # equity_parent / equity_total on pure-profit question triggers metric_confusion
+    eq_profit_bad = _plan(
+        [_lk("Q1", "npat", "AAA", "FY2024"), _lk("Q2", "equity_parent", "AAA", "2024-12-31"), _op("Q3", "divide", "Q1", "Q2", "ratio")],
+        "Q3",
+        ticker="AAA",
+        period="FY2024",
+        unit="ratio",
+    )
+    assert "metric_confusion" in {
+        i.code for i in verify_c22_response("Bao nhiêu phần LNST hợp nhất AAA năm 2024 thuộc cổ đông mẹ? Trả tỷ lệ.", parse_c22_response(eq_profit_bad), known_tickers=known)
+    }
+    assert not any(
+        i.code == "metric_confusion"
+        for i in verify_c22_response("ROE cổ đông mẹ AAA năm 2024 trên vốn mẹ là bao nhiêu?", parse_c22_response(eq_profit_bad), known_tickers=known)
+    )
+
+    # table_operand_not_allowed
+    rank_op_plan = _plan(
+        [
+            {"step_id": "Q1", "op": "rank", "metric": "npat", "universe": "vn30", "period": "FY2024", "order": "desc", "top_n": 3},
+            _lk("Q2", "npat", "AAA", "FY2024"),
+            _op("Q3", "subtract", "Q1", "Q2", "VND"),
+        ],
+        "Q3",
+        ticker="AAA",
+        period="FY2024",
+        unit="VND",
+    )
+    tbl_codes = {i.code for i in verify_c22_response("So sánh top 3 LNST với AAA năm 2024?", parse_c22_response(rank_op_plan), known_tickers=known)}
+    assert "table_operand_not_allowed" in tbl_codes
+
+    # Double subtraction equity_parent - nci
+    dbl_sub = _plan(
+        [_lk("Q1", "equity_parent", "AAA", "FY2024"), _lk("Q2", "nci", "AAA", "FY2024"), _op("Q3", "subtract", "Q1", "Q2", "VND")],
+        "Q3",
+        ticker="AAA",
+        period="FY2024",
+        unit="VND",
+    )
+    dbl_codes = {i.code for i in verify_c22_response("Vốn chủ cổ đông mẹ của AAA cuối năm 2024?", parse_c22_response(dbl_sub), known_tickers=known)}
+    assert "metric_confusion" in dbl_codes
+
+    # roe_ttm on "ROE toàn bộ" & "thay vì bình quân"
+    roe_total_bad = _plan([_lk("Q1", "roe_ttm", "AAA", "TTM@2024-12-31", "ratio")], "Q1", ticker="AAA", period="FY2024", unit="ratio")
+    assert "metric_confusion" in {i.code for i in verify_c22_response("ROE toàn bộ của AAA năm 2024 là bao nhiêu?", parse_c22_response(roe_total_bad), known_tickers=known)}
+    assert "metric_confusion" in {i.code for i in verify_c22_response("ROE năm 2024 của AAA dùng vốn cuối năm thay vì bình quân?", parse_c22_response(roe_total_bad), known_tickers=known)}
+
+    # npat_parent on "LNST toàn bộ"
+    npat_bad = _plan([_lk("Q1", "npat_parent", "AAA", "FY2024")], "Q1", ticker="AAA", period="FY2024", unit="VND")
+    assert "metric_confusion" in {i.code for i in verify_c22_response("LNST toàn bộ năm 2024 của AAA?", parse_c22_response(npat_bad), known_tickers=known)}
+
+    # LNST of NCI without subtract(npat, npat_parent)
+    nci_missing_sub = _plan([_lk("Q1", "npat", "AAA", "FY2024")], "Q1", ticker="AAA", period="FY2024", unit="VND")
+    assert "metric_confusion" in {i.code for i in verify_c22_response("LNST năm 2024 của AAA thuộc cổ đông không kiểm soát?", parse_c22_response(nci_missing_sub), known_tickers=known)}
+
+    # Canonical metric inference
+    s_cat = _build_dev27_synthetic_store()
+    s_cat_df = pd.DataFrame(
+        [
+            ("AAA", 2024, 4, "Q", "BS.EQUITY_TOTAL", "stock", 500e9, "VND", "consolidated", "2025-01-30", 1, "syn:eq"),
+            ("AAA", 2024, 4, "Q", "BS.TOTAL_LIABILITIES", "stock", 300e9, "VND", "consolidated", "2025-01-30", 1, "syn:tl"),
+            ("AAA", 2024, 4, "YTD", "IS.NET_REVENUE", "flow", 1000e9, "VND", "consolidated", "2025-01-30", 1, "syn:rev"),
+            ("AAA", 2024, 4, "YTD", "IS.GROSS_PROFIT", "flow", 400e9, "VND", "consolidated", "2025-01-30", 1, "syn:gp"),
+            ("AAA", 2024, 4, "YTD", "IS.NPAT", "flow", 100e9, "VND", "consolidated", "2025-01-30", 1, "syn:np"),
+        ],
+        columns=["ticker", "fiscal_year", "fiscal_quarter", "period_type", "item_code", "item_type", "value", "unit", "scope", "as_of_date", "report_version", "source_ref"],
+    )
+    st_cat = FactStore(s_cat_df, make_companies([("AAA", "non_financial")]))
+    lev_plan = _plan([_lk("Q1", "total_liabilities", "AAA", "2024-12-31"), _lk("Q2", "equity_total", "AAA", "2024-12-31"), _op("Q3", "divide", "Q1", "Q2", "times")], "Q3", ticker="AAA", period="2024-12-31", unit="times")
+    assert run_c22_offline(st_cat, lev_plan, question="Nợ trên vốn AAA bằng bao nhiêu lần?", question_id="M1", question_date=QDATE).metric == "liabilities_to_equity"
+    gm_plan = _plan([_lk("Q1", "gross_profit", "AAA", "FY2024"), _lk("Q2", "net_revenue", "AAA", "FY2024"), _op("Q3", "divide", "Q1", "Q2", "ratio")], "Q3", ticker="AAA", period="FY2024", unit="ratio")
+    assert run_c22_offline(st_cat, gm_plan, question="Biên gộp AAA 2024?", question_id="M2", question_date=QDATE).metric == "gross_margin"
+    nm_plan = _plan([_lk("Q1", "npat", "AAA", "FY2024"), _lk("Q2", "net_revenue", "AAA", "FY2024"), _op("Q3", "divide", "Q1", "Q2", "ratio")], "Q3", ticker="AAA", period="FY2024", unit="ratio")
+    assert run_c22_offline(st_cat, nm_plan, question="Biên ròng AAA 2024?", question_id="M3", question_date=QDATE).metric == "net_margin"
+    comp_plan = _plan([_lk("Q1", "net_revenue", "AAA", "FY2024"), _lk("Q2", "gross_profit", "AAA", "FY2024"), _op("Q3", "subtract", "Q1", "Q2", "VND"), _op("Q4", "divide", "Q2", "Q3", "ratio")], "Q4", ticker="AAA", period="FY2024", unit="ratio")
+    assert run_c22_offline(st_cat, comp_plan, question="Lãi gộp trên giá vốn AAA 2024?", question_id="M4", question_date=QDATE).metric == "formula"
+
+    # Surgical repair prompt includes previous JSON for semantic errors, fresh repair for structural/repeating errors
+    seen_prompts: list[str] = []
+    good_eq = _plan([_lk("Q1", "equity_total", "AAA", "FY2024"), _lk("Q2", "nci", "AAA", "FY2024"), _op("Q3", "subtract", "Q1", "Q2", "VND")], "Q3", ticker="AAA", period="FY2024", unit="VND")
+
+    def _responder(_sys: str, user_p: str, _cfg: LLMConfig) -> str:
+        seen_prompts.append(user_p)
+        if len(seen_prompts) == 1:
+            return json.dumps(dbl_sub, ensure_ascii=False)
+        return json.dumps(good_eq, ensure_ascii=False)
+
+    pipe = MethodC22(LLMConfig(model="mock-3b", max_repair_calls=2), MockLLMClient(responder=_responder), s_cat)
+    res_rep = pipe.run_question("REP_V06", "Vốn chủ cổ đông mẹ của AAA cuối năm 2024?", question_date=QDATE)
+    assert res_rep.is_valid
+    assert "[JSON LƯỢT TRƯỚC CỦA BẠN]:" in seen_prompts[1]
+    assert "equity_parent" in seen_prompts[1]
+
+    struct_prompts: list[str] = []
+    bad_struct = {"plan": {"kind": "plan", "steps": [_lk("Q1", "equity_total", "AAA", "FY2024")], "output_step": "Q3"}}
+
+    def _struct_responder(_sys: str, user_p: str, _cfg: LLMConfig) -> str:
+        struct_prompts.append(user_p)
+        if len(struct_prompts) == 1:
+            return json.dumps(bad_struct, ensure_ascii=False)
+        return json.dumps(good_eq, ensure_ascii=False)
+
+    pipe_s = MethodC22(LLMConfig(model="mock-3b", max_repair_calls=2), MockLLMClient(responder=_struct_responder), s_cat)
+    res_s = pipe_s.run_question("REP_FRESH", "Vốn chủ cổ đông mẹ của AAA cuối năm 2024?", question_date=QDATE)
+    assert res_s.is_valid
+    assert "[JSON LƯỢT TRƯỚC CỦA BẠN]:" not in struct_prompts[1]
+    assert "KHÔNG chép lại JSON lỗi cũ" in struct_prompts[1]
+
+    repeat_prompts: list[str] = []
+
+    def _repeat_responder(_sys: str, user_p: str, _cfg: LLMConfig) -> str:
+        repeat_prompts.append(user_p)
+        if len(repeat_prompts) <= 2:
+            return json.dumps(dbl_sub, ensure_ascii=False)
+        return json.dumps(good_eq, ensure_ascii=False)
+
+    pipe_r = MethodC22(LLMConfig(model="mock-3b", max_repair_calls=2), MockLLMClient(responder=_repeat_responder), s_cat)
+    res_r = pipe_r.run_question("REP_LOOP", "Vốn chủ cổ đông mẹ của AAA cuối năm 2024?", question_date=QDATE)
+    assert res_r.is_valid
+    assert "[JSON LƯỢT TRƯỚC CỦA BẠN]:" in repeat_prompts[1]
+    assert "[JSON LƯỢT TRƯỚC CỦA BẠN]:" not in repeat_prompts[2]
+    assert "lặp lại lỗi cũ" in repeat_prompts[2]
+
+    # v0.7.1: asks_vnd, whole-over-part inversion, step-targeted double subtraction, missing_mentioned_year
+    vnd_bad = _plan(
+        [
+            _lk("Q1", "npat", "AAA", "FY2024"),
+            _lk("Q2", "npat_parent", "AAA", "FY2024"),
+            _op("Q3", "subtract", "Q1", "Q2", "VND"),
+            _op("Q4", "divide", "Q3", "Q2", "ratio"),
+        ],
+        "Q4",
+        ticker="AAA",
+        period="FY2024",
+        unit="ratio",
+    )
+    vnd_issues = verify_c22_response(
+        "LNST năm 2024 của AAA thuộc cổ đông không kiểm soát là bao nhiêu VND?",
+        parse_c22_response(vnd_bad),
+        known_tickers=known,
+    )
+    assert any(i.code == "unit_mismatch" and i.step_id == "Q4" for i in vnd_issues)
+
+    dev38_roe_plan = _plan(
+        [_lk("Q1", "roe_ttm", "AAA", "FY2024", "ratio")],
+        "Q1",
+        ticker="AAA",
+        period="FY2024",
+        unit="ratio",
+    )
+    dev38_roe_issues = verify_c22_response(
+        "ROE cổ đông mẹ AAA năm 2024 bằng bao nhiêu? tiền trả VND, tỷ lệ trả ratio.",
+        parse_c22_response(dev38_roe_plan),
+        known_tickers=known,
+    )
+    assert not any(i.code == "unit_mismatch" for i in dev38_roe_issues)
+
+    inv_mix = _plan(
+        [
+            _lk("Q1", "npat", "AAA", "FY2024"),
+            _lk("Q2", "npat_parent", "AAA", "FY2024"),
+            _op("Q3", "divide", "Q1", "Q2", "ratio"),
+        ],
+        "Q3",
+        ticker="AAA",
+        period="FY2024",
+        unit="ratio",
+    )
+    inv_issues = verify_c22_response(
+        "Bao nhiêu phần LNST hợp nhất AAA năm 2024 thuộc cổ đông mẹ? Trả tỷ lệ.",
+        parse_c22_response(inv_mix),
+        known_tickers=known,
+    )
+    assert any(
+        i.code == "division_direction_mismatch" and "['Q2', 'Q1']" in i.message
+        for i in inv_issues
+    )
+    ok_mix = _plan(
+        [
+            _lk("Q1", "npat", "AAA", "FY2024"),
+            _lk("Q2", "npat_parent", "AAA", "FY2024"),
+            _op("Q3", "divide", "Q2", "Q1", "ratio"),
+        ],
+        "Q3",
+        ticker="AAA",
+        period="FY2024",
+        unit="ratio",
+    )
+    assert (
+        verify_c22_response(
+            "Bao nhiêu phần LNST hợp nhất AAA năm 2024 thuộc cổ đông mẹ? Trả tỷ lệ.",
+            parse_c22_response(ok_mix),
+            known_tickers=known,
+        )
+        == []
+    )
+
+    dbl_issues = verify_c22_response(
+        "Vốn chủ cổ đông mẹ của AAA cuối năm 2024?",
+        parse_c22_response(dbl_sub),
+        known_tickers=known,
+    )
+    assert any(
+        i.code == "metric_confusion" and i.step_id == "Q1" and "equity_total" in i.message
+        for i in dbl_issues
+    )
+
+    yr_missing = _plan(
+        [_lk("Q1", "npat", "AAA", "FY2025")],
+        "Q1",
+        ticker="AAA",
+        period="FY2025",
+        unit="VND",
+    )
+    assert any(
+        i.code == "missing_mentioned_year"
+        for i in verify_c22_response(
+            "Biến động LNST hợp nhất AAA năm 2025 so với 2024?",
+            parse_c22_response(yr_missing),
+            known_tickers=known,
+        )
+    )
+    yr_both = _plan(
+        [
+            _lk("Q1", "npat", "AAA", "FY2025"),
+            _lk("Q2", "npat", "AAA", "FY2024"),
+            _op("Q3", "subtract", "Q1", "Q2", "VND"),
+        ],
+        "Q3",
+        ticker="AAA",
+        period="FY2025",
+        unit="VND",
+    )
+    assert (
+        verify_c22_response(
+            "Biến động LNST hợp nhất AAA năm 2025 so với 2024?",
+            parse_c22_response(yr_both),
+            known_tickers=known,
+        )
+        == []
+    )
+    yr_yoy = _plan(
+        [
+            {
+                "step_id": "Q1",
+                "op": "lookup",
+                "metric": "npat",
+                "tickers": ["AAA"],
+                "period": "FY2025",
+                "change": "yoy",
+                "change_unit": "vnd",
+                "unit": "VND",
+            }
+        ],
+        "Q1",
+        ticker="AAA",
+        period="FY2025",
+        unit="VND",
+    )
+    assert (
+        verify_c22_response(
+            "Biến động LNST hợp nhất AAA năm 2025 so với 2024?",
+            parse_c22_response(yr_yoy),
+            known_tickers=known,
+        )
+        == []
+    )
 
 
 def _gold_plan_for_case(qid: str, ticker: str, period: str) -> dict[str, Any]:

@@ -10,7 +10,7 @@ from ..semantic.api import UNIVERSES
 from ..semantic.catalog import BANK, METRICS
 from .schema import ALL_OPS, C22_EXTRA_METRICS, C22_LANGUAGE_VERSION
 
-C22_PROMPT_VERSION = "c22-prompt-0.5"
+C22_PROMPT_VERSION = "c22-prompt-0.7"
 
 _KIND_PERIODS = {
     "flow": "2024Q3 | FY2024 | 3M/6M/9M2024 | TTM@2024-12-31",
@@ -122,52 +122,60 @@ _EXAMPLES = [
         },
     ),
     (
-        "Trung bình cộng lợi nhuận gộp quý 3/2024 và quý 3/2023 của SYN_Y?",
+        "ROA năm 2024 của SYN_Y bằng bao nhiêu theo tỷ lệ nếu lấy LNST hợp nhất chia tài sản bình quân đầu và cuối năm?",
         {
             "decomposition": {
                 "intent": "derived_metric",
                 "tickers": ["SYN_Y"],
-                "periods": ["2024Q3", "2023Q3"],
-                "ownership_scope": "not_applicable",
-                "expected_unit": "VND",
+                "periods": ["FY2024", "FY2023"],
+                "ownership_scope": "total",
+                "expected_unit": "ratio",
                 "sub_questions": [
-                    "Tra lợi nhuận gộp SYN_Y 2024Q3",
-                    "Tra lợi nhuận gộp SYN_Y 2023Q3",
-                    "Tính trung bình cộng hai giá trị",
+                    "Tra LNST hợp nhất SYN_Y FY2024",
+                    "Tra tổng tài sản SYN_Y cuối 2024",
+                    "Tra tổng tài sản SYN_Y cuối 2023",
+                    "Tính tài sản bình quân = avg(Q2, Q3)",
+                    "Tính ROA = Q1 / Q4",
                 ],
             },
             "plan": {
                 "kind": "plan",
                 "steps": [
-                    {
-                        "step_id": "Q1",
-                        "op": "lookup",
-                        "metric": "gross_profit",
-                        "tickers": ["SYN_Y"],
-                        "period": "2024Q3",
-                        "unit": "VND",
-                    },
-                    {
-                        "step_id": "Q2",
-                        "op": "lookup",
-                        "metric": "gross_profit",
-                        "tickers": ["SYN_Y"],
-                        "period": "2023Q3",
-                        "unit": "VND",
-                    },
-                    {
-                        "step_id": "Q3",
-                        "op": "avg",
-                        "operands": ["Q1", "Q2"],
-                        "depends_on": ["Q1", "Q2"],
-                        "unit": "VND",
-                    },
+                    {"step_id": "Q1", "op": "lookup", "metric": "npat", "tickers": ["SYN_Y"], "period": "FY2024", "unit": "VND"},
+                    {"step_id": "Q2", "op": "lookup", "metric": "total_assets", "tickers": ["SYN_Y"], "period": "FY2024", "unit": "VND"},
+                    {"step_id": "Q3", "op": "lookup", "metric": "total_assets", "tickers": ["SYN_Y"], "period": "FY2023", "unit": "VND"},
+                    {"step_id": "Q4", "op": "avg", "operands": ["Q2", "Q3"], "depends_on": ["Q2", "Q3"], "unit": "VND"},
+                    {"step_id": "Q5", "op": "divide", "operands": ["Q1", "Q4"], "depends_on": ["Q1", "Q4"], "unit": "ratio"},
                 ],
-                "output_step": "Q3",
+                "output_step": "Q5",
                 "output_ticker": "SYN_Y",
-                "output_period": "2024Q3",
+                "output_period": "FY2024",
                 "output_metric": "formula",
-                "output_unit": "VND",
+                "output_unit": "ratio",
+            },
+        },
+    ),
+    (
+        "Nợ phải trả trên tổng vốn chủ của SYN_M tại 31/12/2024 bằng bao nhiêu lần?",
+        {
+            "decomposition": {
+                "intent": "lookup",
+                "tickers": ["SYN_M"],
+                "periods": ["2024-12-31"],
+                "ownership_scope": "total",
+                "expected_unit": "times",
+                "sub_questions": ["Tra trực tiếp hệ số nợ phải trả trên vốn chủ SYN_M tại 2024-12-31"],
+            },
+            "plan": {
+                "kind": "plan",
+                "steps": [
+                    {"step_id": "Q1", "op": "lookup", "metric": "liabilities_to_equity", "tickers": ["SYN_M"], "period": "2024-12-31", "unit": "times"}
+                ],
+                "output_step": "Q1",
+                "output_ticker": "SYN_M",
+                "output_period": "2024-12-31",
+                "output_metric": "liabilities_to_equity",
+                "output_unit": "times",
             },
         },
     ),
@@ -285,20 +293,14 @@ Trả về DUY NHẤT một JSON object hợp lệ gồm 2 khóa: `decomposition
 1. `kind="plan"`: gồm `steps` (mảng bước có `step_id` = `Q1`, `Q2`, ...) và `output_step`.
    - Thao tác tra cứu từ Semantic Layer (`lookup`, `rank`, `screen`): dùng đúng mã chỉ số trong bảng dưới, truyền `tickers` (hoặc `universe` thuộc {list(UNIVERSES)}), `period`, `unit`.
      Với `rank`: thêm `order` (`desc`|`asc`), `top_n`. Với `screen`: thêm `cmp` (`>`|`>=`|`<`|`<=`), `threshold`. Có thể kèm `change` (`yoy`|`qoq`), `change_unit` (`pct`|`pp`|`vnd`).
-   - Thao tác ghép nhiều bước (`add`, `subtract`, `multiply`, `divide`, `avg`, `pct_change`, `diff_pp`): CHỈ dùng `operands: [left_step_id, right_step_id]` và `depends_on: [...]`, TUYỆT ĐỐI KHÔNG đặt số thô vào `operands`.
-   - Chú ý thứ tự `operands`: phép `subtract` = `left - right`; phép `divide` = `left / right` (tử số đứng trước, mẫu số đứng sau); phép `pct_change` = `(left - right) / right` (kỳ mới/đích đứng trước, kỳ gốc đứng sau).
-   - Câu hỏi dùng "điểm phần trăm" / "điểm %" dùng `diff_pp` hoặc `subtract` hai tỷ lệ `ratio` (đơn vị `pp`), KHÔNG dùng `pct_change`.
+   - Thao tác ghép (`add`, `subtract`, `multiply`, `divide`, `avg`, `pct_change`, `diff_pp`): `operands` CHỈ nhận 2 `step_id` đã khai báo ở các bước trước (vd `["Q1", "Q2"]`) kèm `depends_on: [...]` — KHÔNG đặt số thô, tên chỉ số hay kỳ vào `operands`.
+   - Thứ tự `operands`: `subtract` = `left - right`; `divide` = `left / right`; `pct_change` = `(left - right) / right` (kỳ mới đứng trước, kỳ gốc đứng sau); "điểm phần trăm" / "điểm %" dùng `diff_pp` (trên 2 `ratio`, đơn vị `pp`), KHÔNG dùng `pct_change`.
    - Câu hỏi "gấp mấy lần" / "gấp bao nhiêu lần" / "bằng bao nhiêu lần" khi chia hai giá trị cùng đơn vị (`ratio / ratio` hoặc `VND / VND`, vd tài sản/tài sản hoặc nợ/vốn): dùng `op="divide"` với `unit="times"` và `output_unit="times"`.
-   - Với chỉ số đã có sẵn trong bảng 18 chỉ số (như `gross_margin`, `net_margin`, `roe_ttm`, `roa_ttm`, `liabilities_to_equity`) và đề không đổi công thức chuẩn, ưu tiên dùng 1 bước `lookup` trực tiếp; nếu ghép thủ công bằng `divide`, luôn nhớ nối đủ bước cuối vào `output_step` và đặt `output_unit` khớp đơn vị thật của bước cuối.
-   - Chỉ số số dư (`total_assets`, `total_liabilities`, `equity_total`, `nci`, `equity_parent`, `liabilities_to_equity`) có `period` là `YYYY-MM-DD` (vd `2024-12-31`), `YYYYQn` hoặc `FY<YYYY>`.
-   - **`nci` là số dư Vốn trên Bảng cân đối (`BS.NCI`), TUYỆT ĐỐI KHÔNG phải LNST!** Để tính **LNST cổ đông không kiểm soát** luôn dùng `lookup npat` + `lookup npat_parent` + `subtract [npat, npat_parent]`.
-   - **Vốn chủ cổ đông mẹ:** dùng duy nhất 1 bước `lookup equity_parent` HOẶC `lookup equity_total` + `lookup nci` + `subtract [equity_total, nci]` (không tra cả `equity_parent` lẫn `nci` dư thừa).
-   - **Số dư bình quân đầu và cuối năm YYYY:** tra 2 bước `FY<YYYY>` và `FY<YYYY-1>` rồi dùng `op="avg"` (KHÔNG lặp cùng 1 bước trong `add`).
-   - Trong mỗi bước JSON, **chỉ ghi các trường cần thiết** (KHÔNG thêm `order`, `top_n`, `cmp`, `threshold` vào bước `lookup`/`add`/`subtract`/`divide`/`avg`/`pct_change`/`diff_pp`).
-   - Với công thức ghép nhiều bước hỏi theo năm `YYYY` (hoặc cuối `YYYY`), luôn đặt `output_period="FY<YYYY>"`.
-   - Khi ngân hàng được hỏi trực tiếp `total_liabilities` (không suy từ khoản mục khác), vẫn lập bước `lookup` `total_liabilities` để bộ thực thi trả `missing_data` khi thiếu dòng gốc.
-   - Nhãn kỳ `period` CHỈ dùng đúng mẫu: `FY2024` (cả năm 4 chữ số), `2024Q4` (quý), `2024-12-31` (ngày cuối quý), `9M2024` (lũy kế), `TTM@2024-12-31`. **CẤM** viết `FY2024Q4`, `FY25`, `FY2023-12-31`, `FY2023-FY2022`.
-   - **Mọi bước `Q1, Q2, ...` trong `steps` PHẢI được nối vào `output_step` cuối cùng** — không dừng sau bước `lookup` nếu đề hỏi tăng trưởng (`pct_change`), tỷ lệ (`divide`), chênh lệch (`subtract`/`diff_pp`), hay tổng (`add`).
+   - Chỉ số có sẵn trong bảng 18 chỉ số (`gross_margin`, `net_margin`, `roe_ttm`, `roa_ttm`, `liabilities_to_equity`) nếu đề không đổi công thức chuẩn thì **ưu tiên 1 bước `lookup` trực tiếp**; nếu ghép thủ công thì đặt `output_metric` đúng tên chỉ số đó và nối đủ bước cuối vào `output_step`.
+   - **`nci` là số dư Vốn (`BS.NCI`), KHÔNG phải LNST!** Tính LNST CĐKKS bằng `lookup npat` + `lookup npat_parent` + `subtract [npat, npat_parent]`. Vốn chủ mẹ dùng 1 bước `lookup equity_parent` HOẶC `equity_total - nci` (không lấy `equity_parent - nci`).
+   - Bình quân đầu/cuối năm YYYY: tra 2 bước `FY<YYYY>` và `FY<YYYY-1>` rồi `avg [Q_a, Q_b]`. Ngân hàng hỏi trực tiếp `total_liabilities` vẫn lập `lookup` `total_liabilities`.
+   - `step_id` chỉ đặt `Q1`, `Q2`, ... (không đặt `output_step`); chỉ ghi trường cần thiết (không thêm `order`/`top_n`/`cmp`/`threshold` vào bước `lookup`/`add`/`subtract`/`divide`/`avg`/`pct_change`/`diff_pp`).
+   - Nhãn kỳ CHỈ dùng: `FY2024`, `2024Q4`, `2024-12-31`, `9M2024`, `TTM@2024-12-31`. Công thức nhiều bước hỏi theo năm `YYYY` đặt `output_period="FY<YYYY>"`. Mọi bước phải nối vào `output_step`.
 2. `kind="clarify"`: khi câu hỏi mơ hồ (vd ngân hàng hỏi doanh thu thuần -> `["bank_nii","bank_toi"]`; đòi MỘT số ROE duy nhất nhưng lẫn hai phạm vi hoặc nói chưa chọn cơ sở mẹ/tổng -> `["roe_ttm","roe_total"]`). Nếu câu yêu cầu rõ ràng CẢ HAI phạm vi để so sánh hoặc chia, lập `kind="plan"`. Bắt buộc giữ `metric`, `tickers`, `period` (nếu câu đã nêu), `candidates` (thuộc {sorted(CLARIFY_TOKENS)}, mã chỉ số hoặc nhãn kỳ) và `reason`.
 3. `kind="unsupported"`: khi câu thực sự nằm ngoài tập thao tác {sorted(ALL_OPS)} và không thể phân rã. Nêu `category` thuộc {list(UNSUPPORTED_CATEGORIES)}, `reason`, giữ `tickers`/`period` nếu có.
 
@@ -315,8 +317,17 @@ C22_PROMPT_SHA256 = hashlib.sha256(C22_SYSTEM_PROMPT.encode("utf-8")).hexdigest(
 
 C22_REPAIR_TEMPLATE = (
     "{base}\n\n"
+    "[JSON LƯỢT TRƯỚC CỦA BẠN]:\n{previous_json}\n\n"
     "[LỖI KẾ HOẠCH LƯỢT TRƯỚC ({stage} · {category})]: {error}\n"
-    "Hãy sửa lại đúng trường/bước bị lỗi và trả duy nhất một JSON object hợp lệ theo {language}. "
+    "Hãy GIỮ lại các phần đúng trong JSON trên, CHỈ sửa đúng trường/bước bị lỗi và trả duy nhất một JSON object hợp lệ theo {language}. "
+    "Nếu câu hỏi thực sự nằm ngoài khả năng biểu đạt hoặc mơ hồ cần làm rõ, trả `kind=\"unsupported\"` hoặc `kind=\"clarify\"`."
+)
+
+C22_FRESH_REPAIR_TEMPLATE = (
+    "{base}\n\n"
+    "[LỖI KẾ HOẠCH LƯỢT TRƯỚC ({stage} · {category})]: {error}\n"
+    "KHÔNG chép lại JSON lỗi cũ. Hãy lập lại kế hoạch MỚI hoàn toàn từ đầu cho đúng yêu cầu và "
+    "trả duy nhất một JSON object hợp lệ theo {language}. "
     "Nếu câu hỏi thực sự nằm ngoài khả năng biểu đạt hoặc mơ hồ cần làm rõ, trả `kind=\"unsupported\"` hoặc `kind=\"clarify\"`."
 )
 

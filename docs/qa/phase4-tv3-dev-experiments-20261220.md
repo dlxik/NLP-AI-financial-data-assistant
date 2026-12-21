@@ -152,3 +152,84 @@ Nguồn log: `runs/phase4/exp-dev38-3b-b0-c21-c22/eval_summary.json`.
 - **Chi tiết 6 câu `liabilities_equity` (`"bằng bao nhiêu lần"`) trên Dev-38 `legacy` (`3B repair`):** **4/6 câu** (`D2R14`, `D2R26`, `D2R30`, `D2R34`) đã tính **đúng số và đúng đơn vị `times`**, chỉ trượt `metric mismatch` do mô hình đặt `output_metric="formula"` thay vì `"liabilities_to_equity"`; 2 câu còn lại (`D2R18`, `D2R22`) kẹt `unused_steps@Q3`.
 - **Chi tiết 9/9 họ Dev-27 trên `7B` (`proto.1` + `v0.5`, `repair`):** Đạt **6/9** (`D407`, `D410`, `D416`, `D419`, `D422`, `D425`); còn `D401` (trừ kép `equity_parent - nci`), `D404` (`unused_steps@Q4`), `D413` (`malformed` tham chiếu `'total_assets FY2023'`).
 
+---
+
+## 8. Cải thiện vòng `C2.2 v0.6` (Surgical Repair, Ràng buộc Kế toán & Suy mã Chỉ số)
+
+*(Không thêm regex `pattern` hay enum `Q1..Q16` vào JSON Schema vì phép đo thực nghiệm trên Ollama `0.5.7` cho thấy làm chậm 4–5× lên `35–40 s/câu`.)*
+
+### 8.1. Các thay đổi chính (`c22-prompt-0.6`, vẫn trên `c-exec-2.2-proto.1`)
+- **`schema.py`:** Chặn `step_id` dành riêng (`output_step`, `output`, `result_step`), thêm gợi ý sửa cụ thể cho nhãn kỳ lai (`FY2025-12-31` → `FY2025` / `2025-12-31`), hướng dẫn rõ cách tách bước `op="lookup"` khi `operands` chứa chuỗi tự do.
+- **`verifier.py`:**
+  - `table_operand_not_allowed`: chặn đưa bước trả bảng nhiều mã (`rank`, `screen`, `universe`, `len(tickers) > 1`) vào phép tính (mục #6 báo cáo TV2).
+  - Chặn trừ kép `subtract(equity_parent, nci)` (`metric_confusion`).
+  - Chặn `roe_ttm` khi hỏi `"ROE toàn bộ"`, chặn `roe_ttm`/`roe_total`/`roa_ttm` khi hỏi `"thay vì bình quân"`, chặn `npat_parent` khi hỏi `"LNST toàn bộ / hợp nhất"`, và bắt buộc `subtract(npat, npat_parent)` khi hỏi LNST CĐKKS.
+- **`executor.py`:** Tự suy mã chỉ số chuẩn (`liabilities_to_equity`, `gross_margin`, `net_margin`) khi kế hoạch ghép đúng công thức 1 bước của danh mục (giữ `"formula"` cho công thức ghép nhiều bước khác).
+- **`pipeline.py` & `prompt.py`:** **Surgical repair** — gửi kèm `[JSON LƯỢT TRƯỚC CỦA BẠN]` rút gọn (≤ 1.600 ký tự) để mô hình chỉ sửa đúng phần lỗi thay vì viết lại từ đầu.
+- **Kiểm thử offline:** `pytest tests/c22 -rs` đạt **`86 passed, 0 skipped, 1 warning in 4.16s`**; bộ hồi quy toàn dự án (`method_c`, `pipelines`, `evaluation`, `test_tv4_dev38`, `test_tv4_phase4`, `test_tv4_blind`) qua **100%**.
+
+### 8.2. So sánh trực tiếp `v0.5` vs `v0.6` (cùng `c-exec-2.2-proto.1`, `seed = 11`)
+
+| Tập & Nguồn | Model | Bản | `first_pass` | `repair` | Sai âm thầm (`fp`/`rep`) | Lỗi thực thi (`fp`/`rep`) | Lượt gọi (`fp`/`rep`) | TB ms/câu (`fp`/`rep`) | Log |
+|---|---|---|---:|---:|---:|---:|---:|---:|---|
+| Dev-27 (Snapshot v2.0) | `qwen2.5:3b` | `v0.5` | `2/27` | `7/27` (`5/23` số) | `2 / 6` | `23 / 14` | `27 / 66` | `10.619 / 23.543` | `exp-dev27-3b-c22-proto1/` |
+| **Dev-27 (Snapshot v2.0)** | **`qwen2.5:3b`** | **`v0.6`** | **`5/27`** | `6/27` (`4/23` số) | **`0 / 1`** | `22 / 20` | `27 / 70` | `9.059 / 24.147` | `exp-dev27-3b-c22-v06/` |
+| Dev-38 (`legacy`) | `qwen2.5:3b` | `v0.5` | `21/38` | `21/38` | `0 / 6` | `17 / 10` | `38 / 67` | `6.857 / 14.658` | `exp-dev38-legacy-3b-c22-proto1/` |
+| **Dev-38 (`legacy`)** | **`qwen2.5:3b`** | **`v0.6`** | **`21/38`** | **`21/38`** | **`0 / 0`** | `17 / 16` | `38 / 72` | `7.134 / 14.773` | `exp-dev38-legacy-3b-c22-v06/` |
+| Dev-27 (9/9 họ, Snapshot v2.0) | `qwen2.5:7b` | `v0.5` | `3/9` (`2/8` số) | `6/9` (`5/8` số) | `1 / 1` | `5 / 2` | `9 / 17` | `68.327 / 130.484` | `exp-dev27-7b-s9-c22-proto1/` |
+| **Dev-27 (9/9 họ, Snapshot v2.0)** | **`qwen2.5:7b`** | **`v0.6`** | **`5/9`** (`5/8` số) | **`7/9`** (`6/8` số, `1/1` clarify) | **`1 / 1`** | **`3 / 1`** | **`9 / 13`** | `77.221 / 105.412` | `exp-dev27-7b-s9-c22-v06/` |
+
+- **Điểm sáng nổi bật của `v0.6`:**
+  - **Sai âm thầm giảm về mức tối thiểu trên toàn bộ cả 3 tập:** `3B Dev-27` (`6 → 1`), `3B Dev-38 legacy` (**`6 → 0`**), `7B Dev-27` (`1 / 1`).
+  - **`3B Dev-27`:** tăng `first_pass` **`2/27 → 5/27`**, và lần đầu giải đúng **`D414`** (`ROE_total - ROA` theo `pp`) nhờ surgical repair.
+  - **`7B Dev-27` (9/9 họ):** tăng `first_pass` **`3/9 → 5/9`** (`5/8` đúng số), `repair` **`6/9 → 7/9` (`77.8%`, `6/8` đúng số)**, giảm lượt gọi repair **`17 → 13`** (`1.44` lượt/câu); **`D401`** tự sửa sạch lỗi trừ kép ở lượt 2 (`equity_total - nci = 31.696.814.706.151`), **`D425`** tự sửa đúng `needs_clarification` ở lượt 2, **`D410`** đúng ngay lượt 1.
+  - Hai ca trượt còn lại trên `7B`: `D404` (tính `npat / equity_parent` thay vì `npat_parent / npat`) và `D413` (ghi inline `'lookup [total_assets, FY2023]'` trong `operands`).
+
+---
+
+## 9. Cải thiện vòng `C2.2 v0.7` & `v0.7.1` (Smart Repair, Chuẩn hóa Kỳ Lai `FY` & Siết Ràng buộc `verifier.py`)
+
+### 9.1. Các thay đổi chính (`c22-prompt-0.7`, giữ nguyên `c-exec-2.2-proto.1`)
+- **Vòng `v0.7`:**
+  - **`schema.py`:** `_HYBRID_FY_RE` + `_canonicalize_period_label()` chuẩn hóa tất định các nhãn kỳ lai không mơ hồ (`FY<YYYY>-12-31`, `FY<YYYY>Q4` → `FY<YYYY>`) trong cả nhóm `C22_EXTRA_METRICS` lẫn `METRICS` chuẩn; vẫn từ chối `FY25`, `FY2024-12`, `FY2024Q2`, `2024-11-29`.
+  - **`verifier.py`:** chặn dùng `equity_parent` / `equity_total` trên câu hỏi chỉ hỏi lợi nhuận (`lnst` / `loi nhuan`, không có tín hiệu vốn/VCSH/ROE/bảng cân đối/CĐKKS).
+  - **`pipeline.py` & `prompt.py` (`c22-prompt-0.7`):** **Smart repair** — chỉ gửi `[JSON LƯỢT TRƯỚC CỦA BẠN]` (`surgical`) cho lỗi ngữ nghĩa lần đầu (`metric_confusion`, `ownership_scope_conflict`, `unit_mismatch`, `subtraction_direction_mismatch`, `division_direction_mismatch`); chuyển sang `C22_FRESH_REPAIR_TEMPLATE` (lập mới, không chép JSON cũ) cho lỗi cấu trúc/parse (`json_parse`, `plan_parse`, `unused_steps`, `duplicate_operands`, `missing_avg_step`) hoặc khi phát hiện lặp lại JSON/mã lỗi cũ. Đồng thời thay ví dụ 3 (`SYN_Y`) bằng mẫu `npat / avg(total_assets FY2024, FY2023)` và bổ sung ví dụ 1 bước `SYN_M` `liabilities_to_equity` (`times`).
+  - **`configs/llm.phase4.ollama7b.json`:** cập nhật `"prompt_version": "c22-prompt-0.7"`.
+- **Vòng `v0.7.1` (chỉ tinh chỉnh `verifier.py`, giữ nguyên hoàn toàn `c22-prompt-0.7` để bảo toàn `first_pass`):**
+  - `_WHOLE_TO_PARTS` (`npat → {npat_parent}`, `equity_total → {equity_parent, nci}`): chặn chia ngược tổng thể trên bộ phận (`division_direction_mismatch`) khi câu hỏi hỏi `"bao nhiêu phần"` / `"tỷ trọng"` / `"chiếm bao nhiêu"` / `"tỷ lệ"` (bỏ qua khi hỏi `"gấp/bằng bao nhiêu lần"`).
+  - `_VND_CUE_RE` (`\b(?:bao nhieu|don vi|theo)\s+vnd\b`): chặn đầu ra khác `VND` khi đề hỏi rõ đơn vị `VND` (`unit_mismatch`), không kích hoạt nhầm trên câu hậu tố `"tiền trả VND, tỷ lệ trả ratio"` của Dev-38.
+  - `missing_mentioned_year`: chặn kế hoạch bỏ sót năm được nêu khi câu hỏi nhắc ≥ 2 năm mà không dùng `change="yoy"/"qoq"` hoặc `latest`.
+  - Siết thông báo `metric_confusion` cho phép trừ kép `subtract(equity_parent, nci)` trỏ đích danh `step_id` của bước tra `equity_parent` để gợi ý đổi sang `equity_total`.
+- **Kiểm thử offline:**
+  - `pytest tests/c22 -rs`: **`86 passed in 4.87s`** (bao gồm toàn bộ 65/65 Dev gold plans & test TV2).
+  - Bộ hồi quy (`method_c`, `pipelines`, `evaluation`, `test_tv4_dev38`, `test_tv4_phase4`, `test_tv4_blind`): qua **100%** (`Command exited with code 0`, 1 `FutureWarning` sẵn có ở `wide_table.py`).
+  - Kiểm tra hồi quy offline trên toàn bộ 27 kế hoạch đạt của `exp-dev38-legacy-3b-c22-v07` (`repair`): **`27/27` vẫn qua sạch (`0` lỗi mới)** — bảo toàn nguyên vẹn kết quả `27/38` trên Dev-38 `legacy`.
+
+### 9.2. So sánh trực tiếp `v0.5` → `v0.6` → `v0.7` → `v0.7.1` (`c-exec-2.2-proto.1`, `seed = 11`)
+
+| Tập & Nguồn | Model | Bản | `first_pass` | `repair` | Sai âm thầm (`fp`/`rep`) | Lỗi thực thi (`fp`/`rep`) | Lượt gọi (`fp`/`rep`) | TB ms/câu (`fp`/`rep`) | Log |
+|---|---|---|---:|---:|---:|---:|---:|---:|---|
+| Dev-27 (Snapshot v2.0) | `qwen2.5:3b` | `v0.5` | `2/27` | `7/27` (`5/23` số) | `2 / 6` | `23 / 14` | `27 / 66` | `10.619 / 23.543` | `exp-dev27-3b-c22-proto1/` |
+| Dev-27 (Snapshot v2.0) | `qwen2.5:3b` | `v0.6` | `5/27` | `6/27` (`4/23` số) | `0 / 1` | `22 / 20` | `27 / 70` | `9.059 / 24.147` | `exp-dev27-3b-c22-v06/` |
+| Dev-27 (Snapshot v2.0) | `qwen2.5:3b` | `v0.7` | `5/27` (`3/23` số) | `6/27` (`3/23` số) | `1 / 4` | `21 / 16` | `27 / 67` | `10.851 / 27.684` | `exp-dev27-3b-c22-v07/` |
+| **Dev-27 (Snapshot v2.0)** | **`qwen2.5:3b`** | **`v0.7.1`** | **`5/27`** (`3/23` số, `2/2` clarify) | **`6/27`** (`3/23` số, `2/2` clarify) | **`1 / 3`** | `21 / 17` | `27 / 67` | `12.855 / 28.625` | `exp-dev27-3b-c22-v071/` |
+| Dev-38 (`legacy`) | `qwen2.5:3b` | `v0.5` | `21/38` | `21/38` | `0 / 6` | `17 / 10` | `38 / 67` | `6.857 / 14.658` | `exp-dev38-legacy-3b-c22-proto1/` |
+| Dev-38 (`legacy`) | `qwen2.5:3b` | `v0.6` | `21/38` | `21/38` | `0 / 0` | `17 / 16` | `38 / 72` | `7.134 / 14.773` | `exp-dev38-legacy-3b-c22-v06/` |
+| **Dev-38 (`legacy`)** | **`qwen2.5:3b`** | **`v0.7` (`v0.7.1` = 27/27 giữ nguyên)** | **`21/38`** | **`27/38` (`71.1%`)** | `1 / 4` | **`16 / 7`** | **`38 / 62`** | **`7.258 / 13.630`** | `exp-dev38-legacy-3b-c22-v07/` |
+| Dev-27 (9/9 họ, Snapshot v2.0) | `qwen2.5:7b` | `v0.5` | `3/9` (`2/8` số) | `6/9` (`5/8` số) | `1 / 1` | `5 / 2` | `9 / 17` | `68.327 / 130.484` | `exp-dev27-7b-s9-c22-proto1/` |
+| Dev-27 (9/9 họ, Snapshot v2.0) | `qwen2.5:7b` | `v0.6` | `5/9` (`5/8` số) | `7/9` (`6/8` số, `1/1` clarify) | `1 / 1` | `3 / 1` | `9 / 13` | `77.221 / 105.412` | `exp-dev27-7b-s9-c22-v06/` |
+| Dev-27 (9/9 họ, Snapshot v2.0) | `qwen2.5:7b` | `v0.7` | `6/9` (`5/8` số, `1/1` clarify) | `6/9` (`5/8` số, `1/1` clarify) | `1 / 2` | `2 / 1` | `9 / 12` | `80.741 / 104.393` | `exp-dev27-7b-s9-c22-v07/` |
+| **Dev-27 (9/9 họ, Snapshot v2.0)** | **`qwen2.5:7b`** | **`v0.7.1`** | **`6/9`** (`5/8` số, `1/1` clarify) | **`8/9` (`88.9%`, `7/8` số, `1/1` clarify)** | **`0 / 1`** | **`3 / 0`** | `9 / 13` | **`74.606 / 100.156`** | `exp-dev27-7b-s9-c22-v071/` |
+
+### 9.3. Điểm nổi bật & nút thắt còn lại
+- **`7B Dev-27` (9/9 họ) đạt kỷ lục mới `8/9` (`88.9%`) ở `repair` và `6/9` ở `first_pass` (`0` sai âm thầm, `0` lỗi thực thi ở `repair`):**
+  - `D413` (`avg(total_assets)`) và `D425` (`clarify`) đúng ngay từ lượt 1 (`1` lượt gọi mỗi câu) cùng `D407`, `D416`, `D419`, `D422`.
+  - `D404` bị `division_direction_mismatch` bắt lỗi chia ngược `npat / npat_parent` ở lượt 1 → tự sửa thành `npat_parent / npat` ở lượt 2.
+  - `D410` bị `metric_confusion` (`nci`) ở lượt 1 và `unit_mismatch` (`asks_vnd`) ở lượt 2 → tự sửa đúng `npat - npat_parent` (`VND`) ở lượt 3.
+  - Duy nhất `D401` còn sai âm thầm: ở lượt 2 mô hình ghép cả 2 gợi ý (vừa đổi `Q1` sang `equity_total` vừa xóa `Q2`/`Q3`).
+- **`3B Dev-38 legacy` (`repair`) tăng vọt `21/38 → 27/38` (`+6` câu, `71.1%`):** `liabilities_equity` **`0/6 → 5/6`** (`D2R18`, `D2R22`, `D2R26`, `D2R30`, `D2R34`), `net_margin` **`0/6 → 1/6`** (`D2R21`), lỗi thực thi giảm **`16 → 7`**, lượt gọi LLM giảm **`72 → 62`**.
+- **`3B Dev-27` (`v0.7.1`):** giữ `first_pass` **`5/27`** (giải đúng `D413` ngay lượt 1: `D401, D413, D418, D425, D426`), `repair` **`6/27`** (`D407, D409, D413, D418, D425, D426`), sai âm thầm giảm **`4 → 3`** nhờ `missing_mentioned_year` chặn `D411` (bỏ sót năm `2024`).
+- **Điểm cần tối ưu tiếp nếu chạy vòng `v0.8`:** làm rõ câu nhắc `D401` theo 1 phương án duy nhất ("CHỈ đổi `equity_parent → equity_total`, GIỮ NGUYÊN bước trừ `nci`"), đồng thời hỗ trợ `3B` trên `roe_parent` (`0/5`) và `net_margin` (`1/6`) của Dev-38 `legacy`.
+
+
+

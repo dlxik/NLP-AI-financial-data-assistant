@@ -15,6 +15,11 @@ _QUARTER_RE = re.compile(r"\b(?:q|quy\s*)([1-4])\s*[/\-]?\s*(20[1-3]\d)?\b")
 _YTD_PHRASE_RE = re.compile(r"\bluy ke\s*(3|6|9|12)\s*thang\b")
 _Q_ONLY_PHRASE_RE = re.compile(r"\b(?:rieng\s*(?:q|quy)\s*[1-4]|(?:q|quy)\s*[1-4]\s*rieng)\b")
 _TIMES_CUE_RE = re.compile(r"\b(?:gap|bang)\s+(?:may|bao nhieu)\s+lan\b")
+_VND_CUE_RE = re.compile(r"\b(?:bao nhieu|don vi|theo)\s+vnd\b")
+_WHOLE_TO_PARTS: dict[str, set[str]] = {
+    "npat": {"npat_parent"},
+    "equity_total": {"equity_parent", "nci"},
+}
 _STEP_YEAR_RE = re.compile(r"(20[1-3]\d)")
 _PERIOD_YTD_RE = re.compile(r"^(?:3|6|9|12)M20\d{2}$", re.IGNORECASE)
 _PERIOD_Q_RE = re.compile(r"^20\d{2}Q[1-4]$", re.IGNORECASE)
@@ -206,19 +211,40 @@ def _check_directions(
                         )
                     )
 
-        if step.op == "divide" and len(step.operands) == 2 and div_num_c and div_den_c and div_num_c != div_den_c:
+        if step.op == "divide" and len(step.operands) == 2:
             num = by_id[step.operands[0]]
             den = by_id[step.operands[1]]
-            if _step_matches_concept(num, div_den_c, by_id) and _step_matches_concept(
-                den, div_num_c, by_id
+            appended_div_issue = False
+            if div_num_c and div_den_c and div_num_c != div_den_c:
+                if _step_matches_concept(num, div_den_c, by_id) and _step_matches_concept(
+                    den, div_num_c, by_id
+                ):
+                    issues.append(
+                        VerificationIssue(
+                            code="division_direction_mismatch",
+                            step_id=step.step_id,
+                            message=(
+                                f"Bước '{step.step_id}' (divide) đang đảo tử số và mẫu số: câu hỏi yêu cầu "
+                                f"'{div_num_c} / {div_den_c}' nhưng operands=[{num.step_id}, {den.step_id}]."
+                            ),
+                        )
+                    )
+                    appended_div_issue = True
+            if (
+                not appended_div_issue
+                and num.metric in _WHOLE_TO_PARTS
+                and den.metric in _WHOLE_TO_PARTS[num.metric]
+                and not _TIMES_CUE_RE.search(q_norm)
+                and any(cue in q_norm for cue in ("bao nhieu phan", "ty trong", "chiem bao nhieu", "ty le"))
             ):
                 issues.append(
                     VerificationIssue(
                         code="division_direction_mismatch",
                         step_id=step.step_id,
                         message=(
-                            f"Bước '{step.step_id}' (divide) đang đảo tử số và mẫu số: câu hỏi yêu cầu "
-                            f"'{div_num_c} / {div_den_c}' nhưng operands=[{num.step_id}, {den.step_id}]."
+                            f"Bước '{step.step_id}' (divide) đang chia ngược tổng thể '{num.metric}' ({num.step_id}) "
+                            f"cho bộ phận '{den.metric}' ({den.step_id}); để tính phần/tỷ trọng thuộc bộ phận, "
+                            f"phải đặt bộ phận ở tử số và tổng thể ở mẫu số: operands=['{den.step_id}', '{num.step_id}']."
                         ),
                     )
                 )
@@ -399,6 +425,116 @@ def verify_c22_response(
                         ),
                     )
                 )
+            if (
+                step.metric == "roe_ttm"
+                and any(cue in q_norm for cue in ("roe toan bo", "roe toan tap doan", "roe hop nhat"))
+                and not _PARENT_ROE_CUES.search(q_norm)
+            ):
+                issues.append(
+                    VerificationIssue(
+                        code="metric_confusion",
+                        step_id=step.step_id,
+                        message=(
+                            "Câu hỏi yêu cầu 'ROE toàn bộ' (toàn tập đoàn), không dùng 'roe_ttm' (ROE cổ đông mẹ); "
+                            "hãy dùng 'roe_total' hoặc tự tính npat / avg(equity_total)."
+                        ),
+                    )
+                )
+            if (
+                step.metric in ("roe_ttm", "roe_total", "roa_ttm")
+                and ("thay vi binh quan" in q_norm or "khong dung binh quan" in q_norm)
+            ):
+                issues.append(
+                    VerificationIssue(
+                        code="metric_confusion",
+                        step_id=step.step_id,
+                        message=(
+                            f"Câu hỏi yêu cầu chia cho số dư cuối năm 'thay vì bình quân', không dùng '{step.metric}' "
+                            "(vốn dùng bình quân đầu/cuối năm); hãy tự tra LNST và số dư cuối năm rồi dùng op='divide'."
+                        ),
+                    )
+                )
+            if (
+                step.metric == "npat_parent"
+                and any(
+                    cue in q_norm
+                    for cue in (
+                        "lnst toan bo",
+                        "loi nhuan sau thue toan bo",
+                        "lnst hop nhat",
+                        "loi nhuan sau thue hop nhat",
+                    )
+                )
+                and not any(
+                    cue in q_norm
+                    for cue in ("co dong me", "lnst me", "khong kiem soat", "cong ty me", "von me", "roe me")
+                )
+            ):
+                issues.append(
+                    VerificationIssue(
+                        code="metric_confusion",
+                        step_id=step.step_id,
+                        message=(
+                            "Câu hỏi yêu cầu 'LNST toàn bộ / hợp nhất' (`npat`), không phải LNST cổ đông mẹ "
+                            "(`npat_parent`). Hãy đổi metric sang 'npat'."
+                        ),
+                    )
+                )
+            if (
+                step.metric in ("equity_parent", "equity_total")
+                and any(cue in q_norm for cue in ("lnst", "loi nhuan"))
+                and not any(
+                    cue in q_norm
+                    for cue in ("von", "vcsh", "roe", "tai san", "no phai tra", "bang can doi", "khong kiem soat")
+                )
+            ):
+                issues.append(
+                    VerificationIssue(
+                        code="metric_confusion",
+                        step_id=step.step_id,
+                        message=(
+                            f"Câu hỏi chỉ hỏi về lợi nhuận (IS), không nhắc tới vốn chủ sở hữu trên bảng cân đối: "
+                            f"không dùng '{step.metric}'. Hãy dùng 'npat' (LNST hợp nhất) hoặc 'npat_parent' (LNST cổ đông mẹ)."
+                        ),
+                    )
+                )
+
+        if step.op in CALC_OPS and len(step.operands) == 2:
+            for op_id in step.operands:
+                dep = by_id[op_id]
+                if dep.op in ("rank", "screen") or dep.universe is not None or len(dep.tickers) > 1:
+                    issues.append(
+                        VerificationIssue(
+                            code="table_operand_not_allowed",
+                            step_id=step.step_id,
+                            message=(
+                                f"Bước '{step.step_id}' ({step.op}) không thể dùng bước trả bảng nhiều mã '{op_id}' "
+                                "làm toán hạng; phép tính chỉ nhận kết quả đơn lẻ (op='lookup' 1 mã)."
+                            ),
+                        )
+                    )
+
+        if (
+            step.op == "subtract"
+            and len(step.operands) == 2
+            and by_id[step.operands[0]].metric == "equity_parent"
+            and by_id[step.operands[1]].metric == "nci"
+        ):
+            left_step = by_id[step.operands[0]]
+            right_step = by_id[step.operands[1]]
+            issues.append(
+                VerificationIssue(
+                    code="metric_confusion",
+                    step_id=left_step.step_id,
+                    message=(
+                        f"Bước '{left_step.step_id}' đang tra 'equity_parent' rồi trừ '{right_step.step_id}' ('nci') "
+                        f"tại '{step.step_id}': 'equity_parent' đã loại trừ NCI rồi. "
+                        f"Hãy ĐỔI metric ở bước '{left_step.step_id}' từ 'equity_parent' thành 'equity_total' "
+                        f"(giữ nguyên bước trừ '{step.step_id}'), HOẶC xóa '{right_step.step_id}' và '{step.step_id}' "
+                        f"rồi đặt output_step='{left_step.step_id}'."
+                    ),
+                )
+            )
 
         if (
             step.op in ("add", "subtract", "avg", "divide", "pct_change", "diff_pp")
@@ -441,6 +577,29 @@ def verify_c22_response(
                 )
 
     issues.extend(_check_directions(q_norm, response, by_id))
+
+    if (
+        ("lnst" in q_norm or "loi nhuan sau thue" in q_norm)
+        and "khong kiem soat" in q_norm
+        and not any(
+            s.op == "subtract"
+            and len(s.operands) == 2
+            and by_id[s.operands[0]].metric == "npat"
+            and by_id[s.operands[1]].metric == "npat_parent"
+            for s in plan.steps
+        )
+        and not any(i.code == "metric_confusion" and by_id.get(i.step_id or "", PlanStep("", "")).metric == "nci" for i in issues)
+    ):
+        issues.append(
+            VerificationIssue(
+                code="metric_confusion",
+                step_id=plan.output_step,
+                message=(
+                    "Câu hỏi yêu cầu LNST của cổ đông không kiểm soát: phải tra cả 'npat' (LNST hợp nhất) "
+                    "và 'npat_parent' (LNST mẹ) rồi tính op='subtract' với operands=[npat_step, npat_parent_step]."
+                ),
+            )
+        )
 
     if len(plan.steps) >= 2 and plan.output_step and plan.output_step in by_id:
         reachable: set[str] = set()
@@ -487,6 +646,31 @@ def verify_c22_response(
             )
         )
 
+    if (
+        len(mentioned_years) >= 2
+        and not any(s.change in ("yoy", "qoq") for s in plan.steps)
+        and not any(s.period and s.period.lower() == "latest" for s in plan.steps)
+    ):
+        used_years = {
+            m.group(1)
+            for s in plan.steps
+            if s.op in LOOKUP_OPS and s.period
+            for m in (_STEP_YEAR_RE.search(s.period),)
+            if m is not None
+        }
+        missing_years = sorted(y for y in mentioned_years if y not in used_years)
+        if missing_years:
+            issues.append(
+                VerificationIssue(
+                    code="missing_mentioned_year",
+                    step_id=plan.output_step,
+                    message=(
+                        f"Câu hỏi nêu các năm {sorted(mentioned_years)}, nhưng kế hoạch chưa tra dữ liệu "
+                        f"cho năm {missing_years}. Hãy bổ sung bước lookup cho đủ các năm được hỏi."
+                    ),
+                )
+            )
+
     if plan.output_step and plan.output_step in by_id:
         out_step = by_id[plan.output_step]
         inferred_out_unit = _infer_output_unit(plan, by_id)
@@ -503,6 +687,7 @@ def verify_c22_response(
                 )
             )
         asks_times = bool(_TIMES_CUE_RE.search(q_norm))
+        asks_vnd = bool(_VND_CUE_RE.search(q_norm)) and not asks_pp and not asks_times
         asks_ratio = (
             "vnd" not in q_norm
             and not asks_pp
@@ -519,6 +704,18 @@ def verify_c22_response(
                 )
             )
         )
+        if asks_vnd and inferred_out_unit and inferred_out_unit != "VND":
+            issues.append(
+                VerificationIssue(
+                    code="unit_mismatch",
+                    step_id=out_step.step_id,
+                    message=(
+                        f"Câu hỏi yêu cầu đơn vị 'VND', nhưng bước đầu ra '{out_step.step_id}' "
+                        f"({out_step.op}) đang trả đơn vị '{inferred_out_unit}'. "
+                        "Hãy bỏ phép chia/tỷ lệ thừa hoặc đổi bước đầu ra về bước đơn vị 'VND'."
+                    ),
+                )
+            )
         if asks_times and inferred_out_unit != "times":
             issues.append(
                 VerificationIssue(
@@ -556,7 +753,7 @@ def verify_c22_response(
             )
         # Kế hoạch tự mâu thuẫn: khai một đơn vị, tính ra đơn vị khác. Bỏ qua khi kết quả đã đúng
         # đơn vị câu hỏi yêu cầu (chỉ khai nhầm nhãn) hoặc khi đã có lỗi đơn vị ở bước này.
-        asked = "pp" if asks_pp else "times" if asks_times else "ratio" if asks_ratio else None
+        asked = "pp" if asks_pp else "times" if asks_times else "VND" if asks_vnd else "ratio" if asks_ratio else None
         if (
             plan.output_unit
             and inferred_out_unit
