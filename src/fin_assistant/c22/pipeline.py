@@ -17,6 +17,7 @@ from ..semantic.rules import RuleConfig
 from ..semantic.store import FactStore
 from .executor import execute_plan
 from .prompt import (
+    C22_FRESH_REPAIR_TEMPLATE,
     C22_PROMPT_SHA256,
     C22_PROMPT_VERSION,
     C22_REPAIR_TEMPLATE,
@@ -25,6 +26,79 @@ from .prompt import (
 )
 from .schema import C22_LANGUAGE_VERSION, C22Response, c22_response_json_schema, parse_c22_response
 from .verifier import verify_c22_response
+
+
+_SURGICAL_VERIFIER_CODES: frozenset[str] = frozenset(
+    {
+        "metric_confusion",
+        "ownership_scope_conflict",
+        "unit_mismatch",
+        "subtraction_direction_mismatch",
+        "division_direction_mismatch",
+    }
+)
+
+
+def _compact_prev_json(obj: Any, raw_text: str, limit: int = 1600) -> str:
+    """Rút gọn JSON/văn bản lượt trước để repair sửa đúng chỗ lỗi."""
+    text = json.dumps(obj, ensure_ascii=False) if obj is not None else raw_text.strip()
+    return text if len(text) <= limit else text[:limit] + "...(truncated)"
+
+
+def _norm_raw(obj: Any, raw_text: str) -> str:
+    if obj is not None:
+        return json.dumps(obj, ensure_ascii=False, sort_keys=True)
+    return " ".join(raw_text.split())
+
+
+def _is_repeating(cur_norm: str, prev_norm: str | None) -> bool:
+    return prev_norm is not None and cur_norm == prev_norm
+
+
+def _build_repair_prompt(
+    *,
+    base: str,
+    attempt_idx: int,
+    stage: str,
+    category: str,
+    error: Any,
+    prev_obj: Any,
+    raw_text: str,
+    prev_norm: str | None,
+    prev_category: str | None,
+) -> tuple[str, str]:
+    """Chọn chiến lược repair thông minh: sửa cục bộ cho lỗi ngữ nghĩa, lập mới cho lỗi cấu trúc/lặp lỗi."""
+    cur_norm = _norm_raw(prev_obj, raw_text)
+    repeating = attempt_idx >= 1 and (_is_repeating(cur_norm, prev_norm) or category == prev_category)
+    use_surgical = (
+        not repeating
+        and stage == "verifier"
+        and category in _SURGICAL_VERIFIER_CODES
+    )
+    if use_surgical:
+        prompt = C22_REPAIR_TEMPLATE.format(
+            base=base,
+            previous_json=_compact_prev_json(prev_obj, raw_text),
+            stage=stage,
+            category=category,
+            error=error,
+            language=C22_LANGUAGE_VERSION,
+        )
+    else:
+        err_text = str(error)
+        if repeating:
+            err_text = (
+                "Lượt trước vẫn lặp lại lỗi cũ — HÃY LẬP LẠI KẾ HOẠCH MỚI HOÀN TOÀN từ đầu "
+                "(không chép lại JSON hỏng). " + err_text
+            )
+        prompt = C22_FRESH_REPAIR_TEMPLATE.format(
+            base=base,
+            stage=stage,
+            category=category,
+            error=err_text,
+            language=C22_LANGUAGE_VERSION,
+        )
+    return prompt, cur_norm
 
 
 @dataclass
@@ -110,6 +184,8 @@ class MethodC22:
         transcript: list[str] = []
         attempts: list[dict[str, Any]] = []
         err_type, err_msg, parse_status = "unknown_error", "", "ok"
+        prev_norm: str | None = None
+        prev_category: str | None = None
         max_attempts = 1 + max(0, cfg.max_repair_calls)
 
         for attempt_idx in range(max_attempts):
@@ -125,13 +201,18 @@ class MethodC22:
                 err_type = "json_parse_error"
                 err_msg = f"JSON không đọc được: {exc}"
                 attempts.append({"attempt": attempt_idx + 1, "stage": "json_parse", "error_type": err_type, "error": err_msg})
-                prompt = C22_REPAIR_TEMPLATE.format(
+                prompt, prev_norm = _build_repair_prompt(
                     base=base,
+                    attempt_idx=attempt_idx,
                     stage="json_parse",
                     category="malformed",
                     error=err_msg,
-                    language=C22_LANGUAGE_VERSION,
+                    prev_obj=None,
+                    raw_text=resp.text,
+                    prev_norm=prev_norm,
+                    prev_category=prev_category,
                 )
+                prev_category = "malformed"
                 continue
 
             try:
@@ -149,13 +230,18 @@ class MethodC22:
                         "json": raw,
                     }
                 )
-                prompt = C22_REPAIR_TEMPLATE.format(
+                prompt, prev_norm = _build_repair_prompt(
                     base=base,
+                    attempt_idx=attempt_idx,
                     stage="plan_parse",
                     category=exc.category,
                     error=exc,
-                    language=C22_LANGUAGE_VERSION,
+                    prev_obj=raw,
+                    raw_text=resp.text,
+                    prev_norm=prev_norm,
+                    prev_category=prev_category,
                 )
+                prev_category = exc.category
                 continue
 
             issues = verify_c22_response(question_text, c22_resp, known_tickers=known_set)
@@ -173,13 +259,18 @@ class MethodC22:
                         "json": raw,
                     }
                 )
-                prompt = C22_REPAIR_TEMPLATE.format(
+                prompt, prev_norm = _build_repair_prompt(
                     base=base,
+                    attempt_idx=attempt_idx,
                     stage="verifier",
                     category=issues[0].code,
                     error=issue_msgs,
-                    language=C22_LANGUAGE_VERSION,
+                    prev_obj=raw,
+                    raw_text=resp.text,
+                    prev_norm=prev_norm,
+                    prev_category=prev_category,
                 )
+                prev_category = issues[0].code
                 continue
 
             meta = ExecutionMeta(

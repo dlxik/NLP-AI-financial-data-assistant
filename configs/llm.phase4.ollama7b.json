@@ -13,7 +13,7 @@
   "timeout_sec": 240.0,
   "max_retries": 0,
   "max_repair_calls": 2,
-  "prompt_version": "c22-prompt-0.5",
+  "prompt_version": "c22-prompt-0.7",
   "log_format": "jsonl",
   "context_window_tokens": 6144,
   "input_cost_per_1m": null,

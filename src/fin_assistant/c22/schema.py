@@ -320,11 +320,29 @@ def _parse_decomposition(raw: Any) -> DecompositionResult:
     )
 
 
+_HYBRID_FY_RE = re.compile(r"^FY(\d{4})(?:-12-31|Q4)$", re.IGNORECASE)
+
+
+def _canonicalize_period_label(label: str) -> str:
+    """Chuẩn hóa thuần cú pháp 2 bí danh năm tài chính không mơ hồ (``FY2024-12-31`` / ``FY2024Q4`` → ``FY2024``)."""
+    if m := _HYBRID_FY_RE.match(label):
+        return f"FY{m.group(1)}"
+    return label
+
+
 def _validate_period_label(period: str | None) -> str | None:
     label = _clean_str(period)
     if label is None:
         return None
+    label = _canonicalize_period_label(label)
     if not _PERIOD_RE.match(label):
+        if m_hyb := re.match(r"^FY(\d{4})(?:-\d{2}-\d{2}|Q[1-4])$", label, re.IGNORECASE):
+            y = m_hyb.group(1)
+            raise CLanguageError(
+                f"nhãn kỳ không thuộc ngôn ngữ: {label!r}. KHÔNG ghép 'FY' với ngày/quý; "
+                f"hãy sửa thành 'FY{y}' (cả năm) hoặc '{y}-12-31' (số dư cuối năm) hoặc '{y}Q4' (quý).",
+                "period_outside_language",
+            )
         raise CLanguageError(
             f"nhãn kỳ không thuộc ngôn ngữ: {label!r}. CHỈ dùng định dạng hợp lệ: "
             "'FY2024' (cả năm), '2024Q4' (quý), '2024-12-31' (ngày cuối quý), '9M2024' (lũy kế), "
@@ -402,6 +420,10 @@ def _parse_lookup_step(
     ):
         if raw.get(key) is not None:
             q_obj[key] = raw[key]
+    canon_period = _clean_str(q_obj.get("period"))
+    if canon_period is not None:
+        canon_period = _canonicalize_period_label(canon_period)
+        q_obj["period"] = canon_period
     req = parse_request(q_obj, as_of=as_of)
     assert req.query is not None
     tickers = req.query.tickers
@@ -413,7 +435,7 @@ def _parse_lookup_step(
         ticker=tickers[0] if len(tickers) == 1 else None,
         tickers=tickers,
         universe=req.query.universe,
-        period=_clean_str(raw.get("period")) or req.query.period,
+        period=canon_period or req.query.period,
         unit=inferred_unit,
         change=_clean_str(raw.get("change")),
         change_unit=_clean_str(raw.get("change_unit")),
@@ -453,7 +475,9 @@ def _parse_calc_step(
             raise CLanguageError(f"Bước '{step_id}' không thể tự tham chiếu chính nó")
         if ref not in all_ids:
             raise CLanguageError(
-                f"Bước '{step_id}' tham chiếu step_id không hợp lệ hoặc dùng số thô: {ref!r}"
+                f"Bước '{step_id}' tham chiếu operand={ref!r} không phải step_id đã định nghĩa "
+                f"(chỉ chấp nhận các step_id trong {sorted(all_ids)}). "
+                "Hãy tạo các bước op='lookup' riêng cho từng chỉ tiêu/kỳ trước rồi mới truyền [step_id_1, step_id_2] vào 'operands'."
             )
     depends = tuple(dict.fromkeys([*operands, *raw_depends]))
     return PlanStep(
@@ -534,6 +558,10 @@ def _parse_plan(raw: Any, *, as_of: str | None) -> SubQueryPlan:
         sid = _clean_str(item.get("step_id"))
         if not sid or not _STEP_ID_RE.match(sid):
             raise CLanguageError(f"steps[{idx}].step_id không hợp lệ: {item.get('step_id')!r}")
+        if sid.lower() in {"output_step", "output", "result_step"}:
+            raise CLanguageError(
+                f"steps[{idx}].step_id không được đặt là {sid!r}; hãy dùng 'Q1', 'Q2', 'Q3', ... và bỏ bước dư thừa."
+            )
         if sid in seen_ids:
             raise CLanguageError(f"step_id bị trùng: {sid!r}")
         seen_ids.add(sid)
