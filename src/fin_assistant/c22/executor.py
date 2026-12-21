@@ -72,6 +72,7 @@ def _execute_direct_stock_lookup(
     question_id: str,
     question_date: str | None,
     execution_meta: ExecutionMeta | None,
+    pipeline: str = "C2.2",
 ) -> PipelineOutput:
     ticker = step.tickers[0]
     metric = step.metric or item_code
@@ -80,7 +81,7 @@ def _execute_direct_stock_lookup(
         return PipelineOutput(
             question_id=question_id,
             question_date=question_date,
-            pipeline="C2.2",
+            pipeline=pipeline,
             status=Status.MISSING_DATA,
             answer_type=AnswerType.ACTION,
             metric=metric,
@@ -100,7 +101,7 @@ def _execute_direct_stock_lookup(
         return PipelineOutput(
             question_id=question_id,
             question_date=question_date,
-            pipeline="C2.2",
+            pipeline=pipeline,
             status=Status.MISSING_DATA,
             answer_type=AnswerType.ACTION,
             metric=metric,
@@ -125,7 +126,7 @@ def _execute_direct_stock_lookup(
         return PipelineOutput(
             question_id=question_id,
             question_date=question_date,
-            pipeline="C2.2",
+            pipeline=pipeline,
             status=Status.MISSING_DATA,
             answer_type=AnswerType.ACTION,
             metric=metric,
@@ -178,7 +179,7 @@ def _execute_direct_stock_lookup(
     return PipelineOutput(
         question_id=question_id,
         question_date=question_date,
-        pipeline="C2.2",
+        pipeline=pipeline,
         status=Status.OK,
         answer_type=AnswerType.SINGLE,
         metric=metric,
@@ -197,6 +198,52 @@ def _execute_direct_stock_lookup(
             scope=store.scope_of(ticker),
         ),
         message=f"{metric} ({ticker}, {period_str}) = {fact.value:g} {fact.unit}",
+        execution_meta=execution_meta,
+    )
+
+
+def execute_lookup_step(
+    store: FactStore,
+    step: PlanStep,
+    *,
+    question: str,
+    question_id: str,
+    question_date: str | None,
+    config: RuleConfig | None = None,
+    execution_meta: ExecutionMeta | None = None,
+    pipeline: str = "C2.2",
+) -> PipelineOutput:
+    """Chạy một bước tra cứu. C2.1 và C2.2 dùng chung để đọc cùng ô nguồn với cùng cảnh báo."""
+    item_code: str | None = None
+    if step.metric in C22_EXTRA_METRICS:
+        item_code = C22_EXTRA_METRICS[step.metric]["item_code"]
+    elif (
+        step.op == "lookup"
+        and step.metric == "total_liabilities"
+        and step.change is None
+        and len(step.tickers) == 1
+        and store.group_of(step.tickers[0]) == "bank"
+    ):
+        item_code = "BS.TOTAL_LIABILITIES"
+    if item_code is not None:
+        return _execute_direct_stock_lookup(
+            store,
+            step,
+            item_code=item_code,
+            question_id=question_id,
+            question_date=question_date,
+            execution_meta=execution_meta,
+            pipeline=pipeline,
+        )
+    assert step.request is not None
+    return run_request(
+        store,
+        step.request,
+        question=question,
+        question_id=question_id,
+        question_date=question_date,
+        config=config,
+        pipeline=pipeline,
         execution_meta=execution_meta,
     )
 
@@ -398,29 +445,96 @@ def _unique(items: Iterable[str | None]) -> tuple[str, ...]:
     return tuple(dict.fromkeys(x for x in items if x))
 
 
-def _infer_canonical_metric(plan: SubQueryPlan, by_id: dict[str, PlanStep], out_unit: str | None) -> str:
-    """Suy mã chỉ số chuẩn khi kế hoạch ghép đúng công thức 1 bước của danh mục (vd nợ/vốn, biên gộp/ròng)."""
-    if plan.output_metric and plan.output_metric.strip() and plan.output_metric.strip() != "formula":
-        return plan.output_metric.strip()
+def _end_quarter(label: str | None, *, flow: bool) -> int | None:
+    """Chỉ số quý kết thúc của nhãn kỳ. Với ``flow`` chỉ nhận cửa sổ đủ 4 quý (FY, 12M, TTM)."""
+    text = (label or "").strip().upper()
+    if m := re.match(r"^(?:FY|12M)(\d{4})$", text):
+        return Period(int(m.group(1)), 4).index
+    if text.startswith("TTM@") if flow else _DATE_LABEL_RE.match(text):
+        d = date.fromisoformat(text.removeprefix("TTM@"))
+        return Period(d.year, (d.month - 1) // 3 + 1).index
+    if not flow and (m := re.match(r"^(\d{4})Q([1-4])$", text)):
+        return Period(int(m.group(1)), int(m.group(2))).index
+    return None
+
+
+_BALANCE_TERMS: dict[str, dict[str, float]] = {
+    "total_assets": {"total_assets": 1.0},
+    "total_liabilities": {"total_liabilities": 1.0},
+    "equity_total": {"equity_total": 1.0},
+    "nci": {"nci": 1.0},
+    "equity_parent": {"equity_total": 1.0, "nci": -1.0},  # định nghĩa danh mục: mã 400 − mã 429
+}
+# Tử số (cả năm hoặc 4 quý) và số dư ở mẫu, lấy bình quân đầu kỳ và cuối kỳ.
+_AVERAGE_RATIOS: dict[str, tuple[str, str]] = {
+    "roe_ttm": ("npat_parent", "equity_parent"),
+    "roe_total": ("npat", "equity_total"),
+    "roa_ttm": ("npat", "total_assets"),
+}
+_SAME_PERIOD_RATIOS: dict[tuple[str | None, str | None, str], str] = {
+    ("total_liabilities", "equity_total", "times"): "liabilities_to_equity",
+    ("gross_profit", "net_revenue", "ratio"): "gross_margin",
+    ("npat", "net_revenue", "ratio"): "net_margin",
+}
+
+
+def _balance_terms(step: PlanStep, by_id: dict[str, PlanStep]) -> dict[tuple[str, int], float] | None:
+    """Viết bước số dư thành tổ hợp tuyến tính các ô gốc: ``{(khoản mục, quý): hệ số}``."""
+    if step.op == "lookup":
+        quarter = _end_quarter(step.period, flow=False)
+        if step.metric not in _BALANCE_TERMS or step.change is not None or quarter is None:
+            return None
+        return {(item, quarter): coef for item, coef in _BALANCE_TERMS[step.metric].items()}
+    weights = {"add": (1.0, 1.0), "subtract": (1.0, -1.0), "avg": (0.5, 0.5)}.get(step.op)
+    if weights is None:
+        return None
+    total: dict[tuple[str, int], float] = {}
+    for sid, weight in zip(step.operands, weights):
+        terms = _balance_terms(by_id[sid], by_id)
+        if terms is None:
+            return None
+        for key, coef in terms.items():
+            total[key] = total.get(key, 0.0) + weight * coef
+    return {key: coef for key, coef in total.items() if coef}
+
+
+def _catalog_formula(plan: SubQueryPlan, by_id: dict[str, PlanStep], out_unit: str | None) -> str | None:
+    """Mã chỉ số danh mục khi bước cuối đúng công thức của nó. Khác kỳ, khác mã hoặc khác phạm vi thì ``None``."""
     out_step = by_id.get(plan.output_step or "")
-    if out_step and out_step.op == "divide" and len(out_step.operands) == 2:
-        left = by_id[out_step.operands[0]]
-        right = by_id[out_step.operands[1]]
-        if (
-            left.op == "lookup"
-            and right.op == "lookup"
-            and left.change is None
-            and right.change is None
-            and left.tickers == right.tickers
-        ):
-            pair = (left.metric, right.metric)
-            if pair == ("total_liabilities", "equity_total") and out_unit == "times":
-                return "liabilities_to_equity"
-            if pair == ("gross_profit", "net_revenue"):
-                return "gross_margin"
-            if pair == ("npat", "net_revenue"):
-                return "net_margin"
-    return "formula"
+    if out_step is None or out_step.op != "divide":
+        return None
+    left, right = (by_id[sid] for sid in out_step.operands)
+    if left.op != "lookup" or left.change is not None:
+        return None
+    if len({t for s in plan.steps for t in s.tickers}) != 1:
+        return None
+
+    if right.op == "lookup" and right.change is None:
+        flow = left.metric != "total_liabilities"
+        same_period = (
+            (left.period or "").upper() == (right.period or "").upper()
+            if flow
+            else _end_quarter(left.period, flow=False) == _end_quarter(right.period, flow=False)
+        )
+        return _SAME_PERIOD_RATIOS.get((left.metric, right.metric, out_unit or "")) if same_period else None
+
+    end = _end_quarter(left.period, flow=True)
+    if end is None or out_unit != "ratio":
+        return None
+    actual = _balance_terms(right, by_id)
+    for metric, (numerator, balance) in _AVERAGE_RATIOS.items():
+        expected = {
+            (item, quarter): 0.5 * coef for quarter in (end, end - 4) for item, coef in _BALANCE_TERMS[balance].items()
+        }
+        if left.metric == numerator and actual == expected:
+            return metric
+    return None
+
+
+def _infer_canonical_metric(plan: SubQueryPlan, by_id: dict[str, PlanStep], out_unit: str | None) -> str:
+    """Mã suy từ công thức đứng trước mã mô hình tự khai, vì công thức mới là thứ đã được tính."""
+    declared = (plan.output_metric or "").strip()
+    return _catalog_formula(plan, by_id, out_unit) or declared or "formula"
 
 
 def _trace_inputs(out: PipelineOutput) -> list[dict[str, Any]]:
@@ -481,42 +595,15 @@ def execute_plan(
 
     for step in ordered:
         if step.op in LOOKUP_OPS:
-            if step.metric in C22_EXTRA_METRICS:
-                step_out = _execute_direct_stock_lookup(
-                    store,
-                    step,
-                    item_code=C22_EXTRA_METRICS[step.metric]["item_code"],
-                    question_id=question_id,
-                    question_date=question_date,
-                    execution_meta=execution_meta,
-                )
-            elif (
-                step.op == "lookup"
-                and step.metric == "total_liabilities"
-                and step.change is None
-                and len(step.tickers) == 1
-                and store.group_of(step.tickers[0]) == "bank"
-            ):
-                step_out = _execute_direct_stock_lookup(
-                    store,
-                    step,
-                    item_code="BS.TOTAL_LIABILITIES",
-                    question_id=question_id,
-                    question_date=question_date,
-                    execution_meta=execution_meta,
-                )
-            else:
-                assert step.request is not None
-                step_out = run_request(
-                    store,
-                    step.request,
-                    question=question,
-                    question_id=question_id,
-                    question_date=question_date,
-                    config=config,
-                    pipeline="C2.2",
-                    execution_meta=execution_meta,
-                )
+            step_out = execute_lookup_step(
+                store,
+                step,
+                question=question,
+                question_id=question_id,
+                question_date=question_date,
+                config=config,
+                execution_meta=execution_meta,
+            )
             step_outputs[step.step_id] = step_out
             step_tickers[step.step_id] = _unique([step_out.ticker])
             step_periods[step.step_id] = _unique([step_out.period])

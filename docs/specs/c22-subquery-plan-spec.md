@@ -66,6 +66,7 @@
     - **Nhóm ghép bước có thứ tự (chỉ nhận tham chiếu `step_id`, không nhận số thô):** `add`, `subtract`, `multiply`, `divide`, `avg`, `pct_change`, `diff_pp`.
   - `metric`, `ticker`, `tickers`, `universe`, `period`, `change`, `change_unit`, `cmp`, `threshold`, `order`, `top_n` (dùng cho `lookup`/`rank`/`screen`).
   - `operands`: danh sách có thứ tự đúng 2 `step_id` `[left, right]` (bắt buộc cho các phép không giao hoán `subtract`, `divide`, `pct_change`, `diff_pp`; nếu bỏ trống khi `depends_on` có đúng 2 bước thì lấy theo thứ tự `depends_on`).
+    - Toán hạng viết gộp một lượt tra cứu (`lookup [total_assets, FY2023]`, `total_assets FY2023`) được tách thành bước `lookup` riêng khi có đúng một chỉ tiêu, một kỳ và xác định được một mã. Bước giống hệt đã có thì dùng lại. Thiếu thông tin thì vẫn báo lỗi. Toán hạng đã tách ghi ở `split_operands` trong trace.
   - `depends_on`: danh sách `step_id` phụ thuộc (tạo DAG không có chu trình).
   - `unit`: `"VND"` | `"ratio"` | `"pp"` | `"times"` | `null`.
 - Với `kind = "clarify"`: bắt buộc có `metric` (thuộc 16 chỉ số danh mục), `candidates` (khác rỗng, thuộc `CLARIFY_TOKENS` / `METRICS` / nhãn kỳ), `reason`, và bảo toàn `tickers`, `period` đã biết từ câu hỏi.
@@ -96,6 +97,10 @@
 3. **Phân biệt `missing_data` với `unsupported` và lan truyền lỗi:**
    - Nếu bất kỳ bước tra cứu lá (`Q1`, `Q2`, ...) trả `missing_data` / `not_meaningful` / `needs_clarification` / `not_applicable`, bước phụ thuộc dừng tính toán số, ghi nhận **`first_error_step`** và truyền nguyên trạng thái (`missing_data` ≠ `not_applicable`) kèm cảnh báo định vị lên đầu ra cuối.
    - `unsupported` chỉ dùng khi câu hỏi vượt ngoài ngôn ngữ phép toán của `c-query-2.2`, không dùng để thay cho dữ liệu bị thiếu.
+
+4. **Mã chỉ tiêu của kết quả nhiều bước:** bộ thực thi suy mã theo thứ tự sau.
+   - Công thức dựng từ ô nguồn khớp đúng định nghĩa danh mục và đúng kỳ thì ghi mã danh mục: `roe_ttm`, `roe_total`, `roa_ttm` (mẫu số bình quân cuối kỳ và cùng kỳ năm trước), `gross_margin`, `net_margin`, `liabilities_to_equity`.
+   - Không khớp thì dùng `output_metric` do mô hình khai. Mô hình không khai thì ghi `formula`.
 
 ---
 

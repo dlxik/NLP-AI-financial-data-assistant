@@ -21,7 +21,7 @@ from ..semantic.query import OPS
 from ..semantic.rules import SCREEN_OPS
 
 C22_LANGUAGE_VERSION = "c-query-2.2"
-C22_EXECUTOR_VERSION = "c-exec-2.2-proto.1"
+C22_EXECUTOR_VERSION = "c-exec-2.2-proto.2"
 
 C22_EXTRA_METRICS: dict[str, dict[str, str]] = {
     "equity_total": {
@@ -211,6 +211,7 @@ class SubQueryPlan:
     category: str | None = None
     reason: str | None = None
     assumptions: tuple[str, ...] = ()
+    split_operands: tuple[str, ...] = ()  # toán hạng viết gộp đã được tách thành bước tra riêng
     source: dict[str, Any] = field(default_factory=dict, compare=False)
 
     def step_map(self) -> dict[str, PlanStep]:
@@ -227,6 +228,8 @@ class SubQueryPlan:
                     out[key] = val
             if self.assumptions:
                 out["assumptions"] = list(self.assumptions)
+            if self.split_operands:
+                out["split_operands"] = list(self.split_operands)
             return out
         if self.metric is not None:
             out["metric"] = self.metric
@@ -490,6 +493,94 @@ def _parse_calc_step(
     )
 
 
+_INLINE_NOISE = frozenset({"lookup", "op", "metric", "period", "ticker", "tickers"})
+_TICKER_TOKEN_RE = re.compile(r"^[A-Z][A-Z0-9_]{1,11}$")
+
+
+def _parse_inline_operand(text: str) -> tuple[str, str, str | None] | None:
+    """Đọc toán hạng viết gộp, ví dụ ``lookup [total_assets, FY2023]`` hoặc ``lookup npat VNM FY2024``.
+
+    Trả ``(chỉ tiêu, kỳ, mã hoặc None)``. Trả ``None`` nếu thiếu chỉ tiêu, thiếu kỳ hoặc còn phần không hiểu.
+    """
+    # "total_assets@FY2023" tách được ở "@", còn "TTM@2024-12-31" là một nhãn kỳ.
+    spaced = re.sub(r"(?<!TTM)@", " ", text, flags=re.IGNORECASE)
+    metrics: list[str] = []
+    periods: list[str] = []
+    tickers: list[str] = []
+    for token in re.split(r"[\s,;:=|()\[\]{}'\"]+", spaced):
+        if not token or token.lower() in _INLINE_NOISE:
+            continue
+        label = _canonicalize_period_label(token)
+        if token in C22_ALLOWED_METRICS:
+            metrics.append(token)
+        elif _PERIOD_RE.match(label) and label.lower() != "latest":
+            periods.append(label)
+        elif _TICKER_TOKEN_RE.match(token):
+            tickers.append(token)
+        else:
+            return None
+    if len(metrics) != 1 or len(periods) != 1 or len(tickers) > 1:
+        return None
+    return metrics[0], periods[0], tickers[0] if tickers else None
+
+
+def _split_inline_operands(raw_steps: list[Any], plan_ticker: str | None) -> tuple[list[Any], tuple[str, ...]]:
+    """Tách toán hạng viết gộp thành bước ``lookup`` riêng, dùng lại bước đã có nếu trùng.
+
+    Chỉ tách khi biết đủ chỉ tiêu, kỳ và mã. Trường hợp khác giữ nguyên để bộ đọc báo lỗi như cũ.
+    """
+    if not all(isinstance(s, dict) for s in raw_steps):
+        return raw_steps, ()
+    ids = {s.get("step_id") for s in raw_steps if isinstance(s.get("step_id"), str)}
+    lookups: dict[tuple[str, str, str], str] = {}
+    plan_tickers: set[str] = {plan_ticker.upper()} if plan_ticker else set()
+    for s in raw_steps:
+        if s.get("op") not in LOOKUP_OPS:
+            continue
+        found = _clean_tickers(s.get("tickers"), s.get("ticker"))
+        plan_tickers.update(found)
+        plain = s["op"] == "lookup" and s.get("change") is None and len(found) == 1
+        if plain and isinstance(s.get("metric"), str) and isinstance(s.get("period"), str) and s.get("step_id") in ids:
+            key = (s["metric"].strip(), _canonicalize_period_label(s["period"].strip()).upper(), found[0])
+            lookups.setdefault(key, s["step_id"])
+
+    out: list[Any] = []
+    split: list[str] = []
+    for s in raw_steps:
+        operands = s.get("operands")
+        if s.get("op") not in CALC_OPS or not isinstance(operands, (list, tuple)):
+            out.append(s)
+            continue
+        renamed: dict[str, str] = {}
+        for text in operands:
+            if not isinstance(text, str) or text.strip() in ids or text in renamed:
+                continue
+            parsed = _parse_inline_operand(text)
+            if parsed is None:
+                continue
+            metric, period, ticker = parsed
+            if ticker is None and len(plan_tickers) == 1:
+                ticker = next(iter(plan_tickers))
+            if ticker is None:
+                continue
+            key = (metric, period.upper(), ticker)
+            if key not in lookups:
+                num = 1
+                while f"Q{num}" in ids:
+                    num += 1
+                lookups[key] = f"Q{num}"
+                ids.add(f"Q{num}")
+                out.append({"step_id": f"Q{num}", "op": "lookup", "metric": metric, "tickers": [ticker], "period": period})
+            renamed[text] = lookups[key]
+            split.append(text)
+        if renamed:
+            s = {**s, "operands": [renamed.get(x, x) if isinstance(x, str) else x for x in operands]}
+            # depends_on do bộ đọc suy lại từ operands; bản gốc có thể còn chứa chuỗi viết gộp.
+            s.pop("depends_on", None)
+        out.append(s)
+    return out, tuple(split)
+
+
 def _parse_plan(raw: Any, *, as_of: str | None) -> SubQueryPlan:
     if not isinstance(raw, dict):
         raise CLanguageError("'plan' phải là JSON object")
@@ -549,6 +640,7 @@ def _parse_plan(raw: Any, *, as_of: str | None) -> SubQueryPlan:
     raw_steps = raw.get("steps")
     if not isinstance(raw_steps, list) or not raw_steps:
         raise CLanguageError("plan.kind='plan' cần danh sách 'steps' khác rỗng")
+    raw_steps, split_operands = _split_inline_operands(raw_steps, _clean_str(raw.get("output_ticker")))
 
     seen_ids: set[str] = set()
     raw_ids: list[str] = []
@@ -608,6 +700,7 @@ def _parse_plan(raw: Any, *, as_of: str | None) -> SubQueryPlan:
         output_metric=output_metric,
         output_unit=output_unit,
         assumptions=assumptions,
+        split_operands=split_operands,
         source=raw,
     )
     topological_order(plan)

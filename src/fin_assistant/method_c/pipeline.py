@@ -84,7 +84,8 @@ class MethodC:
         self.language_version = language_version
         self.extension = {v2.VERSION: v2, v21.VERSION: v21}.get(language_version)
         self.system_prompt = system_prompt or (self.extension.PROMPT if self.extension else SYSTEM_PROMPT)
-        self.prompt_version = language_version.replace("query", "prompt") if self.extension else PROMPT_VERSION
+        self.prompt_version = (getattr(self.extension, "PROMPT_VERSION", language_version.replace("query", "prompt"))
+                               if self.extension else PROMPT_VERSION)
         self.prompt_hash = hashlib.sha256(self.system_prompt.encode("utf-8")).hexdigest()
 
     def run_question(
