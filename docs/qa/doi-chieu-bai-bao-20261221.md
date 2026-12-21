@@ -1,12 +1,12 @@
 # Đối chiếu dự án với hai bài báo và rà lại cách so sánh
 
-Ngày 21/12/2026 · TV2 gửi Chi, Lanh, Hiền, Linh · Rà trên `main` tại `76fbf07` · Không gọi mô hình, không mở 36 câu giữ riêng
+Ngày 21/12/2026 · TV2 gửi Chi, Lanh, Hiền, Linh · Rà trên `main` tại `76fbf07`, cập nhật điểm C2.2 v0.7.1 tại `95d6da9` · Không gọi mô hình, không mở 36 câu giữ riêng
 
 ## Kết luận
 
 **Hướng kiến trúc của nhóm phù hợp với hai bài báo, nhưng một số nhận định so sánh trong báo cáo chưa đủ căn cứ.** Quan trọng nhất:
 
-- **B0 đúng 38/38 câu Dev cũ** khi dùng bảng nguồn khớp Gold. Trên cùng bảng `legacy`, C2.2 với qwen2.5:3b đúng 21/38. 14 câu "sai âm thầm" của B0 trong báo cáo trước là do lệch phiên bản dữ liệu.
+- **B0 đúng 38/38 câu Dev cũ** khi dùng bảng nguồn khớp Gold. Trên cùng bảng `legacy`, C2.2 với qwen2.5:3b đúng 27/38 ở bản v0.7. 14 câu "sai âm thầm" của B0 trong báo cáo trước là do lệch phiên bản dữ liệu.
 - **Chưa thể kết luận kiến trúc C2.2 tốt hơn C2.1**, vì prompt của hai bản chênh nhau quá nhiều.
 - **Cần rà các câu hỏi lại trước khi khóa 36 câu**, vì hai câu tương ứng trên Dev đã gợi ý sẵn đáp án.
 
@@ -19,6 +19,7 @@ Ngày 21/12/2026 · TV2 gửi Chi, Lanh, Hiền, Linh · Rà trên `main` tại 
 | Hiền | Kiểm tra câu hỏi lại trong 36 câu có gợi ý sẵn hành động như D425, D426 không (mục 2.5) | Trước khi khóa |
 | Lanh | Chạy lại C2.1 với prompt tương đương C2.2 (mục 2.2) | Trước khi so C2.1 với C2.2 |
 | Lanh | Sửa nhận định về B0 và mức tăng 17 → 21 trong báo cáo Dev (mục 2.1, 2.3) | Sớm nhất có thể |
+| Lanh | Thay hai ví dụ trùng câu Dev trong prompt v0.7 (mục 2.4) | Trước lần chạy Dev tiếp theo |
 | Lanh, Cúc | Rà các cụm từ trong verifier trùng câu Dev (mục 2.4) | Trước khi khóa cấu hình |
 | Linh | Thêm B0 vào mọi bảng so sánh trên cùng nguồn; ghi phạm vi kết luận theo 9 họ (mục 2.1, 2.4) | Trước khi báo điểm |
 | Chi | Ghi giới hạn chọn mẫu VN30 vào tài liệu dữ liệu (mục 2.7) | Trước báo cáo cuối |
@@ -45,6 +46,7 @@ TV2 đã chạy lại B0 ngày 21/12 trên ba nguồn. Điểm C2.2 lấy từ [
 |---|---:|---:|---:|---:|
 | Snapshot v2.0 | 24/38 | 14 | 17/38 (prompt v0.4) | 4 |
 | `legacy` | **38/38** | **0** | 21/38 (prompt v0.5) | 6 |
+| `legacy` | **38/38** | **0** | 27/38 (prompt v0.7) | 4 |
 | `pdf-candidate` + Gold đính chính | **38/38** | **0** | Chưa chạy | Chưa chạy |
 
 14 câu B0 trượt trên Snapshot trùng hoàn toàn với 14 câu lệch dữ liệu trong [đối chiếu của Hiền](tv4-dev38-hpg-20261220.md). Vì vậy câu "4 sai âm thầm so với 14 của B0" không cho thấy C2.2 an toàn hơn B0.
@@ -64,7 +66,7 @@ Chênh lệch điểm có thể đến từ kiến trúc, prompt hoặc danh m�
 
 ### 2.3. Mức tăng 17 → 21 của C2.2 không phải phép so trước–sau
 
-Lần 17/38 chạy trên Snapshot v2.0, lần 21/38 chạy trên `legacy`. Bộ thực thi và prompt cũng đổi cùng lúc. Muốn đo tác dụng của bản sửa cần chạy cả hai phiên bản trên cùng một bảng nguồn.
+Lần 17/38 chạy trên Snapshot v2.0, lần 21/38 chạy trên `legacy`. Bộ thực thi và prompt cũng đổi cùng lúc. Muốn đo tác dụng của bản sửa cần chạy cả hai phiên bản trên cùng một bảng nguồn. Từ v0.5 đến v0.7, Lanh đã so trên cùng bảng `legacy` nên không còn vấn đề này.
 
 ### 2.4. Dấu hiệu khớp quá sát câu Dev
 
@@ -76,7 +78,9 @@ Lần 17/38 chạy trên Snapshot v2.0, lần 21/38 chạy trên `legacy`. Bộ 
 | "cao hơn mức tăng trưởng" | D417 |
 | "mỗi năm so với năm liền trước" | D417 |
 
-Sửa theo lỗi trên Dev là bình thường, nhưng điểm Dev vì thế có thể lạc quan. Đề nghị thử verifier với các cách diễn đạt khác của cùng ý. 36 câu giữ riêng thuộc cùng 9 họ với Dev mới, nên kết quả chỉ cho biết khả năng với câu mới **trong các họ đã biết**, không phải với họ mới.
+Sửa theo lỗi trên Dev là bình thường, nhưng điểm Dev vì thế có thể lạc quan. TV2 đã thử v0.7.1 với cách diễn đạt khác: verifier chặn nhầm 10/24 kế hoạch đúng, và hai ví dụ trong prompt v0.7 gần như trùng D413 cùng 6 câu nợ/vốn của Dev 38. Xem [kết quả chi tiết](tv2-gd4-c22-dien-dat-khac-20261221.md).
+
+36 câu giữ riêng thuộc cùng 9 họ với Dev mới, nên kết quả chỉ cho biết khả năng với câu mới **trong các họ đã biết**, không phải với họ mới.
 
 ### 2.5. Câu hỏi lại trên Dev gợi ý sẵn đáp án
 
