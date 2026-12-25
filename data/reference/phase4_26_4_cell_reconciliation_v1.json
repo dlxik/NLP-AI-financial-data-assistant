@@ -1,0 +1,2752 @@
+{
+  "artifact": "phase4_26_4_cell_reconciliation",
+  "version": "v1",
+  "prepared_date": "2026-12-20",
+  "prepared_by": "assistant (OpenCode)",
+  "human_confirmation": null,
+  "status": "assistant_verified_pending_human_confirmation",
+  "question_date_used_for_snapshot_selection": "2026-11-29",
+  "scope": {
+    "source_cells_artifact": "benchmark/phase2/source-cells.json",
+    "source_cells_total": 80,
+    "review_cells_total": 32,
+    "review_definition": "Các ô có snapshot_comparison_review trong source-cells.json: 28 version_mismatch + 4 no_direct_observation.",
+    "snapshot_compared": "data/snapshots/v2.0/fact_financials_vn30_v2.0.csv",
+    "hi_en_60cell_test_subset": {
+      "reported_counts": {
+        "match": 30,
+        "different": 26,
+        "missing": 4
+      },
+      "source_of_counts": "origin/main:docs/qa/tv4-gd4-ban-giao.md; chi.json không có trong workspace",
+      "relation": "32 ô review của 80 ô benchmark là superset gần nhất của 30 ô (26 lệch + 4 thiếu) mà Hiền thống kê trên 60 ô duy nhất của 40 câu số trong Test; 20 ô benchmark không nằm trong 60 ô Test. Vì chi.json và gói Test/keeper riêng tư không có trong workspace, không xác định được chính xác 2 ô lệch nào trong 28 ô nằm ngoài 60 ô Test.",
+      "missing_cells_note": "Toàn bộ 80 ô chỉ có đúng 4 ô no_direct_observation, trùng số lượng và danh tính với 4 ô thiếu Hiền báo cáo (VCB/TCB total_liabilities 2023 và 2024)."
+    }
+  },
+  "summary": {
+    "source_cells_current_check_counts": {
+      "match": 48,
+      "version_mismatch": 28,
+      "no_direct_observation": 4
+    },
+    "review_counts_before_pdf_check": {
+      "version_mismatch": 28,
+      "no_direct_observation": 4
+    },
+    "pdf_verification": {
+      "cells_checked": 32,
+      "stored_value_matches_pdf": 29,
+      "stored_value_differs_from_pdf": 3,
+      "differing_cell_ids": [
+        "HPG_npat23",
+        "HPG_npat_parent23",
+        "HPG_npat_parent24"
+      ]
+    },
+    "status_after_pdf_verification": {
+      "equal_after_benchmark_correction": 2,
+      "no_direct_observation": 4,
+      "version_mismatch": 26
+    },
+    "cause_counts": {
+      "benchmark_transcription_error": 2,
+      "benchmark_transcription_error_plus_version_mismatch_2024": 1,
+      "missing_snapshot_fact_bank_total_liabilities_etl_catalog_gap": 4,
+      "version_mismatch_2023_original_vs_audited_restated": 10,
+      "version_mismatch_2024_audited_vs_unaudited": 15
+    },
+    "count_after_pdf_correction_note": "Sau đính chính 3 ô HPG, 32 ô còn 2 khớp + 26 lệch + 4 thiếu; con số 26+4 trùng số lượng với báo cáo Hiền nhưng khác cơ sở (32 ô benchmark đã đính chính so với 60 ô Test chưa đính chính), không đồng nhất danh tính ô.",
+    "snapshot_v2_0": {
+      "long_rows": 9578,
+      "long_sha256": "9e299c28f7fccb73a552b8885887cb146b240e29cff721d0b3b6b34dfcc1765e",
+      "manifest_sha256": "1bf32fe14ed1beba354c4905c5851e5a1600e3804c79b115b48ab0540e4d6122",
+      "modified_in_this_review": false,
+      "snapshot_v3_built_during_reconciliation": false,
+      "preexisting_snapshot_v3": {
+        "present": true,
+        "version": "v3.0",
+        "manifest_path": "data/reference/snapshot_v3.0_manifest.json",
+        "manifest_sha256": "c0b85a81803ece379b496434dfd1bde3c7695160dd4d89c998ec50be17dd39ff",
+        "files": [
+          {
+            "path": "data/snapshots/v3.0/fact_financials_vn30_v3.0.csv",
+            "expected_sha256": "f9c4c035f5f84f5db3a4230288008ca80134d4d3d8bbb5a06693108186a2db22",
+            "actual_sha256": "f9c4c035f5f84f5db3a4230288008ca80134d4d3d8bbb5a06693108186a2db22",
+            "matches_manifest": true
+          },
+          {
+            "path": "data/snapshots/v3.0/fact_financials_vn30_v3.0.parquet",
+            "expected_sha256": "b9bdd2ceb9457dcc4578b78abbe9453534eeacbccc38d096bb5b40dd306e32f6",
+            "actual_sha256": "b9bdd2ceb9457dcc4578b78abbe9453534eeacbccc38d096bb5b40dd306e32f6",
+            "matches_manifest": true
+          },
+          {
+            "path": "data/snapshots/v3.0/fact_financials_wide_v3.0.csv",
+            "expected_sha256": "350dce4c3d1d4484c748b0e63fe0abd317100ed2b6ba7c725360617445cf97d4",
+            "actual_sha256": "350dce4c3d1d4484c748b0e63fe0abd317100ed2b6ba7c725360617445cf97d4",
+            "matches_manifest": true
+          },
+          {
+            "path": "data/snapshots/v3.0/fact_financials_wide_v3.0.parquet",
+            "expected_sha256": "891d1288e43ad02b3d296e2d7bf0df4ede72fd8935e1b10f96bbfd75c9b27eee",
+            "actual_sha256": "891d1288e43ad02b3d296e2d7bf0df4ede72fd8935e1b10f96bbfd75c9b27eee",
+            "matches_manifest": true
+          },
+          {
+            "path": "data/snapshots/v3.0/raw_statements_v3.0.csv",
+            "expected_sha256": "2cf52a882b6c0e382d01010f0c196f10f4fe952d55a5318f29c4e584988279cb",
+            "actual_sha256": "2cf52a882b6c0e382d01010f0c196f10f4fe952d55a5318f29c4e584988279cb",
+            "matches_manifest": true
+          }
+        ],
+        "all_files_match_manifest": true,
+        "built_during_reconciliation": false,
+        "release_approval": "not_recorded"
+      }
+    }
+  },
+  "conclusion": {
+    "v2_existing_values_contradicting_declared_source": 0,
+    "v2_missing_fact_rows_explained": 4,
+    "benchmark_transcription_errors_found": 3,
+    "version_mismatch_cells_explained": 26,
+    "decision": "Trong đợt đối chiếu này không dựng lại Snapshot. Không phát hiện giá trị số hiện có nào của v2.0 mâu thuẫn với nguồn VCI và phiên bản đã ghi. 4 ô thiếu là lỗ hổng mapping/catalog ngân hàng; 3 ô HPG là lỗi chép benchmark; 26 ô lệch còn lại (sau khi đính chính benchmark) là khác biệt phiên bản báo cáo theo policy. Workspace đã có sẵn artifact ứng viên v3.0 và thay đổi ETL liên quan; hash được ghi riêng, nhưng không được tạo/duyệt bởi đợt đối chiếu này và chưa có xác nhận phát hành của người thật."
+  },
+  "inputs": [
+    {
+      "path": "benchmark/phase2/source-cells.json",
+      "bytes": 84456,
+      "sha256": "0355ebb0c9e484b5d4464408b78468e9a03e0b1db3ac871461348621b5a931e5"
+    },
+    {
+      "path": "data/snapshots/v2.0/fact_financials_vn30_v2.0.csv",
+      "bytes": 2610515,
+      "sha256": "9e299c28f7fccb73a552b8885887cb146b240e29cff721d0b3b6b34dfcc1765e"
+    },
+    {
+      "path": "data/reference/snapshot_v2.0_manifest.json",
+      "bytes": 853,
+      "sha256": "1bf32fe14ed1beba354c4905c5851e5a1600e3804c79b115b48ab0540e4d6122"
+    },
+    {
+      "path": "benchmark/phase2/sources.json",
+      "bytes": 3259,
+      "sha256": "0b2e965eb914845f1d0c9c0822a8190875e63e8beaf9ee7caeaf046facd231f1"
+    },
+    {
+      "path": "data/raw/vci_cache/HPG_BS.json",
+      "bytes": 256265,
+      "sha256": "f0c72276333d559e1913bd05d79d33db8d9c1f39571ec8b8e908b461f7e29935"
+    },
+    {
+      "path": "data/raw/vci_cache/HPG_IS.json",
+      "bytes": 131821,
+      "sha256": "db65e923d5f44e5b3c9620a07212195bcfb621c012e1c409781e45e5b66bcadb"
+    },
+    {
+      "path": "data/raw/vci_cache/FPT_BS.json",
+      "bytes": 259381,
+      "sha256": "fed1d1c6122993bb9a2f9ea1c527b2f8b90d4149a75ccd1b1b592db5089d1eb4"
+    },
+    {
+      "path": "data/raw/vci_cache/FPT_IS.json",
+      "bytes": 132073,
+      "sha256": "d02e3ff667ec83eb066b413e520eb5a3ee088b68afe297221fc684a0b2474a43"
+    },
+    {
+      "path": "data/raw/vci_cache/MWG_BS.json",
+      "bytes": 249126,
+      "sha256": "0556244dc57f0c9494cbb59be5fda5e47bb05f9cac740bdb4ee02a0882700f50"
+    },
+    {
+      "path": "data/raw/vci_cache/MWG_IS.json",
+      "bytes": 131894,
+      "sha256": "6173693cbd123bdf8d8517bda1cbb68e214ccbc5aaa646c5962eb0d0b9061546"
+    },
+    {
+      "path": "data/raw/vci_cache/VCB_BS.json",
+      "bytes": 256215,
+      "sha256": "97a92c348a7ebfac804d203be2d61e7d642cff437f5ced8ec42195ace8d19f4b"
+    },
+    {
+      "path": "data/raw/vci_cache/VCB_IS.json",
+      "bytes": 133046,
+      "sha256": "0301d9f05d91b62e0194ba98b58d7020c0ce4f44b6202825d63578cd418ed0fb"
+    },
+    {
+      "path": "data/raw/vci_cache/TCB_BS.json",
+      "bytes": 254897,
+      "sha256": "6871594afa7a7ac6c34472172c133680932c46128d9d90357053ef18a18a2d18"
+    },
+    {
+      "path": "data/raw/vci_cache/TCB_IS.json",
+      "bytes": 132757,
+      "sha256": "d6483910fea1a338a9cc7c8c9e1e5c4f5649cdde4f411f05e8d6d99e86fc6406"
+    },
+    {
+      "path": "benchmark/phase1/sources/HPG_2024Q4.pdf",
+      "bytes": 7378470,
+      "sha256": "ea32528aa5b353b4d93b261596e03fe0be5bff36ebc4e708d51a456abc3b2af7"
+    },
+    {
+      "path": "benchmark/phase1/sources/FPT_2024Q4.pdf",
+      "bytes": 2792119,
+      "sha256": "e840b0c6aec6af70d1a225ee9e173e7f038f15746612bf744d5727274c2aab90"
+    },
+    {
+      "path": "benchmark/phase1/sources/MWG_BCTC_Q4_2024.pdf",
+      "bytes": 27977469,
+      "sha256": "70ec317e9e633c740b8e5daefea5c533b2475910b5c4c1e22d00ed5e196550d4"
+    },
+    {
+      "path": "benchmark/phase1/sources/VCB_2024.pdf",
+      "bytes": 3275444,
+      "sha256": "2f1c19900827b939f4beef52d4ebc83d33651302fc0a220d42ee8b5f9eccdaa4"
+    },
+    {
+      "path": "data/raw/pdfs_reconcile/TCB_2024.pdf",
+      "bytes": 14914351,
+      "sha256": "fd8537f52dad35c2e34bd81312223035bc4e9d4e0e34ac05f00a21f4d4d1ef34"
+    }
+  ],
+  "pdf_evidence": [
+    {
+      "document_id": "HPG_Q4",
+      "local_path_used_for_verification": "benchmark/phase1/sources/HPG_2024Q4.pdf",
+      "source_manifest_path": null,
+      "sha256": "ea32528aa5b353b4d93b261596e03fe0be5bff36ebc4e708d51a456abc3b2af7",
+      "pages_checked": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "verification_method": "OCR ảnh render 300 dpi; p.6 kiểm tra thêm ảnh crop 600 dpi/red-channel",
+      "assistant_checked_on": "2026-12-20",
+      "human_confirmed": false
+    },
+    {
+      "document_id": "FPT_Q4",
+      "local_path_used_for_verification": "benchmark/phase1/sources/FPT_2024Q4.pdf",
+      "source_manifest_path": null,
+      "sha256": "e840b0c6aec6af70d1a225ee9e173e7f038f15746612bf744d5727274c2aab90",
+      "pages_checked": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "verification_method": "OCR ảnh render trang scan",
+      "assistant_checked_on": "2026-12-20",
+      "human_confirmed": false
+    },
+    {
+      "document_id": "MWG_Q4",
+      "local_path_used_for_verification": "benchmark/phase1/sources/MWG_BCTC_Q4_2024.pdf",
+      "source_manifest_path": "data/raw_pdfs/phase2/MWG_2024Q4.pdf",
+      "sha256": "70ec317e9e633c740b8e5daefea5c533b2475910b5c4c1e22d00ed5e196550d4",
+      "pages_checked": [
+        5,
+        6
+      ],
+      "verification_method": "OCR ảnh render trang scan",
+      "assistant_checked_on": "2026-12-20",
+      "human_confirmed": false
+    },
+    {
+      "document_id": "VCB_FY",
+      "local_path_used_for_verification": "benchmark/phase1/sources/VCB_2024.pdf",
+      "source_manifest_path": null,
+      "sha256": "2f1c19900827b939f4beef52d4ebc83d33651302fc0a220d42ee8b5f9eccdaa4",
+      "pages_checked": [
+        66
+      ],
+      "verification_method": "đọc trực tiếp text layer PDF p.66",
+      "assistant_checked_on": "2026-12-20",
+      "human_confirmed": false
+    },
+    {
+      "document_id": "TCB_FY",
+      "local_path_used_for_verification": "data/raw/pdfs_reconcile/TCB_2024.pdf",
+      "source_manifest_path": "data/raw_pdfs/phase2/TCB_2024.pdf",
+      "sha256": "fd8537f52dad35c2e34bd81312223035bc4e9d4e0e34ac05f00a21f4d4d1ef34",
+      "pages_checked": [
+        99
+      ],
+      "verification_method": "OCR ảnh render 300 dpi trang scan",
+      "assistant_checked_on": "2026-12-20",
+      "human_confirmed": false
+    }
+  ],
+  "classification_legend": {
+    "version_mismatch_2024_audited_vs_unaudited": "Khác phiên bản 2024: bản kiểm toán (Snapshot) so với bản quý 4/2024 chưa kiểm toán (benchmark PDF).",
+    "version_mismatch_2023_original_vs_audited_restated": "Khác phiên bản 2023: bản 2023Q4 gốc (Snapshot) so với số so sánh kiểm toán/restated (benchmark PDF, khớp VCI years 2023).",
+    "benchmark_transcription_error": "Lỗi chép giá trị benchmark so với chính PDF nguồn; sau đính chính khớp Snapshot FY2023.",
+    "benchmark_transcription_error_plus_version_mismatch_2024": "Lỗi chép benchmark; sau đính chính vẫn khác phiên bản kiểm toán 2024 vs chưa kiểm toán.",
+    "missing_snapshot_fact_bank_total_liabilities_etl_catalog_gap": "Snapshot thiếu fact total_liabilities ngân hàng do chưa map/catalog hóa; VCI và PDF có giá trị."
+  },
+  "proposed_v3_scope_pending_confirmation": {
+    "do_not_build_without_confirmation": true,
+    "option_minimal_bank_liabilities": "Thêm total_liabilities cho bank vào schema catalog và BANK_SPECS (bsa54), mở scope semantic phù hợp, dựng Snapshot phiên bản mới (không sửa v1.0/v2.0), cập nhật test/manifest/handoff. Lưu ý chỉ sửa quarters sẽ thêm fact quý cho 11 ngân hàng và chỉ khớp 2 ô 2024; 2 ô 2023 vẫn là bản gốc.",
+    "option_include_annual_restated_bs": "Ngoài option trên, nạp BS từ VCI years và định nghĩa lại cách gắn kỳ/phiên bản/as_of cho số restated (updateDate có thể sau publicDate), đồng thời cập nhật cách chọn quan sát Q4/annual trong checker. Cần quyết định chính sách trước khi làm.",
+    "prerequisite": "Xác nhận phạm vi và người thực hiện bởi người thật; không tự sửa benchmark khóa, Gold/Test riêng tư, Snapshot v1.0/v2.0 hay gói bàn giao đã đóng."
+  },
+  "records": [
+    {
+      "cell_id": "HPG_assets24",
+      "ticker": "HPG",
+      "key": "assets24",
+      "item_code": "total_assets",
+      "statement_type": "BS",
+      "item_type": "stock",
+      "vci_field": "bsa53",
+      "period": "2024-12-31",
+      "fiscal_year": 2024,
+      "benchmark": {
+        "stored_value_vnd": "224489704917009",
+        "unit": "VND",
+        "verified_pdf_value_vnd": "224489704917009",
+        "stored_matches_pdf": true,
+        "verification_note": "OCR ảnh render trang scan PDF p.3; chuỗi số khớp bản lưu benchmark.",
+        "source_ref": {
+          "document_id": "HPG_Q4",
+          "document_sha256": "ea32528aa5b353b4d93b261596e03fe0be5bff36ebc4e708d51a456abc3b2af7",
+          "url": "https://file.hoaphat.com.vn/hoaphat-com-vn/2025/02/bao-cao-tai-chinh-hop-nhat-quy-4-2024.pdf",
+          "page": 3,
+          "cell": "270; 2024-12-31",
+          "report_version": "quarterly_unaudited",
+          "scope": "consolidated",
+          "basis": "VAS",
+          "local_pdf_path": "benchmark/phase1/sources/HPG_2024Q4.pdf"
+        }
+      },
+      "snapshot": {
+        "found": true,
+        "lookup": {
+          "statement_type": "BS",
+          "item_code": "total_assets",
+          "period_type": "Q",
+          "fiscal_year": "2024",
+          "fiscal_quarter": "4"
+        },
+        "fact_id": "5e4d9f5443bbfa3c",
+        "value_vnd": "224489707553981",
+        "report_version": "audited",
+        "as_of_date": "2025-03-27",
+        "source_report_id": "HPG_2024Q4_CONSOL_AUDITED",
+        "source_ref": "vci:HPG:2024Q4:BS:bsa53",
+        "is_restated": false,
+        "period_type": "Q",
+        "fiscal_year": 2024,
+        "fiscal_quarter": 4
+      },
+      "vci_raw": {
+        "quarters_q4": {
+          "value_vnd": "224489707553981",
+          "public_date": "2025-03-27",
+          "update_date": "2025-03-27",
+          "year_report": 2024,
+          "length_report": 4,
+          "field": "bsa53"
+        },
+        "years": {
+          "value_vnd": "224489707553981",
+          "public_date": "2025-03-27",
+          "update_date": "2026-08-17",
+          "year_report": 2024,
+          "field": "bsa53"
+        }
+      },
+      "comparison": {
+        "snapshot_minus_benchmark_stored_vnd": "2636972",
+        "snapshot_minus_benchmark_pdf_vnd": "2636972",
+        "status_from_source_cells_review": "version_mismatch",
+        "status_after_pdf_verification": "version_mismatch"
+      },
+      "cause_code": "version_mismatch_2024_audited_vs_unaudited",
+      "cause": "Ô benchmark cố định lấy từ BCTC quý 4/2024 chưa kiểm toán (quarterly_unaudited). Snapshot v2.0 chọn bản công bố muộn hơn theo chính sách latest published as_of_date <= question_date: bản kiểm toán năm 2024 (audited, as_of tháng 3/2025; với khoản mục BS, bản ghi VCI quarters Q4/2024 được cập nhật giá trị kiểm toán và publicDate tháng 3/2025). Chênh lệch do điều chỉnh kiểm toán giữa hai phiên bản, không phải lỗi chép hay sai nguồn của Snapshot.",
+      "handling": "Giữ giá trị benchmark theo PDF cố định (disposition retain_benchmark_value_from_fixed_pdf); không ghi đè ô benchmark bằng giá trị Snapshot. Giữ nguyên fact Snapshot v2.0 vì đúng phiên bản nguồn và policy. Nếu thí nghiệm cần góc nhìn tại ngày công bố quý 4/2024, phải dùng kho phiên bản lịch sử riêng, không sửa v2.0 cho mục đích này.",
+      "requires_human_confirmation": true,
+      "human_verified_by": null,
+      "assistant_verification": "assistant_pdf_check_2026-12-20"
+    },
+    {
+      "cell_id": "HPG_liabilities24",
+      "ticker": "HPG",
+      "key": "liabilities24",
+      "item_code": "total_liabilities",
+      "statement_type": "BS",
+      "item_type": "stock",
+      "vci_field": "bsa54",
+      "period": "2024-12-31",
+      "fiscal_year": 2024,
+      "benchmark": {
+        "stored_value_vnd": "109842249570293",
+        "unit": "VND",
+        "verified_pdf_value_vnd": "109842249570293",
+        "stored_matches_pdf": true,
+        "verification_note": "OCR ảnh render trang scan PDF p.4; chuỗi số khớp bản lưu benchmark.",
+        "source_ref": {
+          "document_id": "HPG_Q4",
+          "document_sha256": "ea32528aa5b353b4d93b261596e03fe0be5bff36ebc4e708d51a456abc3b2af7",
+          "url": "https://file.hoaphat.com.vn/hoaphat-com-vn/2025/02/bao-cao-tai-chinh-hop-nhat-quy-4-2024.pdf",
+          "page": 4,
+          "cell": "300; 2024-12-31",
+          "report_version": "quarterly_unaudited",
+          "scope": "consolidated",
+          "basis": "VAS",
+          "local_pdf_path": "benchmark/phase1/sources/HPG_2024Q4.pdf"
+        }
+      },
+      "snapshot": {
+        "found": true,
+        "lookup": {
+          "statement_type": "BS",
+          "item_code": "total_liabilities",
+          "period_type": "Q",
+          "fiscal_year": "2024",
+          "fiscal_quarter": "4"
+        },
+        "fact_id": "c3ddc50f3bcecc87",
+        "value_vnd": "109842249570282",
+        "report_version": "audited",
+        "as_of_date": "2025-03-27",
+        "source_report_id": "HPG_2024Q4_CONSOL_AUDITED",
+        "source_ref": "vci:HPG:2024Q4:BS:bsa54",
+        "is_restated": false,
+        "period_type": "Q",
+        "fiscal_year": 2024,
+        "fiscal_quarter": 4
+      },
+      "vci_raw": {
+        "quarters_q4": {
+          "value_vnd": "109842249570282",
+          "public_date": "2025-03-27",
+          "update_date": "2025-03-27",
+          "year_report": 2024,
+          "length_report": 4,
+          "field": "bsa54"
+        },
+        "years": {
+          "value_vnd": "109842249570282",
+          "public_date": "2025-03-27",
+          "update_date": "2026-08-17",
+          "year_report": 2024,
+          "field": "bsa54"
+        }
+      },
+      "comparison": {
+        "snapshot_minus_benchmark_stored_vnd": "-11",
+        "snapshot_minus_benchmark_pdf_vnd": "-11",
+        "status_from_source_cells_review": "version_mismatch",
+        "status_after_pdf_verification": "version_mismatch"
+      },
+      "cause_code": "version_mismatch_2024_audited_vs_unaudited",
+      "cause": "Ô benchmark cố định lấy từ BCTC quý 4/2024 chưa kiểm toán (quarterly_unaudited). Snapshot v2.0 chọn bản công bố muộn hơn theo chính sách latest published as_of_date <= question_date: bản kiểm toán năm 2024 (audited, as_of tháng 3/2025; với khoản mục BS, bản ghi VCI quarters Q4/2024 được cập nhật giá trị kiểm toán và publicDate tháng 3/2025). Chênh lệch do điều chỉnh kiểm toán giữa hai phiên bản, không phải lỗi chép hay sai nguồn của Snapshot.",
+      "handling": "Giữ giá trị benchmark theo PDF cố định (disposition retain_benchmark_value_from_fixed_pdf); không ghi đè ô benchmark bằng giá trị Snapshot. Giữ nguyên fact Snapshot v2.0 vì đúng phiên bản nguồn và policy. Nếu thí nghiệm cần góc nhìn tại ngày công bố quý 4/2024, phải dùng kho phiên bản lịch sử riêng, không sửa v2.0 cho mục đích này.",
+      "requires_human_confirmation": true,
+      "human_verified_by": null,
+      "assistant_verification": "assistant_pdf_check_2026-12-20"
+    },
+    {
+      "cell_id": "HPG_equity24",
+      "ticker": "HPG",
+      "key": "equity24",
+      "item_code": "equity_total",
+      "statement_type": "BS",
+      "item_type": "stock",
+      "vci_field": "bsa78",
+      "period": "2024-12-31",
+      "fiscal_year": 2024,
+      "benchmark": {
+        "stored_value_vnd": "114647455346716",
+        "unit": "VND",
+        "verified_pdf_value_vnd": "114647455346716",
+        "stored_matches_pdf": true,
+        "verification_note": "OCR ảnh render trang scan PDF p.5; chuỗi số khớp bản lưu benchmark.",
+        "source_ref": {
+          "document_id": "HPG_Q4",
+          "document_sha256": "ea32528aa5b353b4d93b261596e03fe0be5bff36ebc4e708d51a456abc3b2af7",
+          "url": "https://file.hoaphat.com.vn/hoaphat-com-vn/2025/02/bao-cao-tai-chinh-hop-nhat-quy-4-2024.pdf",
+          "page": 5,
+          "cell": "400; 2024-12-31",
+          "report_version": "quarterly_unaudited",
+          "scope": "consolidated",
+          "basis": "VAS",
+          "local_pdf_path": "benchmark/phase1/sources/HPG_2024Q4.pdf"
+        }
+      },
+      "snapshot": {
+        "found": true,
+        "lookup": {
+          "statement_type": "BS",
+          "item_code": "equity_total",
+          "period_type": "Q",
+          "fiscal_year": "2024",
+          "fiscal_quarter": "4"
+        },
+        "fact_id": "00d2ee28918f0316",
+        "value_vnd": "114647457983699",
+        "report_version": "audited",
+        "as_of_date": "2025-03-27",
+        "source_report_id": "HPG_2024Q4_CONSOL_AUDITED",
+        "source_ref": "vci:HPG:2024Q4:BS:bsa78",
+        "is_restated": false,
+        "period_type": "Q",
+        "fiscal_year": 2024,
+        "fiscal_quarter": 4
+      },
+      "vci_raw": {
+        "quarters_q4": {
+          "value_vnd": "114647457983699",
+          "public_date": "2025-03-27",
+          "update_date": "2025-03-27",
+          "year_report": 2024,
+          "length_report": 4,
+          "field": "bsa78"
+        },
+        "years": {
+          "value_vnd": "114647457983699",
+          "public_date": "2025-03-27",
+          "update_date": "2026-08-17",
+          "year_report": 2024,
+          "field": "bsa78"
+        }
+      },
+      "comparison": {
+        "snapshot_minus_benchmark_stored_vnd": "2636983",
+        "snapshot_minus_benchmark_pdf_vnd": "2636983",
+        "status_from_source_cells_review": "version_mismatch",
+        "status_after_pdf_verification": "version_mismatch"
+      },
+      "cause_code": "version_mismatch_2024_audited_vs_unaudited",
+      "cause": "Ô benchmark cố định lấy từ BCTC quý 4/2024 chưa kiểm toán (quarterly_unaudited). Snapshot v2.0 chọn bản công bố muộn hơn theo chính sách latest published as_of_date <= question_date: bản kiểm toán năm 2024 (audited, as_of tháng 3/2025; với khoản mục BS, bản ghi VCI quarters Q4/2024 được cập nhật giá trị kiểm toán và publicDate tháng 3/2025). Chênh lệch do điều chỉnh kiểm toán giữa hai phiên bản, không phải lỗi chép hay sai nguồn của Snapshot.",
+      "handling": "Giữ giá trị benchmark theo PDF cố định (disposition retain_benchmark_value_from_fixed_pdf); không ghi đè ô benchmark bằng giá trị Snapshot. Giữ nguyên fact Snapshot v2.0 vì đúng phiên bản nguồn và policy. Nếu thí nghiệm cần góc nhìn tại ngày công bố quý 4/2024, phải dùng kho phiên bản lịch sử riêng, không sửa v2.0 cho mục đích này.",
+      "requires_human_confirmation": true,
+      "human_verified_by": null,
+      "assistant_verification": "assistant_pdf_check_2026-12-20"
+    },
+    {
+      "cell_id": "HPG_nci_equity24",
+      "ticker": "HPG",
+      "key": "nci_equity24",
+      "item_code": "nci",
+      "statement_type": "BS",
+      "item_type": "stock",
+      "vci_field": "bsa210",
+      "period": "2024-12-31",
+      "fiscal_year": 2024,
+      "benchmark": {
+        "stored_value_vnd": "292832827678",
+        "unit": "VND",
+        "verified_pdf_value_vnd": "292832827678",
+        "stored_matches_pdf": true,
+        "verification_note": "OCR ảnh render trang scan PDF p.5; chuỗi số khớp bản lưu benchmark.",
+        "source_ref": {
+          "document_id": "HPG_Q4",
+          "document_sha256": "ea32528aa5b353b4d93b261596e03fe0be5bff36ebc4e708d51a456abc3b2af7",
+          "url": "https://file.hoaphat.com.vn/hoaphat-com-vn/2025/02/bao-cao-tai-chinh-hop-nhat-quy-4-2024.pdf",
+          "page": 5,
+          "cell": "429; 2024-12-31",
+          "report_version": "quarterly_unaudited",
+          "scope": "consolidated",
+          "basis": "VAS",
+          "local_pdf_path": "benchmark/phase1/sources/HPG_2024Q4.pdf"
+        }
+      },
+      "snapshot": {
+        "found": true,
+        "lookup": {
+          "statement_type": "BS",
+          "item_code": "nci",
+          "period_type": "Q",
+          "fiscal_year": "2024",
+          "fiscal_quarter": "4"
+        },
+        "fact_id": "0eb75da73138114b",
+        "value_vnd": "290990632368",
+        "report_version": "audited",
+        "as_of_date": "2025-03-27",
+        "source_report_id": "HPG_2024Q4_CONSOL_AUDITED",
+        "source_ref": "vci:HPG:2024Q4:BS:bsa210",
+        "is_restated": false,
+        "period_type": "Q",
+        "fiscal_year": 2024,
+        "fiscal_quarter": 4
+      },
+      "vci_raw": {
+        "quarters_q4": {
+          "value_vnd": "290990632368",
+          "public_date": "2025-03-27",
+          "update_date": "2025-03-27",
+          "year_report": 2024,
+          "length_report": 4,
+          "field": "bsa210"
+        },
+        "years": {
+          "value_vnd": "290990632368",
+          "public_date": "2025-03-27",
+          "update_date": "2026-08-17",
+          "year_report": 2024,
+          "field": "bsa210"
+        }
+      },
+      "comparison": {
+        "snapshot_minus_benchmark_stored_vnd": "-1842195310",
+        "snapshot_minus_benchmark_pdf_vnd": "-1842195310",
+        "status_from_source_cells_review": "version_mismatch",
+        "status_after_pdf_verification": "version_mismatch"
+      },
+      "cause_code": "version_mismatch_2024_audited_vs_unaudited",
+      "cause": "Ô benchmark cố định lấy từ BCTC quý 4/2024 chưa kiểm toán (quarterly_unaudited). Snapshot v2.0 chọn bản công bố muộn hơn theo chính sách latest published as_of_date <= question_date: bản kiểm toán năm 2024 (audited, as_of tháng 3/2025; với khoản mục BS, bản ghi VCI quarters Q4/2024 được cập nhật giá trị kiểm toán và publicDate tháng 3/2025). Chênh lệch do điều chỉnh kiểm toán giữa hai phiên bản, không phải lỗi chép hay sai nguồn của Snapshot.",
+      "handling": "Giữ giá trị benchmark theo PDF cố định (disposition retain_benchmark_value_from_fixed_pdf); không ghi đè ô benchmark bằng giá trị Snapshot. Giữ nguyên fact Snapshot v2.0 vì đúng phiên bản nguồn và policy. Nếu thí nghiệm cần góc nhìn tại ngày công bố quý 4/2024, phải dùng kho phiên bản lịch sử riêng, không sửa v2.0 cho mục đích này.",
+      "requires_human_confirmation": true,
+      "human_verified_by": null,
+      "assistant_verification": "assistant_pdf_check_2026-12-20"
+    },
+    {
+      "cell_id": "HPG_nci_equity23",
+      "ticker": "HPG",
+      "key": "nci_equity23",
+      "item_code": "nci",
+      "statement_type": "BS",
+      "item_type": "stock",
+      "vci_field": "bsa210",
+      "period": "2023-12-31",
+      "fiscal_year": 2023,
+      "benchmark": {
+        "stored_value_vnd": "65769846491",
+        "unit": "VND",
+        "verified_pdf_value_vnd": "65769846491",
+        "stored_matches_pdf": true,
+        "verification_note": "OCR ảnh render trang scan PDF p.5; chuỗi số khớp bản lưu benchmark.",
+        "source_ref": {
+          "document_id": "HPG_Q4",
+          "document_sha256": "ea32528aa5b353b4d93b261596e03fe0be5bff36ebc4e708d51a456abc3b2af7",
+          "url": "https://file.hoaphat.com.vn/hoaphat-com-vn/2025/02/bao-cao-tai-chinh-hop-nhat-quy-4-2024.pdf",
+          "page": 5,
+          "cell": "429; 2023-12-31",
+          "report_version": "quarterly_unaudited",
+          "scope": "consolidated",
+          "basis": "VAS",
+          "local_pdf_path": "benchmark/phase1/sources/HPG_2024Q4.pdf"
+        }
+      },
+      "snapshot": {
+        "found": true,
+        "lookup": {
+          "statement_type": "BS",
+          "item_code": "nci",
+          "period_type": "Q",
+          "fiscal_year": "2023",
+          "fiscal_quarter": "4"
+        },
+        "fact_id": "3623e2b146a39a0d",
+        "value_vnd": "65769846489",
+        "report_version": "original",
+        "as_of_date": "2024-01-30",
+        "source_report_id": "HPG_2023Q4_CONSOL_ORIGINAL",
+        "source_ref": "vci:HPG:2023Q4:BS:bsa210",
+        "is_restated": false,
+        "period_type": "Q",
+        "fiscal_year": 2023,
+        "fiscal_quarter": 4
+      },
+      "vci_raw": {
+        "quarters_q4": {
+          "value_vnd": "65769846489",
+          "public_date": "2024-01-30",
+          "update_date": "2024-08-12",
+          "year_report": 2023,
+          "length_report": 4,
+          "field": "bsa210"
+        },
+        "years": {
+          "value_vnd": "65769846491",
+          "public_date": "2024-03-25",
+          "update_date": "2024-03-25",
+          "year_report": 2023,
+          "field": "bsa210"
+        }
+      },
+      "comparison": {
+        "snapshot_minus_benchmark_stored_vnd": "-2",
+        "snapshot_minus_benchmark_pdf_vnd": "-2",
+        "status_from_source_cells_review": "version_mismatch",
+        "status_after_pdf_verification": "version_mismatch"
+      },
+      "cause_code": "version_mismatch_2023_original_vs_audited_restated",
+      "cause": "Ô benchmark lấy số so sánh năm 2023 đã kiểm toán/restated trong báo cáo năm 2024 (hoặc báo cáo Q4/2024) của doanh nghiệp/ngân hàng; giá trị này khớp VCI years 2023. Snapshot v2.0 chỉ có fact BS từ VCI quarters: bản 2023Q4 gốc (original, publicDate tháng 1/2024). ETL chỉ nạp BS ở vòng quarters (include_bs=True) và bỏ BS khi nạp years (include_bs=False, vn30_etl.py dòng 426-451), nên không có dòng BS FY2023 audited/restated trong Snapshot.",
+      "handling": "Giữ giá trị benchmark theo PDF cố định; giữ fact Snapshot v2.0 vì phản ánh đúng bản 2023Q4 gốc đã công bố. Ghi nhận đây là giới hạn độ phủ phiên bản của v2.0. Muốn bổ sung BS năm/restated phải mở rộng ETL và policy phiên bản, xử lý ngày as_of phù hợp (VCI years có updateDate sau publicDate), rồi dựng phiên bản mới sau khi được xác nhận.",
+      "requires_human_confirmation": true,
+      "human_verified_by": null,
+      "assistant_verification": "assistant_pdf_check_2026-12-20"
+    },
+    {
+      "cell_id": "HPG_npat24",
+      "ticker": "HPG",
+      "key": "npat24",
+      "item_code": "net_income_total",
+      "statement_type": "IS",
+      "item_type": "flow",
+      "vci_field": "isa20",
+      "period": "FY2024",
+      "fiscal_year": 2024,
+      "benchmark": {
+        "stored_value_vnd": "12020020984285",
+        "unit": "VND",
+        "verified_pdf_value_vnd": "12020020984285",
+        "stored_matches_pdf": true,
+        "verification_note": "OCR ảnh render trang scan PDF p.6; chuỗi số khớp bản lưu benchmark.",
+        "source_ref": {
+          "document_id": "HPG_Q4",
+          "document_sha256": "ea32528aa5b353b4d93b261596e03fe0be5bff36ebc4e708d51a456abc3b2af7",
+          "url": "https://file.hoaphat.com.vn/hoaphat-com-vn/2025/02/bao-cao-tai-chinh-hop-nhat-quy-4-2024.pdf",
+          "page": 6,
+          "cell": "60; FY2024",
+          "report_version": "quarterly_unaudited",
+          "scope": "consolidated",
+          "basis": "VAS",
+          "local_pdf_path": "benchmark/phase1/sources/HPG_2024Q4.pdf"
+        }
+      },
+      "snapshot": {
+        "found": true,
+        "lookup": {
+          "statement_type": "IS",
+          "item_code": "net_income_total",
+          "period_type": "FY",
+          "fiscal_year": "2024",
+          "fiscal_quarter": "0"
+        },
+        "fact_id": "b0c66e3f457035f8",
+        "value_vnd": "12020023621271",
+        "report_version": "audited",
+        "as_of_date": "2025-03-27",
+        "source_report_id": "HPG_FY2024_CONSOL_AUDITED",
+        "source_ref": "vci:HPG:FY2024:IS:isa20",
+        "is_restated": false,
+        "period_type": "FY",
+        "fiscal_year": 2024,
+        "fiscal_quarter": 0
+      },
+      "vci_raw": {
+        "quarters_q4": {
+          "value_vnd": "2809594315351",
+          "public_date": "2025-03-27",
+          "update_date": "2025-03-27",
+          "year_report": 2024,
+          "length_report": 4,
+          "field": "isa20"
+        },
+        "years": {
+          "value_vnd": "12020023621271",
+          "public_date": "2025-03-27",
+          "update_date": "2026-08-17",
+          "year_report": 2024,
+          "field": "isa20"
+        }
+      },
+      "comparison": {
+        "snapshot_minus_benchmark_stored_vnd": "2636986",
+        "snapshot_minus_benchmark_pdf_vnd": "2636986",
+        "status_from_source_cells_review": "version_mismatch",
+        "status_after_pdf_verification": "version_mismatch"
+      },
+      "cause_code": "version_mismatch_2024_audited_vs_unaudited",
+      "cause": "Ô benchmark cố định lấy từ BCTC quý 4/2024 chưa kiểm toán (quarterly_unaudited). Snapshot v2.0 chọn bản công bố muộn hơn theo chính sách latest published as_of_date <= question_date: bản kiểm toán năm 2024 (audited, as_of tháng 3/2025; với khoản mục BS, bản ghi VCI quarters Q4/2024 được cập nhật giá trị kiểm toán và publicDate tháng 3/2025). Chênh lệch do điều chỉnh kiểm toán giữa hai phiên bản, không phải lỗi chép hay sai nguồn của Snapshot.",
+      "handling": "Giữ giá trị benchmark theo PDF cố định (disposition retain_benchmark_value_from_fixed_pdf); không ghi đè ô benchmark bằng giá trị Snapshot. Giữ nguyên fact Snapshot v2.0 vì đúng phiên bản nguồn và policy. Nếu thí nghiệm cần góc nhìn tại ngày công bố quý 4/2024, phải dùng kho phiên bản lịch sử riêng, không sửa v2.0 cho mục đích này.",
+      "requires_human_confirmation": true,
+      "human_verified_by": null,
+      "assistant_verification": "assistant_pdf_check_2026-12-20"
+    },
+    {
+      "cell_id": "HPG_npat23",
+      "ticker": "HPG",
+      "key": "npat23",
+      "item_code": "net_income_total",
+      "statement_type": "IS",
+      "item_type": "flow",
+      "vci_field": "isa20",
+      "period": "FY2023",
+      "fiscal_year": 2023,
+      "benchmark": {
+        "stored_value_vnd": "6800388351081",
+        "unit": "VND",
+        "verified_pdf_value_vnd": "6800388315081",
+        "stored_matches_pdf": false,
+        "verification_note": "PDF p.6, Mã 60, cột 'Năm 2023' = 6.800.388.315.081; bản lưu 6.800.388.351.081 đảo chữ số 315/351. Ảnh crop 600 dpi và OCR cùng khớp chuỗi đúng.",
+        "source_ref": {
+          "document_id": "HPG_Q4",
+          "document_sha256": "ea32528aa5b353b4d93b261596e03fe0be5bff36ebc4e708d51a456abc3b2af7",
+          "url": "https://file.hoaphat.com.vn/hoaphat-com-vn/2025/02/bao-cao-tai-chinh-hop-nhat-quy-4-2024.pdf",
+          "page": 6,
+          "cell": "60; FY2023",
+          "report_version": "quarterly_unaudited",
+          "scope": "consolidated",
+          "basis": "VAS",
+          "local_pdf_path": "benchmark/phase1/sources/HPG_2024Q4.pdf"
+        }
+      },
+      "snapshot": {
+        "found": true,
+        "lookup": {
+          "statement_type": "IS",
+          "item_code": "net_income_total",
+          "period_type": "FY",
+          "fiscal_year": "2023",
+          "fiscal_quarter": "0"
+        },
+        "fact_id": "ab5ed5c55388c278",
+        "value_vnd": "6800388315081",
+        "report_version": "audited",
+        "as_of_date": "2024-03-25",
+        "source_report_id": "HPG_FY2023_CONSOL_AUDITED",
+        "source_ref": "vci:HPG:FY2023:IS:isa20",
+        "is_restated": false,
+        "period_type": "FY",
+        "fiscal_year": 2023,
+        "fiscal_quarter": 0
+      },
+      "vci_raw": {
+        "quarters_q4": {
+          "value_vnd": "2968970782885",
+          "public_date": "2024-01-30",
+          "update_date": "2024-08-12",
+          "year_report": 2023,
+          "length_report": 4,
+          "field": "isa20"
+        },
+        "years": {
+          "value_vnd": "6800388315081",
+          "public_date": "2024-03-25",
+          "update_date": "2026-08-17",
+          "year_report": 2023,
+          "field": "isa20"
+        }
+      },
+      "comparison": {
+        "snapshot_minus_benchmark_stored_vnd": "-36000",
+        "snapshot_minus_benchmark_pdf_vnd": "0",
+        "status_from_source_cells_review": "version_mismatch",
+        "status_after_pdf_verification": "equal_after_benchmark_correction"
+      },
+      "cause_code": "benchmark_transcription_error",
+      "cause": "Giá trị lưu trong benchmark/phase2/source-cells.json không khớp PDF nguồn cố định theo chính source_ref; sau khi đọc lại PDF, giá trị đúng khớp giá trị Snapshot FY2023 (audited) và VCI years 2023. Đây là lỗi chép benchmark, không phải lỗi dữ liệu Snapshot v2.0.",
+      "handling": "Đề xuất đính chính benchmark/source-cells.json và các Gold/Test/tài liệu phụ thuộc theo quy trình đính chính benchmark kèm bằng chứng PDF; cần người thật (Hiền/TV4 hoặc người được phân công) xác nhận trước khi sửa artifact khóa/riêng tư. Không sửa Snapshot v2.0.",
+      "requires_human_confirmation": true,
+      "human_verified_by": null,
+      "assistant_verification": "assistant_pdf_check_2026-12-20"
+    },
+    {
+      "cell_id": "HPG_npat_parent24",
+      "ticker": "HPG",
+      "key": "npat_parent24",
+      "item_code": "net_income_parent",
+      "statement_type": "IS",
+      "item_type": "flow",
+      "vci_field": "isa22",
+      "period": "FY2024",
+      "fiscal_year": 2024,
+      "benchmark": {
+        "stored_value_vnd": "12010960895869",
+        "unit": "VND",
+        "verified_pdf_value_vnd": "12019599565869",
+        "stored_matches_pdf": false,
+        "verification_note": "PDF p.6, Mã 61, cột 'Năm 2024' = 12.019.599.565.869; bản lưu 12.010.960.895.869. Đã đọc lại ảnh crop red-channel 600 dpi để kiểm tra vùng bị dấu đỏ che.",
+        "source_ref": {
+          "document_id": "HPG_Q4",
+          "document_sha256": "ea32528aa5b353b4d93b261596e03fe0be5bff36ebc4e708d51a456abc3b2af7",
+          "url": "https://file.hoaphat.com.vn/hoaphat-com-vn/2025/02/bao-cao-tai-chinh-hop-nhat-quy-4-2024.pdf",
+          "page": 6,
+          "cell": "61; FY2024",
+          "report_version": "quarterly_unaudited",
+          "scope": "consolidated",
+          "basis": "VAS",
+          "local_pdf_path": "benchmark/phase1/sources/HPG_2024Q4.pdf"
+        }
+      },
+      "snapshot": {
+        "found": true,
+        "lookup": {
+          "statement_type": "IS",
+          "item_code": "net_income_parent",
+          "period_type": "FY",
+          "fiscal_year": "2024",
+          "fiscal_quarter": "0"
+        },
+        "fact_id": "46a3f9f11d756a6b",
+        "value_vnd": "12021443836074",
+        "report_version": "audited",
+        "as_of_date": "2025-03-27",
+        "source_report_id": "HPG_FY2024_CONSOL_AUDITED",
+        "source_ref": "vci:HPG:FY2024:IS:isa22",
+        "is_restated": false,
+        "period_type": "FY",
+        "fiscal_year": 2024,
+        "fiscal_quarter": 0
+      },
+      "vci_raw": {
+        "quarters_q4": {
+          "value_vnd": "2808645369171",
+          "public_date": "2025-03-27",
+          "update_date": "2025-03-27",
+          "year_report": 2024,
+          "length_report": 4,
+          "field": "isa22"
+        },
+        "years": {
+          "value_vnd": "12021443836074",
+          "public_date": "2025-03-27",
+          "update_date": "2026-08-17",
+          "year_report": 2024,
+          "field": "isa22"
+        }
+      },
+      "comparison": {
+        "snapshot_minus_benchmark_stored_vnd": "10482940205",
+        "snapshot_minus_benchmark_pdf_vnd": "1844270205",
+        "status_from_source_cells_review": "version_mismatch",
+        "status_after_pdf_verification": "version_mismatch"
+      },
+      "cause_code": "benchmark_transcription_error_plus_version_mismatch_2024",
+      "cause": "Ngoài lỗi chép giá trị Year 2024 của benchmark (bản lưu 12.010.960.895.869 so với PDF 12.019.599.565.869), giá trị PDF đúng vẫn là bản quý 4/2024 chưa kiểm toán; Snapshot v2.0 dùng bản kiểm toán năm 2024 (12.021.443.836.074, as_of 2025-03-27). Vì vậy sau khi đính chính benchmark, ô vẫn là version_mismatch 2024 theo policy.",
+      "handling": "Đề xuất đính chính benchmark kèm bằng chứng PDF và cần người thật xác nhận; sau đính chính vẫn phân loại là khác phiên bản báo cáo (audited vs unaudited), không ghi đè bằng Snapshot. Không thay đổi Snapshot v2.0.",
+      "requires_human_confirmation": true,
+      "human_verified_by": null,
+      "assistant_verification": "assistant_pdf_check_2026-12-20"
+    },
+    {
+      "cell_id": "HPG_npat_parent23",
+      "ticker": "HPG",
+      "key": "npat_parent23",
+      "item_code": "net_income_parent",
+      "statement_type": "IS",
+      "item_type": "flow",
+      "vci_field": "isa22",
+      "period": "FY2023",
+      "fiscal_year": 2023,
+      "benchmark": {
+        "stored_value_vnd": "6835604334356",
+        "unit": "VND",
+        "verified_pdf_value_vnd": "6835064334356",
+        "stored_matches_pdf": false,
+        "verification_note": "PDF p.6, Mã 61, cột 'Năm 2023' = 6.835.064.334.356; bản lưu 6.835.604.334.356 đảo chữ số 064/604. OCR và ảnh crop 600 dpi cùng khớp chuỗi đúng.",
+        "source_ref": {
+          "document_id": "HPG_Q4",
+          "document_sha256": "ea32528aa5b353b4d93b261596e03fe0be5bff36ebc4e708d51a456abc3b2af7",
+          "url": "https://file.hoaphat.com.vn/hoaphat-com-vn/2025/02/bao-cao-tai-chinh-hop-nhat-quy-4-2024.pdf",
+          "page": 6,
+          "cell": "61; FY2023",
+          "report_version": "quarterly_unaudited",
+          "scope": "consolidated",
+          "basis": "VAS",
+          "local_pdf_path": "benchmark/phase1/sources/HPG_2024Q4.pdf"
+        }
+      },
+      "snapshot": {
+        "found": true,
+        "lookup": {
+          "statement_type": "IS",
+          "item_code": "net_income_parent",
+          "period_type": "FY",
+          "fiscal_year": "2023",
+          "fiscal_quarter": "0"
+        },
+        "fact_id": "dc2552d21506d4a3",
+        "value_vnd": "6835064334356",
+        "report_version": "audited",
+        "as_of_date": "2024-03-25",
+        "source_report_id": "HPG_FY2023_CONSOL_AUDITED",
+        "source_ref": "vci:HPG:FY2023:IS:isa22",
+        "is_restated": false,
+        "period_type": "FY",
+        "fiscal_year": 2023,
+        "fiscal_quarter": 0
+      },
+      "vci_raw": {
+        "quarters_q4": {
+          "value_vnd": "2972779359274",
+          "public_date": "2024-01-30",
+          "update_date": "2024-08-12",
+          "year_report": 2023,
+          "length_report": 4,
+          "field": "isa22"
+        },
+        "years": {
+          "value_vnd": "6835064334356",
+          "public_date": "2024-03-25",
+          "update_date": "2026-08-17",
+          "year_report": 2023,
+          "field": "isa22"
+        }
+      },
+      "comparison": {
+        "snapshot_minus_benchmark_stored_vnd": "-540000000",
+        "snapshot_minus_benchmark_pdf_vnd": "0",
+        "status_from_source_cells_review": "version_mismatch",
+        "status_after_pdf_verification": "equal_after_benchmark_correction"
+      },
+      "cause_code": "benchmark_transcription_error",
+      "cause": "Giá trị lưu trong benchmark/phase2/source-cells.json không khớp PDF nguồn cố định theo chính source_ref; sau khi đọc lại PDF, giá trị đúng khớp giá trị Snapshot FY2023 (audited) và VCI years 2023. Đây là lỗi chép benchmark, không phải lỗi dữ liệu Snapshot v2.0.",
+      "handling": "Đề xuất đính chính benchmark/source-cells.json và các Gold/Test/tài liệu phụ thuộc theo quy trình đính chính benchmark kèm bằng chứng PDF; cần người thật (Hiền/TV4 hoặc người được phân công) xác nhận trước khi sửa artifact khóa/riêng tư. Không sửa Snapshot v2.0.",
+      "requires_human_confirmation": true,
+      "human_verified_by": null,
+      "assistant_verification": "assistant_pdf_check_2026-12-20"
+    },
+    {
+      "cell_id": "FPT_assets24",
+      "ticker": "FPT",
+      "key": "assets24",
+      "item_code": "total_assets",
+      "statement_type": "BS",
+      "item_type": "stock",
+      "vci_field": "bsa53",
+      "period": "2024-12-31",
+      "fiscal_year": 2024,
+      "benchmark": {
+        "stored_value_vnd": "72013238235529",
+        "unit": "VND",
+        "verified_pdf_value_vnd": "72013238235529",
+        "stored_matches_pdf": true,
+        "verification_note": "OCR ảnh render trang scan PDF p.5; chuỗi số khớp bản lưu benchmark.",
+        "source_ref": {
+          "document_id": "FPT_Q4",
+          "document_sha256": "e840b0c6aec6af70d1a225ee9e173e7f038f15746612bf744d5727274c2aab90",
+          "url": "https://file.fpts.com.vn/FileStore2/File/2025/01/24/20250124_-_FPT_-_BCTC_hop_nhat_Quy_4_nam_2024.pdf",
+          "page": 5,
+          "cell": "270; 2024-12-31",
+          "report_version": "quarterly_unaudited",
+          "scope": "consolidated",
+          "basis": "VAS",
+          "local_pdf_path": "benchmark/phase1/sources/FPT_2024Q4.pdf"
+        }
+      },
+      "snapshot": {
+        "found": true,
+        "lookup": {
+          "statement_type": "BS",
+          "item_code": "total_assets",
+          "period_type": "Q",
+          "fiscal_year": "2024",
+          "fiscal_quarter": "4"
+        },
+        "fact_id": "a0fc60336f4aad03",
+        "value_vnd": "71999995678620",
+        "report_version": "audited",
+        "as_of_date": "2025-03-15",
+        "source_report_id": "FPT_2024Q4_CONSOL_AUDITED",
+        "source_ref": "vci:FPT:2024Q4:BS:bsa53",
+        "is_restated": false,
+        "period_type": "Q",
+        "fiscal_year": 2024,
+        "fiscal_quarter": 4
+      },
+      "vci_raw": {
+        "quarters_q4": {
+          "value_vnd": "71999995678620",
+          "public_date": "2025-03-15",
+          "update_date": "2025-03-17",
+          "year_report": 2024,
+          "length_report": 4,
+          "field": "bsa53"
+        },
+        "years": {
+          "value_vnd": "71999995678620",
+          "public_date": "2025-03-15",
+          "update_date": "2025-03-17",
+          "year_report": 2024,
+          "field": "bsa53"
+        }
+      },
+      "comparison": {
+        "snapshot_minus_benchmark_stored_vnd": "-13242556909",
+        "snapshot_minus_benchmark_pdf_vnd": "-13242556909",
+        "status_from_source_cells_review": "version_mismatch",
+        "status_after_pdf_verification": "version_mismatch"
+      },
+      "cause_code": "version_mismatch_2024_audited_vs_unaudited",
+      "cause": "Ô benchmark cố định lấy từ BCTC quý 4/2024 chưa kiểm toán (quarterly_unaudited). Snapshot v2.0 chọn bản công bố muộn hơn theo chính sách latest published as_of_date <= question_date: bản kiểm toán năm 2024 (audited, as_of tháng 3/2025; với khoản mục BS, bản ghi VCI quarters Q4/2024 được cập nhật giá trị kiểm toán và publicDate tháng 3/2025). Chênh lệch do điều chỉnh kiểm toán giữa hai phiên bản, không phải lỗi chép hay sai nguồn của Snapshot.",
+      "handling": "Giữ giá trị benchmark theo PDF cố định (disposition retain_benchmark_value_from_fixed_pdf); không ghi đè ô benchmark bằng giá trị Snapshot. Giữ nguyên fact Snapshot v2.0 vì đúng phiên bản nguồn và policy. Nếu thí nghiệm cần góc nhìn tại ngày công bố quý 4/2024, phải dùng kho phiên bản lịch sử riêng, không sửa v2.0 cho mục đích này.",
+      "requires_human_confirmation": true,
+      "human_verified_by": null,
+      "assistant_verification": "assistant_pdf_check_2026-12-20"
+    },
+    {
+      "cell_id": "FPT_assets23",
+      "ticker": "FPT",
+      "key": "assets23",
+      "item_code": "total_assets",
+      "statement_type": "BS",
+      "item_type": "stock",
+      "vci_field": "bsa53",
+      "period": "2023-12-31",
+      "fiscal_year": 2023,
+      "benchmark": {
+        "stored_value_vnd": "60282827532899",
+        "unit": "VND",
+        "verified_pdf_value_vnd": "60282827532899",
+        "stored_matches_pdf": true,
+        "verification_note": "OCR ảnh render trang scan PDF p.5; chuỗi số khớp bản lưu benchmark.",
+        "source_ref": {
+          "document_id": "FPT_Q4",
+          "document_sha256": "e840b0c6aec6af70d1a225ee9e173e7f038f15746612bf744d5727274c2aab90",
+          "url": "https://file.fpts.com.vn/FileStore2/File/2025/01/24/20250124_-_FPT_-_BCTC_hop_nhat_Quy_4_nam_2024.pdf",
+          "page": 5,
+          "cell": "270; 2023-12-31",
+          "report_version": "quarterly_unaudited",
+          "scope": "consolidated",
+          "basis": "VAS",
+          "local_pdf_path": "benchmark/phase1/sources/FPT_2024Q4.pdf"
+        }
+      },
+      "snapshot": {
+        "found": true,
+        "lookup": {
+          "statement_type": "BS",
+          "item_code": "total_assets",
+          "period_type": "Q",
+          "fiscal_year": "2023",
+          "fiscal_quarter": "4"
+        },
+        "fact_id": "d9264849a081c74c",
+        "value_vnd": "60325276051932",
+        "report_version": "original",
+        "as_of_date": "2024-01-25",
+        "source_report_id": "FPT_2023Q4_CONSOL_ORIGINAL",
+        "source_ref": "vci:FPT:2023Q4:BS:bsa53",
+        "is_restated": false,
+        "period_type": "Q",
+        "fiscal_year": 2023,
+        "fiscal_quarter": 4
+      },
+      "vci_raw": {
+        "quarters_q4": {
+          "value_vnd": "60325276051932",
+          "public_date": "2024-01-25",
+          "update_date": "2024-01-25",
+          "year_report": 2023,
+          "length_report": 4,
+          "field": "bsa53"
+        },
+        "years": {
+          "value_vnd": "60282827532899",
+          "public_date": "2024-03-09",
+          "update_date": "2024-03-11",
+          "year_report": 2023,
+          "field": "bsa53"
+        }
+      },
+      "comparison": {
+        "snapshot_minus_benchmark_stored_vnd": "42448519033",
+        "snapshot_minus_benchmark_pdf_vnd": "42448519033",
+        "status_from_source_cells_review": "version_mismatch",
+        "status_after_pdf_verification": "version_mismatch"
+      },
+      "cause_code": "version_mismatch_2023_original_vs_audited_restated",
+      "cause": "Ô benchmark lấy số so sánh năm 2023 đã kiểm toán/restated trong báo cáo năm 2024 (hoặc báo cáo Q4/2024) của doanh nghiệp/ngân hàng; giá trị này khớp VCI years 2023. Snapshot v2.0 chỉ có fact BS từ VCI quarters: bản 2023Q4 gốc (original, publicDate tháng 1/2024). ETL chỉ nạp BS ở vòng quarters (include_bs=True) và bỏ BS khi nạp years (include_bs=False, vn30_etl.py dòng 426-451), nên không có dòng BS FY2023 audited/restated trong Snapshot.",
+      "handling": "Giữ giá trị benchmark theo PDF cố định; giữ fact Snapshot v2.0 vì phản ánh đúng bản 2023Q4 gốc đã công bố. Ghi nhận đây là giới hạn độ phủ phiên bản của v2.0. Muốn bổ sung BS năm/restated phải mở rộng ETL và policy phiên bản, xử lý ngày as_of phù hợp (VCI years có updateDate sau publicDate), rồi dựng phiên bản mới sau khi được xác nhận.",
+      "requires_human_confirmation": true,
+      "human_verified_by": null,
+      "assistant_verification": "assistant_pdf_check_2026-12-20"
+    },
+    {
+      "cell_id": "FPT_liabilities24",
+      "ticker": "FPT",
+      "key": "liabilities24",
+      "item_code": "total_liabilities",
+      "statement_type": "BS",
+      "item_type": "stock",
+      "vci_field": "bsa54",
+      "period": "2024-12-31",
+      "fiscal_year": 2024,
+      "benchmark": {
+        "stored_value_vnd": "36216611816559",
+        "unit": "VND",
+        "verified_pdf_value_vnd": "36216611816559",
+        "stored_matches_pdf": true,
+        "verification_note": "OCR ảnh render trang scan PDF p.6; chuỗi số khớp bản lưu benchmark.",
+        "source_ref": {
+          "document_id": "FPT_Q4",
+          "document_sha256": "e840b0c6aec6af70d1a225ee9e173e7f038f15746612bf744d5727274c2aab90",
+          "url": "https://file.fpts.com.vn/FileStore2/File/2025/01/24/20250124_-_FPT_-_BCTC_hop_nhat_Quy_4_nam_2024.pdf",
+          "page": 6,
+          "cell": "300; 2024-12-31",
+          "report_version": "quarterly_unaudited",
+          "scope": "consolidated",
+          "basis": "VAS",
+          "local_pdf_path": "benchmark/phase1/sources/FPT_2024Q4.pdf"
+        }
+      },
+      "snapshot": {
+        "found": true,
+        "lookup": {
+          "statement_type": "BS",
+          "item_code": "total_liabilities",
+          "period_type": "Q",
+          "fiscal_year": "2024",
+          "fiscal_quarter": "4"
+        },
+        "fact_id": "f125a515f70ea3c7",
+        "value_vnd": "36272455573820",
+        "report_version": "audited",
+        "as_of_date": "2025-03-15",
+        "source_report_id": "FPT_2024Q4_CONSOL_AUDITED",
+        "source_ref": "vci:FPT:2024Q4:BS:bsa54",
+        "is_restated": false,
+        "period_type": "Q",
+        "fiscal_year": 2024,
+        "fiscal_quarter": 4
+      },
+      "vci_raw": {
+        "quarters_q4": {
+          "value_vnd": "36272455573820",
+          "public_date": "2025-03-15",
+          "update_date": "2025-03-17",
+          "year_report": 2024,
+          "length_report": 4,
+          "field": "bsa54"
+        },
+        "years": {
+          "value_vnd": "36272455573820",
+          "public_date": "2025-03-15",
+          "update_date": "2025-03-17",
+          "year_report": 2024,
+          "field": "bsa54"
+        }
+      },
+      "comparison": {
+        "snapshot_minus_benchmark_stored_vnd": "55843757261",
+        "snapshot_minus_benchmark_pdf_vnd": "55843757261",
+        "status_from_source_cells_review": "version_mismatch",
+        "status_after_pdf_verification": "version_mismatch"
+      },
+      "cause_code": "version_mismatch_2024_audited_vs_unaudited",
+      "cause": "Ô benchmark cố định lấy từ BCTC quý 4/2024 chưa kiểm toán (quarterly_unaudited). Snapshot v2.0 chọn bản công bố muộn hơn theo chính sách latest published as_of_date <= question_date: bản kiểm toán năm 2024 (audited, as_of tháng 3/2025; với khoản mục BS, bản ghi VCI quarters Q4/2024 được cập nhật giá trị kiểm toán và publicDate tháng 3/2025). Chênh lệch do điều chỉnh kiểm toán giữa hai phiên bản, không phải lỗi chép hay sai nguồn của Snapshot.",
+      "handling": "Giữ giá trị benchmark theo PDF cố định (disposition retain_benchmark_value_from_fixed_pdf); không ghi đè ô benchmark bằng giá trị Snapshot. Giữ nguyên fact Snapshot v2.0 vì đúng phiên bản nguồn và policy. Nếu thí nghiệm cần góc nhìn tại ngày công bố quý 4/2024, phải dùng kho phiên bản lịch sử riêng, không sửa v2.0 cho mục đích này.",
+      "requires_human_confirmation": true,
+      "human_verified_by": null,
+      "assistant_verification": "assistant_pdf_check_2026-12-20"
+    },
+    {
+      "cell_id": "FPT_liabilities23",
+      "ticker": "FPT",
+      "key": "liabilities23",
+      "item_code": "total_liabilities",
+      "statement_type": "BS",
+      "item_type": "stock",
+      "vci_field": "bsa54",
+      "period": "2023-12-31",
+      "fiscal_year": 2023,
+      "benchmark": {
+        "stored_value_vnd": "30349816316666",
+        "unit": "VND",
+        "verified_pdf_value_vnd": "30349816316666",
+        "stored_matches_pdf": true,
+        "verification_note": "OCR ảnh render trang scan PDF p.6; chuỗi số khớp bản lưu benchmark.",
+        "source_ref": {
+          "document_id": "FPT_Q4",
+          "document_sha256": "e840b0c6aec6af70d1a225ee9e173e7f038f15746612bf744d5727274c2aab90",
+          "url": "https://file.fpts.com.vn/FileStore2/File/2025/01/24/20250124_-_FPT_-_BCTC_hop_nhat_Quy_4_nam_2024.pdf",
+          "page": 6,
+          "cell": "300; 2023-12-31",
+          "report_version": "quarterly_unaudited",
+          "scope": "consolidated",
+          "basis": "VAS",
+          "local_pdf_path": "benchmark/phase1/sources/FPT_2024Q4.pdf"
+        }
+      },
+      "snapshot": {
+        "found": true,
+        "lookup": {
+          "statement_type": "BS",
+          "item_code": "total_liabilities",
+          "period_type": "Q",
+          "fiscal_year": "2023",
+          "fiscal_quarter": "4"
+        },
+        "fact_id": "b41469dde00c13cd",
+        "value_vnd": "30376921097518",
+        "report_version": "original",
+        "as_of_date": "2024-01-25",
+        "source_report_id": "FPT_2023Q4_CONSOL_ORIGINAL",
+        "source_ref": "vci:FPT:2023Q4:BS:bsa54",
+        "is_restated": false,
+        "period_type": "Q",
+        "fiscal_year": 2023,
+        "fiscal_quarter": 4
+      },
+      "vci_raw": {
+        "quarters_q4": {
+          "value_vnd": "30376921097518",
+          "public_date": "2024-01-25",
+          "update_date": "2024-01-25",
+          "year_report": 2023,
+          "length_report": 4,
+          "field": "bsa54"
+        },
+        "years": {
+          "value_vnd": "30349816316666",
+          "public_date": "2024-03-09",
+          "update_date": "2024-03-11",
+          "year_report": 2023,
+          "field": "bsa54"
+        }
+      },
+      "comparison": {
+        "snapshot_minus_benchmark_stored_vnd": "27104780852",
+        "snapshot_minus_benchmark_pdf_vnd": "27104780852",
+        "status_from_source_cells_review": "version_mismatch",
+        "status_after_pdf_verification": "version_mismatch"
+      },
+      "cause_code": "version_mismatch_2023_original_vs_audited_restated",
+      "cause": "Ô benchmark lấy số so sánh năm 2023 đã kiểm toán/restated trong báo cáo năm 2024 (hoặc báo cáo Q4/2024) của doanh nghiệp/ngân hàng; giá trị này khớp VCI years 2023. Snapshot v2.0 chỉ có fact BS từ VCI quarters: bản 2023Q4 gốc (original, publicDate tháng 1/2024). ETL chỉ nạp BS ở vòng quarters (include_bs=True) và bỏ BS khi nạp years (include_bs=False, vn30_etl.py dòng 426-451), nên không có dòng BS FY2023 audited/restated trong Snapshot.",
+      "handling": "Giữ giá trị benchmark theo PDF cố định; giữ fact Snapshot v2.0 vì phản ánh đúng bản 2023Q4 gốc đã công bố. Ghi nhận đây là giới hạn độ phủ phiên bản của v2.0. Muốn bổ sung BS năm/restated phải mở rộng ETL và policy phiên bản, xử lý ngày as_of phù hợp (VCI years có updateDate sau publicDate), rồi dựng phiên bản mới sau khi được xác nhận.",
+      "requires_human_confirmation": true,
+      "human_verified_by": null,
+      "assistant_verification": "assistant_pdf_check_2026-12-20"
+    },
+    {
+      "cell_id": "FPT_equity24",
+      "ticker": "FPT",
+      "key": "equity24",
+      "item_code": "equity_total",
+      "statement_type": "BS",
+      "item_type": "stock",
+      "vci_field": "bsa78",
+      "period": "2024-12-31",
+      "fiscal_year": 2024,
+      "benchmark": {
+        "stored_value_vnd": "35796626418970",
+        "unit": "VND",
+        "verified_pdf_value_vnd": "35796626418970",
+        "stored_matches_pdf": true,
+        "verification_note": "OCR ảnh render trang scan PDF p.7; chuỗi số khớp bản lưu benchmark.",
+        "source_ref": {
+          "document_id": "FPT_Q4",
+          "document_sha256": "e840b0c6aec6af70d1a225ee9e173e7f038f15746612bf744d5727274c2aab90",
+          "url": "https://file.fpts.com.vn/FileStore2/File/2025/01/24/20250124_-_FPT_-_BCTC_hop_nhat_Quy_4_nam_2024.pdf",
+          "page": 7,
+          "cell": "400; 2024-12-31",
+          "report_version": "quarterly_unaudited",
+          "scope": "consolidated",
+          "basis": "VAS",
+          "local_pdf_path": "benchmark/phase1/sources/FPT_2024Q4.pdf"
+        }
+      },
+      "snapshot": {
+        "found": true,
+        "lookup": {
+          "statement_type": "BS",
+          "item_code": "equity_total",
+          "period_type": "Q",
+          "fiscal_year": "2024",
+          "fiscal_quarter": "4"
+        },
+        "fact_id": "5a68873889bd8e88",
+        "value_vnd": "35727540104800",
+        "report_version": "audited",
+        "as_of_date": "2025-03-15",
+        "source_report_id": "FPT_2024Q4_CONSOL_AUDITED",
+        "source_ref": "vci:FPT:2024Q4:BS:bsa78",
+        "is_restated": false,
+        "period_type": "Q",
+        "fiscal_year": 2024,
+        "fiscal_quarter": 4
+      },
+      "vci_raw": {
+        "quarters_q4": {
+          "value_vnd": "35727540104800",
+          "public_date": "2025-03-15",
+          "update_date": "2025-03-17",
+          "year_report": 2024,
+          "length_report": 4,
+          "field": "bsa78"
+        },
+        "years": {
+          "value_vnd": "35727540104800",
+          "public_date": "2025-03-15",
+          "update_date": "2025-03-17",
+          "year_report": 2024,
+          "field": "bsa78"
+        }
+      },
+      "comparison": {
+        "snapshot_minus_benchmark_stored_vnd": "-69086314170",
+        "snapshot_minus_benchmark_pdf_vnd": "-69086314170",
+        "status_from_source_cells_review": "version_mismatch",
+        "status_after_pdf_verification": "version_mismatch"
+      },
+      "cause_code": "version_mismatch_2024_audited_vs_unaudited",
+      "cause": "Ô benchmark cố định lấy từ BCTC quý 4/2024 chưa kiểm toán (quarterly_unaudited). Snapshot v2.0 chọn bản công bố muộn hơn theo chính sách latest published as_of_date <= question_date: bản kiểm toán năm 2024 (audited, as_of tháng 3/2025; với khoản mục BS, bản ghi VCI quarters Q4/2024 được cập nhật giá trị kiểm toán và publicDate tháng 3/2025). Chênh lệch do điều chỉnh kiểm toán giữa hai phiên bản, không phải lỗi chép hay sai nguồn của Snapshot.",
+      "handling": "Giữ giá trị benchmark theo PDF cố định (disposition retain_benchmark_value_from_fixed_pdf); không ghi đè ô benchmark bằng giá trị Snapshot. Giữ nguyên fact Snapshot v2.0 vì đúng phiên bản nguồn và policy. Nếu thí nghiệm cần góc nhìn tại ngày công bố quý 4/2024, phải dùng kho phiên bản lịch sử riêng, không sửa v2.0 cho mục đích này.",
+      "requires_human_confirmation": true,
+      "human_verified_by": null,
+      "assistant_verification": "assistant_pdf_check_2026-12-20"
+    },
+    {
+      "cell_id": "FPT_equity23",
+      "ticker": "FPT",
+      "key": "equity23",
+      "item_code": "equity_total",
+      "statement_type": "BS",
+      "item_type": "stock",
+      "vci_field": "bsa78",
+      "period": "2023-12-31",
+      "fiscal_year": 2023,
+      "benchmark": {
+        "stored_value_vnd": "29933011216233",
+        "unit": "VND",
+        "verified_pdf_value_vnd": "29933011216233",
+        "stored_matches_pdf": true,
+        "verification_note": "OCR ảnh render trang scan PDF p.7; chuỗi số khớp bản lưu benchmark.",
+        "source_ref": {
+          "document_id": "FPT_Q4",
+          "document_sha256": "e840b0c6aec6af70d1a225ee9e173e7f038f15746612bf744d5727274c2aab90",
+          "url": "https://file.fpts.com.vn/FileStore2/File/2025/01/24/20250124_-_FPT_-_BCTC_hop_nhat_Quy_4_nam_2024.pdf",
+          "page": 7,
+          "cell": "400; 2023-12-31",
+          "report_version": "quarterly_unaudited",
+          "scope": "consolidated",
+          "basis": "VAS",
+          "local_pdf_path": "benchmark/phase1/sources/FPT_2024Q4.pdf"
+        }
+      },
+      "snapshot": {
+        "found": true,
+        "lookup": {
+          "statement_type": "BS",
+          "item_code": "equity_total",
+          "period_type": "Q",
+          "fiscal_year": "2023",
+          "fiscal_quarter": "4"
+        },
+        "fact_id": "11f9958d59442b0a",
+        "value_vnd": "29948354954414",
+        "report_version": "original",
+        "as_of_date": "2024-01-25",
+        "source_report_id": "FPT_2023Q4_CONSOL_ORIGINAL",
+        "source_ref": "vci:FPT:2023Q4:BS:bsa78",
+        "is_restated": false,
+        "period_type": "Q",
+        "fiscal_year": 2023,
+        "fiscal_quarter": 4
+      },
+      "vci_raw": {
+        "quarters_q4": {
+          "value_vnd": "29948354954414",
+          "public_date": "2024-01-25",
+          "update_date": "2024-01-25",
+          "year_report": 2023,
+          "length_report": 4,
+          "field": "bsa78"
+        },
+        "years": {
+          "value_vnd": "29933011216233",
+          "public_date": "2024-03-09",
+          "update_date": "2024-03-11",
+          "year_report": 2023,
+          "field": "bsa78"
+        }
+      },
+      "comparison": {
+        "snapshot_minus_benchmark_stored_vnd": "15343738181",
+        "snapshot_minus_benchmark_pdf_vnd": "15343738181",
+        "status_from_source_cells_review": "version_mismatch",
+        "status_after_pdf_verification": "version_mismatch"
+      },
+      "cause_code": "version_mismatch_2023_original_vs_audited_restated",
+      "cause": "Ô benchmark lấy số so sánh năm 2023 đã kiểm toán/restated trong báo cáo năm 2024 (hoặc báo cáo Q4/2024) của doanh nghiệp/ngân hàng; giá trị này khớp VCI years 2023. Snapshot v2.0 chỉ có fact BS từ VCI quarters: bản 2023Q4 gốc (original, publicDate tháng 1/2024). ETL chỉ nạp BS ở vòng quarters (include_bs=True) và bỏ BS khi nạp years (include_bs=False, vn30_etl.py dòng 426-451), nên không có dòng BS FY2023 audited/restated trong Snapshot.",
+      "handling": "Giữ giá trị benchmark theo PDF cố định; giữ fact Snapshot v2.0 vì phản ánh đúng bản 2023Q4 gốc đã công bố. Ghi nhận đây là giới hạn độ phủ phiên bản của v2.0. Muốn bổ sung BS năm/restated phải mở rộng ETL và policy phiên bản, xử lý ngày as_of phù hợp (VCI years có updateDate sau publicDate), rồi dựng phiên bản mới sau khi được xác nhận.",
+      "requires_human_confirmation": true,
+      "human_verified_by": null,
+      "assistant_verification": "assistant_pdf_check_2026-12-20"
+    },
+    {
+      "cell_id": "FPT_nci_equity24",
+      "ticker": "FPT",
+      "key": "nci_equity24",
+      "item_code": "nci",
+      "statement_type": "BS",
+      "item_type": "stock",
+      "vci_field": "bsa210",
+      "period": "2024-12-31",
+      "fiscal_year": 2024,
+      "benchmark": {
+        "stored_value_vnd": "5933691775223",
+        "unit": "VND",
+        "verified_pdf_value_vnd": "5933691775223",
+        "stored_matches_pdf": true,
+        "verification_note": "OCR ảnh render trang scan PDF p.7; chuỗi số khớp bản lưu benchmark.",
+        "source_ref": {
+          "document_id": "FPT_Q4",
+          "document_sha256": "e840b0c6aec6af70d1a225ee9e173e7f038f15746612bf744d5727274c2aab90",
+          "url": "https://file.fpts.com.vn/FileStore2/File/2025/01/24/20250124_-_FPT_-_BCTC_hop_nhat_Quy_4_nam_2024.pdf",
+          "page": 7,
+          "cell": "429; 2024-12-31",
+          "report_version": "quarterly_unaudited",
+          "scope": "consolidated",
+          "basis": "VAS",
+          "local_pdf_path": "benchmark/phase1/sources/FPT_2024Q4.pdf"
+        }
+      },
+      "snapshot": {
+        "found": true,
+        "lookup": {
+          "statement_type": "BS",
+          "item_code": "nci",
+          "period_type": "Q",
+          "fiscal_year": "2024",
+          "fiscal_quarter": "4"
+        },
+        "fact_id": "3fc9c0440280bf11",
+        "value_vnd": "5933309621004",
+        "report_version": "audited",
+        "as_of_date": "2025-03-15",
+        "source_report_id": "FPT_2024Q4_CONSOL_AUDITED",
+        "source_ref": "vci:FPT:2024Q4:BS:bsa210",
+        "is_restated": false,
+        "period_type": "Q",
+        "fiscal_year": 2024,
+        "fiscal_quarter": 4
+      },
+      "vci_raw": {
+        "quarters_q4": {
+          "value_vnd": "5933309621004",
+          "public_date": "2025-03-15",
+          "update_date": "2025-03-17",
+          "year_report": 2024,
+          "length_report": 4,
+          "field": "bsa210"
+        },
+        "years": {
+          "value_vnd": "5933309621004",
+          "public_date": "2025-03-15",
+          "update_date": "2025-03-17",
+          "year_report": 2024,
+          "field": "bsa210"
+        }
+      },
+      "comparison": {
+        "snapshot_minus_benchmark_stored_vnd": "-382154219",
+        "snapshot_minus_benchmark_pdf_vnd": "-382154219",
+        "status_from_source_cells_review": "version_mismatch",
+        "status_after_pdf_verification": "version_mismatch"
+      },
+      "cause_code": "version_mismatch_2024_audited_vs_unaudited",
+      "cause": "Ô benchmark cố định lấy từ BCTC quý 4/2024 chưa kiểm toán (quarterly_unaudited). Snapshot v2.0 chọn bản công bố muộn hơn theo chính sách latest published as_of_date <= question_date: bản kiểm toán năm 2024 (audited, as_of tháng 3/2025; với khoản mục BS, bản ghi VCI quarters Q4/2024 được cập nhật giá trị kiểm toán và publicDate tháng 3/2025). Chênh lệch do điều chỉnh kiểm toán giữa hai phiên bản, không phải lỗi chép hay sai nguồn của Snapshot.",
+      "handling": "Giữ giá trị benchmark theo PDF cố định (disposition retain_benchmark_value_from_fixed_pdf); không ghi đè ô benchmark bằng giá trị Snapshot. Giữ nguyên fact Snapshot v2.0 vì đúng phiên bản nguồn và policy. Nếu thí nghiệm cần góc nhìn tại ngày công bố quý 4/2024, phải dùng kho phiên bản lịch sử riêng, không sửa v2.0 cho mục đích này.",
+      "requires_human_confirmation": true,
+      "human_verified_by": null,
+      "assistant_verification": "assistant_pdf_check_2026-12-20"
+    },
+    {
+      "cell_id": "FPT_nci_equity23",
+      "ticker": "FPT",
+      "key": "nci_equity23",
+      "item_code": "nci",
+      "statement_type": "BS",
+      "item_type": "stock",
+      "vci_field": "bsa210",
+      "period": "2023-12-31",
+      "fiscal_year": 2023,
+      "benchmark": {
+        "stored_value_vnd": "4958854855687",
+        "unit": "VND",
+        "verified_pdf_value_vnd": "4958854855687",
+        "stored_matches_pdf": true,
+        "verification_note": "OCR ảnh render trang scan PDF p.7; chuỗi số khớp bản lưu benchmark.",
+        "source_ref": {
+          "document_id": "FPT_Q4",
+          "document_sha256": "e840b0c6aec6af70d1a225ee9e173e7f038f15746612bf744d5727274c2aab90",
+          "url": "https://file.fpts.com.vn/FileStore2/File/2025/01/24/20250124_-_FPT_-_BCTC_hop_nhat_Quy_4_nam_2024.pdf",
+          "page": 7,
+          "cell": "429; 2023-12-31",
+          "report_version": "quarterly_unaudited",
+          "scope": "consolidated",
+          "basis": "VAS",
+          "local_pdf_path": "benchmark/phase1/sources/FPT_2024Q4.pdf"
+        }
+      },
+      "snapshot": {
+        "found": true,
+        "lookup": {
+          "statement_type": "BS",
+          "item_code": "nci",
+          "period_type": "Q",
+          "fiscal_year": "2023",
+          "fiscal_quarter": "4"
+        },
+        "fact_id": "35d2a5939b15f5e9",
+        "value_vnd": "4958194500693",
+        "report_version": "original",
+        "as_of_date": "2024-01-25",
+        "source_report_id": "FPT_2023Q4_CONSOL_ORIGINAL",
+        "source_ref": "vci:FPT:2023Q4:BS:bsa210",
+        "is_restated": false,
+        "period_type": "Q",
+        "fiscal_year": 2023,
+        "fiscal_quarter": 4
+      },
+      "vci_raw": {
+        "quarters_q4": {
+          "value_vnd": "4958194500693",
+          "public_date": "2024-01-25",
+          "update_date": "2024-01-25",
+          "year_report": 2023,
+          "length_report": 4,
+          "field": "bsa210"
+        },
+        "years": {
+          "value_vnd": "4958854855687",
+          "public_date": "2024-03-09",
+          "update_date": "2024-03-11",
+          "year_report": 2023,
+          "field": "bsa210"
+        }
+      },
+      "comparison": {
+        "snapshot_minus_benchmark_stored_vnd": "-660354994",
+        "snapshot_minus_benchmark_pdf_vnd": "-660354994",
+        "status_from_source_cells_review": "version_mismatch",
+        "status_after_pdf_verification": "version_mismatch"
+      },
+      "cause_code": "version_mismatch_2023_original_vs_audited_restated",
+      "cause": "Ô benchmark lấy số so sánh năm 2023 đã kiểm toán/restated trong báo cáo năm 2024 (hoặc báo cáo Q4/2024) của doanh nghiệp/ngân hàng; giá trị này khớp VCI years 2023. Snapshot v2.0 chỉ có fact BS từ VCI quarters: bản 2023Q4 gốc (original, publicDate tháng 1/2024). ETL chỉ nạp BS ở vòng quarters (include_bs=True) và bỏ BS khi nạp years (include_bs=False, vn30_etl.py dòng 426-451), nên không có dòng BS FY2023 audited/restated trong Snapshot.",
+      "handling": "Giữ giá trị benchmark theo PDF cố định; giữ fact Snapshot v2.0 vì phản ánh đúng bản 2023Q4 gốc đã công bố. Ghi nhận đây là giới hạn độ phủ phiên bản của v2.0. Muốn bổ sung BS năm/restated phải mở rộng ETL và policy phiên bản, xử lý ngày as_of phù hợp (VCI years có updateDate sau publicDate), rồi dựng phiên bản mới sau khi được xác nhận.",
+      "requires_human_confirmation": true,
+      "human_verified_by": null,
+      "assistant_verification": "assistant_pdf_check_2026-12-20"
+    },
+    {
+      "cell_id": "FPT_revenue24",
+      "ticker": "FPT",
+      "key": "revenue24",
+      "item_code": "net_revenue",
+      "statement_type": "IS",
+      "item_type": "flow",
+      "vci_field": "isa3",
+      "period": "FY2024",
+      "fiscal_year": 2024,
+      "benchmark": {
+        "stored_value_vnd": "62848794351368",
+        "unit": "VND",
+        "verified_pdf_value_vnd": "62848794351368",
+        "stored_matches_pdf": true,
+        "verification_note": "OCR ảnh render trang scan PDF p.8; chuỗi số khớp bản lưu benchmark.",
+        "source_ref": {
+          "document_id": "FPT_Q4",
+          "document_sha256": "e840b0c6aec6af70d1a225ee9e173e7f038f15746612bf744d5727274c2aab90",
+          "url": "https://file.fpts.com.vn/FileStore2/File/2025/01/24/20250124_-_FPT_-_BCTC_hop_nhat_Quy_4_nam_2024.pdf",
+          "page": 8,
+          "cell": "10; FY2024",
+          "report_version": "quarterly_unaudited",
+          "scope": "consolidated",
+          "basis": "VAS",
+          "local_pdf_path": "benchmark/phase1/sources/FPT_2024Q4.pdf"
+        }
+      },
+      "snapshot": {
+        "found": true,
+        "lookup": {
+          "statement_type": "IS",
+          "item_code": "net_revenue",
+          "period_type": "FY",
+          "fiscal_year": "2024",
+          "fiscal_quarter": "0"
+        },
+        "fact_id": "9ce3f419517245c0",
+        "value_vnd": "62848794351367",
+        "report_version": "audited",
+        "as_of_date": "2025-03-15",
+        "source_report_id": "FPT_FY2024_CONSOL_AUDITED",
+        "source_ref": "vci:FPT:FY2024:IS:isa3",
+        "is_restated": false,
+        "period_type": "FY",
+        "fiscal_year": 2024,
+        "fiscal_quarter": 0
+      },
+      "vci_raw": {
+        "quarters_q4": {
+          "value_vnd": "17607817805891",
+          "public_date": "2025-03-15",
+          "update_date": "2026-03-20",
+          "year_report": 2024,
+          "length_report": 4,
+          "field": "isa3"
+        },
+        "years": {
+          "value_vnd": "62848794351367",
+          "public_date": "2025-03-15",
+          "update_date": "2026-03-20",
+          "year_report": 2024,
+          "field": "isa3"
+        }
+      },
+      "comparison": {
+        "snapshot_minus_benchmark_stored_vnd": "-1",
+        "snapshot_minus_benchmark_pdf_vnd": "-1",
+        "status_from_source_cells_review": "version_mismatch",
+        "status_after_pdf_verification": "version_mismatch"
+      },
+      "cause_code": "version_mismatch_2024_audited_vs_unaudited",
+      "cause": "Ô benchmark cố định lấy từ BCTC quý 4/2024 chưa kiểm toán (quarterly_unaudited). Snapshot v2.0 chọn bản công bố muộn hơn theo chính sách latest published as_of_date <= question_date: bản kiểm toán năm 2024 (audited, as_of tháng 3/2025; với khoản mục BS, bản ghi VCI quarters Q4/2024 được cập nhật giá trị kiểm toán và publicDate tháng 3/2025). Chênh lệch do điều chỉnh kiểm toán giữa hai phiên bản, không phải lỗi chép hay sai nguồn của Snapshot.",
+      "handling": "Giữ giá trị benchmark theo PDF cố định (disposition retain_benchmark_value_from_fixed_pdf); không ghi đè ô benchmark bằng giá trị Snapshot. Giữ nguyên fact Snapshot v2.0 vì đúng phiên bản nguồn và policy. Nếu thí nghiệm cần góc nhìn tại ngày công bố quý 4/2024, phải dùng kho phiên bản lịch sử riêng, không sửa v2.0 cho mục đích này.",
+      "requires_human_confirmation": true,
+      "human_verified_by": null,
+      "assistant_verification": "assistant_pdf_check_2026-12-20"
+    },
+    {
+      "cell_id": "FPT_gross_profit24",
+      "ticker": "FPT",
+      "key": "gross_profit24",
+      "item_code": "gross_profit",
+      "statement_type": "IS",
+      "item_type": "flow",
+      "vci_field": "isa5",
+      "period": "FY2024",
+      "fiscal_year": 2024,
+      "benchmark": {
+        "stored_value_vnd": "23799752019317",
+        "unit": "VND",
+        "verified_pdf_value_vnd": "23799752019317",
+        "stored_matches_pdf": true,
+        "verification_note": "OCR ảnh render trang scan PDF p.8; chuỗi số khớp bản lưu benchmark.",
+        "source_ref": {
+          "document_id": "FPT_Q4",
+          "document_sha256": "e840b0c6aec6af70d1a225ee9e173e7f038f15746612bf744d5727274c2aab90",
+          "url": "https://file.fpts.com.vn/FileStore2/File/2025/01/24/20250124_-_FPT_-_BCTC_hop_nhat_Quy_4_nam_2024.pdf",
+          "page": 8,
+          "cell": "20; FY2024",
+          "report_version": "quarterly_unaudited",
+          "scope": "consolidated",
+          "basis": "VAS",
+          "local_pdf_path": "benchmark/phase1/sources/FPT_2024Q4.pdf"
+        }
+      },
+      "snapshot": {
+        "found": true,
+        "lookup": {
+          "statement_type": "IS",
+          "item_code": "gross_profit",
+          "period_type": "FY",
+          "fiscal_year": "2024",
+          "fiscal_quarter": "0"
+        },
+        "fact_id": "b2bd257e97007713",
+        "value_vnd": "23698348369916",
+        "report_version": "audited",
+        "as_of_date": "2025-03-15",
+        "source_report_id": "FPT_FY2024_CONSOL_AUDITED",
+        "source_ref": "vci:FPT:FY2024:IS:isa5",
+        "is_restated": false,
+        "period_type": "FY",
+        "fiscal_year": 2024,
+        "fiscal_quarter": 0
+      },
+      "vci_raw": {
+        "quarters_q4": {
+          "value_vnd": "6377569702525",
+          "public_date": "2025-03-15",
+          "update_date": "2026-03-20",
+          "year_report": 2024,
+          "length_report": 4,
+          "field": "isa5"
+        },
+        "years": {
+          "value_vnd": "23698348369916",
+          "public_date": "2025-03-15",
+          "update_date": "2026-03-20",
+          "year_report": 2024,
+          "field": "isa5"
+        }
+      },
+      "comparison": {
+        "snapshot_minus_benchmark_stored_vnd": "-101403649401",
+        "snapshot_minus_benchmark_pdf_vnd": "-101403649401",
+        "status_from_source_cells_review": "version_mismatch",
+        "status_after_pdf_verification": "version_mismatch"
+      },
+      "cause_code": "version_mismatch_2024_audited_vs_unaudited",
+      "cause": "Ô benchmark cố định lấy từ BCTC quý 4/2024 chưa kiểm toán (quarterly_unaudited). Snapshot v2.0 chọn bản công bố muộn hơn theo chính sách latest published as_of_date <= question_date: bản kiểm toán năm 2024 (audited, as_of tháng 3/2025; với khoản mục BS, bản ghi VCI quarters Q4/2024 được cập nhật giá trị kiểm toán và publicDate tháng 3/2025). Chênh lệch do điều chỉnh kiểm toán giữa hai phiên bản, không phải lỗi chép hay sai nguồn của Snapshot.",
+      "handling": "Giữ giá trị benchmark theo PDF cố định (disposition retain_benchmark_value_from_fixed_pdf); không ghi đè ô benchmark bằng giá trị Snapshot. Giữ nguyên fact Snapshot v2.0 vì đúng phiên bản nguồn và policy. Nếu thí nghiệm cần góc nhìn tại ngày công bố quý 4/2024, phải dùng kho phiên bản lịch sử riêng, không sửa v2.0 cho mục đích này.",
+      "requires_human_confirmation": true,
+      "human_verified_by": null,
+      "assistant_verification": "assistant_pdf_check_2026-12-20"
+    },
+    {
+      "cell_id": "FPT_npat24",
+      "ticker": "FPT",
+      "key": "npat24",
+      "item_code": "net_income_total",
+      "statement_type": "IS",
+      "item_type": "flow",
+      "vci_field": "isa20",
+      "period": "FY2024",
+      "fiscal_year": 2024,
+      "benchmark": {
+        "stored_value_vnd": "9420078521864",
+        "unit": "VND",
+        "verified_pdf_value_vnd": "9420078521864",
+        "stored_matches_pdf": true,
+        "verification_note": "OCR ảnh render trang scan PDF p.8; chuỗi số khớp bản lưu benchmark.",
+        "source_ref": {
+          "document_id": "FPT_Q4",
+          "document_sha256": "e840b0c6aec6af70d1a225ee9e173e7f038f15746612bf744d5727274c2aab90",
+          "url": "https://file.fpts.com.vn/FileStore2/File/2025/01/24/20250124_-_FPT_-_BCTC_hop_nhat_Quy_4_nam_2024.pdf",
+          "page": 8,
+          "cell": "60; FY2024",
+          "report_version": "quarterly_unaudited",
+          "scope": "consolidated",
+          "basis": "VAS",
+          "local_pdf_path": "benchmark/phase1/sources/FPT_2024Q4.pdf"
+        }
+      },
+      "snapshot": {
+        "found": true,
+        "lookup": {
+          "statement_type": "IS",
+          "item_code": "net_income_total",
+          "period_type": "FY",
+          "fiscal_year": "2024",
+          "fiscal_quarter": "0"
+        },
+        "fact_id": "9df41db8662abe89",
+        "value_vnd": "9427422530444",
+        "report_version": "audited",
+        "as_of_date": "2025-03-15",
+        "source_report_id": "FPT_FY2024_CONSOL_AUDITED",
+        "source_ref": "vci:FPT:FY2024:IS:isa20",
+        "is_restated": false,
+        "period_type": "FY",
+        "fiscal_year": 2024,
+        "fiscal_quarter": 0
+      },
+      "vci_raw": {
+        "quarters_q4": {
+          "value_vnd": "2500846483518",
+          "public_date": "2025-03-15",
+          "update_date": "2026-03-20",
+          "year_report": 2024,
+          "length_report": 4,
+          "field": "isa20"
+        },
+        "years": {
+          "value_vnd": "9427422530444",
+          "public_date": "2025-03-15",
+          "update_date": "2026-03-20",
+          "year_report": 2024,
+          "field": "isa20"
+        }
+      },
+      "comparison": {
+        "snapshot_minus_benchmark_stored_vnd": "7344008580",
+        "snapshot_minus_benchmark_pdf_vnd": "7344008580",
+        "status_from_source_cells_review": "version_mismatch",
+        "status_after_pdf_verification": "version_mismatch"
+      },
+      "cause_code": "version_mismatch_2024_audited_vs_unaudited",
+      "cause": "Ô benchmark cố định lấy từ BCTC quý 4/2024 chưa kiểm toán (quarterly_unaudited). Snapshot v2.0 chọn bản công bố muộn hơn theo chính sách latest published as_of_date <= question_date: bản kiểm toán năm 2024 (audited, as_of tháng 3/2025; với khoản mục BS, bản ghi VCI quarters Q4/2024 được cập nhật giá trị kiểm toán và publicDate tháng 3/2025). Chênh lệch do điều chỉnh kiểm toán giữa hai phiên bản, không phải lỗi chép hay sai nguồn của Snapshot.",
+      "handling": "Giữ giá trị benchmark theo PDF cố định (disposition retain_benchmark_value_from_fixed_pdf); không ghi đè ô benchmark bằng giá trị Snapshot. Giữ nguyên fact Snapshot v2.0 vì đúng phiên bản nguồn và policy. Nếu thí nghiệm cần góc nhìn tại ngày công bố quý 4/2024, phải dùng kho phiên bản lịch sử riêng, không sửa v2.0 cho mục đích này.",
+      "requires_human_confirmation": true,
+      "human_verified_by": null,
+      "assistant_verification": "assistant_pdf_check_2026-12-20"
+    },
+    {
+      "cell_id": "FPT_npat_parent24",
+      "ticker": "FPT",
+      "key": "npat_parent24",
+      "item_code": "net_income_parent",
+      "statement_type": "IS",
+      "item_type": "flow",
+      "vci_field": "isa22",
+      "period": "FY2024",
+      "fiscal_year": 2024,
+      "benchmark": {
+        "stored_value_vnd": "7849035065588",
+        "unit": "VND",
+        "verified_pdf_value_vnd": "7849035065588",
+        "stored_matches_pdf": true,
+        "verification_note": "OCR ảnh render trang scan PDF p.8; chuỗi số khớp bản lưu benchmark.",
+        "source_ref": {
+          "document_id": "FPT_Q4",
+          "document_sha256": "e840b0c6aec6af70d1a225ee9e173e7f038f15746612bf744d5727274c2aab90",
+          "url": "https://file.fpts.com.vn/FileStore2/File/2025/01/24/20250124_-_FPT_-_BCTC_hop_nhat_Quy_4_nam_2024.pdf",
+          "page": 8,
+          "cell": "61; FY2024",
+          "report_version": "quarterly_unaudited",
+          "scope": "consolidated",
+          "basis": "VAS",
+          "local_pdf_path": "benchmark/phase1/sources/FPT_2024Q4.pdf"
+        }
+      },
+      "snapshot": {
+        "found": true,
+        "lookup": {
+          "statement_type": "IS",
+          "item_code": "net_income_parent",
+          "period_type": "FY",
+          "fiscal_year": "2024",
+          "fiscal_quarter": "0"
+        },
+        "fact_id": "7359cc63cf8329c9",
+        "value_vnd": "7856767812178",
+        "report_version": "audited",
+        "as_of_date": "2025-03-15",
+        "source_report_id": "FPT_FY2024_CONSOL_AUDITED",
+        "source_ref": "vci:FPT:FY2024:IS:isa22",
+        "is_restated": false,
+        "period_type": "FY",
+        "fiscal_year": 2024,
+        "fiscal_quarter": 0
+      },
+      "vci_raw": {
+        "quarters_q4": {
+          "value_vnd": "2094725967705",
+          "public_date": "2025-03-15",
+          "update_date": "2026-03-20",
+          "year_report": 2024,
+          "length_report": 4,
+          "field": "isa22"
+        },
+        "years": {
+          "value_vnd": "7856767812178",
+          "public_date": "2025-03-15",
+          "update_date": "2026-03-20",
+          "year_report": 2024,
+          "field": "isa22"
+        }
+      },
+      "comparison": {
+        "snapshot_minus_benchmark_stored_vnd": "7732746590",
+        "snapshot_minus_benchmark_pdf_vnd": "7732746590",
+        "status_from_source_cells_review": "version_mismatch",
+        "status_after_pdf_verification": "version_mismatch"
+      },
+      "cause_code": "version_mismatch_2024_audited_vs_unaudited",
+      "cause": "Ô benchmark cố định lấy từ BCTC quý 4/2024 chưa kiểm toán (quarterly_unaudited). Snapshot v2.0 chọn bản công bố muộn hơn theo chính sách latest published as_of_date <= question_date: bản kiểm toán năm 2024 (audited, as_of tháng 3/2025; với khoản mục BS, bản ghi VCI quarters Q4/2024 được cập nhật giá trị kiểm toán và publicDate tháng 3/2025). Chênh lệch do điều chỉnh kiểm toán giữa hai phiên bản, không phải lỗi chép hay sai nguồn của Snapshot.",
+      "handling": "Giữ giá trị benchmark theo PDF cố định (disposition retain_benchmark_value_from_fixed_pdf); không ghi đè ô benchmark bằng giá trị Snapshot. Giữ nguyên fact Snapshot v2.0 vì đúng phiên bản nguồn và policy. Nếu thí nghiệm cần góc nhìn tại ngày công bố quý 4/2024, phải dùng kho phiên bản lịch sử riêng, không sửa v2.0 cho mục đích này.",
+      "requires_human_confirmation": true,
+      "human_verified_by": null,
+      "assistant_verification": "assistant_pdf_check_2026-12-20"
+    },
+    {
+      "cell_id": "MWG_assets24",
+      "ticker": "MWG",
+      "key": "assets24",
+      "item_code": "total_assets",
+      "statement_type": "BS",
+      "item_type": "stock",
+      "vci_field": "bsa53",
+      "period": "2024-12-31",
+      "fiscal_year": 2024,
+      "benchmark": {
+        "stored_value_vnd": "70218709730062",
+        "unit": "VND",
+        "verified_pdf_value_vnd": "70218709730062",
+        "stored_matches_pdf": true,
+        "verification_note": "OCR ảnh render trang scan PDF p.5; chuỗi số khớp bản lưu benchmark.",
+        "source_ref": {
+          "document_id": "MWG_Q4",
+          "document_sha256": "70ec317e9e633c740b8e5daefea5c533b2475910b5c4c1e22d00ed5e196550d4",
+          "url": "https://cdnv2.tgdd.vn/mwgvn/investorrelations/files/posts/2025/1/0/68/e7/68e773cfe4c0619427cf23736f7a8aa8.pdf",
+          "page": 5,
+          "cell": "270; 2024-12-31",
+          "report_version": "quarterly_unaudited",
+          "scope": "consolidated",
+          "basis": "VAS",
+          "local_pdf_path": "benchmark/phase1/sources/MWG_BCTC_Q4_2024.pdf"
+        }
+      },
+      "snapshot": {
+        "found": true,
+        "lookup": {
+          "statement_type": "BS",
+          "item_code": "total_assets",
+          "period_type": "Q",
+          "fiscal_year": "2024",
+          "fiscal_quarter": "4"
+        },
+        "fact_id": "a4c4ccf7c1e34f7c",
+        "value_vnd": "70437775721604",
+        "report_version": "audited",
+        "as_of_date": "2025-03-25",
+        "source_report_id": "MWG_2024Q4_CONSOL_AUDITED",
+        "source_ref": "vci:MWG:2024Q4:BS:bsa53",
+        "is_restated": false,
+        "period_type": "Q",
+        "fiscal_year": 2024,
+        "fiscal_quarter": 4
+      },
+      "vci_raw": {
+        "quarters_q4": {
+          "value_vnd": "70437775721604",
+          "public_date": "2025-03-25",
+          "update_date": "2025-03-25",
+          "year_report": 2024,
+          "length_report": 4,
+          "field": "bsa53"
+        },
+        "years": {
+          "value_vnd": "70437775721604",
+          "public_date": "2025-03-25",
+          "update_date": "2025-03-25",
+          "year_report": 2024,
+          "field": "bsa53"
+        }
+      },
+      "comparison": {
+        "snapshot_minus_benchmark_stored_vnd": "219065991542",
+        "snapshot_minus_benchmark_pdf_vnd": "219065991542",
+        "status_from_source_cells_review": "version_mismatch",
+        "status_after_pdf_verification": "version_mismatch"
+      },
+      "cause_code": "version_mismatch_2024_audited_vs_unaudited",
+      "cause": "Ô benchmark cố định lấy từ BCTC quý 4/2024 chưa kiểm toán (quarterly_unaudited). Snapshot v2.0 chọn bản công bố muộn hơn theo chính sách latest published as_of_date <= question_date: bản kiểm toán năm 2024 (audited, as_of tháng 3/2025; với khoản mục BS, bản ghi VCI quarters Q4/2024 được cập nhật giá trị kiểm toán và publicDate tháng 3/2025). Chênh lệch do điều chỉnh kiểm toán giữa hai phiên bản, không phải lỗi chép hay sai nguồn của Snapshot.",
+      "handling": "Giữ giá trị benchmark theo PDF cố định (disposition retain_benchmark_value_from_fixed_pdf); không ghi đè ô benchmark bằng giá trị Snapshot. Giữ nguyên fact Snapshot v2.0 vì đúng phiên bản nguồn và policy. Nếu thí nghiệm cần góc nhìn tại ngày công bố quý 4/2024, phải dùng kho phiên bản lịch sử riêng, không sửa v2.0 cho mục đích này.",
+      "requires_human_confirmation": true,
+      "human_verified_by": null,
+      "assistant_verification": "assistant_pdf_check_2026-12-20"
+    },
+    {
+      "cell_id": "MWG_assets23",
+      "ticker": "MWG",
+      "key": "assets23",
+      "item_code": "total_assets",
+      "statement_type": "BS",
+      "item_type": "stock",
+      "vci_field": "bsa53",
+      "period": "2023-12-31",
+      "fiscal_year": 2023,
+      "benchmark": {
+        "stored_value_vnd": "60111237212724",
+        "unit": "VND",
+        "verified_pdf_value_vnd": "60111237212724",
+        "stored_matches_pdf": true,
+        "verification_note": "OCR ảnh render trang scan PDF p.5; chuỗi số khớp bản lưu benchmark.",
+        "source_ref": {
+          "document_id": "MWG_Q4",
+          "document_sha256": "70ec317e9e633c740b8e5daefea5c533b2475910b5c4c1e22d00ed5e196550d4",
+          "url": "https://cdnv2.tgdd.vn/mwgvn/investorrelations/files/posts/2025/1/0/68/e7/68e773cfe4c0619427cf23736f7a8aa8.pdf",
+          "page": 5,
+          "cell": "270; 2023-12-31",
+          "report_version": "quarterly_unaudited",
+          "scope": "consolidated",
+          "basis": "VAS",
+          "local_pdf_path": "benchmark/phase1/sources/MWG_BCTC_Q4_2024.pdf"
+        }
+      },
+      "snapshot": {
+        "found": true,
+        "lookup": {
+          "statement_type": "BS",
+          "item_code": "total_assets",
+          "period_type": "Q",
+          "fiscal_year": "2023",
+          "fiscal_quarter": "4"
+        },
+        "fact_id": "448b33421e058258",
+        "value_vnd": "60107878446295",
+        "report_version": "original",
+        "as_of_date": "2024-01-30",
+        "source_report_id": "MWG_2023Q4_CONSOL_ORIGINAL",
+        "source_ref": "vci:MWG:2023Q4:BS:bsa53",
+        "is_restated": false,
+        "period_type": "Q",
+        "fiscal_year": 2023,
+        "fiscal_quarter": 4
+      },
+      "vci_raw": {
+        "quarters_q4": {
+          "value_vnd": "60107878446295",
+          "public_date": "2024-01-30",
+          "update_date": "2024-01-30",
+          "year_report": 2023,
+          "length_report": 4,
+          "field": "bsa53"
+        },
+        "years": {
+          "value_vnd": "60111237212724",
+          "public_date": "2024-03-20",
+          "update_date": "2024-03-20",
+          "year_report": 2023,
+          "field": "bsa53"
+        }
+      },
+      "comparison": {
+        "snapshot_minus_benchmark_stored_vnd": "-3358766429",
+        "snapshot_minus_benchmark_pdf_vnd": "-3358766429",
+        "status_from_source_cells_review": "version_mismatch",
+        "status_after_pdf_verification": "version_mismatch"
+      },
+      "cause_code": "version_mismatch_2023_original_vs_audited_restated",
+      "cause": "Ô benchmark lấy số so sánh năm 2023 đã kiểm toán/restated trong báo cáo năm 2024 (hoặc báo cáo Q4/2024) của doanh nghiệp/ngân hàng; giá trị này khớp VCI years 2023. Snapshot v2.0 chỉ có fact BS từ VCI quarters: bản 2023Q4 gốc (original, publicDate tháng 1/2024). ETL chỉ nạp BS ở vòng quarters (include_bs=True) và bỏ BS khi nạp years (include_bs=False, vn30_etl.py dòng 426-451), nên không có dòng BS FY2023 audited/restated trong Snapshot.",
+      "handling": "Giữ giá trị benchmark theo PDF cố định; giữ fact Snapshot v2.0 vì phản ánh đúng bản 2023Q4 gốc đã công bố. Ghi nhận đây là giới hạn độ phủ phiên bản của v2.0. Muốn bổ sung BS năm/restated phải mở rộng ETL và policy phiên bản, xử lý ngày as_of phù hợp (VCI years có updateDate sau publicDate), rồi dựng phiên bản mới sau khi được xác nhận.",
+      "requires_human_confirmation": true,
+      "human_verified_by": null,
+      "assistant_verification": "assistant_pdf_check_2026-12-20"
+    },
+    {
+      "cell_id": "MWG_liabilities24",
+      "ticker": "MWG",
+      "key": "liabilities24",
+      "item_code": "total_liabilities",
+      "statement_type": "BS",
+      "item_type": "stock",
+      "vci_field": "bsa54",
+      "period": "2024-12-31",
+      "fiscal_year": 2024,
+      "benchmark": {
+        "stored_value_vnd": "42097132906207",
+        "unit": "VND",
+        "verified_pdf_value_vnd": "42097132906207",
+        "stored_matches_pdf": true,
+        "verification_note": "OCR ảnh render trang scan PDF p.6; chuỗi số khớp bản lưu benchmark.",
+        "source_ref": {
+          "document_id": "MWG_Q4",
+          "document_sha256": "70ec317e9e633c740b8e5daefea5c533b2475910b5c4c1e22d00ed5e196550d4",
+          "url": "https://cdnv2.tgdd.vn/mwgvn/investorrelations/files/posts/2025/1/0/68/e7/68e773cfe4c0619427cf23736f7a8aa8.pdf",
+          "page": 6,
+          "cell": "300; 2024-12-31",
+          "report_version": "quarterly_unaudited",
+          "scope": "consolidated",
+          "basis": "VAS",
+          "local_pdf_path": "benchmark/phase1/sources/MWG_BCTC_Q4_2024.pdf"
+        }
+      },
+      "snapshot": {
+        "found": true,
+        "lookup": {
+          "statement_type": "BS",
+          "item_code": "total_liabilities",
+          "period_type": "Q",
+          "fiscal_year": "2024",
+          "fiscal_quarter": "4"
+        },
+        "fact_id": "bd0abdd22ee9fab7",
+        "value_vnd": "42316198897749",
+        "report_version": "audited",
+        "as_of_date": "2025-03-25",
+        "source_report_id": "MWG_2024Q4_CONSOL_AUDITED",
+        "source_ref": "vci:MWG:2024Q4:BS:bsa54",
+        "is_restated": false,
+        "period_type": "Q",
+        "fiscal_year": 2024,
+        "fiscal_quarter": 4
+      },
+      "vci_raw": {
+        "quarters_q4": {
+          "value_vnd": "42316198897749",
+          "public_date": "2025-03-25",
+          "update_date": "2025-03-25",
+          "year_report": 2024,
+          "length_report": 4,
+          "field": "bsa54"
+        },
+        "years": {
+          "value_vnd": "42316198897749",
+          "public_date": "2025-03-25",
+          "update_date": "2025-03-25",
+          "year_report": 2024,
+          "field": "bsa54"
+        }
+      },
+      "comparison": {
+        "snapshot_minus_benchmark_stored_vnd": "219065991542",
+        "snapshot_minus_benchmark_pdf_vnd": "219065991542",
+        "status_from_source_cells_review": "version_mismatch",
+        "status_after_pdf_verification": "version_mismatch"
+      },
+      "cause_code": "version_mismatch_2024_audited_vs_unaudited",
+      "cause": "Ô benchmark cố định lấy từ BCTC quý 4/2024 chưa kiểm toán (quarterly_unaudited). Snapshot v2.0 chọn bản công bố muộn hơn theo chính sách latest published as_of_date <= question_date: bản kiểm toán năm 2024 (audited, as_of tháng 3/2025; với khoản mục BS, bản ghi VCI quarters Q4/2024 được cập nhật giá trị kiểm toán và publicDate tháng 3/2025). Chênh lệch do điều chỉnh kiểm toán giữa hai phiên bản, không phải lỗi chép hay sai nguồn của Snapshot.",
+      "handling": "Giữ giá trị benchmark theo PDF cố định (disposition retain_benchmark_value_from_fixed_pdf); không ghi đè ô benchmark bằng giá trị Snapshot. Giữ nguyên fact Snapshot v2.0 vì đúng phiên bản nguồn và policy. Nếu thí nghiệm cần góc nhìn tại ngày công bố quý 4/2024, phải dùng kho phiên bản lịch sử riêng, không sửa v2.0 cho mục đích này.",
+      "requires_human_confirmation": true,
+      "human_verified_by": null,
+      "assistant_verification": "assistant_pdf_check_2026-12-20"
+    },
+    {
+      "cell_id": "MWG_liabilities23",
+      "ticker": "MWG",
+      "key": "liabilities23",
+      "item_code": "total_liabilities",
+      "statement_type": "BS",
+      "item_type": "stock",
+      "vci_field": "bsa54",
+      "period": "2023-12-31",
+      "fiscal_year": 2023,
+      "benchmark": {
+        "stored_value_vnd": "36751679245386",
+        "unit": "VND",
+        "verified_pdf_value_vnd": "36751679245386",
+        "stored_matches_pdf": true,
+        "verification_note": "OCR ảnh render trang scan PDF p.6; chuỗi số khớp bản lưu benchmark.",
+        "source_ref": {
+          "document_id": "MWG_Q4",
+          "document_sha256": "70ec317e9e633c740b8e5daefea5c533b2475910b5c4c1e22d00ed5e196550d4",
+          "url": "https://cdnv2.tgdd.vn/mwgvn/investorrelations/files/posts/2025/1/0/68/e7/68e773cfe4c0619427cf23736f7a8aa8.pdf",
+          "page": 6,
+          "cell": "300; 2023-12-31",
+          "report_version": "quarterly_unaudited",
+          "scope": "consolidated",
+          "basis": "VAS",
+          "local_pdf_path": "benchmark/phase1/sources/MWG_BCTC_Q4_2024.pdf"
+        }
+      },
+      "snapshot": {
+        "found": true,
+        "lookup": {
+          "statement_type": "BS",
+          "item_code": "total_liabilities",
+          "period_type": "Q",
+          "fiscal_year": "2023",
+          "fiscal_quarter": "4"
+        },
+        "fact_id": "3bf2c6d4ee60e2a7",
+        "value_vnd": "36748320478957",
+        "report_version": "original",
+        "as_of_date": "2024-01-30",
+        "source_report_id": "MWG_2023Q4_CONSOL_ORIGINAL",
+        "source_ref": "vci:MWG:2023Q4:BS:bsa54",
+        "is_restated": false,
+        "period_type": "Q",
+        "fiscal_year": 2023,
+        "fiscal_quarter": 4
+      },
+      "vci_raw": {
+        "quarters_q4": {
+          "value_vnd": "36748320478957",
+          "public_date": "2024-01-30",
+          "update_date": "2024-01-30",
+          "year_report": 2023,
+          "length_report": 4,
+          "field": "bsa54"
+        },
+        "years": {
+          "value_vnd": "36751679245386",
+          "public_date": "2024-03-20",
+          "update_date": "2024-03-20",
+          "year_report": 2023,
+          "field": "bsa54"
+        }
+      },
+      "comparison": {
+        "snapshot_minus_benchmark_stored_vnd": "-3358766429",
+        "snapshot_minus_benchmark_pdf_vnd": "-3358766429",
+        "status_from_source_cells_review": "version_mismatch",
+        "status_after_pdf_verification": "version_mismatch"
+      },
+      "cause_code": "version_mismatch_2023_original_vs_audited_restated",
+      "cause": "Ô benchmark lấy số so sánh năm 2023 đã kiểm toán/restated trong báo cáo năm 2024 (hoặc báo cáo Q4/2024) của doanh nghiệp/ngân hàng; giá trị này khớp VCI years 2023. Snapshot v2.0 chỉ có fact BS từ VCI quarters: bản 2023Q4 gốc (original, publicDate tháng 1/2024). ETL chỉ nạp BS ở vòng quarters (include_bs=True) và bỏ BS khi nạp years (include_bs=False, vn30_etl.py dòng 426-451), nên không có dòng BS FY2023 audited/restated trong Snapshot.",
+      "handling": "Giữ giá trị benchmark theo PDF cố định; giữ fact Snapshot v2.0 vì phản ánh đúng bản 2023Q4 gốc đã công bố. Ghi nhận đây là giới hạn độ phủ phiên bản của v2.0. Muốn bổ sung BS năm/restated phải mở rộng ETL và policy phiên bản, xử lý ngày as_of phù hợp (VCI years có updateDate sau publicDate), rồi dựng phiên bản mới sau khi được xác nhận.",
+      "requires_human_confirmation": true,
+      "human_verified_by": null,
+      "assistant_verification": "assistant_pdf_check_2026-12-20"
+    },
+    {
+      "cell_id": "VCB_assets23",
+      "ticker": "VCB",
+      "key": "assets23",
+      "item_code": "total_assets",
+      "statement_type": "BS",
+      "item_type": "stock",
+      "vci_field": "bsa53",
+      "period": "2023-12-31",
+      "fiscal_year": 2023,
+      "benchmark": {
+        "stored_value_vnd": "1839724560000000",
+        "unit": "VND",
+        "verified_pdf_value_vnd": "1839724560000000",
+        "stored_matches_pdf": true,
+        "verification_note": "Đọc text layer PDF p.66 (bản in tr.130); giá trị khớp bản lưu benchmark.",
+        "source_ref": {
+          "document_id": "VCB_FY",
+          "document_sha256": "2f1c19900827b939f4beef52d4ebc83d33651302fc0a220d42ee8b5f9eccdaa4",
+          "url": "https://www.vietcombank.com.vn/-/media/Project/VCB-Sites/VCB/Nha-Dau-tu/Files/BC-dinh-ky/BC-thuong-nien/2024/EN_VCB-Annual-Report-2024_Full_250426_FN_compressed.pdf",
+          "page": 66,
+          "cell": "TOTAL ASSETS; 2023-12-31",
+          "report_version": "annual_audited_2023_restated",
+          "scope": "consolidated",
+          "basis": "VAS",
+          "local_pdf_path": "benchmark/phase1/sources/VCB_2024.pdf"
+        }
+      },
+      "snapshot": {
+        "found": true,
+        "lookup": {
+          "statement_type": "BS",
+          "item_code": "total_assets",
+          "period_type": "Q",
+          "fiscal_year": "2023",
+          "fiscal_quarter": "4"
+        },
+        "fact_id": "de7893733fa4eb1a",
+        "value_vnd": "1839223339000000",
+        "report_version": "original",
+        "as_of_date": "2024-01-30",
+        "source_report_id": "VCB_2023Q4_CONSOL_ORIGINAL",
+        "source_ref": "vci:VCB:2023Q4:BS:bsa53",
+        "is_restated": false,
+        "period_type": "Q",
+        "fiscal_year": 2023,
+        "fiscal_quarter": 4
+      },
+      "vci_raw": {
+        "quarters_q4": {
+          "value_vnd": "1839223339000000",
+          "public_date": "2024-01-30",
+          "update_date": "2024-01-30",
+          "year_report": 2023,
+          "length_report": 4,
+          "field": "bsa53"
+        },
+        "years": {
+          "value_vnd": "1839724560000000",
+          "public_date": "2024-03-29",
+          "update_date": "2025-11-04",
+          "year_report": 2023,
+          "field": "bsa53"
+        }
+      },
+      "comparison": {
+        "snapshot_minus_benchmark_stored_vnd": "-501221000000",
+        "snapshot_minus_benchmark_pdf_vnd": "-501221000000",
+        "status_from_source_cells_review": "version_mismatch",
+        "status_after_pdf_verification": "version_mismatch"
+      },
+      "cause_code": "version_mismatch_2023_original_vs_audited_restated",
+      "cause": "Ô benchmark lấy số so sánh năm 2023 đã kiểm toán/restated trong báo cáo năm 2024 (hoặc báo cáo Q4/2024) của doanh nghiệp/ngân hàng; giá trị này khớp VCI years 2023. Snapshot v2.0 chỉ có fact BS từ VCI quarters: bản 2023Q4 gốc (original, publicDate tháng 1/2024). ETL chỉ nạp BS ở vòng quarters (include_bs=True) và bỏ BS khi nạp years (include_bs=False, vn30_etl.py dòng 426-451), nên không có dòng BS FY2023 audited/restated trong Snapshot.",
+      "handling": "Giữ giá trị benchmark theo PDF cố định; giữ fact Snapshot v2.0 vì phản ánh đúng bản 2023Q4 gốc đã công bố. Ghi nhận đây là giới hạn độ phủ phiên bản của v2.0. Muốn bổ sung BS năm/restated phải mở rộng ETL và policy phiên bản, xử lý ngày as_of phù hợp (VCI years có updateDate sau publicDate), rồi dựng phiên bản mới sau khi được xác nhận.",
+      "requires_human_confirmation": true,
+      "human_verified_by": null,
+      "assistant_verification": "assistant_pdf_check_2026-12-20"
+    },
+    {
+      "cell_id": "VCB_liabilities24",
+      "ticker": "VCB",
+      "key": "liabilities24",
+      "item_code": "total_liabilities",
+      "statement_type": "BS",
+      "item_type": "stock",
+      "vci_field": "bsa54",
+      "period": "2024-12-31",
+      "fiscal_year": 2024,
+      "benchmark": {
+        "stored_value_vnd": "1889664354000000",
+        "unit": "VND",
+        "verified_pdf_value_vnd": "1889664354000000",
+        "stored_matches_pdf": true,
+        "verification_note": "Đọc text layer PDF p.66 (bản in tr.130); giá trị khớp bản lưu benchmark.",
+        "source_ref": {
+          "document_id": "VCB_FY",
+          "document_sha256": "2f1c19900827b939f4beef52d4ebc83d33651302fc0a220d42ee8b5f9eccdaa4",
+          "url": "https://www.vietcombank.com.vn/-/media/Project/VCB-Sites/VCB/Nha-Dau-tu/Files/BC-dinh-ky/BC-thuong-nien/2024/EN_VCB-Annual-Report-2024_Full_250426_FN_compressed.pdf",
+          "page": 66,
+          "cell": "TOTAL LIABILITIES; 2024-12-31",
+          "report_version": "annual_audited_2023_restated",
+          "scope": "consolidated",
+          "basis": "VAS",
+          "local_pdf_path": "benchmark/phase1/sources/VCB_2024.pdf"
+        }
+      },
+      "snapshot": {
+        "found": false,
+        "lookup": {
+          "statement_type": "BS",
+          "item_code": "total_liabilities",
+          "period_type": "Q",
+          "fiscal_year": "2024",
+          "fiscal_quarter": "4"
+        }
+      },
+      "vci_raw": {
+        "quarters_q4": {
+          "value_vnd": "1889664354000000",
+          "public_date": "2025-03-29",
+          "update_date": "2025-03-31",
+          "year_report": 2024,
+          "length_report": 4,
+          "field": "bsa54"
+        },
+        "years": {
+          "value_vnd": "1889664354000000",
+          "public_date": "2025-03-29",
+          "update_date": "2025-03-31",
+          "year_report": 2024,
+          "field": "bsa54"
+        }
+      },
+      "comparison": {
+        "snapshot_minus_benchmark_stored_vnd": null,
+        "snapshot_minus_benchmark_pdf_vnd": null,
+        "status_from_source_cells_review": "no_direct_observation",
+        "status_after_pdf_verification": "no_direct_observation"
+      },
+      "cause_code": "missing_snapshot_fact_bank_total_liabilities_etl_catalog_gap",
+      "cause": "Khoản mục total_liabilities (VCI bsa54) có đủ trong VCI cache cho VCB/TCB năm 2023 và 2024, giá trị khớp PDF p.66 (VCB) và p.99 (TCB). Snapshot v2.0 không có dòng nào vì: (1) BANK_SPECS trong src/fin_assistant/etl/vn30_etl.py (dòng 136-155) không map bsa54; (2) PILOT_ITEM_CATALOG/CANONICAL_ITEM_CATALOG trong src/fin_assistant/etl/schema.py không có PilotItemSpec total_liabilities cho entity_group='bank' (chỉ có cho non_financial), nên chỉ thêm mapping sẽ lỗi KeyError; (3) semantic catalog (src/fin_assistant/semantic/catalog.py) đặt BS.TOTAL_LIABILITIES và metric total_liabilities/liabilities_to_equity trong NF_ONLY.",
+      "handling": "Giữ nguyên giá trị benchmark theo PDF; giữ trạng thái no_direct_observation của v2.0, không tự điền tay. Đề xuất phạm vi v3 nếu được xác nhận: bổ sung catalog/mapping/semantic cho total_liabilities ngân hàng, dựng lại Snapshot phiên bản mới, cập nhật test/manifest/bàn giao và kiểm hash. Lưu ý nếu chỉ map bsa54 từ quarters: 2 ô 2024 (VCB/TCB) khớp giá trị benchmark, còn 2 ô 2023 sẽ ra bản 2023Q4 gốc (VCB 1.670.680.015.000.000; TCB 717.853.947.000.000) khác số restated benchmark (VCB 1.674.644.070.000.000; TCB 717.865.947.000.000). Muốn khớp cả 4 ô còn cần chính sách nạp BS năm/restated từ VCI years vào kỳ Q4 hoặc cập nhật checker; đây là quyết định phạm vi cần người thật xác nhận.",
+      "requires_human_confirmation": true,
+      "human_verified_by": null,
+      "assistant_verification": "assistant_pdf_check_2026-12-20"
+    },
+    {
+      "cell_id": "VCB_liabilities23",
+      "ticker": "VCB",
+      "key": "liabilities23",
+      "item_code": "total_liabilities",
+      "statement_type": "BS",
+      "item_type": "stock",
+      "vci_field": "bsa54",
+      "period": "2023-12-31",
+      "fiscal_year": 2023,
+      "benchmark": {
+        "stored_value_vnd": "1674644070000000",
+        "unit": "VND",
+        "verified_pdf_value_vnd": "1674644070000000",
+        "stored_matches_pdf": true,
+        "verification_note": "Đọc text layer PDF p.66 (bản in tr.130); giá trị khớp bản lưu benchmark.",
+        "source_ref": {
+          "document_id": "VCB_FY",
+          "document_sha256": "2f1c19900827b939f4beef52d4ebc83d33651302fc0a220d42ee8b5f9eccdaa4",
+          "url": "https://www.vietcombank.com.vn/-/media/Project/VCB-Sites/VCB/Nha-Dau-tu/Files/BC-dinh-ky/BC-thuong-nien/2024/EN_VCB-Annual-Report-2024_Full_250426_FN_compressed.pdf",
+          "page": 66,
+          "cell": "TOTAL LIABILITIES; 2023-12-31",
+          "report_version": "annual_audited_2023_restated",
+          "scope": "consolidated",
+          "basis": "VAS",
+          "local_pdf_path": "benchmark/phase1/sources/VCB_2024.pdf"
+        }
+      },
+      "snapshot": {
+        "found": false,
+        "lookup": {
+          "statement_type": "BS",
+          "item_code": "total_liabilities",
+          "period_type": "Q",
+          "fiscal_year": "2023",
+          "fiscal_quarter": "4"
+        }
+      },
+      "vci_raw": {
+        "quarters_q4": {
+          "value_vnd": "1670680015000000",
+          "public_date": "2024-01-30",
+          "update_date": "2024-01-30",
+          "year_report": 2023,
+          "length_report": 4,
+          "field": "bsa54"
+        },
+        "years": {
+          "value_vnd": "1674644070000000",
+          "public_date": "2024-03-29",
+          "update_date": "2025-11-04",
+          "year_report": 2023,
+          "field": "bsa54"
+        }
+      },
+      "comparison": {
+        "snapshot_minus_benchmark_stored_vnd": null,
+        "snapshot_minus_benchmark_pdf_vnd": null,
+        "status_from_source_cells_review": "no_direct_observation",
+        "status_after_pdf_verification": "no_direct_observation"
+      },
+      "cause_code": "missing_snapshot_fact_bank_total_liabilities_etl_catalog_gap",
+      "cause": "Khoản mục total_liabilities (VCI bsa54) có đủ trong VCI cache cho VCB/TCB năm 2023 và 2024, giá trị khớp PDF p.66 (VCB) và p.99 (TCB). Snapshot v2.0 không có dòng nào vì: (1) BANK_SPECS trong src/fin_assistant/etl/vn30_etl.py (dòng 136-155) không map bsa54; (2) PILOT_ITEM_CATALOG/CANONICAL_ITEM_CATALOG trong src/fin_assistant/etl/schema.py không có PilotItemSpec total_liabilities cho entity_group='bank' (chỉ có cho non_financial), nên chỉ thêm mapping sẽ lỗi KeyError; (3) semantic catalog (src/fin_assistant/semantic/catalog.py) đặt BS.TOTAL_LIABILITIES và metric total_liabilities/liabilities_to_equity trong NF_ONLY.",
+      "handling": "Giữ nguyên giá trị benchmark theo PDF; giữ trạng thái no_direct_observation của v2.0, không tự điền tay. Đề xuất phạm vi v3 nếu được xác nhận: bổ sung catalog/mapping/semantic cho total_liabilities ngân hàng, dựng lại Snapshot phiên bản mới, cập nhật test/manifest/bàn giao và kiểm hash. Lưu ý nếu chỉ map bsa54 từ quarters: 2 ô 2024 (VCB/TCB) khớp giá trị benchmark, còn 2 ô 2023 sẽ ra bản 2023Q4 gốc (VCB 1.670.680.015.000.000; TCB 717.853.947.000.000) khác số restated benchmark (VCB 1.674.644.070.000.000; TCB 717.865.947.000.000). Muốn khớp cả 4 ô còn cần chính sách nạp BS năm/restated từ VCI years vào kỳ Q4 hoặc cập nhật checker; đây là quyết định phạm vi cần người thật xác nhận.",
+      "requires_human_confirmation": true,
+      "human_verified_by": null,
+      "assistant_verification": "assistant_pdf_check_2026-12-20"
+    },
+    {
+      "cell_id": "VCB_equity23",
+      "ticker": "VCB",
+      "key": "equity23",
+      "item_code": "equity_total",
+      "statement_type": "BS",
+      "item_type": "stock",
+      "vci_field": "bsa78",
+      "period": "2023-12-31",
+      "fiscal_year": 2023,
+      "benchmark": {
+        "stored_value_vnd": "165080490000000",
+        "unit": "VND",
+        "verified_pdf_value_vnd": "165080490000000",
+        "stored_matches_pdf": true,
+        "verification_note": "Đọc text layer PDF p.66 (bản in tr.130), cột 31/12/2023 (restated); giá trị khớp bản lưu benchmark.",
+        "source_ref": {
+          "document_id": "VCB_FY",
+          "document_sha256": "2f1c19900827b939f4beef52d4ebc83d33651302fc0a220d42ee8b5f9eccdaa4",
+          "url": "https://www.vietcombank.com.vn/-/media/Project/VCB-Sites/VCB/Nha-Dau-tu/Files/BC-dinh-ky/BC-thuong-nien/2024/EN_VCB-Annual-Report-2024_Full_250426_FN_compressed.pdf",
+          "page": 66,
+          "cell": "TOTAL OWNERS EQUITY; 2023-12-31",
+          "report_version": "annual_audited_2023_restated",
+          "scope": "consolidated",
+          "basis": "VAS",
+          "local_pdf_path": "benchmark/phase1/sources/VCB_2024.pdf"
+        }
+      },
+      "snapshot": {
+        "found": true,
+        "lookup": {
+          "statement_type": "BS",
+          "item_code": "equity_total",
+          "period_type": "Q",
+          "fiscal_year": "2023",
+          "fiscal_quarter": "4"
+        },
+        "fact_id": "875a878903ce2d81",
+        "value_vnd": "168543324000000",
+        "report_version": "original",
+        "as_of_date": "2024-01-30",
+        "source_report_id": "VCB_2023Q4_CONSOL_ORIGINAL",
+        "source_ref": "vci:VCB:2023Q4:BS:bsa78",
+        "is_restated": false,
+        "period_type": "Q",
+        "fiscal_year": 2023,
+        "fiscal_quarter": 4
+      },
+      "vci_raw": {
+        "quarters_q4": {
+          "value_vnd": "168543324000000",
+          "public_date": "2024-01-30",
+          "update_date": "2024-01-30",
+          "year_report": 2023,
+          "length_report": 4,
+          "field": "bsa78"
+        },
+        "years": {
+          "value_vnd": "165080490000000",
+          "public_date": "2024-03-29",
+          "update_date": "2025-11-04",
+          "year_report": 2023,
+          "field": "bsa78"
+        }
+      },
+      "comparison": {
+        "snapshot_minus_benchmark_stored_vnd": "3462834000000",
+        "snapshot_minus_benchmark_pdf_vnd": "3462834000000",
+        "status_from_source_cells_review": "version_mismatch",
+        "status_after_pdf_verification": "version_mismatch"
+      },
+      "cause_code": "version_mismatch_2023_original_vs_audited_restated",
+      "cause": "Ô benchmark lấy số so sánh năm 2023 đã kiểm toán/restated trong báo cáo năm 2024 (hoặc báo cáo Q4/2024) của doanh nghiệp/ngân hàng; giá trị này khớp VCI years 2023. Snapshot v2.0 chỉ có fact BS từ VCI quarters: bản 2023Q4 gốc (original, publicDate tháng 1/2024). ETL chỉ nạp BS ở vòng quarters (include_bs=True) và bỏ BS khi nạp years (include_bs=False, vn30_etl.py dòng 426-451), nên không có dòng BS FY2023 audited/restated trong Snapshot.",
+      "handling": "Giữ giá trị benchmark theo PDF cố định; giữ fact Snapshot v2.0 vì phản ánh đúng bản 2023Q4 gốc đã công bố. Ghi nhận đây là giới hạn độ phủ phiên bản của v2.0. Muốn bổ sung BS năm/restated phải mở rộng ETL và policy phiên bản, xử lý ngày as_of phù hợp (VCI years có updateDate sau publicDate), rồi dựng phiên bản mới sau khi được xác nhận.",
+      "requires_human_confirmation": true,
+      "human_verified_by": null,
+      "assistant_verification": "assistant_pdf_check_2026-12-20"
+    },
+    {
+      "cell_id": "TCB_liabilities24",
+      "ticker": "TCB",
+      "key": "liabilities24",
+      "item_code": "total_liabilities",
+      "statement_type": "BS",
+      "item_type": "stock",
+      "vci_field": "bsa54",
+      "period": "2024-12-31",
+      "fiscal_year": 2024,
+      "benchmark": {
+        "stored_value_vnd": "830858928000000",
+        "unit": "VND",
+        "verified_pdf_value_vnd": "830858928000000",
+        "stored_matches_pdf": true,
+        "verification_note": "OCR ảnh render trang scan PDF p.99; giá trị khớp bản lưu benchmark.",
+        "source_ref": {
+          "document_id": "TCB_FY",
+          "document_sha256": "fd8537f52dad35c2e34bd81312223035bc4e9d4e0e34ac05f00a21f4d4d1ef34",
+          "url": "https://techcombank.com/content/dam/techcombank/public-site/documents/bao-cao-thuong-nien-nam-2024-vie.pdf",
+          "page": 99,
+          "cell": "TONG NO PHAI TRA; 2024-12-31",
+          "report_version": "annual_audited_2023_income_restated",
+          "scope": "consolidated",
+          "basis": "VAS",
+          "local_pdf_path": "data/raw/pdfs_reconcile/TCB_2024.pdf"
+        }
+      },
+      "snapshot": {
+        "found": false,
+        "lookup": {
+          "statement_type": "BS",
+          "item_code": "total_liabilities",
+          "period_type": "Q",
+          "fiscal_year": "2024",
+          "fiscal_quarter": "4"
+        }
+      },
+      "vci_raw": {
+        "quarters_q4": {
+          "value_vnd": "830858928000000",
+          "public_date": "2025-03-17",
+          "update_date": "2025-03-18",
+          "year_report": 2024,
+          "length_report": 4,
+          "field": "bsa54"
+        },
+        "years": {
+          "value_vnd": "830858928000000",
+          "public_date": "2025-03-18",
+          "update_date": "2025-03-18",
+          "year_report": 2024,
+          "field": "bsa54"
+        }
+      },
+      "comparison": {
+        "snapshot_minus_benchmark_stored_vnd": null,
+        "snapshot_minus_benchmark_pdf_vnd": null,
+        "status_from_source_cells_review": "no_direct_observation",
+        "status_after_pdf_verification": "no_direct_observation"
+      },
+      "cause_code": "missing_snapshot_fact_bank_total_liabilities_etl_catalog_gap",
+      "cause": "Khoản mục total_liabilities (VCI bsa54) có đủ trong VCI cache cho VCB/TCB năm 2023 và 2024, giá trị khớp PDF p.66 (VCB) và p.99 (TCB). Snapshot v2.0 không có dòng nào vì: (1) BANK_SPECS trong src/fin_assistant/etl/vn30_etl.py (dòng 136-155) không map bsa54; (2) PILOT_ITEM_CATALOG/CANONICAL_ITEM_CATALOG trong src/fin_assistant/etl/schema.py không có PilotItemSpec total_liabilities cho entity_group='bank' (chỉ có cho non_financial), nên chỉ thêm mapping sẽ lỗi KeyError; (3) semantic catalog (src/fin_assistant/semantic/catalog.py) đặt BS.TOTAL_LIABILITIES và metric total_liabilities/liabilities_to_equity trong NF_ONLY.",
+      "handling": "Giữ nguyên giá trị benchmark theo PDF; giữ trạng thái no_direct_observation của v2.0, không tự điền tay. Đề xuất phạm vi v3 nếu được xác nhận: bổ sung catalog/mapping/semantic cho total_liabilities ngân hàng, dựng lại Snapshot phiên bản mới, cập nhật test/manifest/bàn giao và kiểm hash. Lưu ý nếu chỉ map bsa54 từ quarters: 2 ô 2024 (VCB/TCB) khớp giá trị benchmark, còn 2 ô 2023 sẽ ra bản 2023Q4 gốc (VCB 1.670.680.015.000.000; TCB 717.853.947.000.000) khác số restated benchmark (VCB 1.674.644.070.000.000; TCB 717.865.947.000.000). Muốn khớp cả 4 ô còn cần chính sách nạp BS năm/restated từ VCI years vào kỳ Q4 hoặc cập nhật checker; đây là quyết định phạm vi cần người thật xác nhận.",
+      "requires_human_confirmation": true,
+      "human_verified_by": null,
+      "assistant_verification": "assistant_pdf_check_2026-12-20"
+    },
+    {
+      "cell_id": "TCB_liabilities23",
+      "ticker": "TCB",
+      "key": "liabilities23",
+      "item_code": "total_liabilities",
+      "statement_type": "BS",
+      "item_type": "stock",
+      "vci_field": "bsa54",
+      "period": "2023-12-31",
+      "fiscal_year": 2023,
+      "benchmark": {
+        "stored_value_vnd": "717865947000000",
+        "unit": "VND",
+        "verified_pdf_value_vnd": "717865947000000",
+        "stored_matches_pdf": true,
+        "verification_note": "OCR ảnh render trang scan PDF p.99; giá trị khớp bản lưu benchmark.",
+        "source_ref": {
+          "document_id": "TCB_FY",
+          "document_sha256": "fd8537f52dad35c2e34bd81312223035bc4e9d4e0e34ac05f00a21f4d4d1ef34",
+          "url": "https://techcombank.com/content/dam/techcombank/public-site/documents/bao-cao-thuong-nien-nam-2024-vie.pdf",
+          "page": 99,
+          "cell": "TONG NO PHAI TRA; 2023-12-31",
+          "report_version": "annual_audited_2023_income_restated",
+          "scope": "consolidated",
+          "basis": "VAS",
+          "local_pdf_path": "data/raw/pdfs_reconcile/TCB_2024.pdf"
+        }
+      },
+      "snapshot": {
+        "found": false,
+        "lookup": {
+          "statement_type": "BS",
+          "item_code": "total_liabilities",
+          "period_type": "Q",
+          "fiscal_year": "2023",
+          "fiscal_quarter": "4"
+        }
+      },
+      "vci_raw": {
+        "quarters_q4": {
+          "value_vnd": "717853947000000",
+          "public_date": "2024-01-22",
+          "update_date": "2024-01-29",
+          "year_report": 2023,
+          "length_report": 4,
+          "field": "bsa54"
+        },
+        "years": {
+          "value_vnd": "717865947000000",
+          "public_date": "2024-03-28",
+          "update_date": "2025-03-18",
+          "year_report": 2023,
+          "field": "bsa54"
+        }
+      },
+      "comparison": {
+        "snapshot_minus_benchmark_stored_vnd": null,
+        "snapshot_minus_benchmark_pdf_vnd": null,
+        "status_from_source_cells_review": "no_direct_observation",
+        "status_after_pdf_verification": "no_direct_observation"
+      },
+      "cause_code": "missing_snapshot_fact_bank_total_liabilities_etl_catalog_gap",
+      "cause": "Khoản mục total_liabilities (VCI bsa54) có đủ trong VCI cache cho VCB/TCB năm 2023 và 2024, giá trị khớp PDF p.66 (VCB) và p.99 (TCB). Snapshot v2.0 không có dòng nào vì: (1) BANK_SPECS trong src/fin_assistant/etl/vn30_etl.py (dòng 136-155) không map bsa54; (2) PILOT_ITEM_CATALOG/CANONICAL_ITEM_CATALOG trong src/fin_assistant/etl/schema.py không có PilotItemSpec total_liabilities cho entity_group='bank' (chỉ có cho non_financial), nên chỉ thêm mapping sẽ lỗi KeyError; (3) semantic catalog (src/fin_assistant/semantic/catalog.py) đặt BS.TOTAL_LIABILITIES và metric total_liabilities/liabilities_to_equity trong NF_ONLY.",
+      "handling": "Giữ nguyên giá trị benchmark theo PDF; giữ trạng thái no_direct_observation của v2.0, không tự điền tay. Đề xuất phạm vi v3 nếu được xác nhận: bổ sung catalog/mapping/semantic cho total_liabilities ngân hàng, dựng lại Snapshot phiên bản mới, cập nhật test/manifest/bàn giao và kiểm hash. Lưu ý nếu chỉ map bsa54 từ quarters: 2 ô 2024 (VCB/TCB) khớp giá trị benchmark, còn 2 ô 2023 sẽ ra bản 2023Q4 gốc (VCB 1.670.680.015.000.000; TCB 717.853.947.000.000) khác số restated benchmark (VCB 1.674.644.070.000.000; TCB 717.865.947.000.000). Muốn khớp cả 4 ô còn cần chính sách nạp BS năm/restated từ VCI years vào kỳ Q4 hoặc cập nhật checker; đây là quyết định phạm vi cần người thật xác nhận.",
+      "requires_human_confirmation": true,
+      "human_verified_by": null,
+      "assistant_verification": "assistant_pdf_check_2026-12-20"
+    },
+    {
+      "cell_id": "TCB_equity23",
+      "ticker": "TCB",
+      "key": "equity23",
+      "item_code": "equity_total",
+      "statement_type": "BS",
+      "item_type": "stock",
+      "vci_field": "bsa78",
+      "period": "2023-12-31",
+      "fiscal_year": 2023,
+      "benchmark": {
+        "stored_value_vnd": "131616065000000",
+        "unit": "VND",
+        "verified_pdf_value_vnd": "131616065000000",
+        "stored_matches_pdf": true,
+        "verification_note": "OCR ảnh render trang scan PDF p.99; giá trị khớp bản lưu benchmark.",
+        "source_ref": {
+          "document_id": "TCB_FY",
+          "document_sha256": "fd8537f52dad35c2e34bd81312223035bc4e9d4e0e34ac05f00a21f4d4d1ef34",
+          "url": "https://techcombank.com/content/dam/techcombank/public-site/documents/bao-cao-thuong-nien-nam-2024-vie.pdf",
+          "page": 99,
+          "cell": "TONG VON CHU SO HUU; 2023-12-31",
+          "report_version": "annual_audited_2023_income_restated",
+          "scope": "consolidated",
+          "basis": "VAS",
+          "local_pdf_path": "data/raw/pdfs_reconcile/TCB_2024.pdf"
+        }
+      },
+      "snapshot": {
+        "found": true,
+        "lookup": {
+          "statement_type": "BS",
+          "item_code": "equity_total",
+          "period_type": "Q",
+          "fiscal_year": "2023",
+          "fiscal_quarter": "4"
+        },
+        "fact_id": "be2d5323dd64dbc1",
+        "value_vnd": "131628065000000",
+        "report_version": "original",
+        "as_of_date": "2024-01-22",
+        "source_report_id": "TCB_2023Q4_CONSOL_ORIGINAL",
+        "source_ref": "vci:TCB:2023Q4:BS:bsa78",
+        "is_restated": false,
+        "period_type": "Q",
+        "fiscal_year": 2023,
+        "fiscal_quarter": 4
+      },
+      "vci_raw": {
+        "quarters_q4": {
+          "value_vnd": "131628065000000",
+          "public_date": "2024-01-22",
+          "update_date": "2024-01-29",
+          "year_report": 2023,
+          "length_report": 4,
+          "field": "bsa78"
+        },
+        "years": {
+          "value_vnd": "131616065000000",
+          "public_date": "2024-03-28",
+          "update_date": "2025-03-18",
+          "year_report": 2023,
+          "field": "bsa78"
+        }
+      },
+      "comparison": {
+        "snapshot_minus_benchmark_stored_vnd": "12000000000",
+        "snapshot_minus_benchmark_pdf_vnd": "12000000000",
+        "status_from_source_cells_review": "version_mismatch",
+        "status_after_pdf_verification": "version_mismatch"
+      },
+      "cause_code": "version_mismatch_2023_original_vs_audited_restated",
+      "cause": "Ô benchmark lấy số so sánh năm 2023 đã kiểm toán/restated trong báo cáo năm 2024 (hoặc báo cáo Q4/2024) của doanh nghiệp/ngân hàng; giá trị này khớp VCI years 2023. Snapshot v2.0 chỉ có fact BS từ VCI quarters: bản 2023Q4 gốc (original, publicDate tháng 1/2024). ETL chỉ nạp BS ở vòng quarters (include_bs=True) và bỏ BS khi nạp years (include_bs=False, vn30_etl.py dòng 426-451), nên không có dòng BS FY2023 audited/restated trong Snapshot.",
+      "handling": "Giữ giá trị benchmark theo PDF cố định; giữ fact Snapshot v2.0 vì phản ánh đúng bản 2023Q4 gốc đã công bố. Ghi nhận đây là giới hạn độ phủ phiên bản của v2.0. Muốn bổ sung BS năm/restated phải mở rộng ETL và policy phiên bản, xử lý ngày as_of phù hợp (VCI years có updateDate sau publicDate), rồi dựng phiên bản mới sau khi được xác nhận.",
+      "requires_human_confirmation": true,
+      "human_verified_by": null,
+      "assistant_verification": "assistant_pdf_check_2026-12-20"
+    }
+  ]
+}

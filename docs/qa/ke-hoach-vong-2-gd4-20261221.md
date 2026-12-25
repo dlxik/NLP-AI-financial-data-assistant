@@ -36,8 +36,8 @@ Ba quyết định này thay cho mô hình 3B và lịch 468 lượt chạy tron
 | Thống nhất nhãn FY và TTM của câu ROE, ROA | Dev 27 dùng `FY`, Dev 38 dùng `TTM`, nên có cách giải đúng số vẫn bị chấm sai (mục 4.1) | Hiền, Linh, Cúc |
 | Chạy C2.2 trên nguồn `pdf-candidate` | Linh đã xác nhận nguồn ngày 21/12, chưa chạy mô hình | Lanh |
 | Lệnh chấm GĐ4 | `evaluate_phase4` mới được gọi trong test. Chưa có lệnh xuất tệp quyết định mà `tv4_compare.py` cần | Linh |
-| PDF cho 36 câu giữ riêng | Cần 52 báo cáo. Hồ sơ ngày 20/12 ghi chưa có | Chi |
-| Xác nhận bảng đối chiếu 26 ô lệch và 4 ô thiếu | Do trợ lý AI lập, chưa có người xác nhận, chưa có trên `main` | Chi |
+| PDF cho 36 câu giữ riêng | Cần 52 báo cáo. Workspace hiện chưa có `runs/phase4/tv4-v1/handoff/tv1-source-review.zip` hoặc manifest/keeper chứa đúng 52 nguồn; không thay bằng tập PDF khác. | Chi cung cấp nguồn; TV5 kiểm SHA và rà |
+| Xác nhận bảng đối chiếu 26 ô lệch và 4 ô thiếu | Biên bản trợ lý đã đưa lên `docs/qa/phase4-26-4-cell-reconciliation.md`; chi tiết từng ô ở `data/reference/phase4_26_4_cell_reconciliation_v1.json`. Kết quả vẫn chờ xác nhận người thật. | Chi/TV4 xác nhận |
 | Rà câu hỏi lại trong 36 câu | Chưa ghi nhận kết quả | Hiền |
 | Đối chiếu hai bản nhãn, khóa Gold | Chờ PDF và quy ước chấm | Hiền, Linh |
 | Sửa và xác nhận quy ước chấm GĐ4 | Vẫn là bản ứng viên, có hai lỗi phải sửa trước khi ký (mục 4) | Linh, cả nhóm |

@@ -41,6 +41,7 @@ Mỗi dòng biểu diễn đúng một khoản mục gốc (hoặc khoản mục
   - `IS` (`flow`): `bank_interest_income` (`isb25`), `net_interest_income` (`isb27`), `total_operating_income` (`isb38`), `net_income_total` (`isa20`), `net_income_parent` (`isa22`). **Không tồn tại `net_revenue`** cho nhóm `bank` (khóa cứng trong `validate_fact_dataframe`).
   - `BS` (`stock`): `total_assets` (`bsa53`), `equity_total` (`bsa78`), `nci` (`bsa210`), `equity_parent` (`equity_total - nci`).
   - `CF` (`flow`): `operating_cash_flow` (`cfa18`), `investing_cash_flow` (`cfa26`), `financing_cash_flow` (`cfa34`).
+  - **Giới hạn dữ liệu ngân hàng:** Snapshot v1.0/v2.0 không nạp `total_liabilities` (`bsa54`) cho 11 mã bank vì ETL/catalog chưa khai báo mapping; không đồng nghĩa báo cáo nguồn không có số. Trong 4 ô VCB/TCB cuối năm 2023/2024 được rà, VCI và PDF đều có giá trị nhưng Snapshot không có fact. Không tự điền v2.0; nếu bổ sung phải phát hành Snapshot phiên bản mới và rà lại Gold/câu hỏi phụ thuộc, gồm D409/D424.
 - **Quản lý thời gian & phiên bản:**
   - `as_of_date`: lấy trực tiếp từ `publicDate` của từng phần báo cáo (`IS`/`BS`/`CF`) trong VCI; fallback theo hạn luật định chỉ dùng nếu thiếu `publicDate` (`0` trường hợp thiếu trong Snapshot v1.0).
   - `report_version` & `is_restated`: `FY` gắn `audited`; quý 1 & 3 gắn `original`; quý 2 gắn `reviewed` nếu độ trễ công bố $\ge 40$ ngày; quý 4 gắn `audited` nếu độ trễ công bố $\ge 55$ ngày; bản công bố trễ $> 120$ ngày gắn `restated` + `is_restated=True`.
