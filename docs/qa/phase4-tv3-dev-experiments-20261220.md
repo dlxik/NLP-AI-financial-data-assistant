@@ -231,5 +231,20 @@ Nguồn log: `runs/phase4/exp-dev38-3b-b0-c21-c22/eval_summary.json`.
 - **`3B Dev-27` (`v0.7.1`):** giữ `first_pass` **`5/27`** (giải đúng `D413` ngay lượt 1: `D401, D413, D418, D425, D426`), `repair` **`6/27`** (`D407, D409, D413, D418, D425, D426`), sai âm thầm giảm **`4 → 3`** nhờ `missing_mentioned_year` chặn `D411` (bỏ sót năm `2024`).
 - **Điểm cần tối ưu tiếp nếu chạy vòng `v0.8`:** làm rõ câu nhắc `D401` theo 1 phương án duy nhất ("CHỈ đổi `equity_parent → equity_total`, GIỮ NGUYÊN bước trừ `nci`"), đồng thời hỗ trợ `3B` trên `roe_parent` (`0/5`) và `net_margin` (`1/6`) của Dev-38 `legacy`.
 
+## 10. Mốc v0.7.1 với 7B trên đủ 27 câu Dev (26/12/2026)
+
+TV3 chạy C2.2 tại `95d6da9` với `qwen2.5:7b` Q4_K_M, Dev-27 `v1.1` và Snapshot v2.0. Lượt chạy dùng chế độ `repair`, seed 11, nhiệt độ 0, context 6.144 token, tối đa 3 lượt gọi mỗi câu và timeout 600 giây mỗi lượt gọi. Bộ chấm đi cùng commit mốc.
+
+| Nhóm | Đúng hành vi | Sai âm thầm | Lỗi thực thi | Giây/câu |
+|---|---:|---:|---:|---:|
+| 9 câu đã chạy ở mục 9.2 | 8/9 | 1 | 0 | 100,21 |
+| 18 câu còn lại | 10/18 | 4 | 4 | 179,29 |
+| Toàn bộ Dev-27 | **18/27** | **5** | **4** | **152,93** |
+
+- Đúng số ở 14/23 câu có Gold `ok`. Tổng cộng 45 lượt gọi, mất 4.129,92 giây (68 phút 50 giây).
+- Lỗi thực thi gồm `c_language_error` ở D405 và `c22_verification_error` ở D417, D421, D427. Năm ca sai âm thầm là D401, D411, D414, D415 và D420.
+- Ngưỡng Dev trong [kế hoạch vòng 2](ke-hoach-vong-2-gd4-20261221.md) là đúng ít nhất 19/27 và sai âm thầm tối đa 2/27. Cần chấm lại dự đoán này bằng cùng quy ước chấm sẽ dùng cho v0.8 trước khi so sánh hai bản.
+- Kết quả nằm trong `runs/phase4/exp-dev27-7b-full-c22-v071/`. Báo cáo, dự đoán và trace đã được ghi trước khi console Windows báo lỗi mã hóa lúc in báo cáo. Log, dự đoán và trace đều có đủ 27 dòng.
+
 
 
