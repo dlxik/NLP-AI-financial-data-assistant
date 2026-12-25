@@ -39,7 +39,7 @@ _SURGICAL_VERIFIER_CODES: frozenset[str] = frozenset(
 )
 
 
-def _compact_prev_json(obj: Any, raw_text: str, limit: int = 1600) -> str:
+def _compact_prev_json(obj: Any, raw_text: str, limit: int = 4000) -> str:
     """Rút gọn JSON/văn bản lượt trước để repair sửa đúng chỗ lỗi."""
     text = json.dumps(obj, ensure_ascii=False) if obj is not None else raw_text.strip()
     return text if len(text) <= limit else text[:limit] + "...(truncated)"
