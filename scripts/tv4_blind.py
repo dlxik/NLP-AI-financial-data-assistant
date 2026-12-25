@@ -5,6 +5,7 @@ import json
 import re
 import sys
 import time
+import urllib.error
 import zipfile
 from collections import Counter
 from datetime import date, datetime, timezone
@@ -27,7 +28,7 @@ from fin_assistant.pipelines.phase3_runner import build_protocol_record, run_res
 
 FILES = ("plan.json", "custody.json", "collected.jsonl", "collection.json")
 SEEDS = (11, 22, 33)
-MODES = ("first_pass", "repair")
+PROTOCOL = "tv4-gd4-2"
 
 
 def sha(path):
@@ -48,8 +49,23 @@ def read(path):
 
 
 def code_hash():
-    paths = [Path(__file__).resolve(), *sorted((ROOT / "src/fin_assistant").rglob("*.py"))]
+    paths = [Path(__file__).resolve(), ROOT / "scripts/tv4_score_view.py",
+             *sorted((ROOT / "src/fin_assistant").rglob("*.py"))]
     return hashlib.sha256(encode({p.relative_to(ROOT).as_posix(): sha(p) for p in paths})).hexdigest()
+
+
+def scorer_files():
+    root = ROOT / "src/fin_assistant"
+    names = ["evaluation/" + f + ".py" for f in
+             ("scorer", "warnings", "models", "phase3", "phase4_policy")]
+    files = {"src/fin_assistant/" + name: sha(root / name) for name in names + ["pipelines/contract.py"]}
+    files["scripts/score_phase4.py"] = sha(ROOT / "scripts/score_phase4.py")
+    return files
+
+
+def scorer_hash():
+    manifest = json.dumps(scorer_files(), sort_keys=True, separators=(",", ":")) + "\n"
+    return hashlib.sha256(manifest.encode()).hexdigest()
 
 
 def schedule(questions):
@@ -68,11 +84,11 @@ def schedule(questions):
         ids.add(qid)
         texts.add(text)
         for method in ("B0", "C2.1", "C2.2"):
-            for mode in MODES[:1] if method == "B0" else MODES:
-                for run, seed in enumerate(SEEDS[:1] if method == "B0" else SEEDS, 1):
-                    jobs.append(dict(job_id=f"{method}.{mode}.{seed}.{qid}", question_id=qid,
-                                     method=method, mode=mode, seed=seed, run=run,
-                                     max_llm_calls=0 if method == "B0" else 1 if mode == "first_pass" else 3))
+            mode = "first_pass" if method == "B0" else "repair"
+            for run, seed in enumerate(SEEDS[:1] if method == "B0" else SEEDS, 1):
+                jobs.append(dict(job_id=f"{method}.{mode}.{seed}.{qid}", question_id=qid,
+                                 method=method, mode=mode, seed=seed, run=run,
+                                 max_llm_calls=0 if method == "B0" else 3))
     return jobs
 
 
@@ -90,6 +106,8 @@ def check_lock(lock, hashes):
             raise ValueError("Missing keeper digest: " + key)
     if any(lock.get(k) is not True for k in ("tv5_reviewed", "dev_passed", "snapshot_confirmed")):
         raise ValueError("Incomplete gate")
+    if lock["scorer_sha256"] != scorer_hash():
+        raise ValueError("Scorer files changed")
 
 
 def collect(job, raw):
@@ -120,7 +138,8 @@ def verify(folder, *, before_packaging=False):
         if sha(folder / name) != summary["sha256"][name]:
             raise ValueError("Hash mismatch: " + name)
     jobs = plan["jobs"]
-    if (len(jobs) != 468 or len({j["job_id"] for j in jobs}) != 468
+    expected = {"tv4-gd4-1": 468, PROTOCOL: 252}.get(plan["version"])
+    if (len(jobs) != expected or len({j["job_id"] for j in jobs}) != expected
             or hashlib.sha256(encode(jobs)).hexdigest() != custody["hashes"]["schedule"]):
         raise ValueError("Schedule mismatch")
     counts = Counter()
@@ -153,16 +172,61 @@ def verify(folder, *, before_packaging=False):
     return summary
 
 
+class AttemptClient:
+    """Track calls even when a network timeout prevents creation of a run log."""
+    def __init__(self, client):
+        self.client = client
+        self.responses = []
+
+    def generate(self, system_prompt, user_prompt, config):
+        try:
+            response = self.client.generate(system_prompt, user_prompt, config)
+        except (RuntimeError, urllib.error.URLError) as exc:
+            if isinstance(getattr(exc, "reason", None), TimeoutError) or (
+                str(exc).startswith("LLM API call failed after retries:") and
+                ("timed out" in str(exc).lower() or "timeout" in str(exc).lower())
+            ):
+                raise TimeoutError("LLM request timed out") from exc
+            raise
+        self.responses.append(response)
+        return response
+
+
+def run_llm(job, q, method, client, config):
+    client.responses.clear()
+    started = time.perf_counter()
+    try:
+        result = method.run_question(
+            question_id=q["question_id"], question_text=q["question"], question_date=q["question_date"],
+            run_id=job["job_id"], seed_override=job["seed"],
+            max_repair_calls_override=job["max_llm_calls"] - 1)
+    except TimeoutError:
+        previous = client.responses
+        record = build_protocol_record(
+            job=job, raw_response="\n".join(r.text for r in previous), output_dict=None,
+            error_type="timeout", latency_ms=(time.perf_counter() - started) * 1000,
+            num_llm_calls=len(previous) + 1, prompt_tokens=sum(r.prompt_tokens for r in previous),
+            completion_tokens=sum(r.completion_tokens for r in previous))
+        record["execution_meta"]["usage_incomplete"] = True
+        detail = dict(run_id=job["job_id"], pipeline_name=job["method"], seed=job["seed"],
+                      question_id=job["question_id"], error_type="timeout",
+                      timeout_sec=config.timeout_sec, **record["execution_meta"])
+        return record, detail
+    return run_result_to_protocol_record(job, result, config), result.log_record.to_dict()
+
+
 def execute(folder, questions, store, config, client, kind, hashes, lock_sha=None):
     jobs = schedule(questions)
     if hashes["schedule"] != hashlib.sha256(encode(jobs)).hexdigest():
         raise ValueError("Plan changed")
     by_id = {q["question_id"]: q for q in questions}
     folder.mkdir(parents=True, exist_ok=False)
-    save(folder / "plan.json", dict(version="tv4-gd4-1", kind=kind, jobs=jobs, question_count=36))
+    save(folder / "plan.json", dict(version=PROTOCOL, kind=kind, jobs=jobs, question_count=36))
     save(folder / "custody.json", dict(kind=kind, hashes=hashes, lock_sha256=lock_sha,
-         started_utc=datetime.now(timezone.utc).isoformat(), python=sys.version, model=config.model))
+         started_utc=datetime.now(timezone.utc).isoformat(), python=sys.version, model=config.model,
+         timeout_sec=config.timeout_sec, scorer_sha256=scorer_hash()))
     b0 = B0System(store, policy="default")
+    client = AttemptClient(client)
     c21 = MethodC(config, client, store, language_version=VERSION)
     c21.pipeline_name = "C2.1"
     methods = {"C2.1": c21, "C2.2": MethodC22(config, client, store)}
@@ -179,12 +243,8 @@ def execute(folder, questions, store, config, client, kind, hashes, lock_sha=Non
                     output_dict=out.to_dict(), error_type=None, latency_ms=(time.perf_counter()-start)*1000,
                     num_llm_calls=0, prompt_tokens=0, completion_tokens=0)
             else:
-                result = methods[job["method"]].run_question(
-                    question_id=q["question_id"], question_text=q["question"], question_date=q["question_date"],
-                    run_id=job["job_id"], seed_override=job["seed"],
-                    max_repair_calls_override=job["max_llm_calls"] - 1)
-                details.write(encode(result.log_record.to_dict()))
-                record = run_result_to_protocol_record(job, result, config)
+                record, detail = run_llm(job, q, methods[job["method"]], client, config)
+                details.write(encode(detail))
             raw.write(encode(record))
             raw.flush()
             row = collect(job, record)
@@ -236,8 +296,9 @@ def main():
     hashes = manifest(args.questions, args.facts, args.config)
     if args.action == "draft":
         args.folder.mkdir(parents=True, exist_ok=False)
+        save(args.folder / "scorer-files.json", scorer_files())
         save(args.folder / "lock.draft.json", dict(stage="draft", hashes=hashes, gold_sha256=None,
-             scorer_sha256=None, decision_sha256=None, tv5_reviewed=False, dev_passed=False,
+             scorer_sha256=scorer_hash(), decision_sha256=None, tv5_reviewed=False, dev_passed=False,
              snapshot_confirmed=False))
         return hashes
     if not args.lock or not args.lock_sha256 or sha(args.lock) != args.lock_sha256:
