@@ -513,6 +513,7 @@ def run_eval(
                     from fin_assistant.method_c.v21 import VERSION as V21_VERSION
 
                     pipe = MethodC(cfg, client, store, logger=logger, language_version=V21_VERSION)
+                    pipe.pipeline_name = "C2.1"
                 else:
                     raise ValueError(f"Phương pháp không hỗ trợ trong script GĐ4: {method!r}")
 

@@ -84,16 +84,28 @@ def score_phase4_case(gold: GoldCase, prediction: Mapping[str, Any] | None) -> C
 
     if prediction is not None and prediction.get("error_type"):
         return replace(score_case(gold, None), errors=("invalid prediction error_type",))
-    base = score_case(gold, prediction)
     if prediction is None:
-        return base
-
+        return score_case(gold, None)
+    # Only a reviewed, case-specific Gold amendment may admit another label.
+    # The historical scorer remains exact-match and is never changed here.
+    period = prediction.get("period")
+    period_allowed = (period == gold.period or
+                      isinstance(period, str) and period in gold.accepted_periods)
+    comparison_gold = replace(gold, period=period) if period_allowed and period != gold.period else gold
+    base = score_case(comparison_gold, prediction)
     errors = list(base.errors)
     metric = prediction.get("metric")
     if (gold.metric is None and isinstance(metric, str)
             and metric.strip().casefold() == "unresolved"
             and "metric unresolved" not in errors):
         errors.append("metric unresolved")
+    if gold.family == "conflicting_ownership_scope" and gold.status == "needs_clarification":
+        candidates = prediction.get("candidates")
+        if isinstance(candidates, list) and any(
+            candidate not in {"roe_ttm", "roe_total", "roe_basis", "period"}
+            for candidate in candidates
+        ):
+            errors.append("irrelevant clarification candidate")
 
     if (gold.status == "ok" and gold.answer_type == "single" and gold.unit == "VND"
             and prediction.get("status") == "ok"):
@@ -112,7 +124,7 @@ def score_phase4_case(gold: GoldCase, prediction: Mapping[str, Any] | None) -> C
     if gold.ticker is not None and prediction.get("ticker") != gold.ticker:
         if "ticker mismatch" not in errors:
             errors.append("ticker mismatch")
-    if gold.period is not None and prediction.get("period") != gold.period:
+    if gold.period is not None and not period_allowed:
         if "period mismatch" not in errors:
             errors.append("period mismatch")
 
@@ -158,6 +170,7 @@ def evaluate_phase4(
     contrast_pairs: Mapping[str, Sequence[str]] | None = None,
     bootstrap_draws: int = 2000,
     bootstrap_seed: int = 20261220,
+    decision_rows: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Score a frozen Phase 4 session with shared family-cluster bootstrap draws.
 
@@ -170,5 +183,6 @@ def evaluate_phase4(
         gold_cases, plan, collected, contrast_pairs=contrast_pairs,
         bootstrap_draws=bootstrap_draws, bootstrap_seed=bootstrap_seed,
         case_scorer=score_phase4_case, report_version="phase4-tv5-v1",
-        pipeline_by_method={"C1": "C", "C2.1": "C", "C2.2": "C"},
+        pipeline_by_method={"C1": "C"},
+        decision_rows=decision_rows,
     )

@@ -68,6 +68,7 @@ def evaluate_phase3(
     case_scorer: Callable[[GoldCase, Mapping[str, Any] | None], CaseScore] = score_case,
     report_version: str = "phase3-tv5-v1.2",
     pipeline_by_method: Mapping[str, str] | None = None,
+    decision_rows: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Score each planned job, then paired-cluster bootstrap questions by family.
 
@@ -141,6 +142,13 @@ def evaluate_phase3(
                 contract_invalid[key] += 1
                 case = _rejected(gold_by_id[qid], "malformed output contract")
         run_cases[key][qid] = case
+        if decision_rows is not None:
+            decision_rows.append({
+                "job_id": job["job_id"], "question_id": qid,
+                "method": job["method"], "mode": job["mode"],
+                "run": job["run"], "seed": job["seed"],
+                "collection_status": status, **case.to_dict(),
+            })
 
     ordered_ids = [g.question_id for g in gold_cases]
     for key, cases in run_cases.items():
