@@ -37,7 +37,6 @@ SOFT_VERIFIER_CODES: frozenset[str] = frozenset(
         "missing_avg_step",
         "period_not_in_question",
         "missing_mentioned_year",
-        "ownership_scope_conflict",
         "division_direction_mismatch",
         "subtraction_direction_mismatch",
     }

@@ -230,6 +230,9 @@ def test_c22_verifier_dev27_rules() -> None:
         known_tickers=known,
     )
     assert any(i.code == "ownership_scope_conflict" for i in issues_426)
+    from fin_assistant.c22.verifier import SOFT_VERIFIER_CODES
+
+    assert "ownership_scope_conflict" not in SOFT_VERIFIER_CODES
 
     # Dual-scope ratio (D427 style) must NOT trigger conflict, MUST require unit='times'
     dual_wrong_unit = _plan(
