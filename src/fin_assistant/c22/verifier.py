@@ -22,7 +22,7 @@ _DUAL_ROE_COMPARE_RE = re.compile(
     r"\b(?:muon ca hai pham vi|ca hai pham vi|gap may lan|gap bao nhieu lan|bang bao nhieu lan|cao gap may lan|chia cho|ty so|tinh theo so lan|theo so lan|la mot lan|la 1 lan)\b"
 )
 _NCI_PROFIT_CUE_RE = re.compile(
-    r"\b(?:khong kiem soat|co dong thieu so|khong thuoc(?: ve)? co dong(?: cong ty)? me|sau khi tru phan co dong me)\b"
+    r"\b(?:khong kiem soat|co dong thieu so|khong thuoc(?: ve)? co dong(?: cong ty)? me|sau khi tru phan co dong me|con lai sau khi loai phan(?: cua)? co dong me)\b"
 )
 _VND_CUE_RE = re.compile(r"\b(?:bao nhieu|don vi|theo)\s+vnd\b")
 _WHOLE_TO_PARTS: dict[str, set[str]] = {
@@ -37,7 +37,6 @@ SOFT_VERIFIER_CODES: frozenset[str] = frozenset(
         "missing_avg_step",
         "period_not_in_question",
         "missing_mentioned_year",
-        "ownership_scope_conflict",
         "division_direction_mismatch",
         "subtraction_direction_mismatch",
     }
@@ -195,6 +194,11 @@ def _roe_scope(step: PlanStep, by_id: dict[str, PlanStep]) -> str | None:
 
 
 def _roe_pair_expected_order(q_norm: str) -> tuple[str, str] | None:
+    q_norm = re.sub(
+        r"\bty suat (?:sinh loi|loi nhuan) tren von (?:cua )?(?:toan bo co dong|toan tap doan)\b",
+        "roe toan bo", q_norm,
+    )
+    q_norm = re.sub(r"\bty suat tuong ung cua (?:rieng )?co dong me\b", "roe me", q_norm)
     """Nếu câu so sánh/chia hai ROE ('toàn bộ' vs 'mẹ'), trả thứ tự phạm vi (tử số, mẫu số)."""
     if not _DUAL_ROE_COMPARE_RE.search(q_norm):
         return None
@@ -217,6 +221,53 @@ def _roe_pair_expected_order(q_norm: str) -> tuple[str, str] | None:
             return (scopes[1], scopes[0])
         return (scopes[0], scopes[1])
     return None
+
+
+def _check_profit_ratio(
+    q_norm: str, plan: SubQueryPlan, by_id: dict[str, PlanStep],
+) -> list[VerificationIssue]:
+    """Check the final ratio, keeping intermediate subtractions available for other calculations."""
+    output = by_id.get(plan.output_step)
+    if not output or output.op != "divide" or len(output.operands) != 2:
+        return []
+    num, den = (by_id[key] for key in output.operands)
+    if not re.search(r"\b(?:lnst|lai sau thue|loi nhuan sau thue)\b", q_norm):
+        return []
+    if _NCI_PROFIT_CUE_RE.search(q_norm):
+        if (re.search(r"\b(?:thay doi|bien dong|chenh|chenh lech)\b", q_norm)
+                and num.op == den.op == "subtract"
+                and len(num.operands) == len(den.operands) == 2
+                and all(
+                    [by_id[key].metric for key in step.operands] == ["npat", "npat_parent"]
+                    for step in (num, den)
+                )):
+            return [VerificationIssue(
+                code="profit_change_ratio_mismatch", step_id=output.step_id,
+                message="Chia chênh lệch LNST của cổ đông không kiểm soát giữa hai kỳ cho chênh lệch LNST hợp nhất giữa hai kỳ.",
+            )]
+        return []
+    if not _PARENT_ROE_CUES.search(q_norm) or not re.search(r"\b(?:ty so|ty trong|ty le|chiem|bao nhieu phan)\b", q_norm):
+        return []
+    if num.op == "subtract" and den.metric == "npat" and [
+        by_id[key].metric for key in num.operands
+    ] == ["npat", "npat_parent"]:
+        return [VerificationIssue(
+            code="profit_share_scope_mismatch", step_id=output.step_id,
+            message="Tử số phải là LNST cổ đông mẹ (npat_parent), không lấy phần còn lại sau khi trừ LNST mẹ.",
+        )]
+    if num.op == den.op == "add" and plan.output_period:
+        years = set(_YEAR_RE.findall(q_norm))
+        if len(years) == 2 and re.search(r"\b(?:cong don|gop|tong)\b", q_norm):
+            latest = max(years)
+            if latest not in plan.output_period and all(
+                {year for key in step.operands for year in _STEP_YEAR_RE.findall(by_id[key].period or "")} == years
+                for step in (num, den)
+            ):
+                return [VerificationIssue(
+                    code="aggregate_period_mismatch", step_id=output.step_id,
+                    message=f"Kỳ đầu ra của tỷ lệ cộng dồn hai năm là FY{latest}. Giữ nguyên các bước lấy số liệu.",
+                )]
+    return []
 
 
 def _check_directions(
@@ -335,7 +386,7 @@ def _check_directions(
                 if got_num == exp_den and got_den == exp_num:
                     issues.append(
                         VerificationIssue(
-                            code="division_direction_mismatch",
+                            code="roe_scope_order_mismatch",
                             step_id=step.step_id,
                             message=(
                                 f"Bước '{step.step_id}' (divide) đang chia ngược hai ROE: câu hỏi nêu ROE '{exp_num}' "
@@ -448,7 +499,10 @@ def verify_c22_response(
 
     ask_quarter_only = bool(_Q_ONLY_PHRASE_RE.search(q_norm))
     ask_ytd = bool(_YTD_PHRASE_RE.search(q_norm))
-    negates_avg = bool(_AVG_NEGATION_RE.search(q_norm))
+    negates_avg = bool(_AVG_NEGATION_RE.search(q_norm)) or bool(
+        re.search(r"\bchi lay (?:so )?(?:von|tai san|so du).{0,35}\bcuoi nam\b", q_norm)
+        and "dau nam" not in q_norm
+    ) or bool(re.search(r"\bso du ngay 31/12", q_norm))
     asks_nci_profit = bool(
         ("lnst" in q_norm or "loi nhuan" in q_norm)
         and _NCI_PROFIT_CUE_RE.search(q_norm)
@@ -681,6 +735,7 @@ def verify_c22_response(
                 )
 
     issues.extend(_check_directions(q_norm, response, by_id))
+    issues.extend(_check_profit_ratio(q_norm, plan, by_id))
 
     if (
         ("lnst" in q_norm or "loi nhuan sau thue" in q_norm)

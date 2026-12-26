@@ -230,6 +230,9 @@ def test_c22_verifier_dev27_rules() -> None:
         known_tickers=known,
     )
     assert any(i.code == "ownership_scope_conflict" for i in issues_426)
+    from fin_assistant.c22.verifier import SOFT_VERIFIER_CODES
+
+    assert "ownership_scope_conflict" not in SOFT_VERIFIER_CODES
 
     # Dual-scope ratio (D427 style) must NOT trigger conflict, MUST require unit='times'
     dual_wrong_unit = _plan(
@@ -617,7 +620,7 @@ def test_c22_verifier_dev27_rules() -> None:
         known_tickers=known,
     )
     assert not any(i.code == "ownership_scope_conflict" for i in roe_inv_issues)
-    assert any(i.code == "division_direction_mismatch" and "['Q2', 'Q1']" in i.message for i in roe_inv_issues)
+    assert any(i.code == "roe_scope_order_mismatch" and "['Q2', 'Q1']" in i.message for i in roe_inv_issues)
     roe_base_one_ok = _plan(
         [
             _lk("Q1", "roe_total", "AAA", "FY2024", "ratio"),
@@ -635,7 +638,7 @@ def test_c22_verifier_dev27_rules() -> None:
         known_tickers=known,
     ) == []
     assert any(
-        i.code == "division_direction_mismatch"
+        i.code == "roe_scope_order_mismatch"
         for i in verify_c22_response(
             "Ở AAA năm 2024, nếu coi ROE mẹ là một lần thì ROE toàn tập đoàn tương ứng bao nhiêu lần?",
             parse_c22_response(roe_inv),
@@ -1200,3 +1203,29 @@ def test_dev27_all_gold_plans_pass_on_snapshot_v2() -> None:
             )
 
     assert not failures, "\n".join(failures)
+
+
+def test_verifier_checks_profit_share_scope_and_cumulative_period():
+    from fin_assistant.c22.verifier import SOFT_VERIFIER_CODES
+
+    question = "Bao nhiêu phần LNST hợp nhất MSN năm 2024 thuộc cổ đông mẹ? Trả tỷ lệ."
+    plan = _plan(
+        [
+            _lk("T", "npat", "MSN", "FY2024"),
+            _lk("P", "npat_parent", "MSN", "FY2024"),
+            _op("N", "subtract", "T", "P", "VND"),
+            _op("R", "divide", "N", "T", "ratio"),
+        ],
+        "R", ticker="MSN", period="FY2024", unit="ratio",
+    )
+    issues = verify_c22_response(question, parse_c22_response(plan), known_tickers={"MSN"})
+    assert {"profit_share_scope_mismatch"} <= {i.code for i in issues} - SOFT_VERIFIER_CODES
+    nci_question = "Phần LNST còn lại sau khi loại phần của cổ đông mẹ chiếm tỷ lệ nào trong LNST hợp nhất MSN năm 2024?"
+    assert not verify_c22_response(nci_question, parse_c22_response(plan), known_tickers={"MSN"})
+
+    question = "Tính tỷ trọng LNST mẹ trong tổng LNST hợp nhất cộng dồn hai năm 2024 và 2025 của VHM theo tỷ lệ."
+    plan = _gold_plan_for_case("D405", "VHM", "FY2025")
+    assert not verify_c22_response(question, parse_c22_response(plan), known_tickers={"VHM"})
+    plan["plan"]["output_period"] = "FY2024"
+    issues = verify_c22_response(question, parse_c22_response(plan), known_tickers={"VHM"})
+    assert {"aggregate_period_mismatch"} <= {i.code for i in issues} - SOFT_VERIFIER_CODES
