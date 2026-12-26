@@ -7,13 +7,26 @@ import unicodedata
 from dataclasses import dataclass
 from typing import Any
 
-from ..semantic.catalog import METRICS
+from ..semantic.catalog import FLOW, METRICS
 from .schema import CALC_OPS, C22_EXTRA_METRICS, LOOKUP_OPS, C22Response, PlanStep, SubQueryPlan, calc_unit
 
 _YEAR_RE = re.compile(r"\b(20[1-3]\d)\b")
 _QUARTER_RE = re.compile(r"\b(?:q|quy\s*)([1-4])\s*[/\-]?\s*(20[1-3]\d)?\b")
-_YTD_PHRASE_RE = re.compile(r"\bluy ke\s*(3|6|9|12)\s*thang\b")
-_Q_ONLY_PHRASE_RE = re.compile(r"\b(?:rieng\s*(?:q|quy)\s*[1-4]|(?:q|quy)\s*[1-4]\s*rieng)\b")
+_YEAR_TAIL = r"(?:\s*(?:/|-)?\s*(?:dau\s+)?(?:nam\s+)?(?:nay\b|20[1-3]\d\b))?"
+# "lũy kế đến hết quý 3", "từ đầu năm đến 30/9": mốc cuối của số lũy kế, không phải quý đơn lẻ.
+_YTD_UNTIL_RE = re.compile(
+    r"\b(?:luy ke|cong don|tu dau nam)(?:\s+(?:tu|dau|nam|tinh|den|toi|het|cuoi|ngay))*\s+"
+    r"(?:(?:quy\s*|q)(?P<q>[1-4])|(?:3[01]\s*/\s*|thang\s*)0?(?P<m>3|6|9|12))\b" + _YEAR_TAIL
+)
+# Bỏ qua "12 tháng 9" (ngày tháng) và "3 tháng cuối năm", "12 tháng gần nhất" (không tính từ đầu năm).
+_MONTHS_RE = re.compile(
+    r"\b(?P<n>3|6|9|12|ba|sau|chin|muoi hai)\s*thang\b(?!\s*\d{1,2}\b)"
+    r"(?!\s*(?:cuoi|gan|qua|truoc|tiep|lien|ket thuc|cua quy|quy))(?:\s+dau)?" + _YEAR_TAIL
+)
+_MONTH_WORDS = {"ba": 3, "sau": 6, "chin": 9, "muoi hai": 12}
+_FULL_YEAR_RE = re.compile(r"\b(?:ca nam|luy ke nam)\b" + _YEAR_TAIL)
+_QUARTER_MENTION_RE = re.compile(r"\b(?:quy\s*|q)[1-4]\b" + _YEAR_TAIL)
+_CUMULATIVE_CUE_RE = re.compile(r"\b(?:luy ke|cong don|tu dau nam|\d+\s*thang|(?:ba|chin|muoi hai)\s+thang)\b")
 _TIMES_CUE_RE = re.compile(r"\b(?:gap|bang)\s+(?:may|bao nhieu)\s+lan\b")
 _AVG_NEGATION_RE = re.compile(
     r"\b(?:thay vi|khong\s+(?:lay|tinh|dung|phai)|chu khong(?:\s+(?:lay|tinh|dung|phai))?)\s+binh quan\b"
@@ -21,12 +34,13 @@ _AVG_NEGATION_RE = re.compile(
 _DUAL_ROE_COMPARE_RE = re.compile(
     r"\b(?:muon ca hai pham vi|ca hai pham vi|gap may lan|gap bao nhieu lan|bang bao nhieu lan|cao gap may lan|chia cho|ty so|tinh theo so lan|theo so lan|la mot lan|la 1 lan)\b"
 )
+_Q_ONLY_PHRASE_RE = re.compile(r"\b(?:rieng\s*(?:q|quy)\s*[1-4]|(?:q|quy)\s*[1-4]\s*rieng)\b")
 _NCI_PROFIT_CUE_RE = re.compile(
     r"\b(?:khong kiem soat|co dong thieu so|khong thuoc(?: ve)? co dong(?: cong ty)? me|sau khi tru phan co dong me|con lai sau khi loai phan(?: cua)? co dong me)\b"
 )
 _VND_CUE_RE = re.compile(r"\b(?:bao nhieu|don vi|theo)\s+vnd\b")
 _WHOLE_TO_PARTS: dict[str, set[str]] = {
-    "npat": {"npat_parent"},
+    "npat": {"npat_parent", "npat_nci"},
     "equity_total": {"equity_parent", "nci"},
 }
 # Các lỗi suy từ cách đặt câu tiếng Việt (soft): chỉ nhắc mô hình một lần trong chế độ repair.
@@ -42,8 +56,16 @@ SOFT_VERIFIER_CODES: frozenset[str] = frozenset(
     }
 )
 _STEP_YEAR_RE = re.compile(r"(20[1-3]\d)")
-_PERIOD_YTD_RE = re.compile(r"^(?:3|6|9|12)M20\d{2}$", re.IGNORECASE)
+_PERIOD_YTD_RE = re.compile(r"^(?:(3|6|9|12)M|FY)20\d{2}$", re.IGNORECASE)
 _PERIOD_Q_RE = re.compile(r"^20\d{2}Q[1-4]$", re.IGNORECASE)
+_SHARE_PATTERNS = (
+    re.compile(r"\bty trong\s+(?:cua\s+)?([a-z0-9_ ]{3,60}?)\s+(?:trong|tren|so voi)\s+([a-z0-9_ ]{3,60})"),
+    re.compile(
+        r"([a-z0-9_ ]{3,60}?)\s+chiem\s+(?:ty trong|ty le|bao nhieu|may)"
+        r"(?:\s+(?:bao nhieu|nao|la|phan|tram))*\s*%?\s+(?:(?:trong|cua)\s+)?([a-z0-9_ ]{3,60})"
+    ),
+)
+_POOLED_RE = re.compile(r"\bcong don\b|(?<!lai )(?<!nhuan )\bgop (?:ca|hai|2|chung)\b")
 _PARENT_ROE_CUES = re.compile(r"\b(co dong me|cong ty me|von me|cua me|roe me|lnst me)\b")
 _TOTAL_ROE_CUES = re.compile(
     r"\b(toan tap doan|hop nhat toan bo|roe toan bo|lnst toan bo|tong von|von tong|loi ich co dong khong kiem soat|tong lnst)\b"
@@ -162,6 +184,135 @@ def _step_matches_concept(step: PlanStep, concept: str, by_id: dict[str, PlanSte
     return False
 
 
+def _step_concept(step: PlanStep, by_id: dict[str, PlanStep]) -> str | None:
+    """Khái niệm của một bước, giữ nguyên qua phép cộng/bình quân nhiều kỳ của cùng một chỉ tiêu."""
+    if step.op in LOOKUP_OPS:
+        return step.metric if step.change is None else None
+    if len(step.operands) != 2:
+        return None
+    left, right = (_step_concept(by_id[sid], by_id) for sid in step.operands)
+    if step.op in ("add", "avg"):
+        return left if left == right else None
+    if step.op == "subtract":
+        return {
+            ("npat", "npat_parent"): "npat_nci",
+            ("equity_total", "nci"): "equity_parent",
+            ("net_revenue", "gross_profit"): "cogs",
+        }.get((left or "", right or ""))
+    return None
+
+
+def _share_direction(q_norm: str) -> tuple[str, str] | None:
+    """(tử số, mẫu số) của câu "tỷ trọng X trong Y" hoặc "X chiếm bao nhiêu phần trăm Y"."""
+    for pattern in _SHARE_PATTERNS:
+        m = pattern.search(q_norm)
+        if not m:
+            continue
+        part, whole = (
+            "npat_nci"
+            if _NCI_PROFIT_CUE_RE.search(text) and re.search(r"\b(?:lnst|loi nhuan|lai sau thue)\b", text)
+            else _match_concept(text)
+            for text in m.groups()
+        )
+        if part and whole and part != whole:
+            return part, whole
+    return None
+
+
+def _asked_windows(q_norm: str) -> tuple[bool, set[int]] | None:
+    """Cửa sổ kỳ câu hỏi nêu: (có hỏi quý đơn lẻ?, các độ dài lũy kế theo tháng).
+
+    Trả ``None`` khi câu không nêu hoặc nêu theo cách chưa đọc chắc được, để không chặn nhầm.
+    """
+    months: set[int] = set()
+
+    def until(m: re.Match[str]) -> str:
+        months.add(int(m["q"]) * 3 if m["q"] else int(m["m"]))
+        return " "
+
+    def length(m: re.Match[str]) -> str:
+        months.add(_MONTH_WORDS.get(m["n"]) or int(m["n"]))
+        return " "
+
+    def full_year(_: re.Match[str]) -> str:
+        months.add(12)
+        return " "
+
+    text = _YTD_UNTIL_RE.sub(until, q_norm)
+    if months and _QUARTER_MENTION_RE.search(text) and not _Q_ONLY_PHRASE_RE.search(text):
+        return None  # vd "lũy kế quý 1 và quý 2"
+    before = len(months)
+    text = _MONTHS_RE.sub(length, text)
+    text = _FULL_YEAR_RE.sub(full_year, text)
+    text, quarters = _QUARTER_MENTION_RE.subn(" ", text)
+    if len(months) > before or before:
+        text = re.sub(r"\b(?:luy ke|cong don|tu dau nam)\b", " ", text)
+    if (not months and not quarters) or _CUMULATIVE_CUE_RE.search(text):
+        return None
+    # Còn nhắc năm ở chỗ khác ("quý 4/2024 so với năm 2024") thì số cả năm cũng hợp lệ.
+    if re.search(r"\b(?:nam|20[1-3]\d)\b", re.sub(r"\b(?:cung ky )?nam (?:truoc|ngoai)\b", " ", text)):
+        months.add(12)
+    return bool(quarters), months
+
+
+def _bridge_steps(plan: SubQueryPlan, by_id: dict[str, PlanStep]) -> set[str]:
+    """Các bước tra được ghép để suy kỳ khác, vd 9M = Q1 + Q2 + Q3 hoặc Q3 = 9M − 6M."""
+
+    def leaves(step: PlanStep) -> list[PlanStep]:
+        if step.op in LOOKUP_OPS:
+            return [step]
+        if step.op in ("add", "subtract"):
+            return [leaf for sid in step.operands for leaf in leaves(by_id[sid])]
+        return []
+
+    exempt: set[str] = set()
+    for step in plan.steps:
+        if step.op not in ("add", "subtract"):
+            continue
+        groups: dict[tuple[str | None, tuple[str, ...], str], list[PlanStep]] = {}
+        for leaf in leaves(step):
+            year = _STEP_YEAR_RE.search(leaf.period or "")
+            if year:
+                groups.setdefault((leaf.metric, tuple(leaf.tickers), year.group(1)), []).append(leaf)
+        for group in groups.values():
+            if len({leaf.period for leaf in group}) > 1:
+                exempt.update(leaf.step_id for leaf in group)
+    return exempt
+
+
+def _check_windows(q_norm: str, plan: SubQueryPlan, by_id: dict[str, PlanStep]) -> list[VerificationIssue]:
+    """T6 — quý đơn lẻ, lũy kế n tháng và cả năm là các kỳ khác nhau (chỉ xét chỉ tiêu theo thời kỳ)."""
+    asked = _asked_windows(q_norm)
+    if asked is None:
+        return []
+    quarters, months = asked
+    wanted = " hoặc ".join(
+        (["quý đơn lẻ"] if quarters else []) + ["cả năm (FY)" if n == 12 else f"lũy kế {n} tháng ({n}M)" for n in sorted(months)]
+    )
+    exempt = _bridge_steps(plan, by_id)
+    issues: list[VerificationIssue] = []
+    for step in plan.steps:
+        if (
+            step.op not in LOOKUP_OPS
+            or step.step_id in exempt
+            or step.metric not in METRICS
+            or METRICS[step.metric].kind not in (FLOW, "ratio_window")
+        ):
+            continue
+        period = step.period or ""
+        ytd = _PERIOD_YTD_RE.match(period)
+        wrong = int(ytd.group(1) or 12) not in months if ytd else bool(_PERIOD_Q_RE.match(period)) and not quarters
+        if wrong:
+            issues.append(
+                VerificationIssue(
+                    code="quarter_vs_ytd_mismatch",
+                    step_id=step.step_id,
+                    message=f"Câu hỏi yêu cầu {wanted} nhưng bước '{step.step_id}' chọn kỳ '{period}'.",
+                )
+            )
+    return issues
+
+
 def _is_soft_issue(code: str) -> bool:
     return code in SOFT_VERIFIER_CODES
 
@@ -193,34 +344,55 @@ def _roe_scope(step: PlanStep, by_id: dict[str, PlanStep]) -> str | None:
     return None
 
 
+_ROE_MENTION_RE = re.compile(
+    r"\broe\s+(?:(?:cua|theo|tinh cho)\s+)?(?:rieng\s+)?"
+    r"(?:(?P<total>toan bo|toan tap doan|hop nhat|tong)|(?:co dong\s+)?(?:cong ty\s+)?me)\b"
+)
+_ROE_DEN_BEFORE_RE = re.compile(r"\b(?:so voi|coi|chia cho|mau so la)\s+(?:ca\s+)?$")
+_ROE_NUM_BEFORE_RE = re.compile(r"\btu so la\s+$")
+# Vai trò nêu ngay sau ROE. Không băng qua dấu câu hay "vốn", "số dư": "vốn bình quân làm mẫu số" nói về vốn.
+_ROE_ROLE_AFTER_RE = re.compile(
+    r"^(?:(?!\b(?:von|so du|tai san|lnst)\b)[^.,;?])*?\b(?:(?P<den>(?:lam|la) (?:mau so|goc|moc|mot lan|1 lan))|(?:lam|la) tu so)\b"
+)
+_ROE_RATIO_BETWEEN_RE = re.compile(r"\b(?:chia cho|(?:gap|bang)\s+(?:may|bao nhieu)\s+lan)\b")
+
+
 def _roe_pair_expected_order(q_norm: str) -> tuple[str, str] | None:
+    """Nếu câu so sánh/chia hai ROE ('toàn bộ' vs 'mẹ'), trả thứ tự phạm vi (tử số, mẫu số)."""
     q_norm = re.sub(
         r"\bty suat (?:sinh loi|loi nhuan) tren von (?:cua )?(?:toan bo co dong|toan tap doan)\b",
         "roe toan bo", q_norm,
     )
     q_norm = re.sub(r"\bty suat tuong ung cua (?:rieng )?co dong me\b", "roe me", q_norm)
-    """Nếu câu so sánh/chia hai ROE ('toàn bộ' vs 'mẹ'), trả thứ tự phạm vi (tử số, mẫu số)."""
     if not _DUAL_ROE_COMPARE_RE.search(q_norm):
         return None
-    matches = list(re.finditer(r"\broe\s+(toan bo|toan tap doan|hop nhat|co dong me|me)\b", q_norm))
-    if len(matches) < 2:
+    mentions = list(_ROE_MENTION_RE.finditer(q_norm))
+    scopes = ["total" if m["total"] else "parent" for m in mentions]
+    if len(set(scopes)) < 2:
         return None
-    first_match = matches[0]
-    scopes: list[str] = []
-    for m in matches:
-        tok = m.group(1)
-        scope = "total" if tok in ("toan bo", "toan tap doan", "hop nhat") else "parent"
-        if not scopes or scopes[-1] != scope:
-            scopes.append(scope)
-        if len(scopes) == 2:
-            break
-    if len(scopes) == 2 and scopes[0] != scopes[1]:
-        # Cách nói "nếu coi ROE A là một/1 lần thì ROE B tương ứng bao nhiêu lần?": A là mẫu số, B là tử số.
-        prefix = q_norm[max(0, first_match.start() - 12) : first_match.start()]
-        if "coi " in prefix or "la mot lan" in q_norm or "la 1 lan" in q_norm:
-            return (scopes[1], scopes[0])
-        return (scopes[0], scopes[1])
-    return None
+    other = {"total": "parent", "parent": "total"}
+
+    # 1. Câu nói rõ ROE nào là mẫu số/mốc so sánh, dù ROE đó đứng trước hay sau.
+    dens: set[str] = set()
+    for i, (m, scope) in enumerate(zip(mentions, scopes)):
+        before = q_norm[: m.start()]
+        after = q_norm[m.end() : mentions[i + 1].start() if i + 1 < len(mentions) else len(q_norm)]
+        role = _ROE_ROLE_AFTER_RE.match(after)
+        if _ROE_DEN_BEFORE_RE.search(before) or (role and role["den"]):
+            dens.add(scope)
+        if _ROE_NUM_BEFORE_RE.search(before) or (role and not role["den"]):
+            dens.add(other[scope])
+    if len(dens) == 1:
+        den = dens.pop()
+        return other[den], den
+    if dens:
+        return None
+    # 2. "<ROE A> gấp mấy lần <ROE B>".
+    for i in range(len(mentions) - 1):
+        if scopes[i] != scopes[i + 1] and _ROE_RATIO_BETWEEN_RE.search(q_norm[mentions[i].end() : mentions[i + 1].start()]):
+            return scopes[i], scopes[i + 1]
+    # 3. Mặc định: ROE nhắc trước là tử số.
+    return scopes[0], other[scopes[0]]
 
 
 def _check_profit_ratio(
@@ -228,6 +400,17 @@ def _check_profit_ratio(
 ) -> list[VerificationIssue]:
     """Check the final ratio, keeping intermediate subtractions available for other calculations."""
     output = by_id.get(plan.output_step)
+    if output and output.op == "avg" and _POOLED_RE.search(q_norm) and not re.search(r"\b(?:trung binh|binh quan)\b", q_norm):
+        ratios = [by_id[key] for key in output.operands]
+        pairs = [tuple(_step_concept(by_id[key], by_id) for key in r.operands) for r in ratios if r.op == "divide"]
+        if len(pairs) == 2 and pairs[0] == pairs[1] and None not in pairs[0]:
+            return [VerificationIssue(
+                code="pooled_ratio_mismatch", step_id=output.step_id,
+                message=(
+                    "Tỷ trọng gộp nhiều kỳ = tổng tử số các kỳ / tổng mẫu số các kỳ, không phải trung bình các tỷ trọng: "
+                    "dùng 'add' cho tử số, 'add' cho mẫu số rồi 'divide'."
+                ),
+            )]
     if not output or output.op != "divide" or len(output.operands) != 2:
         return []
     num, den = (by_id[key] for key in output.operands)
@@ -290,6 +473,9 @@ def _check_directions(
         div_match = ratio_match
     div_num_c = _match_concept(div_match.group(1)) if div_match else None
     div_den_c = _match_concept(div_match.group(2)) if div_match else None
+    share = _share_direction(q_norm)
+    if share is not None:
+        div_num_c, div_den_c = share
 
     cmp_years = re.search(r"\b(20[1-3]\d)\b[^.,;?\n]{0,40}\bso voi\b[^.,;?\n]{0,20}\b(20[1-3]\d)\b", q_norm)
     later_year, earlier_year = (
@@ -333,11 +519,10 @@ def _check_directions(
         if step.op == "divide" and len(step.operands) == 2:
             num = by_id[step.operands[0]]
             den = by_id[step.operands[1]]
+            num_c, den_c = _step_concept(num, by_id), _step_concept(den, by_id)
             appended_div_issue = False
             if div_num_c and div_den_c and div_num_c != div_den_c:
-                if _step_matches_concept(num, div_den_c, by_id) and _step_matches_concept(
-                    den, div_num_c, by_id
-                ):
+                if num_c == div_den_c and den_c == div_num_c:
                     issues.append(
                         VerificationIssue(
                             code="division_direction_mismatch",
@@ -351,8 +536,7 @@ def _check_directions(
                     appended_div_issue = True
             if (
                 not appended_div_issue
-                and num.metric in _WHOLE_TO_PARTS
-                and den.metric in _WHOLE_TO_PARTS[num.metric]
+                and den_c in _WHOLE_TO_PARTS.get(num_c or "", set())
                 and not _TIMES_CUE_RE.search(q_norm)
                 and any(
                     cue in q_norm
@@ -372,8 +556,8 @@ def _check_directions(
                         code="division_direction_mismatch",
                         step_id=step.step_id,
                         message=(
-                            f"Bước '{step.step_id}' (divide) đang chia ngược tổng thể '{num.metric}' ({num.step_id}) "
-                            f"cho bộ phận '{den.metric}' ({den.step_id}); để tính phần/tỷ trọng thuộc bộ phận, "
+                            f"Bước '{step.step_id}' (divide) đang chia ngược tổng thể '{num_c}' ({num.step_id}) "
+                            f"cho bộ phận '{den_c}' ({den.step_id}); để tính phần/tỷ trọng thuộc bộ phận, "
                             f"phải đặt bộ phận ở tử số và tổng thể ở mẫu số: operands=['{den.step_id}', '{num.step_id}']."
                         ),
                     )
@@ -389,8 +573,8 @@ def _check_directions(
                             code="roe_scope_order_mismatch",
                             step_id=step.step_id,
                             message=(
-                                f"Bước '{step.step_id}' (divide) đang chia ngược hai ROE: câu hỏi nêu ROE '{exp_num}' "
-                                f"trước ROE '{exp_den}' nên phải đặt '{den.step_id}' ở tử số và '{num.step_id}' ở mẫu số: "
+                                f"Bước '{step.step_id}' (divide) đang chia ngược hai ROE: câu hỏi lấy ROE '{exp_num}' "
+                                f"chia cho ROE '{exp_den}' nên phải đặt '{den.step_id}' ở tử số và '{num.step_id}' ở mẫu số: "
                                 f"operands=['{den.step_id}', '{num.step_id}']."
                             ),
                         )
@@ -497,8 +681,6 @@ def verify_c22_response(
             if has_accel_cue:
                 allowed_years.add(str(min_year - 2))
 
-    ask_quarter_only = bool(_Q_ONLY_PHRASE_RE.search(q_norm))
-    ask_ytd = bool(_YTD_PHRASE_RE.search(q_norm))
     negates_avg = bool(_AVG_NEGATION_RE.search(q_norm)) or bool(
         re.search(r"\bchi lay (?:so )?(?:von|tai san|so du).{0,35}\bcuoi nam\b", q_norm)
         and "dau nam" not in q_norm
@@ -551,27 +733,6 @@ def verify_c22_response(
                             message=(
                                 f"Bước '{step.step_id}' chọn kỳ '{step.period}' (năm {y_match.group(1)}) "
                                 f"không khớp năm nêu trong câu hỏi ({sorted(mentioned_years)})."
-                            ),
-                        )
-                    )
-            if step.period:
-                if ask_quarter_only and not ask_ytd and _PERIOD_YTD_RE.match(step.period):
-                    issues.append(
-                        VerificationIssue(
-                            code="quarter_vs_ytd_mismatch",
-                            step_id=step.step_id,
-                            message=(
-                                f"Câu hỏi yêu cầu quý đơn lẻ nhưng bước '{step.step_id}' chọn kỳ lũy kế '{step.period}'."
-                            ),
-                        )
-                    )
-                if ask_ytd and not ask_quarter_only and _PERIOD_Q_RE.match(step.period):
-                    issues.append(
-                        VerificationIssue(
-                            code="quarter_vs_ytd_mismatch",
-                            step_id=step.step_id,
-                            message=(
-                                f"Câu hỏi yêu cầu lũy kế nhưng bước '{step.step_id}' chọn quý đơn lẻ '{step.period}'."
                             ),
                         )
                     )
@@ -734,6 +895,7 @@ def verify_c22_response(
                     )
                 )
 
+    issues.extend(_check_windows(q_norm, plan, by_id))
     issues.extend(_check_directions(q_norm, response, by_id))
     issues.extend(_check_profit_ratio(q_norm, plan, by_id))
 
