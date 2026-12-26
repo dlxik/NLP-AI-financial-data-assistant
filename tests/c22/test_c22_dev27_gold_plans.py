@@ -1230,6 +1230,23 @@ def test_verifier_checks_profit_share_scope_and_cumulative_period():
     issues = verify_c22_response(question, parse_c22_response(plan), known_tickers={"VHM"})
     assert {"aggregate_period_mismatch"} <= {i.code for i in issues} - SOFT_VERIFIER_CODES
 
+    nci_rev_q = "MSN có mức chênh lãi sau thuế của cổ đông thiểu số bằng bao nhiêu phần trăm mức chênh lãi sau thuế của toàn tập đoàn? Tính cả hai mức bằng số 2025 trừ số 2024."
+    nci_rev_plan = _plan(
+        [
+            _lk("P25", "npat_parent", "MSN", "FY2025"),
+            _lk("T25", "npat", "MSN", "FY2025"),
+            _lk("P24", "npat_parent", "MSN", "FY2024"),
+            _lk("T24", "npat", "MSN", "FY2024"),
+            _op("N25", "subtract", "P25", "T25", "VND"),
+            _op("N24", "subtract", "P24", "T24", "VND"),
+            _op("R", "divide", "N25", "N24", "ratio"),
+        ],
+        "R", ticker="MSN", period="FY2025", unit="ratio",
+    )
+    nci_rev_issues = verify_c22_response(nci_rev_q, parse_c22_response(nci_rev_plan), known_tickers={"MSN"})
+    assert {"profit_change_ratio_mismatch"} <= {i.code for i in nci_rev_issues} - SOFT_VERIFIER_CODES
+    assert not verify_c22_response(nci_rev_q, parse_c22_response(_gold_plan_for_case("D411", "MSN", "FY2025")), known_tickers={"MSN"})
+
 
 @pytest.mark.parametrize("question", [
     "Lấy ROE mẹ làm mốc, ROE toàn bộ của SAB năm 2023 gấp bao nhiêu lần ROE mẹ?",

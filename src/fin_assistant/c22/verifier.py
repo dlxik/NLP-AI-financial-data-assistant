@@ -430,11 +430,13 @@ def _check_profit_ratio(
         return []
     if _NCI_PROFIT_CUE_RE.search(q_norm):
         if (re.search(r"\b(?:thay doi|bien dong|chenh|chenh lech)\b", q_norm)
-                and num.op == den.op == "subtract"
-                and len(num.operands) == len(den.operands) == 2
-                and all(
-                    [by_id[key].metric for key in step.operands] == ["npat", "npat_parent"]
-                    for step in (num, den)
+                and (
+                    (num.op == den.op == "subtract"
+                     and len(num.operands) == len(den.operands) == 2
+                     and all(
+                         [by_id[key].metric for key in step.operands] in (["npat", "npat_parent"], ["npat_parent", "npat"])
+                         for step in (num, den)
+                     ))
                 )):
             return [VerificationIssue(
                 code="profit_change_ratio_mismatch", step_id=output.step_id,
