@@ -55,6 +55,7 @@ class PilotRunResult:
     output: PipelineOutput | None
     validation_errors: tuple[str, ...]
     log_record: RunLogRecord
+    attempts: tuple[dict[str, Any], ...] = ()
 
     @property
     def is_valid(self) -> bool:

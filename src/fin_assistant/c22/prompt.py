@@ -10,7 +10,7 @@ from ..semantic.api import UNIVERSES
 from ..semantic.catalog import BANK, METRICS
 from .schema import ALL_OPS, C22_EXTRA_METRICS, C22_LANGUAGE_VERSION
 
-C22_PROMPT_VERSION = "c22-prompt-0.7"
+C22_PROMPT_VERSION = "c22-prompt-0.8"
 
 _KIND_PERIODS = {
     "flow": "2024Q3 | FY2024 | 3M/6M/9M2024 | TTM@2024-12-31",
@@ -122,33 +122,37 @@ _EXAMPLES = [
         },
     ),
     (
-        "ROA năm 2024 của SYN_Y bằng bao nhiêu theo tỷ lệ nếu lấy LNST hợp nhất chia tài sản bình quân đầu và cuối năm?",
+        "Lấy lợi nhuận gộp trừ LNST hợp nhất năm 2024 của SYN_X rồi chia cho tổng tài sản bình quân đầu và cuối năm thì được tỷ lệ bao nhiêu?",
         {
             "decomposition": {
                 "intent": "derived_metric",
-                "tickers": ["SYN_Y"],
+                "tickers": ["SYN_X"],
                 "periods": ["FY2024", "FY2023"],
                 "ownership_scope": "total",
                 "expected_unit": "ratio",
                 "sub_questions": [
-                    "Tra LNST hợp nhất SYN_Y FY2024",
-                    "Tra tổng tài sản SYN_Y cuối 2024",
-                    "Tra tổng tài sản SYN_Y cuối 2023",
-                    "Tính tài sản bình quân = avg(Q2, Q3)",
-                    "Tính ROA = Q1 / Q4",
+                    "Tra lợi nhuận gộp SYN_X năm FY2024",
+                    "Tra LNST hợp nhất SYN_X năm FY2024",
+                    "Tính chênh lệch lợi nhuận gộp trừ LNST hợp nhất",
+                    "Tra tổng tài sản SYN_X cuối năm FY2024",
+                    "Tra tổng tài sản SYN_X cuối năm FY2023",
+                    "Tính tổng tài sản bình quân = avg(Q4, Q5)",
+                    "Chia Q3 cho Q6 theo tỷ lệ",
                 ],
             },
             "plan": {
                 "kind": "plan",
                 "steps": [
-                    {"step_id": "Q1", "op": "lookup", "metric": "npat", "tickers": ["SYN_Y"], "period": "FY2024", "unit": "VND"},
-                    {"step_id": "Q2", "op": "lookup", "metric": "total_assets", "tickers": ["SYN_Y"], "period": "FY2024", "unit": "VND"},
-                    {"step_id": "Q3", "op": "lookup", "metric": "total_assets", "tickers": ["SYN_Y"], "period": "FY2023", "unit": "VND"},
-                    {"step_id": "Q4", "op": "avg", "operands": ["Q2", "Q3"], "depends_on": ["Q2", "Q3"], "unit": "VND"},
-                    {"step_id": "Q5", "op": "divide", "operands": ["Q1", "Q4"], "depends_on": ["Q1", "Q4"], "unit": "ratio"},
+                    {"step_id": "Q1", "op": "lookup", "metric": "gross_profit", "tickers": ["SYN_X"], "period": "FY2024", "unit": "VND"},
+                    {"step_id": "Q2", "op": "lookup", "metric": "npat", "tickers": ["SYN_X"], "period": "FY2024", "unit": "VND"},
+                    {"step_id": "Q3", "op": "subtract", "operands": ["Q1", "Q2"], "depends_on": ["Q1", "Q2"], "unit": "VND"},
+                    {"step_id": "Q4", "op": "lookup", "metric": "total_assets", "tickers": ["SYN_X"], "period": "FY2024", "unit": "VND"},
+                    {"step_id": "Q5", "op": "lookup", "metric": "total_assets", "tickers": ["SYN_X"], "period": "FY2023", "unit": "VND"},
+                    {"step_id": "Q6", "op": "avg", "operands": ["Q4", "Q5"], "depends_on": ["Q4", "Q5"], "unit": "VND"},
+                    {"step_id": "Q7", "op": "divide", "operands": ["Q3", "Q6"], "depends_on": ["Q3", "Q6"], "unit": "ratio"},
                 ],
-                "output_step": "Q5",
-                "output_ticker": "SYN_Y",
+                "output_step": "Q7",
+                "output_ticker": "SYN_X",
                 "output_period": "FY2024",
                 "output_metric": "formula",
                 "output_unit": "ratio",
@@ -156,25 +160,31 @@ _EXAMPLES = [
         },
     ),
     (
-        "Nợ phải trả trên tổng vốn chủ của SYN_M tại 31/12/2024 bằng bao nhiêu lần?",
+        "Thu nhập lãi thuần quý 4/2024 của ngân hàng SYN_B bằng bao nhiêu lần lợi nhuận sau thuế?",
         {
             "decomposition": {
-                "intent": "lookup",
-                "tickers": ["SYN_M"],
-                "periods": ["2024-12-31"],
+                "intent": "derived_metric",
+                "tickers": ["SYN_B"],
+                "periods": ["2024Q4"],
                 "ownership_scope": "total",
                 "expected_unit": "times",
-                "sub_questions": ["Tra trực tiếp hệ số nợ phải trả trên vốn chủ SYN_M tại 2024-12-31"],
+                "sub_questions": [
+                    "Tra thu nhập lãi thuần SYN_B quý 4/2024",
+                    "Tra LNST hợp nhất SYN_B quý 4/2024",
+                    "Chia Q1 cho Q2 theo số lần",
+                ],
             },
             "plan": {
                 "kind": "plan",
                 "steps": [
-                    {"step_id": "Q1", "op": "lookup", "metric": "liabilities_to_equity", "tickers": ["SYN_M"], "period": "2024-12-31", "unit": "times"}
+                    {"step_id": "Q1", "op": "lookup", "metric": "bank_nii", "tickers": ["SYN_B"], "period": "2024Q4", "unit": "VND"},
+                    {"step_id": "Q2", "op": "lookup", "metric": "npat", "tickers": ["SYN_B"], "period": "2024Q4", "unit": "VND"},
+                    {"step_id": "Q3", "op": "divide", "operands": ["Q1", "Q2"], "depends_on": ["Q1", "Q2"], "unit": "times"},
                 ],
-                "output_step": "Q1",
-                "output_ticker": "SYN_M",
-                "output_period": "2024-12-31",
-                "output_metric": "liabilities_to_equity",
+                "output_step": "Q3",
+                "output_ticker": "SYN_B",
+                "output_period": "2024Q4",
+                "output_metric": "formula",
                 "output_unit": "times",
             },
         },

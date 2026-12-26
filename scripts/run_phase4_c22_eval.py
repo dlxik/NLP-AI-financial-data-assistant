@@ -526,11 +526,17 @@ def run_eval(
                     max_repair_calls_override=repair_budget,
                 )
                 rec = res.log_record
+                if method == "C2.1" and rec.pipeline_name != "C2.1":
+                    from dataclasses import replace as dc_replace
+
+                    rec = dc_replace(rec, pipeline_name="C2.1")
+                    res = dc_replace(res, log_record=rec)
                 pred_dict = res.to_scorer_record()
                 preds.append(pred_dict)
 
                 details = (res.output.details if res.output is not None else {}) or {}
                 c22_trace = details.get("c22_trace") or {}
+                saved_attempts = details.get("c_attempts") if res.output is not None else list(res.attempts)
                 traces.append(
                     {
                         "question_id": qid,
@@ -543,7 +549,8 @@ def run_eval(
                         "first_error_step": c22_trace.get("first_error_step"),
                         "steps": c22_trace.get("steps", []),
                         "decomposition": c22_trace.get("decomposition"),
-                        "attempts": details.get("c_attempts", []),
+                        "attempts": saved_attempts or [],
+                        "soft_warnings_accepted": details.get("soft_warnings_accepted", []),
                         "c_outcome": details.get("c_outcome"),
                         "num_llm_calls": rec.num_llm_calls,
                         "prompt_tokens": rec.prompt_tokens,

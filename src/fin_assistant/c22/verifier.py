@@ -15,11 +15,33 @@ _QUARTER_RE = re.compile(r"\b(?:q|quy\s*)([1-4])\s*[/\-]?\s*(20[1-3]\d)?\b")
 _YTD_PHRASE_RE = re.compile(r"\bluy ke\s*(3|6|9|12)\s*thang\b")
 _Q_ONLY_PHRASE_RE = re.compile(r"\b(?:rieng\s*(?:q|quy)\s*[1-4]|(?:q|quy)\s*[1-4]\s*rieng)\b")
 _TIMES_CUE_RE = re.compile(r"\b(?:gap|bang)\s+(?:may|bao nhieu)\s+lan\b")
+_AVG_NEGATION_RE = re.compile(
+    r"\b(?:thay vi|khong\s+(?:lay|tinh|dung|phai)|chu khong(?:\s+(?:lay|tinh|dung|phai))?)\s+binh quan\b"
+)
+_DUAL_ROE_COMPARE_RE = re.compile(
+    r"\b(?:muon ca hai pham vi|ca hai pham vi|gap may lan|gap bao nhieu lan|bang bao nhieu lan|cao gap may lan|chia cho|ty so|tinh theo so lan|theo so lan|la mot lan|la 1 lan)\b"
+)
+_NCI_PROFIT_CUE_RE = re.compile(
+    r"\b(?:khong kiem soat|co dong thieu so|khong thuoc(?: ve)? co dong(?: cong ty)? me|sau khi tru phan co dong me)\b"
+)
 _VND_CUE_RE = re.compile(r"\b(?:bao nhieu|don vi|theo)\s+vnd\b")
 _WHOLE_TO_PARTS: dict[str, set[str]] = {
     "npat": {"npat_parent"},
     "equity_total": {"equity_parent", "nci"},
 }
+# Các lỗi suy từ cách đặt câu tiếng Việt (soft): chỉ nhắc mô hình một lần trong chế độ repair.
+# Mọi mã lỗi khác (mã chỉ số sai, sai cấu trúc, khác đơn vị toán hạng, dùng bảng làm toán hạng...)
+# đều là lỗi chắc chắn (hard) và luôn chặn.
+SOFT_VERIFIER_CODES: frozenset[str] = frozenset(
+    {
+        "missing_avg_step",
+        "period_not_in_question",
+        "missing_mentioned_year",
+        "ownership_scope_conflict",
+        "division_direction_mismatch",
+        "subtraction_direction_mismatch",
+    }
+)
 _STEP_YEAR_RE = re.compile(r"(20[1-3]\d)")
 _PERIOD_YTD_RE = re.compile(r"^(?:3|6|9|12)M20\d{2}$", re.IGNORECASE)
 _PERIOD_Q_RE = re.compile(r"^20\d{2}Q[1-4]$", re.IGNORECASE)
@@ -141,15 +163,60 @@ def _step_matches_concept(step: PlanStep, concept: str, by_id: dict[str, PlanSte
     return False
 
 
+def _is_soft_issue(code: str) -> bool:
+    return code in SOFT_VERIFIER_CODES
+
+
 def _has_roe_conflict(q_norm: str) -> bool:
     if "roe" not in q_norm or "khong gom" in q_norm:
         return False
-    if any(
-        cue in q_norm
-        for cue in ("muon ca hai pham vi", "ca hai pham vi", "gap may lan", "gap bao nhieu lan")
-    ):
+    if _DUAL_ROE_COMPARE_RE.search(q_norm):
         return False
     return bool(_PARENT_ROE_CUES.search(q_norm) and _TOTAL_ROE_CUES.search(q_norm))
+
+
+def _roe_scope(step: PlanStep, by_id: dict[str, PlanStep]) -> str | None:
+    """Suy phạm vi ROE ('parent' | 'total') từ một bước tính tỷ lệ hoặc tra trực tiếp."""
+    if step.op in LOOKUP_OPS:
+        if step.metric == "roe_ttm":
+            return "parent"
+        if step.metric == "roe_total":
+            return "total"
+        return None
+    if step.op == "divide" and len(step.operands) == 2:
+        num = by_id.get(step.operands[0])
+        if num is None:
+            return None
+        if num.metric == "npat_parent":
+            return "parent"
+        if num.metric == "npat":
+            return "total"
+    return None
+
+
+def _roe_pair_expected_order(q_norm: str) -> tuple[str, str] | None:
+    """Nếu câu so sánh/chia hai ROE ('toàn bộ' vs 'mẹ'), trả thứ tự phạm vi (tử số, mẫu số)."""
+    if not _DUAL_ROE_COMPARE_RE.search(q_norm):
+        return None
+    matches = list(re.finditer(r"\broe\s+(toan bo|toan tap doan|hop nhat|co dong me|me)\b", q_norm))
+    if len(matches) < 2:
+        return None
+    first_match = matches[0]
+    scopes: list[str] = []
+    for m in matches:
+        tok = m.group(1)
+        scope = "total" if tok in ("toan bo", "toan tap doan", "hop nhat") else "parent"
+        if not scopes or scopes[-1] != scope:
+            scopes.append(scope)
+        if len(scopes) == 2:
+            break
+    if len(scopes) == 2 and scopes[0] != scopes[1]:
+        # Cách nói "nếu coi ROE A là một/1 lần thì ROE B tương ứng bao nhiêu lần?": A là mẫu số, B là tử số.
+        prefix = q_norm[max(0, first_match.start() - 12) : first_match.start()]
+        if "coi " in prefix or "la mot lan" in q_norm or "la 1 lan" in q_norm:
+            return (scopes[1], scopes[0])
+        return (scopes[0], scopes[1])
+    return None
 
 
 def _check_directions(
@@ -177,6 +244,7 @@ def _check_directions(
     later_year, earlier_year = (
         (cmp_years.group(1), cmp_years.group(2)) if cmp_years else (None, None)
     )
+    roe_order = _roe_pair_expected_order(q_norm)
 
     for step in response.plan.steps:
         if step.op in ("subtract", "diff_pp", "pct_change") and len(step.operands) == 2:
@@ -235,7 +303,18 @@ def _check_directions(
                 and num.metric in _WHOLE_TO_PARTS
                 and den.metric in _WHOLE_TO_PARTS[num.metric]
                 and not _TIMES_CUE_RE.search(q_norm)
-                and any(cue in q_norm for cue in ("bao nhieu phan", "ty trong", "chiem bao nhieu", "ty le"))
+                and any(
+                    cue in q_norm
+                    for cue in (
+                        "bao nhieu phan",
+                        "ty trong",
+                        "chiem bao nhieu",
+                        "ty le",
+                        "may phan tram",
+                        "bao nhieu %",
+                        "bao nhieu phan tram",
+                    )
+                )
             ):
                 issues.append(
                     VerificationIssue(
@@ -248,6 +327,23 @@ def _check_directions(
                         ),
                     )
                 )
+                appended_div_issue = True
+            if not appended_div_issue and roe_order is not None:
+                exp_num, exp_den = roe_order
+                got_num = _roe_scope(num, by_id)
+                got_den = _roe_scope(den, by_id)
+                if got_num == exp_den and got_den == exp_num:
+                    issues.append(
+                        VerificationIssue(
+                            code="division_direction_mismatch",
+                            step_id=step.step_id,
+                            message=(
+                                f"Bước '{step.step_id}' (divide) đang chia ngược hai ROE: câu hỏi nêu ROE '{exp_num}' "
+                                f"trước ROE '{exp_den}' nên phải đặt '{den.step_id}' ở tử số và '{num.step_id}' ở mẫu số: "
+                                f"operands=['{den.step_id}', '{num.step_id}']."
+                            ),
+                        )
+                    )
     return issues
 
 
@@ -318,10 +414,12 @@ def verify_c22_response(
             "cung ky",
             "so voi",
             "binh quan",
+            "trung binh cong",
             "dau ky",
             "cuoi ky",
             "dau/cuoi",
             "dau cuoi",
+            "dau, cuoi",
             "dau va cuoi",
             "dau den cuoi",
             "tu dau den cuoi",
@@ -340,14 +438,29 @@ def verify_c22_response(
         )
     )
     allowed_years = set(mentioned_years)
-    if mentioned_years and has_lag_cue:
+    if mentioned_years:
         min_year = min(int(y) for y in mentioned_years)
-        allowed_years.add(str(min_year - 1))
-        if has_accel_cue:
-            allowed_years.add(str(min_year - 2))
+        has_pct_change = any(s.op == "pct_change" or s.change in ("yoy", "qoq") for s in plan.steps)
+        if has_lag_cue or has_pct_change:
+            allowed_years.add(str(min_year - 1))
+            if has_accel_cue:
+                allowed_years.add(str(min_year - 2))
 
     ask_quarter_only = bool(_Q_ONLY_PHRASE_RE.search(q_norm))
     ask_ytd = bool(_YTD_PHRASE_RE.search(q_norm))
+    negates_avg = bool(_AVG_NEGATION_RE.search(q_norm))
+    asks_nci_profit = bool(
+        ("lnst" in q_norm or "loi nhuan" in q_norm)
+        and _NCI_PROFIT_CUE_RE.search(q_norm)
+        and not any(cue in q_norm for cue in ("bang can doi", "von chu", "vcsh", "tai san"))
+    )
+    has_nci_profit_sub = any(
+        s.op == "subtract"
+        and len(s.operands) == 2
+        and by_id[s.operands[0]].metric == "npat"
+        and by_id[s.operands[1]].metric == "npat_parent"
+        for s in plan.steps
+    )
 
     for step in plan.steps:
         if step.op in LOOKUP_OPS:
@@ -408,12 +521,7 @@ def verify_c22_response(
                             ),
                         )
                     )
-            if (
-                step.metric == "nci"
-                and ("lnst" in q_norm or "loi nhuan" in q_norm)
-                and "khong kiem soat" in q_norm
-                and not any(cue in q_norm for cue in ("bang can doi", "von chu", "vcsh", "tai san"))
-            ):
+            if step.metric == "nci" and asks_nci_profit and not has_nci_profit_sub:
                 issues.append(
                     VerificationIssue(
                         code="metric_confusion",
@@ -440,16 +548,13 @@ def verify_c22_response(
                         ),
                     )
                 )
-            if (
-                step.metric in ("roe_ttm", "roe_total", "roa_ttm")
-                and ("thay vi binh quan" in q_norm or "khong dung binh quan" in q_norm)
-            ):
+            if step.metric in ("roe_ttm", "roe_total", "roa_ttm") and negates_avg:
                 issues.append(
                     VerificationIssue(
                         code="metric_confusion",
                         step_id=step.step_id,
                         message=(
-                            f"Câu hỏi yêu cầu chia cho số dư cuối năm 'thay vì bình quân', không dùng '{step.metric}' "
+                            f"Câu hỏi yêu cầu chia cho số dư cuối năm (không dùng bình quân), không dùng '{step.metric}' "
                             "(vốn dùng bình quân đầu/cuối năm); hãy tự tra LNST và số dư cuối năm rồi dùng op='divide'."
                         ),
                     )
@@ -529,9 +634,8 @@ def verify_c22_response(
                     message=(
                         f"Bước '{left_step.step_id}' đang tra 'equity_parent' rồi trừ '{right_step.step_id}' ('nci') "
                         f"tại '{step.step_id}': 'equity_parent' đã loại trừ NCI rồi. "
-                        f"Hãy ĐỔI metric ở bước '{left_step.step_id}' từ 'equity_parent' thành 'equity_total' "
-                        f"(giữ nguyên bước trừ '{step.step_id}'), HOẶC xóa '{right_step.step_id}' và '{step.step_id}' "
-                        f"rồi đặt output_step='{left_step.step_id}'."
+                        f"CHỈ đổi metric ở bước '{left_step.step_id}' từ 'equity_parent' thành 'equity_total' "
+                        f"và GIỮ NGUYÊN các bước '{right_step.step_id}' và '{step.step_id}'."
                     ),
                 )
             )
@@ -630,8 +734,7 @@ def verify_c22_response(
 
     if (
         "binh quan" in q_norm
-        and "thay vi binh quan" not in q_norm
-        and "khong dung binh quan" not in q_norm
+        and not negates_avg
         and not any(s.op == "avg" for s in plan.steps)
         and not any(s.metric in ("roe_ttm", "roe_total", "roa_ttm") for s in plan.steps)
     ):

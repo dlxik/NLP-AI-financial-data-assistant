@@ -10,12 +10,12 @@
   "temperature": 0.0,
   "seed": 11,
   "max_tokens": 1024,
-  "timeout_sec": 240.0,
+  "timeout_sec": 600.0,
   "max_retries": 0,
   "max_repair_calls": 2,
-  "prompt_version": "c22-prompt-0.7",
+  "prompt_version": "c22-prompt-0.8",
   "log_format": "jsonl",
-  "context_window_tokens": 6144,
+  "context_window_tokens": 8192,
   "input_cost_per_1m": null,
   "output_cost_per_1m": null
 }

@@ -25,7 +25,7 @@ from .prompt import (
     build_user_prompt,
 )
 from .schema import C22_LANGUAGE_VERSION, C22Response, c22_response_json_schema, parse_c22_response
-from .verifier import verify_c22_response
+from .verifier import SOFT_VERIFIER_CODES, verify_c22_response
 
 
 _SURGICAL_VERIFIER_CODES: frozenset[str] = frozenset(
@@ -183,6 +183,8 @@ class MethodC22:
         usage = _Usage(model_version=cfg.api_version or cfg.model)
         transcript: list[str] = []
         attempts: list[dict[str, Any]] = []
+        soft_warnings_accepted: list[dict[str, Any]] = []
+        reminded_soft_codes: set[str] = set()
         err_type, err_msg, parse_status = "unknown_error", "", "ok"
         prev_norm: str | None = None
         prev_category: str | None = None
@@ -246,32 +248,57 @@ class MethodC22:
 
             issues = verify_c22_response(question_text, c22_resp, known_tickers=known_set)
             if issues:
-                err_type = "c22_verification_error"
-                issue_msgs = "; ".join(f"[{i.code}@{i.step_id or 'plan'}] {i.message}" for i in issues)
-                err_msg = issue_msgs
-                attempts.append(
-                    {
-                        "attempt": attempt_idx + 1,
-                        "stage": "verifier",
-                        "error_type": err_type,
-                        "issues": [i.to_dict() for i in issues],
-                        "error": issue_msgs,
-                        "json": raw,
-                    }
+                hard_issues = [i for i in issues if i.code not in SOFT_VERIFIER_CODES]
+                soft_issues = [i for i in issues if i.code in SOFT_VERIFIER_CODES]
+                unreminded_soft = [i for i in soft_issues if i.code not in reminded_soft_codes]
+                blocking_issues = hard_issues + (
+                    unreminded_soft if (attempt_idx < max_attempts - 1 or not soft_issues) else []
                 )
-                prompt, prev_norm = _build_repair_prompt(
-                    base=base,
-                    attempt_idx=attempt_idx,
-                    stage="verifier",
-                    category=issues[0].code,
-                    error=issue_msgs,
-                    prev_obj=raw,
-                    raw_text=resp.text,
-                    prev_norm=prev_norm,
-                    prev_category=prev_category,
-                )
-                prev_category = issues[0].code
-                continue
+                # Nếu chỉ còn lỗi mềm và đã nhắc một lần trước đó (hoặc hết lượt sửa sau khi đã nhắc),
+                # chấp nhận kế hoạch để tránh chặn nhầm các cách diễn đạt mới và ghi cờ vào log.
+                if not blocking_issues and soft_issues and all(i.code in reminded_soft_codes for i in soft_issues):
+                    soft_warnings_accepted = [i.to_dict() for i in soft_issues]
+                    attempts.append(
+                        {
+                            "attempt": attempt_idx + 1,
+                            "stage": "verifier_soft_accepted",
+                            "error_type": None,
+                            "issues": soft_warnings_accepted,
+                            "error": "; ".join(f"[{i.code}@{i.step_id or 'plan'}] {i.message}" for i in soft_issues),
+                            "json": raw,
+                        }
+                    )
+                else:
+                    report_issues = hard_issues + (unreminded_soft or soft_issues)
+                    err_type = "c22_verification_error"
+                    issue_msgs = "; ".join(
+                        f"[{i.code}@{i.step_id or 'plan'}] {i.message}" for i in report_issues
+                    )
+                    err_msg = issue_msgs
+                    reminded_soft_codes.update(i.code for i in soft_issues)
+                    attempts.append(
+                        {
+                            "attempt": attempt_idx + 1,
+                            "stage": "verifier",
+                            "error_type": err_type,
+                            "issues": [i.to_dict() for i in report_issues],
+                            "error": issue_msgs,
+                            "json": raw,
+                        }
+                    )
+                    prompt, prev_norm = _build_repair_prompt(
+                        base=base,
+                        attempt_idx=attempt_idx,
+                        stage="verifier",
+                        category=report_issues[0].code,
+                        error=issue_msgs,
+                        prev_obj=raw,
+                        raw_text=resp.text,
+                        prev_norm=prev_norm,
+                        prev_category=prev_category,
+                    )
+                    prev_category = report_issues[0].code
+                    continue
 
             meta = ExecutionMeta(
                 model=cfg.model,
@@ -295,6 +322,7 @@ class MethodC22:
                 decomposition=c22_resp.decomposition,
                 extra_details={
                     "c_attempts": attempts,
+                    "soft_warnings_accepted": soft_warnings_accepted,
                     "c_prompt": {"version": C22_PROMPT_VERSION, "sha256": C22_PROMPT_SHA256},
                 },
             )
@@ -306,7 +334,7 @@ class MethodC22:
             return PilotRunResult(output=out, validation_errors=(), log_record=rec)
 
         rec = self._log(rid, question_id, question_date, cfg, usage, parse_status, False, None, err_type, err_msg, transcript)
-        return PilotRunResult(output=None, validation_errors=(err_msg,), log_record=rec)
+        return PilotRunResult(output=None, validation_errors=(err_msg,), log_record=rec, attempts=tuple(attempts))
 
     def _log(
         self,

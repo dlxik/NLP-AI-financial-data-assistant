@@ -246,5 +246,38 @@ TV3 chạy C2.2 tại `95d6da9` với `qwen2.5:7b` Q4_K_M, Dev-27 `v1.1` và Sna
 - Ngưỡng Dev trong [kế hoạch vòng 2](ke-hoach-vong-2-gd4-20261221.md) là đúng ít nhất 19/27 và sai âm thầm tối đa 2/27. Cần chấm lại dự đoán này bằng cùng quy ước chấm sẽ dùng cho v0.8 trước khi so sánh hai bản.
 - Kết quả nằm trong `runs/phase4/exp-dev27-7b-full-c22-v071/`. Báo cáo, dự đoán và trace đã được ghi trước khi console Windows báo lỗi mã hóa lúc in báo cáo. Log, dự đoán và trace đều có đủ 27 dòng.
 
+---
+
+## 11. Kết quả `C2.2 v0.8` (lượt 1) với `qwen2.5:7b` trên đủ 27 câu Dev (26/12/2026)
+
+### 11.1. Các thay đổi `v0.8` (`c22-prompt-0.8`, SHA-256 `8e21d2badcd19d84d6d6c8d16e0ce3490ea6a382cdfa7c2690515ba10a0ccb9e`)
+- **Thay 2 ví dụ trùng Dev trong [prompt.py](../../src/fin_assistant/c22/prompt.py):** (đã được TV4 xác nhận **không trùng** 36 câu Test):
+  1. Ví dụ 7 bước thay cho ví dụ ROA (`D413`): *"Lấy lợi nhuận gộp trừ LNST hợp nhất năm 2024 của SYN_X rồi chia cho tổng tài sản bình quân đầu và cuối năm thì được tỷ lệ bao nhiêu?"*
+  2. Ví dụ `bank_nii / npat` (`times`) thay cho ví dụ nợ/vốn (Dev-38): *"Thu nhập lãi thuần quý 4/2024 của ngân hàng SYN_B bằng bao nhiêu lần lợi nhuận sau thuế?"*
+- **Cấu hình `7B` ([llm.phase4.ollama7b.json](../../configs/llm.phase4.ollama7b.json)):** `timeout_sec = 600.0`, `max_retries = 0`, `max_repair_calls = 2`, `context_window_tokens = 8192` (TV4 đã đồng ý chốt).
+- **Verifier 2 tầng & mở rộng cụm từ ([verifier.py](../../src/fin_assistant/c22/verifier.py)):** tách lỗi mềm (`SOFT_VERIFIER_CODES`, nhắc 1 lần rồi chấp nhận kèm cờ `soft_warnings_accepted`) và lỗi cứng (luôn chặn); nhận thêm phủ định `"bình quân"`, năm liền trước của `pct_change`, miễn xung đột ROE khi so sánh/chia, bắt chia ngược hai ROE (kể cả cách nói `"coi ROE mẹ là một lần thì ROE toàn tập đoàn..."`), cho phép `BS.NCI` đi kèm `subtract(npat, npat_parent)`, gợi ý sửa `D401` 1 hướng duy nhất (`equity_parent → equity_total`, giữ bước trừ `nci`).
+- **Lưu vết câu thất bại & nhãn `C2.1`:** [pipeline.py](../../src/fin_assistant/c22/pipeline.py), [runner.py](../../src/fin_assistant/pipelines/runner.py), [run_phase4_c22_eval.py](../../scripts/run_phase4_c22_eval.py) ghi đầy đủ `attempts` ở mọi câu lỗi và xuất đúng `pipeline_name = "C2.1"`.
+- **Kiểm thử ngoại tuyến sau khi kiểm `dev27-a.zip` (SHA-256 `af47a66a09abdc7ef454348786bf529643cdaba5477d17e446f9ff795b1183de`):**
+  - Chặn nhầm kế hoạch chuẩn trên **bộ A**: `4/27 → 0/27` (sửa `D413`, `D415`, `D421`, `D427`).
+  - `probe_c22_paraphrases.py`: **`0/6` gốc, `0/24` diễn đạt khác** chặn nhầm; **`0/6` gốc, `0/24` diễn đạt khác** bỏ lọt; **`0`** ví dụ trùng Dev `≥ 0,80`.
+  - `pytest tests/c22 tests/method_c/test_v21_equivalence.py`: **`166 passed in 5.33s`**; bộ test hồi quy toàn dự án qua **100%**.
+
+### 11.2. So sánh `v0.7.1` vs `v0.8` (lượt 1) — `qwen2.5:7b`, đủ 27 câu Dev (`repair`, `seed = 11`)
+
+| Phiên bản & Cách chấm | Tổng đúng | 9 câu cơ bản | 18 câu còn lại | Đúng số (`ok`) | `first_pass` suy ra | Sai âm thầm | Lỗi thực thi | Lượt gọi | Giây/câu |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `v0.7.1` (chấm nghiêm ngặt, `ctx = 6144`) | `18/27` | `8/9` | `10/18` | `14/23` | — | `5` | `4` | `45` | `152,93` |
+| `v0.7.1` (chấm với `accepted_periods` bộ A) | `18/27` | `8/9` | `10/18` | `14/23` | `13/27` | `5` | `4` | `45` | `152,93` |
+| **`v0.8` r1** (chấm nghiêm ngặt, `ctx = 8192`) | **`19/27`** | `7/9` | **`12/18`** | **`15/23`** | — | **`4`** | `4` | `46` | `161,46` |
+| **`v0.8` r1** (chấm với `accepted_periods` bộ A) | **`20/27`** | `7/9` | **`13/18`** | **`16/23`** | `13/27` | **`3`** | `4` | `46` | `161,46` |
+
+- **Điểm sáng:** 18 câu khó nhiều bước tăng **`10/18 → 12/18`** (nghiêm ngặt) / **`13/18`** (với `accepted_periods`), dù đã **bỏ hoàn toàn 2 ví dụ trùng Dev**.
+  - Các câu mới vượt qua: **`D401`** (tự sửa đúng sau 2 lượt nhờ gợi ý 1 hướng), **`D414`** (`1` lượt), **`D415`** (`3` lượt), **`D417`** (`3` lượt); **`D422`** đúng số (`2023Q4` nằm trong `accepted_periods`); **`D405`** đúng số (`0.9399170834020875`, chỉ ghi `output_period = FY2024` thay vì `FY2025`).
+- **7 ca còn trượt ở `v0.8` r1 (nếu tính `accepted_periods`):**
+  - **Sai âm thầm (`3`):** `D404` (tính `(npat - npat_parent) / npat = 0.5321`, tức phần CĐKKS thay vì cổ đông mẹ `0.4679` — `verifier` chưa bắt), `D405` (đúng số, `period=FY2024` thay vì `FY2025`), `D411` (`(npat-npat_parent)_2025 / (npat-npat_parent)_2024 = 1.1680` thay vì hiệu chia hiệu `0.1533`).
+  - **Lỗi thực thi (`4`):** `D410` (mô hình vẫn tra `nci` và đặt `step_id='output_step'`), `D420` (tự thêm `divide`/`diff_pp` rồi bỏ thừa bước), `D421` (`subtract` thiếu toán hạng ở lượt 3), `D427` (`json_parse` bị cắt/dùng `period='2023'`).
+- **Nhận định cổng kiểm định:** đạt ngưỡng đúng hành vi (`19/27` nghiêm ngặt, `20/27` với `accepted_periods`), **nhưng sai âm thầm là `3` (hoặc `4` nghiêm ngặt), còn vượt trần `≤ 2/27`**, và **mới chạy 1 lượt** (chưa đo độ dao động lượt 2, chưa chạy `C2.1`). Chưa đủ điều kiện khóa chạy mù; đã lưu toàn bộ log tại `runs/phase4/exp-dev27-7b-full-c22-v08-r1/`.
+
+
 
 

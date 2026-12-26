@@ -400,7 +400,7 @@ def test_c22_verifier_dev27_rules() -> None:
     from fin_assistant.pipelines.config import LLMConfig
     from fin_assistant.pipelines.llm_client import MockLLMClient
 
-    assert C22_PROMPT_VERSION == "c22-prompt-0.7"
+    assert C22_PROMPT_VERSION == "c22-prompt-0.8"
     assert "VND / VND" in C22_SYSTEM_PROMPT
     assert "bằng bao nhiêu lần" in C22_SYSTEM_PROMPT
     assert 'output_unit="times"' in C22_SYSTEM_PROMPT
@@ -552,6 +552,125 @@ def test_c22_verifier_dev27_rules() -> None:
     assert "[JSON LƯỢT TRƯỚC CỦA BẠN]:" not in repeat_prompts[2]
     assert "lặp lại lỗi cũ" in repeat_prompts[2]
 
+    # v0.8: soft verifier remind-once acceptance, failed attempts persistence, ROE pair inversion
+    # Soft verifier issue (e.g. missing_avg_step) reminds once, then accepts on repeated attempt with flag
+    soft_bad = _plan(
+        [_lk("Q1", "npat", "AAA", "FY2024"), _lk("Q2", "total_assets", "AAA", "2024-12-31"), _op("Q3", "divide", "Q1", "Q2", "ratio")],
+        "Q3",
+        ticker="AAA",
+        period="FY2024",
+        unit="ratio",
+    )
+    soft_calls = 0
+
+    def _soft_responder(_sys: str, _user_p: str, _cfg: LLMConfig) -> str:
+        nonlocal soft_calls
+        soft_calls += 1
+        return json.dumps(soft_bad, ensure_ascii=False)
+
+    pipe_soft = MethodC22(LLMConfig(model="mock-7b", max_repair_calls=2), MockLLMClient(responder=_soft_responder), s_cat)
+    res_soft = pipe_soft.run_question(
+        "SOFT_ONCE",
+        "ROA năm 2024 của AAA tính theo tài sản bình quân đầu và cuối năm?",
+        question_date=QDATE,
+    )
+    assert soft_calls == 2
+    assert res_soft.is_valid
+    assert res_soft.output is not None
+    assert any(w["code"] == "missing_avg_step" for w in res_soft.output.details["soft_warnings_accepted"])
+    assert any(a["stage"] == "verifier_soft_accepted" for a in res_soft.output.details["c_attempts"])
+
+    # Hard verifier issue still blocks through all attempts AND persists attempts on failure
+    hard_calls = 0
+
+    def _hard_responder(_sys: str, _user_p: str, _cfg: LLMConfig) -> str:
+        nonlocal hard_calls
+        hard_calls += 1
+        return json.dumps(dbl_sub, ensure_ascii=False)
+
+    pipe_hard = MethodC22(LLMConfig(model="mock-7b", max_repair_calls=2), MockLLMClient(responder=_hard_responder), s_cat)
+    res_hard = pipe_hard.run_question(
+        "HARD_FAIL",
+        "Vốn chủ cổ đông mẹ của AAA cuối năm 2024?",
+        question_date=QDATE,
+    )
+    assert hard_calls == 3
+    assert not res_hard.is_valid
+    assert len(res_hard.attempts) == 3
+    assert all(a["stage"] == "verifier" for a in res_hard.attempts)
+
+    # D427-style ROE comparison inversion (including "nếu coi ROE mẹ là một lần thì ROE toàn bộ...")
+    roe_inv = _plan(
+        [
+            _lk("Q1", "roe_ttm", "AAA", "FY2024", "ratio"),
+            _lk("Q2", "roe_total", "AAA", "FY2024", "ratio"),
+            _op("Q3", "divide", "Q1", "Q2", "times"),
+        ],
+        "Q3",
+        ticker="AAA",
+        period="FY2024",
+        unit="times",
+    )
+    roe_inv_issues = verify_c22_response(
+        "ROE toàn bộ của AAA năm 2024 cao gấp mấy lần ROE cổ đông mẹ?",
+        parse_c22_response(roe_inv),
+        known_tickers=known,
+    )
+    assert not any(i.code == "ownership_scope_conflict" for i in roe_inv_issues)
+    assert any(i.code == "division_direction_mismatch" and "['Q2', 'Q1']" in i.message for i in roe_inv_issues)
+    roe_base_one_ok = _plan(
+        [
+            _lk("Q1", "roe_total", "AAA", "FY2024", "ratio"),
+            _lk("Q2", "roe_ttm", "AAA", "FY2024", "ratio"),
+            _op("Q3", "divide", "Q1", "Q2", "times"),
+        ],
+        "Q3",
+        ticker="AAA",
+        period="FY2024",
+        unit="times",
+    )
+    assert verify_c22_response(
+        "Ở AAA năm 2024, nếu coi ROE mẹ là một lần thì ROE toàn tập đoàn tương ứng bao nhiêu lần?",
+        parse_c22_response(roe_base_one_ok),
+        known_tickers=known,
+    ) == []
+    assert any(
+        i.code == "division_direction_mismatch"
+        for i in verify_c22_response(
+            "Ở AAA năm 2024, nếu coi ROE mẹ là một lần thì ROE toàn tập đoàn tương ứng bao nhiêu lần?",
+            parse_c22_response(roe_inv),
+            known_tickers=known,
+        )
+    )
+    # D421-style reconciliation using BS.NCI alongside npat - npat_parent must NOT trigger metric_confusion
+    d421_ok = _plan(
+        [
+            _lk("N0", "nci", "AAA", "FY2023"),
+            _lk("N1", "nci", "AAA", "FY2022"),
+            _lk("T0", "npat", "AAA", "FY2023"),
+            _lk("P0", "npat_parent", "AAA", "FY2023"),
+            _op("DN", "subtract", "N0", "N1", "VND"),
+            _op("NC0", "subtract", "T0", "P0", "VND"),
+            _op("R", "subtract", "DN", "NC0", "VND"),
+        ],
+        "R",
+        ticker="AAA",
+        period="FY2023",
+        unit="VND",
+    )
+    assert verify_c22_response(
+        "Tại AAA, lợi ích cổ đông không kiểm soát cuối năm 2023 trừ số đầu năm và trừ tiếp lợi nhuận sau thuế năm 2023 thuộc nhóm này còn bao nhiêu đồng?",
+        parse_c22_response(d421_ok),
+        known_tickers=known,
+    ) == []
+
+    # Prompt v0.8 includes 7-step example and bank ratio example with no real VN30 tickers
+    from fin_assistant.c22.prompt import _EXAMPLES as V08_EXAMPLES
+
+    assert max(len(ans["plan"].get("steps", [])) for _, ans in V08_EXAMPLES) >= 7
+    assert verify_c22_response(V08_EXAMPLES[2][0], parse_c22_response(V08_EXAMPLES[2][1]), known_tickers={"SYN_X"}) == []
+    assert verify_c22_response(V08_EXAMPLES[3][0], parse_c22_response(V08_EXAMPLES[3][1]), known_tickers={"SYN_B"}) == []
+
     # v0.7.1: asks_vnd, whole-over-part inversion, step-targeted double subtraction, missing_mentioned_year
     vnd_bad = _plan(
         [
@@ -632,7 +751,10 @@ def test_c22_verifier_dev27_rules() -> None:
         known_tickers=known,
     )
     assert any(
-        i.code == "metric_confusion" and i.step_id == "Q1" and "equity_total" in i.message
+        i.code == "metric_confusion"
+        and i.step_id == "Q1"
+        and "equity_total" in i.message
+        and "HOẶC" not in i.message
         for i in dbl_issues
     )
 
