@@ -11,8 +11,9 @@ from ..semantic.catalog import METRICS
 from .schema import CALC_OPS, C22_EXTRA_METRICS, LOOKUP_OPS, C22Response, PlanStep, SubQueryPlan, calc_unit
 
 _YEAR_RE = re.compile(r"\b(20[1-3]\d)\b")
-_QUARTER_RE = re.compile(r"\b(?:q|quy\s*)([1-4])\s*[/\-]?\s*(20[1-3]\d)?\b")
-_YTD_PHRASE_RE = re.compile(r"\bluy ke\s*(3|6|9|12)\s*thang\b")
+_QUARTER_RE = re.compile(r"\b(?:q\s*|quy\s+)([1-4])\b|\b20\d{2}\s*q([1-4])\b")
+_YTD_PHRASE_RE = re.compile(r"\b(12|[369])\s*(?:thang\b|[tm](?=\b|20\d{2}))")
+_YTD_CUE_RE = re.compile(r"\b(?:luy ke|tu dau nam)\b")
 _Q_ONLY_PHRASE_RE = re.compile(r"\b(?:rieng\s*(?:q|quy)\s*[1-4]|(?:q|quy)\s*[1-4]\s*rieng)\b")
 _TIMES_CUE_RE = re.compile(r"\b(?:gap|bang)\s+(?:may|bao nhieu)\s+lan\b")
 _AVG_NEGATION_RE = re.compile(
@@ -28,6 +29,9 @@ _VND_CUE_RE = re.compile(r"\b(?:bao nhieu|don vi|theo)\s+vnd\b")
 _WHOLE_TO_PARTS: dict[str, set[str]] = {
     "npat": {"npat_parent"},
     "equity_total": {"equity_parent", "nci"},
+    "total_assets": {"total_liabilities", "equity_total", "equity_parent", "nci"},
+    "net_revenue": {"gross_profit", "cogs"},
+    "bank_toi": {"bank_nii"},
 }
 # Các lỗi suy từ cách đặt câu tiếng Việt (soft): chỉ nhắc mô hình một lần trong chế độ repair.
 # Mọi mã lỗi khác (mã chỉ số sai, sai cấu trúc, khác đơn vị toán hạng, dùng bảng làm toán hạng...)
@@ -54,11 +58,11 @@ _METRIC_ALIASES: dict[str, tuple[str, ...]] = {
     "gross_profit": ("loi nhuan gop", "lai gop", "gross_profit"),
     "npat": ("loi nhuan sau thue toan tap doan", "lnst toan bo", "lnst hop nhat", "loi nhuan sau thue", "npat"),
     "npat_parent": ("loi nhuan sau thue co dong me", "lnst co dong me", "lnst cua co dong me", "lnst me", "npat_parent"),
-    "total_assets": ("tong tai san", "total_assets"),
+    "total_assets": ("tong tai san", "tai san", "total_assets"),
     "total_liabilities": ("tong no", "no phai tra", "total_liabilities"),
     "equity_total": ("tong von chu so huu", "tong vcsh", "von chu hop nhat", "tong von chu", "von chu so huu", "equity_total"),
     "nci": ("loi ich co dong khong kiem soat", "loi ich khong kiem soat", "nci"),
-    "equity_parent": ("von chu so huu co dong me", "vcsh co dong me", "equity_parent"),
+    "equity_parent": ("von chu so huu co dong me", "vcsh co dong me", "von chu co dong me", "von me", "equity_parent"),
     "bank_nii": ("thu nhap lai thuan", "nii", "bank_nii"),
     "bank_toi": ("tong thu nhap hoat dong", "toi", "bank_toi"),
     "bank_interest_income": ("thu nhap lai va cac khoan tuong tu", "thu nhap lai", "bank_interest_income"),
@@ -155,15 +159,48 @@ def _step_matches_concept(step: PlanStep, concept: str, by_id: dict[str, PlanSte
     sig, _, _ = _step_signature(step, by_id)
     if sig == concept:
         return True
-    if step.op == "subtract" and concept == "cogs" and len(step.operands) == 2:
+    if step.op == "subtract" and len(step.operands) == 2:
         l_sig, _, _ = _step_signature(by_id[step.operands[0]], by_id)
         r_sig, _, _ = _step_signature(by_id[step.operands[1]], by_id)
-        return l_sig == "net_revenue" and r_sig == "gross_profit"
+        return (l_sig, r_sig, concept) in (
+            ("net_revenue", "gross_profit", "cogs"), ("equity_total", "nci", "equity_parent"),
+        )
     return False
 
 
 def _is_soft_issue(code: str) -> bool:
     return code in SOFT_VERIFIER_CODES
+
+
+def _flow_window_issue(
+    step: PlanStep, quarters: set[int], ytd_lengths: set[int], *, ask_ytd: bool,
+) -> VerificationIssue | None:
+    metric = METRICS.get(step.metric)
+    if not metric or metric.kind not in ("flow", "ratio_window") or not step.period:
+        return None
+    period = step.period.upper()
+    quarter = re.fullmatch(r"20\d{2}Q([1-4])", period)
+    end_date = re.fullmatch(r"20\d{2}-(03-31|06-30|09-30|12-31)", period)
+    month = int(end_date.group(1)[:2]) if end_date else None
+    ytd = _PERIOD_YTD_RE.fullmatch(period)
+    months = int(period.split("M", 1)[0]) if ytd else 12 if period.startswith("FY") else None
+    quarter_num = int(quarter.group(1)) if quarter else month // 3 if month else None
+    if ask_ytd:
+        if quarter_num in quarters and quarters:
+            return None
+        if months is not None and (not ytd_lengths or months in ytd_lengths):
+            return None
+    elif not quarters or quarter_num in quarters:
+        return None
+    code = "quarter_vs_ytd_mismatch" if (ask_ytd and quarter_num is not None) or (
+        not ask_ytd and months is not None
+    ) else "flow_window_mismatch"
+    return VerificationIssue(
+        code=code,
+        step_id=step.step_id,
+        message=f"Kỳ '{step.period}' của '{step.metric}' không khớp độ dài kỳ trong câu hỏi. "
+                f"Quý đơn lẻ: {sorted(quarters)}. Lũy kế: {sorted(ytd_lengths)} tháng.",
+    )
 
 
 def _has_roe_conflict(q_norm: str) -> bool:
@@ -194,32 +231,43 @@ def _roe_scope(step: PlanStep, by_id: dict[str, PlanStep]) -> str | None:
 
 
 def _roe_pair_expected_order(q_norm: str) -> tuple[str, str] | None:
+    """Infer numerator and denominator from the local comparison, not the order of mentions."""
     q_norm = re.sub(
         r"\bty suat (?:sinh loi|loi nhuan) tren von (?:cua )?(?:toan bo co dong|toan tap doan)\b",
         "roe toan bo", q_norm,
     )
     q_norm = re.sub(r"\bty suat tuong ung cua (?:rieng )?co dong me\b", "roe me", q_norm)
-    """Nếu câu so sánh/chia hai ROE ('toàn bộ' vs 'mẹ'), trả thứ tự phạm vi (tử số, mẫu số)."""
     if not _DUAL_ROE_COMPARE_RE.search(q_norm):
         return None
     matches = list(re.finditer(r"\broe\s+(toan bo|toan tap doan|hop nhat|co dong me|me)\b", q_norm))
     if len(matches) < 2:
         return None
-    first_match = matches[0]
-    scopes: list[str] = []
-    for m in matches:
-        tok = m.group(1)
-        scope = "total" if tok in ("toan bo", "toan tap doan", "hop nhat") else "parent"
-        if not scopes or scopes[-1] != scope:
-            scopes.append(scope)
-        if len(scopes) == 2:
-            break
-    if len(scopes) == 2 and scopes[0] != scopes[1]:
-        # Cách nói "nếu coi ROE A là một/1 lần thì ROE B tương ứng bao nhiêu lần?": A là mẫu số, B là tử số.
-        prefix = q_norm[max(0, first_match.start() - 12) : first_match.start()]
-        if "coi " in prefix or "la mot lan" in q_norm or "la 1 lan" in q_norm:
-            return (scopes[1], scopes[0])
-        return (scopes[0], scopes[1])
+    scoped = [
+        (m, "total" if m.group(1) in ("toan bo", "toan tap doan", "hop nhat") else "parent")
+        for m in matches
+    ]
+    if len({scope for _, scope in scoped}) != 2:
+        return None
+    # Use the operands around an explicit comparison or division.
+    for (left, numerator), (right, denominator) in zip(scoped, scoped[1:]):
+        between = q_norm[left.end():right.start()]
+        if numerator != denominator and re.search(
+            r"\b(?:chia cho|(?:cao )?(?:gap|bang) (?:may|bao nhieu) lan)\b", between
+        ):
+            return numerator, denominator
+    # A leading reference or explicitly named base is the denominator.
+    for m, scope in scoped:
+        prefix = q_norm[max(0, m.start() - 18):m.start()]
+        suffix = q_norm[m.end():]
+        if re.search(r"\bso voi\s*$", prefix) or re.match(
+            r"\s+(?:(?:duoc lay )?lam (?:moc|mau so)|la (?:mot|1) lan)\b", suffix
+        ):
+            return ("parent" if scope == "total" else "total"), scope
+    if len(scoped) == 2:
+        # A bare list of the two scopes is insufficient to order the division.
+        between = q_norm[scoped[0][0].end():scoped[1][0].start()]
+        if re.search(r"\b(?:ty so giua|ti so giua)\b", q_norm[:scoped[0][0].start()]) and re.match(r"\s+va\s+", between):
+            return scoped[0][1], scoped[1][1]
     return None
 
 
@@ -281,7 +329,9 @@ def _check_directions(
     sub_left_c = _match_concept(sub_match.group(1)) if sub_match else None
     sub_right_c = _match_concept(sub_match.group(2)) if sub_match else None
 
-    div_match = re.search(
+    div_match = re.search(r"\bty trong\s+([^,.?;]{1,90}?)\s+trong\s+([^,.?;]{1,90})", q_norm)
+    explicit_share = bool(div_match)
+    div_match = div_match or re.search(
         r"([a-z0-9_ ]{3,60}?)\s+(?:chiem bao nhieu phan tram|chia cho|tren)\s+([a-z0-9_ ]{3,60})",
         q_norm,
     )
@@ -340,7 +390,7 @@ def _check_directions(
                 ):
                     issues.append(
                         VerificationIssue(
-                            code="division_direction_mismatch",
+                            code="share_ratio_direction_mismatch" if explicit_share else "division_direction_mismatch",
                             step_id=step.step_id,
                             message=(
                                 f"Bước '{step.step_id}' (divide) đang đảo tử số và mẫu số: câu hỏi yêu cầu "
@@ -389,8 +439,8 @@ def _check_directions(
                             code="roe_scope_order_mismatch",
                             step_id=step.step_id,
                             message=(
-                                f"Bước '{step.step_id}' (divide) đang chia ngược hai ROE: câu hỏi nêu ROE '{exp_num}' "
-                                f"trước ROE '{exp_den}' nên phải đặt '{den.step_id}' ở tử số và '{num.step_id}' ở mẫu số: "
+                                f"Bước '{step.step_id}' (divide) đang chia ngược hai ROE: câu hỏi yêu cầu ROE "
+                                f"'{exp_num}' trên ROE '{exp_den}', nên đặt '{den.step_id}' ở tử số và '{num.step_id}' ở mẫu số: "
                                 f"operands=['{den.step_id}', '{num.step_id}']."
                             ),
                         )
@@ -497,8 +547,20 @@ def verify_c22_response(
             if has_accel_cue:
                 allowed_years.add(str(min_year - 2))
 
-    ask_quarter_only = bool(_Q_ONLY_PHRASE_RE.search(q_norm))
-    ask_ytd = bool(_YTD_PHRASE_RE.search(q_norm))
+    quarters = {int(a or b) for a, b in _QUARTER_RE.findall(q_norm)}
+    ytd_lengths = {int(n) for n in _YTD_PHRASE_RE.findall(q_norm)}
+    ask_ytd = bool(ytd_lengths or _YTD_CUE_RE.search(q_norm))
+    if ask_ytd and not ytd_lengths and not _Q_ONLY_PHRASE_RE.search(q_norm):
+        # “Lũy kế đến quý N” specifies the cumulative endpoint only.
+        ytd_lengths = {quarter * 3 for quarter in quarters}
+        quarters = set()
+    if ask_ytd and _YTD_CUE_RE.search(q_norm) and not _Q_ONLY_PHRASE_RE.search(q_norm):
+        if not re.search(r"\b(?:va|so voi)\s+(?:luy ke|quy\s+[1-4]|q[1-4]|(?:12|[369])\s*thang)\b", q_norm):
+            quarters = set()
+    if ask_ytd and re.search(r"\b(?:gan nhat|cuoi nam)\b", q_norm) and not _YTD_CUE_RE.search(q_norm):
+        # A rolling or end-of-year range is not an explicit YTD window.
+        ask_ytd = False
+        ytd_lengths = set()
     negates_avg = bool(_AVG_NEGATION_RE.search(q_norm)) or bool(
         re.search(r"\bchi lay (?:so )?(?:von|tai san|so du).{0,35}\bcuoi nam\b", q_norm)
         and "dau nam" not in q_norm
@@ -554,27 +616,8 @@ def verify_c22_response(
                             ),
                         )
                     )
-            if step.period:
-                if ask_quarter_only and not ask_ytd and _PERIOD_YTD_RE.match(step.period):
-                    issues.append(
-                        VerificationIssue(
-                            code="quarter_vs_ytd_mismatch",
-                            step_id=step.step_id,
-                            message=(
-                                f"Câu hỏi yêu cầu quý đơn lẻ nhưng bước '{step.step_id}' chọn kỳ lũy kế '{step.period}'."
-                            ),
-                        )
-                    )
-                if ask_ytd and not ask_quarter_only and _PERIOD_Q_RE.match(step.period):
-                    issues.append(
-                        VerificationIssue(
-                            code="quarter_vs_ytd_mismatch",
-                            step_id=step.step_id,
-                            message=(
-                                f"Câu hỏi yêu cầu lũy kế nhưng bước '{step.step_id}' chọn quý đơn lẻ '{step.period}'."
-                            ),
-                        )
-                    )
+            if issue := _flow_window_issue(step, quarters, ytd_lengths, ask_ytd=ask_ytd):
+                issues.append(issue)
             if step.metric == "nci" and asks_nci_profit and not has_nci_profit_sub:
                 issues.append(
                     VerificationIssue(

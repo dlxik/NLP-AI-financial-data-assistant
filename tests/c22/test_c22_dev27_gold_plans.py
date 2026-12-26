@@ -1229,3 +1229,56 @@ def test_verifier_checks_profit_share_scope_and_cumulative_period():
     plan["plan"]["output_period"] = "FY2024"
     issues = verify_c22_response(question, parse_c22_response(plan), known_tickers={"VHM"})
     assert {"aggregate_period_mismatch"} <= {i.code for i in issues} - SOFT_VERIFIER_CODES
+
+
+@pytest.mark.parametrize("question", [
+    "Lấy ROE mẹ làm mốc, ROE toàn bộ của SAB năm 2023 gấp bao nhiêu lần ROE mẹ?",
+    "So với ROE mẹ, ROE toàn bộ của SAB năm 2023 cao gấp bao nhiêu lần?",
+    "ROE mẹ được lấy làm mẫu số. Tính tỷ số ROE toàn bộ chia cho ROE mẹ của SAB năm 2023.",
+])
+def test_verifier_orders_roe_by_comparison_even_if_base_is_mentioned_first(question):
+    question += " Dùng vốn bình quân đầu và cuối năm cho cả hai chỉ số."
+    correct = _gold_plan_for_case("D427", "SAB", "FY2023")
+    assert not verify_c22_response(question, parse_c22_response(correct), known_tickers={"SAB"})
+    step = next(s for s in correct["plan"]["steps"] if s["step_id"] == correct["plan"]["output_step"])
+    step["operands"].reverse()
+    issues = verify_c22_response(question, parse_c22_response(correct), known_tickers={"SAB"})
+    assert "roe_scope_order_mismatch" in {issue.code for issue in issues}
+
+
+@pytest.mark.parametrize(("question", "good", "wrong", "error"), [
+    ("Doanh thu thuần quý 3/2024 của SAB?", "2024Q3", "9M2024", "quarter_vs_ytd_mismatch"),
+    ("Doanh thu thuần Q3/2024 của SAB?", "2024Q3", "2024Q2", "flow_window_mismatch"),
+    ("Doanh thu thuần 6 tháng đầu năm 2024 của SAB?", "6M2024", "9M2024", "flow_window_mismatch"),
+    ("Doanh thu thuần 6T2024 của SAB?", "6M2024", "2024Q2", "quarter_vs_ytd_mismatch"),
+    ("Doanh thu thuần từ đầu năm đến hết quý 3/2024 của SAB?", "9M2024", "6M2024", "flow_window_mismatch"),
+    ("Doanh thu thuần lũy kế 12 tháng năm 2024 của SAB?", "FY2024", "9M2024", "flow_window_mismatch"),
+])
+def test_t6_flow_window_checks_length(question, good, wrong, error):
+    def issues(metric, period):
+        payload = _plan([_lk("Q1", metric, "SAB", period)], "Q1", ticker="SAB", period=period, unit="VND")
+        return {issue.code for issue in verify_c22_response(question, parse_c22_response(payload), known_tickers={"SAB"})}
+
+    assert not issues("net_revenue", good)
+    assert error in issues("net_revenue", wrong)
+    assert not issues("total_assets", "2024-06-30") & {"flow_window_mismatch", "quarter_vs_ytd_mismatch"}
+
+
+@pytest.mark.parametrize(("phrase", "part", "whole", "ticker"), [
+    ("nợ phải trả trong tổng tài sản", "total_liabilities", "total_assets", "SAB"),
+    ("lợi nhuận gộp trong doanh thu thuần", "gross_profit", "net_revenue", "SAB"),
+    ("thu nhập lãi thuần trong tổng thu nhập hoạt động", "bank_nii", "bank_toi", "VCB"),
+    ("vốn mẹ trong tổng vốn chủ", "equity_parent", "equity_total", "SAB"),
+])
+def test_explicit_share_checks_order(phrase, part, whole, ticker):
+    def issues(numerator, denominator):
+        plan = _plan(
+            [_lk("P", part, ticker, "FY2024"), _lk("T", whole, ticker, "FY2024"),
+             _op("R", "divide", numerator, denominator, "ratio")],
+            "R", ticker=ticker, period="FY2024", unit="ratio",
+        )
+        question = f"Tỷ trọng {phrase} của {ticker} năm 2024?"
+        return {issue.code for issue in verify_c22_response(question, parse_c22_response(plan), known_tickers={ticker})}
+
+    assert not issues("P", "T")
+    assert "share_ratio_direction_mismatch" in issues("T", "P")
