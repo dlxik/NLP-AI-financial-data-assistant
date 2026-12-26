@@ -278,6 +278,45 @@ TV3 chạy C2.2 tại `95d6da9` với `qwen2.5:7b` Q4_K_M, Dev-27 `v1.1` và Sna
   - **Lỗi thực thi (`4`):** `D410` (mô hình vẫn tra `nci` và đặt `step_id='output_step'`), `D420` (tự thêm `divide`/`diff_pp` rồi bỏ thừa bước), `D421` (`subtract` thiếu toán hạng ở lượt 3), `D427` (`json_parse` bị cắt/dùng `period='2023'`).
 - **Nhận định cổng kiểm định:** đạt ngưỡng đúng hành vi (`19/27` nghiêm ngặt, `20/27` với `accepted_periods`), **nhưng sai âm thầm là `3` (hoặc `4` nghiêm ngặt), còn vượt trần `≤ 2/27`**, và **mới chạy 1 lượt** (chưa đo độ dao động lượt 2, chưa chạy `C2.1`). Chưa đủ điều kiện khóa chạy mù; đã lưu toàn bộ log tại `runs/phase4/exp-dev27-7b-full-c22-v08-r1/`.
 
+---
+
+## 12. Kiểm độc lập `C2.2 v0.8` (lượt 1, commit `6e41af0`) trên **bộ B** (`dev27-b-private.zip`, 26/12/2026)
+
+- **Toàn vẹn đầu vào:** `dev27-b-private.zip` khớp SHA-256 `81628b91e8743e0f059cc261907079418246ce3097028fde1996e0227365bf13`; Snapshot v2.0 khớp.
+- **Kiểm `verifier` trên kế hoạch chuẩn bộ B:** **`0/27` chặn nhầm**.
+- **Chạy thực tế:** `qwen2.5:7b`, `repair`, `seed = 11`, `ctx = 8192`, `timeout = 600s` (giữ nguyên mã `6e41af0`, chưa sửa `D404`/`D405`). Thời gian `5.001,36 s` (83 phút 21 giây), `52` lượt gọi, TB `185,20 s`/câu.
+- **Thư mục log cục bộ:** `runs/phase4/exp-dev27-b-7b-full-c22-v08-r1/` (SHA-256: `eval_summary.json` = `93be7e74…`, `predictions_c2_2_repair_s11.jsonl` = `0a52d05f…`, `per_step_traces_c2_2_repair_s11.jsonl` = `baa34c56…`, `llm_logs_c2_2_repair_s11.jsonl` = `d471b700…`).
+
+### 12.1. Tổng hợp điểm `v0.8` lượt 1: Dev gốc vs bộ B
+
+| Tập & Cách chấm | Tổng đúng | 9 câu cơ bản | 18 câu còn lại | Đúng số (`ok`) | `first_pass` suy ra | Sai âm thầm | Lỗi thực thi | Lượt gọi | Giây/câu |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Dev-27 gốc (nghiêm ngặt) | `19/27` | `7/9` | `12/18` | `15/23` | — | `4` | `4` | `46` | `161,46` |
+| Dev-27 gốc (`accepted_periods`) | `20/27` | `7/9` | `13/18` | `16/23` | `13/27` | `3` | `4` | `46` | `161,46` |
+| **Bộ B** (nghiêm ngặt) | **`7/27`** | — | — | `6/23` | — | **`11`** | **`7`** | `52` | `185,20` |
+| **Bộ B** (`accepted_periods`) | **`9/27`** | **`5/9`** | **`4/18`** | **`8/23`** | **`7/27`** | **`9`** | **`7`** | `52` | `185,20` |
+
+### 12.2. Kết quả từng câu bộ B (chấm với `accepted_periods`)
+- **Đúng (`9/27`):** `D401` (`2` lượt, `2023-12-31`), `D404` (`1` lượt), `D407` (`1` lượt), `D408` (`1` lượt), `D410` (`3` lượt), `D418` (`1` lượt), `D419` (`1` lượt), `D423` (`1` lượt, `2025-12-31`), `D424` (`1` lượt, `missing_data`, `2024Q4`).
+- **Sai âm thầm (`9/27`):**
+  - `D402`: tính tăng trưởng `equity_total` thay vì `equity_parent` (`-0.0571` vs `-0.0593`, `3` lượt).
+  - `D403`: đảo chiều `diff_pp` (`+0.0330` vs `-0.0330`, `1` lượt).
+  - `D411`: lấy `(npat_parent - npat)_2025 / (npat_parent - npat)_2024 = 1.1680` thay vì hiệu chia hiệu (`0.1533`, `1` lượt).
+  - `D415`: chia nhầm `npat_parent` cho cả `equity_parent` lẫn `total_assets` (`1.5738` vs `1.3006`, `2` lượt).
+  - `D420`: tính `equity_2024 - npat_2025 - npat_2025` thay vì `equity_2025 - (equity_2024 + npat_2025)` (`1` lượt).
+  - `D421`: tính `(nci - npat)_2023 - (nci - npat)_2022` (`2` lượt).
+  - `D422`: **đúng số** `0.2517`, sai `unit='times'` thay vì `ratio` (`1` lượt).
+  - `D426`: **do lỗi mềm `ownership_scope_conflict` cho qua ở lượt 2** (`verifier_soft_accepted`) → mô hình tự tính `ok` sai (`2` lượt).
+  - `D427`: dùng `equity_parent` tại `2023-06-30` (bán niên) thay vì `2022-12-31` (`1.0107` vs `0.9772`, `2` lượt).
+- **Lỗi thực thi (`7/27`):** `D405` (`FY2024-FY2025`), `D406` (`operands` hỏng `']['`/`'100'`), `D409` (`unused_steps`), `D412` (`unused_steps`), `D413` (`2023-01-01` không phải cuối quý), `D414` (`operands` / `roe_ttm`), `D417` (`diff_pp` sai đơn vị / lặp toán hạng).
+- **Lỗi khác (`2/27`):** `D416` (`not_meaningful` thay vì `ok` do chia ngược bước `Q4`, `2` lượt), `D425` (**do lỗi mềm `ownership_scope_conflict` cho qua ở lượt 2** → trả `needs_clarification` nhưng thiếu `roe_total`, chỉ còn `['roe_ttm']`).
+
+### 12.3. Kết luận chẩn đoán (rất quan trọng trước khi khóa chạy mù)
+- **Tụt rất mạnh khi đổi cách diễn đạt (Dev gốc `20/27` → bộ B `9/27`, giảm `11` câu; sai âm thầm tăng `3 → 9`, lỗi thực thi `4 → 7`):** `qwen2.5:7b` với `C2.2 v0.8` **chưa khái quát hóa tốt** và **KHÔNG đủ điều kiện khóa chạy mù**.
+- **Lỗi mềm `ownership_scope_conflict` phản tác dụng trực tiếp trên bộ B:** cả **`D425`** lẫn **`D426`** đều bị `verifier_soft_accepted` thả qua ở lượt 2, làm mất đúng 2 câu hỏi lại (đặc biệt `D426` biến thành sai âm thầm). Khuyến nghị **chuyển `ownership_scope_conflict` về lỗi cứng (hard)** ngay theo đúng quy tắc mục 3 của kế hoạch vòng 2 (`sai âm thầm > 2`).
+- Nhìn rộng hơn theo mục 7 [kế hoạch vòng 2](ke-hoach-vong-2-gd4-20261221.md) (`< 14/27` trên diễn đạt mới, **giảm rõ 11 câu**): vấn đề gốc là năng lực lập kế hoạch nhiều bước của `qwen2.5:7b` trước câu hỏi diễn đạt mới (`20/27 → 9/27`), chứ không chỉ là `D404`/`D405` trên Dev gốc.
+
+
 
 
 
