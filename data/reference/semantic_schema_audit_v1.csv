@@ -1,0 +1,29 @@
+kind,code,name_vi,layer,metric_kind,item_type,unit,groups,item_code,numerator,denominator,official,windows,changes,formula_vi,template_refs
+item,BS.EQUITY_PARENT,Vốn chủ sở hữu thuộc cổ đông công ty mẹ,,,stock,VND,bank|non_financial,,,,,,,,"{""Doanh nghiệp (HN)"": ""Mã số 400 − Mã số 429"", ""TCTD/B02"": ""Vốn chủ sở hữu − lợi ích CĐ không kiểm soát (nếu có)""}"
+item,BS.EQUITY_TOTAL,Vốn chủ sở hữu (gồm lợi ích cổ đông không kiểm soát),,,stock,VND,bank|non_financial,,,,,,,,"{""TT200/B01-DN"": ""Mã số 400"", ""TT99/B01-DN"": ""Mã số 400""}"
+item,BS.NCI,Lợi ích cổ đông không kiểm soát,,,stock,VND,bank|non_financial,,,,,,,,"{""TT202/B01-DN/HN"": ""Mã số 429 (TT43/2026: giữ nguyên)"", ""BCTC riêng"": ""không có (= 0)""}"
+item,BS.TOTAL_ASSETS,Tổng tài sản,,,stock,VND,bank|non_financial,,,,,,,,"{""TT200/B01-DN"": ""Mã số 270"", ""TT99/B01-DN"": ""Mã số 280 (270 nay là 'Tài sản dài hạn khác')"", ""TCTD/B02"": ""Tổng tài sản""}"
+item,BS.TOTAL_LIABILITIES,Nợ phải trả,,,stock,VND,non_financial,,,,,,,,"{""TT200/B01-DN"": ""Mã số 300"", ""TT99/B01-DN"": ""Mã số 300""}"
+item,IS.BANK_INTEREST_INCOME,Thu nhập lãi và các khoản thu nhập tương tự,,,flow,VND,bank,,,,,,,,"{""TCTD/B03"": ""Dòng 1""}"
+item,IS.BANK_NII,Thu nhập lãi thuần,,,flow,VND,bank,,,,,,,,"{""TCTD/B03"": ""Mục I""}"
+item,IS.BANK_TOI,Tổng thu nhập hoạt động (tổng mục I–VII),,,flow,VND,bank,,,,,,,,"{""TCTD/B03"": ""I + II + … + VII (= IX + VIII); không có dòng riêng — TV1 tính, ghi derived_from""}"
+item,IS.GROSS_PROFIT,Lợi nhuận gộp về bán hàng và cung cấp dịch vụ,,,flow,VND,non_financial,,,,,,,,"{""TT200/B02-DN"": ""Mã số 20"", ""TT99/B02-DN"": ""Mã số 20""}"
+item,IS.NET_REVENUE,Doanh thu thuần về bán hàng và cung cấp dịch vụ,,,flow,VND,non_financial,,,,,,,,"{""TT200/B02-DN"": ""Mã số 10"", ""TT99/B02-DN"": ""Mã số 10""}"
+item,IS.NPAT,Lợi nhuận sau thuế thu nhập doanh nghiệp,,,flow,VND,bank|non_financial,,,,,,,,"{""TT200/B02-DN"": ""Mã số 60"", ""TT99/B02-DN"": ""Mã số 60"", ""TCTD/B03"": ""Mục XIII""}"
+item,IS.NPAT_PARENT,Lợi nhuận sau thuế của cổ đông công ty mẹ,,,flow,VND,bank|non_financial,,,,,,,,"{""TT202/B02-DN/HN"": ""Mã số 61 (TT43/2026: giữ nguyên)"", ""BCTC riêng"": ""= Mã số 60"", ""TCTD/B03-HN"": ""XIII − XIV (suy ra; không có dòng riêng)""}"
+metric,bank_interest_income,Thu nhập lãi và các khoản thu nhập tương tự,base,flow,,VND,bank,IS.BANK_INTEREST_INCOME,,,False,q|ttm|ytd,qoq|yoy,Thu nhập lãi và các khoản tương tự (B03/TCTD dòng 1),
+metric,bank_nii,Thu nhập lãi thuần,base,flow,,VND,bank,IS.BANK_NII,,,True,q|ttm|ytd,qoq|yoy,Thu nhập lãi thuần (B03/TCTD mục I),
+metric,bank_toi,Tổng thu nhập hoạt động,base,flow,,VND,bank,IS.BANK_TOI,,,True,q|ttm|ytd,qoq|yoy,Tổng thu nhập hoạt động (B03/TCTD mục I–VII),
+metric,equity_parent,Vốn chủ sở hữu công ty mẹ,base,stock,,VND,bank|non_financial,BS.EQUITY_PARENT,,,True,q,qoq|yoy,"VCSH thuộc cổ đông công ty mẹ (400 − 429), số dư cuối quý",
+metric,gross_margin,Biên lợi nhuận gộp,derived,ratio_window,,ratio,non_financial,,gross_profit,net_revenue,True,q|ttm|ytd,qoq|yoy,Lợi nhuận gộp / Doanh thu thuần (cùng cửa sổ),
+metric,gross_profit,Lợi nhuận gộp,base,flow,,VND,non_financial,IS.GROSS_PROFIT,,,True,q|ttm|ytd,qoq|yoy,Lợi nhuận gộp (B02-DN mã 20),
+metric,liabilities_to_equity,Nợ phải trả trên vốn chủ sở hữu,derived,ratio_stock,,times,non_financial,,total_liabilities,BS.EQUITY_TOTAL,True,q,,"Nợ phải trả (mã 300) / VCSH (mã 400), cuối quý — không phải nợ vay/VCSH",
+metric,net_margin,Biên lợi nhuận ròng,derived,ratio_window,,ratio,non_financial,,npat,net_revenue,True,q|ttm|ytd,qoq|yoy,LNST toàn bộ (mã 60) / Doanh thu thuần (cùng cửa sổ),
+metric,net_revenue,Doanh thu thuần,base,flow,,VND,non_financial,IS.NET_REVENUE,,,True,q|ttm|ytd,qoq|yoy,Doanh thu thuần (B02-DN mã 10),
+metric,npat,Lợi nhuận sau thuế,base,flow,,VND,bank|non_financial,IS.NPAT,,,True,q|ttm|ytd,qoq|yoy,LNST toàn bộ (B02-DN mã 60; TCTD mục XIII),
+metric,npat_parent,LNST cổ đông công ty mẹ,base,flow,,VND,bank|non_financial,IS.NPAT_PARENT,,,True,q|ttm|ytd,qoq|yoy,LNST của cổ đông công ty mẹ (B02-DN/HN mã 61),
+metric,roa_ttm,ROA 4 quý gần nhất (TTM),derived,ratio_ttm,,ratio,bank|non_financial,,npat,total_assets,True,q,qoq|yoy,Σ LNST toàn bộ 4 quý / Tổng tài sản bình quân,
+metric,roe_total,ROE TTM trên tổng vốn chủ (gồm lợi ích không kiểm soát),derived,ratio_ttm,,ratio,bank|non_financial,,npat,BS.EQUITY_TOTAL,False,q,qoq|yoy,Σ LNST toàn bộ 4 quý / Tổng VCSH bình quân (gồm lợi ích CĐ không kiểm soát),
+metric,roe_ttm,ROE 4 quý gần nhất (TTM),derived,ratio_ttm,,ratio,bank|non_financial,,npat_parent,equity_parent,True,q,qoq|yoy,Σ LNST cổ đông mẹ 4 quý / VCSH cổ đông mẹ bình quân,
+metric,total_assets,Tổng tài sản,base,stock,,VND,bank|non_financial,BS.TOTAL_ASSETS,,,True,q,qoq|yoy,"Tổng tài sản, số dư cuối quý",
+metric,total_liabilities,Nợ phải trả,base,stock,,VND,non_financial,BS.TOTAL_LIABILITIES,,,True,q,qoq|yoy,"Nợ phải trả (B01-DN mã 300), số dư cuối quý",

@@ -1,0 +1,637 @@
+{
+  "artifact": "semantic_schema_audit_extract",
+  "source": "src/fin_assistant/semantic/catalog.py",
+  "note": "Audit extract generated from code for TV1/TV2/QA cross-check. Semantic definitions remain owned by TV2; this file is not a semantic policy decision.",
+  "official_metric_ids": [
+    "net_revenue",
+    "gross_profit",
+    "npat",
+    "npat_parent",
+    "total_assets",
+    "total_liabilities",
+    "equity_parent",
+    "bank_nii",
+    "bank_toi",
+    "gross_margin",
+    "net_margin",
+    "roe_ttm",
+    "roa_ttm",
+    "liabilities_to_equity"
+  ],
+  "items": [
+    {
+      "kind": "item",
+      "code": "BS.EQUITY_PARENT",
+      "name_vi": "Vốn chủ sở hữu thuộc cổ đông công ty mẹ",
+      "item_type": "stock",
+      "unit": "VND",
+      "groups": [
+        "bank",
+        "non_financial"
+      ],
+      "template_refs": {
+        "Doanh nghiệp (HN)": "Mã số 400 − Mã số 429",
+        "TCTD/B02": "Vốn chủ sở hữu − lợi ích CĐ không kiểm soát (nếu có)"
+      },
+      "official": null,
+      "formula_vi": null,
+      "numerator": null,
+      "denominator": null
+    },
+    {
+      "kind": "item",
+      "code": "BS.EQUITY_TOTAL",
+      "name_vi": "Vốn chủ sở hữu (gồm lợi ích cổ đông không kiểm soát)",
+      "item_type": "stock",
+      "unit": "VND",
+      "groups": [
+        "bank",
+        "non_financial"
+      ],
+      "template_refs": {
+        "TT200/B01-DN": "Mã số 400",
+        "TT99/B01-DN": "Mã số 400"
+      },
+      "official": null,
+      "formula_vi": null,
+      "numerator": null,
+      "denominator": null
+    },
+    {
+      "kind": "item",
+      "code": "BS.NCI",
+      "name_vi": "Lợi ích cổ đông không kiểm soát",
+      "item_type": "stock",
+      "unit": "VND",
+      "groups": [
+        "bank",
+        "non_financial"
+      ],
+      "template_refs": {
+        "TT202/B01-DN/HN": "Mã số 429 (TT43/2026: giữ nguyên)",
+        "BCTC riêng": "không có (= 0)"
+      },
+      "official": null,
+      "formula_vi": null,
+      "numerator": null,
+      "denominator": null
+    },
+    {
+      "kind": "item",
+      "code": "BS.TOTAL_ASSETS",
+      "name_vi": "Tổng tài sản",
+      "item_type": "stock",
+      "unit": "VND",
+      "groups": [
+        "bank",
+        "non_financial"
+      ],
+      "template_refs": {
+        "TT200/B01-DN": "Mã số 270",
+        "TT99/B01-DN": "Mã số 280 (270 nay là 'Tài sản dài hạn khác')",
+        "TCTD/B02": "Tổng tài sản"
+      },
+      "official": null,
+      "formula_vi": null,
+      "numerator": null,
+      "denominator": null
+    },
+    {
+      "kind": "item",
+      "code": "BS.TOTAL_LIABILITIES",
+      "name_vi": "Nợ phải trả",
+      "item_type": "stock",
+      "unit": "VND",
+      "groups": [
+        "non_financial"
+      ],
+      "template_refs": {
+        "TT200/B01-DN": "Mã số 300",
+        "TT99/B01-DN": "Mã số 300"
+      },
+      "official": null,
+      "formula_vi": null,
+      "numerator": null,
+      "denominator": null
+    },
+    {
+      "kind": "item",
+      "code": "IS.BANK_INTEREST_INCOME",
+      "name_vi": "Thu nhập lãi và các khoản thu nhập tương tự",
+      "item_type": "flow",
+      "unit": "VND",
+      "groups": [
+        "bank"
+      ],
+      "template_refs": {
+        "TCTD/B03": "Dòng 1"
+      },
+      "official": null,
+      "formula_vi": null,
+      "numerator": null,
+      "denominator": null
+    },
+    {
+      "kind": "item",
+      "code": "IS.BANK_NII",
+      "name_vi": "Thu nhập lãi thuần",
+      "item_type": "flow",
+      "unit": "VND",
+      "groups": [
+        "bank"
+      ],
+      "template_refs": {
+        "TCTD/B03": "Mục I"
+      },
+      "official": null,
+      "formula_vi": null,
+      "numerator": null,
+      "denominator": null
+    },
+    {
+      "kind": "item",
+      "code": "IS.BANK_TOI",
+      "name_vi": "Tổng thu nhập hoạt động (tổng mục I–VII)",
+      "item_type": "flow",
+      "unit": "VND",
+      "groups": [
+        "bank"
+      ],
+      "template_refs": {
+        "TCTD/B03": "I + II + … + VII (= IX + VIII); không có dòng riêng — TV1 tính, ghi derived_from"
+      },
+      "official": null,
+      "formula_vi": null,
+      "numerator": null,
+      "denominator": null
+    },
+    {
+      "kind": "item",
+      "code": "IS.GROSS_PROFIT",
+      "name_vi": "Lợi nhuận gộp về bán hàng và cung cấp dịch vụ",
+      "item_type": "flow",
+      "unit": "VND",
+      "groups": [
+        "non_financial"
+      ],
+      "template_refs": {
+        "TT200/B02-DN": "Mã số 20",
+        "TT99/B02-DN": "Mã số 20"
+      },
+      "official": null,
+      "formula_vi": null,
+      "numerator": null,
+      "denominator": null
+    },
+    {
+      "kind": "item",
+      "code": "IS.NET_REVENUE",
+      "name_vi": "Doanh thu thuần về bán hàng và cung cấp dịch vụ",
+      "item_type": "flow",
+      "unit": "VND",
+      "groups": [
+        "non_financial"
+      ],
+      "template_refs": {
+        "TT200/B02-DN": "Mã số 10",
+        "TT99/B02-DN": "Mã số 10"
+      },
+      "official": null,
+      "formula_vi": null,
+      "numerator": null,
+      "denominator": null
+    },
+    {
+      "kind": "item",
+      "code": "IS.NPAT",
+      "name_vi": "Lợi nhuận sau thuế thu nhập doanh nghiệp",
+      "item_type": "flow",
+      "unit": "VND",
+      "groups": [
+        "bank",
+        "non_financial"
+      ],
+      "template_refs": {
+        "TT200/B02-DN": "Mã số 60",
+        "TT99/B02-DN": "Mã số 60",
+        "TCTD/B03": "Mục XIII"
+      },
+      "official": null,
+      "formula_vi": null,
+      "numerator": null,
+      "denominator": null
+    },
+    {
+      "kind": "item",
+      "code": "IS.NPAT_PARENT",
+      "name_vi": "Lợi nhuận sau thuế của cổ đông công ty mẹ",
+      "item_type": "flow",
+      "unit": "VND",
+      "groups": [
+        "bank",
+        "non_financial"
+      ],
+      "template_refs": {
+        "TT202/B02-DN/HN": "Mã số 61 (TT43/2026: giữ nguyên)",
+        "BCTC riêng": "= Mã số 60",
+        "TCTD/B03-HN": "XIII − XIV (suy ra; không có dòng riêng)"
+      },
+      "official": null,
+      "formula_vi": null,
+      "numerator": null,
+      "denominator": null
+    }
+  ],
+  "metrics": [
+    {
+      "kind": "metric",
+      "code": "bank_interest_income",
+      "name_vi": "Thu nhập lãi và các khoản thu nhập tương tự",
+      "layer": "base",
+      "metric_kind": "flow",
+      "groups": [
+        "bank"
+      ],
+      "unit": "VND",
+      "formula_vi": "Thu nhập lãi và các khoản tương tự (B03/TCTD dòng 1)",
+      "item_code": "IS.BANK_INTEREST_INCOME",
+      "numerator": null,
+      "denominator": null,
+      "official": false,
+      "windows": [
+        "q",
+        "ttm",
+        "ytd"
+      ],
+      "changes": [
+        "qoq",
+        "yoy"
+      ]
+    },
+    {
+      "kind": "metric",
+      "code": "bank_nii",
+      "name_vi": "Thu nhập lãi thuần",
+      "layer": "base",
+      "metric_kind": "flow",
+      "groups": [
+        "bank"
+      ],
+      "unit": "VND",
+      "formula_vi": "Thu nhập lãi thuần (B03/TCTD mục I)",
+      "item_code": "IS.BANK_NII",
+      "numerator": null,
+      "denominator": null,
+      "official": true,
+      "windows": [
+        "q",
+        "ttm",
+        "ytd"
+      ],
+      "changes": [
+        "qoq",
+        "yoy"
+      ]
+    },
+    {
+      "kind": "metric",
+      "code": "bank_toi",
+      "name_vi": "Tổng thu nhập hoạt động",
+      "layer": "base",
+      "metric_kind": "flow",
+      "groups": [
+        "bank"
+      ],
+      "unit": "VND",
+      "formula_vi": "Tổng thu nhập hoạt động (B03/TCTD mục I–VII)",
+      "item_code": "IS.BANK_TOI",
+      "numerator": null,
+      "denominator": null,
+      "official": true,
+      "windows": [
+        "q",
+        "ttm",
+        "ytd"
+      ],
+      "changes": [
+        "qoq",
+        "yoy"
+      ]
+    },
+    {
+      "kind": "metric",
+      "code": "equity_parent",
+      "name_vi": "Vốn chủ sở hữu công ty mẹ",
+      "layer": "base",
+      "metric_kind": "stock",
+      "groups": [
+        "bank",
+        "non_financial"
+      ],
+      "unit": "VND",
+      "formula_vi": "VCSH thuộc cổ đông công ty mẹ (400 − 429), số dư cuối quý",
+      "item_code": "BS.EQUITY_PARENT",
+      "numerator": null,
+      "denominator": null,
+      "official": true,
+      "windows": [
+        "q"
+      ],
+      "changes": [
+        "qoq",
+        "yoy"
+      ]
+    },
+    {
+      "kind": "metric",
+      "code": "gross_margin",
+      "name_vi": "Biên lợi nhuận gộp",
+      "layer": "derived",
+      "metric_kind": "ratio_window",
+      "groups": [
+        "non_financial"
+      ],
+      "unit": "ratio",
+      "formula_vi": "Lợi nhuận gộp / Doanh thu thuần (cùng cửa sổ)",
+      "item_code": null,
+      "numerator": "gross_profit",
+      "denominator": "net_revenue",
+      "official": true,
+      "windows": [
+        "q",
+        "ttm",
+        "ytd"
+      ],
+      "changes": [
+        "qoq",
+        "yoy"
+      ]
+    },
+    {
+      "kind": "metric",
+      "code": "gross_profit",
+      "name_vi": "Lợi nhuận gộp",
+      "layer": "base",
+      "metric_kind": "flow",
+      "groups": [
+        "non_financial"
+      ],
+      "unit": "VND",
+      "formula_vi": "Lợi nhuận gộp (B02-DN mã 20)",
+      "item_code": "IS.GROSS_PROFIT",
+      "numerator": null,
+      "denominator": null,
+      "official": true,
+      "windows": [
+        "q",
+        "ttm",
+        "ytd"
+      ],
+      "changes": [
+        "qoq",
+        "yoy"
+      ]
+    },
+    {
+      "kind": "metric",
+      "code": "liabilities_to_equity",
+      "name_vi": "Nợ phải trả trên vốn chủ sở hữu",
+      "layer": "derived",
+      "metric_kind": "ratio_stock",
+      "groups": [
+        "non_financial"
+      ],
+      "unit": "times",
+      "formula_vi": "Nợ phải trả (mã 300) / VCSH (mã 400), cuối quý — không phải nợ vay/VCSH",
+      "item_code": null,
+      "numerator": "total_liabilities",
+      "denominator": "BS.EQUITY_TOTAL",
+      "official": true,
+      "windows": [
+        "q"
+      ],
+      "changes": []
+    },
+    {
+      "kind": "metric",
+      "code": "net_margin",
+      "name_vi": "Biên lợi nhuận ròng",
+      "layer": "derived",
+      "metric_kind": "ratio_window",
+      "groups": [
+        "non_financial"
+      ],
+      "unit": "ratio",
+      "formula_vi": "LNST toàn bộ (mã 60) / Doanh thu thuần (cùng cửa sổ)",
+      "item_code": null,
+      "numerator": "npat",
+      "denominator": "net_revenue",
+      "official": true,
+      "windows": [
+        "q",
+        "ttm",
+        "ytd"
+      ],
+      "changes": [
+        "qoq",
+        "yoy"
+      ]
+    },
+    {
+      "kind": "metric",
+      "code": "net_revenue",
+      "name_vi": "Doanh thu thuần",
+      "layer": "base",
+      "metric_kind": "flow",
+      "groups": [
+        "non_financial"
+      ],
+      "unit": "VND",
+      "formula_vi": "Doanh thu thuần (B02-DN mã 10)",
+      "item_code": "IS.NET_REVENUE",
+      "numerator": null,
+      "denominator": null,
+      "official": true,
+      "windows": [
+        "q",
+        "ttm",
+        "ytd"
+      ],
+      "changes": [
+        "qoq",
+        "yoy"
+      ]
+    },
+    {
+      "kind": "metric",
+      "code": "npat",
+      "name_vi": "Lợi nhuận sau thuế",
+      "layer": "base",
+      "metric_kind": "flow",
+      "groups": [
+        "bank",
+        "non_financial"
+      ],
+      "unit": "VND",
+      "formula_vi": "LNST toàn bộ (B02-DN mã 60; TCTD mục XIII)",
+      "item_code": "IS.NPAT",
+      "numerator": null,
+      "denominator": null,
+      "official": true,
+      "windows": [
+        "q",
+        "ttm",
+        "ytd"
+      ],
+      "changes": [
+        "qoq",
+        "yoy"
+      ]
+    },
+    {
+      "kind": "metric",
+      "code": "npat_parent",
+      "name_vi": "LNST cổ đông công ty mẹ",
+      "layer": "base",
+      "metric_kind": "flow",
+      "groups": [
+        "bank",
+        "non_financial"
+      ],
+      "unit": "VND",
+      "formula_vi": "LNST của cổ đông công ty mẹ (B02-DN/HN mã 61)",
+      "item_code": "IS.NPAT_PARENT",
+      "numerator": null,
+      "denominator": null,
+      "official": true,
+      "windows": [
+        "q",
+        "ttm",
+        "ytd"
+      ],
+      "changes": [
+        "qoq",
+        "yoy"
+      ]
+    },
+    {
+      "kind": "metric",
+      "code": "roa_ttm",
+      "name_vi": "ROA 4 quý gần nhất (TTM)",
+      "layer": "derived",
+      "metric_kind": "ratio_ttm",
+      "groups": [
+        "bank",
+        "non_financial"
+      ],
+      "unit": "ratio",
+      "formula_vi": "Σ LNST toàn bộ 4 quý / Tổng tài sản bình quân",
+      "item_code": null,
+      "numerator": "npat",
+      "denominator": "total_assets",
+      "official": true,
+      "windows": [
+        "q"
+      ],
+      "changes": [
+        "qoq",
+        "yoy"
+      ]
+    },
+    {
+      "kind": "metric",
+      "code": "roe_total",
+      "name_vi": "ROE TTM trên tổng vốn chủ (gồm lợi ích không kiểm soát)",
+      "layer": "derived",
+      "metric_kind": "ratio_ttm",
+      "groups": [
+        "bank",
+        "non_financial"
+      ],
+      "unit": "ratio",
+      "formula_vi": "Σ LNST toàn bộ 4 quý / Tổng VCSH bình quân (gồm lợi ích CĐ không kiểm soát)",
+      "item_code": null,
+      "numerator": "npat",
+      "denominator": "BS.EQUITY_TOTAL",
+      "official": false,
+      "windows": [
+        "q"
+      ],
+      "changes": [
+        "qoq",
+        "yoy"
+      ]
+    },
+    {
+      "kind": "metric",
+      "code": "roe_ttm",
+      "name_vi": "ROE 4 quý gần nhất (TTM)",
+      "layer": "derived",
+      "metric_kind": "ratio_ttm",
+      "groups": [
+        "bank",
+        "non_financial"
+      ],
+      "unit": "ratio",
+      "formula_vi": "Σ LNST cổ đông mẹ 4 quý / VCSH cổ đông mẹ bình quân",
+      "item_code": null,
+      "numerator": "npat_parent",
+      "denominator": "equity_parent",
+      "official": true,
+      "windows": [
+        "q"
+      ],
+      "changes": [
+        "qoq",
+        "yoy"
+      ]
+    },
+    {
+      "kind": "metric",
+      "code": "total_assets",
+      "name_vi": "Tổng tài sản",
+      "layer": "base",
+      "metric_kind": "stock",
+      "groups": [
+        "bank",
+        "non_financial"
+      ],
+      "unit": "VND",
+      "formula_vi": "Tổng tài sản, số dư cuối quý",
+      "item_code": "BS.TOTAL_ASSETS",
+      "numerator": null,
+      "denominator": null,
+      "official": true,
+      "windows": [
+        "q"
+      ],
+      "changes": [
+        "qoq",
+        "yoy"
+      ]
+    },
+    {
+      "kind": "metric",
+      "code": "total_liabilities",
+      "name_vi": "Nợ phải trả",
+      "layer": "base",
+      "metric_kind": "stock",
+      "groups": [
+        "non_financial"
+      ],
+      "unit": "VND",
+      "formula_vi": "Nợ phải trả (B01-DN mã 300), số dư cuối quý",
+      "item_code": "BS.TOTAL_LIABILITIES",
+      "numerator": null,
+      "denominator": null,
+      "official": true,
+      "windows": [
+        "q"
+      ],
+      "changes": [
+        "qoq",
+        "yoy"
+      ]
+    }
+  ]
+}
