@@ -316,6 +316,32 @@ TV3 chạy C2.2 tại `95d6da9` với `qwen2.5:7b` Q4_K_M, Dev-27 `v1.1` và Sna
 - **Lỗi mềm `ownership_scope_conflict` phản tác dụng trực tiếp trên bộ B:** cả **`D425`** lẫn **`D426`** đều bị `verifier_soft_accepted` thả qua ở lượt 2, làm mất đúng 2 câu hỏi lại (đặc biệt `D426` biến thành sai âm thầm). Khuyến nghị **chuyển `ownership_scope_conflict` về lỗi cứng (hard)** ngay theo đúng quy tắc mục 3 của kế hoạch vòng 2 (`sai âm thầm > 2`).
 - Nhìn rộng hơn theo mục 7 [kế hoạch vòng 2](ke-hoach-vong-2-gd4-20261221.md) (`< 14/27` trên diễn đạt mới, **giảm rõ 11 câu**): vấn đề gốc là năng lực lập kế hoạch nhiều bước của `qwen2.5:7b` trước câu hỏi diễn đạt mới (`20/27 → 9/27`), chứ không chỉ là `D404`/`D405` trên Dev gốc.
 
+---
+
+## 13. Đối chứng công bằng `C2.1` (`c-prompt-2.1.1`) vs `C2.2 v0.8` trên `qwen2.5:7b` (26/12/2026)
+
+Cùng cấu hình `qwen2.5:7b` Q4_K_M, `repair`, `seed = 11`, `ctx = 8192`, `timeout = 600s`, cùng 7 ví dụ (đã bỏ 2 ví dụ trùng Dev) và cùng Snapshot v2.0.
+
+| Tập | Phương pháp | Nghiêm ngặt | `accepted_periods` | Đúng số (`ok`, acc_p) | 9 câu cơ bản | 18 câu khó | `first_pass` suy ra | Sai âm thầm (acc_p) | Lỗi thực thi | Lượt gọi | Giây/câu |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Dev-27 gốc | **`C2.1`** (`v2.1.1`) | `10/27` | `11/27` | `7/23` | `4/9` | `7/18` | `10/27` | `13` | `2` | `34` | **`13,43`** |
+| Dev-27 gốc | **`C2.2 v0.8`** r1 | `19/27` | **`20/27`** | **`16/23`** | **`7/9`** | **`13/18`** | **`13/27`** | **`3`** | `4` | `46` | `161,46` |
+| **Bộ B** (`private`) | **`C2.1`** (`v2.1.1`) | **`10/27`** | **`11/27`** | **`9/23`** | **`6/9`** | **`5/18`** | **`9/27`** | **`8`** | `7` | `46` | **`18,35`** |
+| **Bộ B** (`private`) | **`C2.2 v0.8`** r1 | `7/27` | `9/27` | `8/23` | `5/9` | `4/18` | `7/27` | `9` | `7` | `52` | `185,20` |
+
+### 13.1. Phát hiện chính
+- **Trên Dev-27 gốc** (nơi verifier được tinh chỉnh qua nhiều vòng): `C2.2 v0.8` vượt xa `C2.1` (`20/27` vs `11/27`, đúng số `16/23` vs `7/23`, sai âm thầm `3` vs `13`).
+- **Trên bộ B (câu diễn đạt mới chưa từng nhìn khi sửa):** **`C2.1` giữ nguyên phong độ (`11/27 → 11/27`, đúng số tăng `7/23 → 9/23`)**, trong khi **`C2.2 v0.8` sụt mất 11 câu (`20/27 → 9/27`, đúng số `16/23 → 8/23`)** và rơi **dưới cả `C2.1`** (`9/27` vs `11/27`, sai âm thầm `9` vs `8`).
+- **Tốc độ:** `C2.1` nhanh gấp **~10–12×** `C2.2` (`13–18 s/câu` vs `161–185 s/câu`).
+- **Ý nghĩa cho GĐ4:** Đây là bằng chứng rõ ràng về **overfitting vào bộ Dev gốc** khi liên tục tinh chỉnh prompt/verifier `C2.2` trên cùng 27 câu gốc — bộ B đã hoàn thành xuất sắc vai trò kiểm chứng độc lập. Cả hai bản đều **chưa đạt ngưỡng chạy mù** (`≥ 19/27`, `sai âm thầm ≤ 2/27`) trên câu diễn đạt mới.
+
+### 13.2. Gói log bàn giao TV5 (lưu cục bộ tại `runs/phase4/`, không commit lên Git)
+- `exp-dev27-7b-full-c22-v08-r1.zip` — SHA-256 `ca94e69a611d997e14e61d4f111a9cf0b178ac46511f9ec0dad779db93f4da81`
+- `exp-dev27-b-7b-full-c22-v08-r1.zip` — SHA-256 `36c8bbfa85efc20ca9a51660ab19aba25009a228086632ae84828bde7d69c672`
+- `exp-dev27-7b-c21-v211.zip` — SHA-256 `189b546794f891eba737caab817e78da3406ddcd999dd99f1fe52272ff403f34`
+- `exp-dev27-b-7b-c21-v211.zip` — SHA-256 `96d382029f6571ba1c385100ffd0ac8e404d76a66055509350a25779a62a1214`
+
+
 
 
 
