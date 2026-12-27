@@ -118,7 +118,13 @@ Ghi chú: DuckDB được dựng từ fact_financials qua adapter TV2 (`to_fact_
 ## 6) Những gì TV1 cần từ thành viên khác (để chốt 100% kế hoạch)
 
 1. **TV2 (Cúc):** xác nhận `data/reference/semantic_schema_audit_v1.json/csv` có đủ trường cần kiểm toán không; nếu cần field bổ sung (vd. mô tả cửa sổ/biến đổi, owner, version semantic) thì trả lời yêu cầu cụ thể để TV1 export lại.
-2. **TV3 (Lanh):** xác nhận gói B1/D dùng được (`b1_raw_v3.0.csv`, `d_duckdb_v3.0.duckdb`) hoặc cần format khác (tên bảng/cột, thêm bảng wide trong DuckDB, path packaging).
+2. **TV3 (Lanh):** đã kiểm trực tiếp gói B1/D v3.0 của TV1. Hai file khớp SHA-256 và số dòng ghi trong manifest. Cả hai dùng được theo định dạng hiện tại qua `--raw-csv` và `--duckdb`.
 3. **TV4 (Hiền):** nếu cần hoàn thiện `printed_page` độc lập cho 91 fact_id, gửi mapping `fact_id -> printed_page` hoặc xác nhận TV1 được dùng cột `pdf_page` 1-based làm locator chính.
 4. **TV5 (Linh):** (đã chốt H416/H432) chỉ cần phản hồi nếu muốn TV1 bổ sung `printed_page` hoặc đóng gói thêm bằng chứng nào vào biên bản phát hành.
 5. **Owner quyết định dữ liệu (TV1+TV2+TV5):** quyết định có mở `total_liabilities` cho bank và xử lý mapping CTG FY2022 A/B ở snapshot phiên bản mới hay không; TV1 chỉ thực thi sau khi có quyết định.
+
+### 6.1 Kết quả kiểm gói B1/D v3.0 của TV3
+
+- **B1.** Runner đọc đủ 9.801 dòng UTF-8. Với câu kiểm tra và cấu hình `qwen2.5:7b`, runner ước lượng 401.149 token gồm phần trả lời, vượt context 8.192. Runner ghi `context_window_exceeded` trước khi gọi model.
+- **D.** Runner mở DuckDB chỉ đọc và chạy đúng hai truy vấn SQL cố định qua `fact_financials` (10.429 dòng) và `companies` (26 dòng). Giữ tên bảng, tên cột và đường dẫn đóng gói hiện tại. Ở câu kiểm doanh thu thuần FPT Q4/2024 với `qwen2.5:7b`, bộ kiểm SQL chặn lượt đầu. Sau hai lượt sửa, đầu ra vẫn thiếu `metric` và bị Output Contract từ chối.
+- **Manifest giao nhận.** Bản manifest cuối khớp tệp `.sha256` đi kèm. Trên bản TV1 gửi, `outputs.release_manifest` bên trong manifest dẫn tới hash của lần ghi đầu tiên. Exporter từ `534735e` đã bỏ mục tự tham chiếu đó.
