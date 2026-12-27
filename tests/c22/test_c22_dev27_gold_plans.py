@@ -1262,6 +1262,29 @@ def test_verifier_checks_profit_share_scope_and_cumulative_period():
     assert {"profit_change_ratio_mismatch"} <= {i.code for i in issues} - SOFT_VERIFIER_CODES
 
 
+def test_verifier_distinguishes_noncontrolling_profit_from_balance_sheet_nci():
+    question = (
+        "Trong mức chênh lãi sau thuế hợp nhất MSN giữa 2025 và 2024, phần chênh lãi phân bổ cho "
+        "cổ đông thiểu số đóng góp tỷ lệ bao nhiêu? Lấy năm sau trừ năm trước cho cả hai."
+    )
+    plan = _plan(
+        [
+            _lk("T25", "npat", "MSN", "FY2025"),
+            _lk("T24", "npat", "MSN", "FY2024"),
+            _lk("N25", "nci", "MSN", "FY2025"),
+            _lk("N24", "nci", "MSN", "FY2024"),
+            _op("DN", "subtract", "N25", "N24", "VND"),
+            _op("DT", "subtract", "T25", "T24", "VND"),
+            _op("R", "divide", "DN", "DT", "ratio"),
+        ],
+        "R", ticker="MSN", period="FY2025", unit="ratio",
+    )
+    issues = verify_c22_response(question, parse_c22_response(plan), known_tickers={"MSN"})
+    assert {issue.step_id for issue in issues if issue.code == "metric_confusion"} == {"N25", "N24"}
+    correct = _gold_plan_for_case("D411", "MSN", "FY2025")
+    assert not verify_c22_response(question, parse_c22_response(correct), known_tickers={"MSN"})
+
+
 @pytest.mark.parametrize("question", [
     "Lấy ROE mẹ làm mốc, ROE toàn bộ của SAB năm 2023 gấp bao nhiêu lần ROE mẹ?",
     "So với ROE mẹ, ROE toàn bộ của SAB năm 2023 cao gấp bao nhiêu lần?",

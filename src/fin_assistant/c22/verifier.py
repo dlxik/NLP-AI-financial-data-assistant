@@ -721,7 +721,7 @@ def verify_c22_response(
         and "dau nam" not in q_norm
     ) or bool(re.search(r"\bso du ngay 31/12", q_norm))
     asks_nci_profit = bool(
-        ("lnst" in q_norm or "loi nhuan" in q_norm)
+        any(cue in q_norm for cue in ("lnst", "loi nhuan", "lai sau thue"))
         and _NCI_PROFIT_CUE_RE.search(q_norm)
         and not any(cue in q_norm for cue in ("bang can doi", "von chu", "vcsh", "tai san"))
     )
