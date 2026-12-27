@@ -69,6 +69,15 @@ def package(path, payload, snapshot, source):
     path.with_suffix(".zip.sha256").write_text(digest(path) + "  " + path.name + "\n", encoding="ascii")
 
 
+def period_review(proposed, snapshot):
+    approved = {"D414": ["FY2025"], "D427": ["FY2023"]}
+    if any(proposed.get(qid) != periods for qid, periods in approved.items()):
+        raise ValueError("Dev periods differ from the TV5 approval of 2026-12-27")
+    return dict(stage="partially_approved_tv5", proposed=proposed, pending_composite=[],
+                approved_composite=approved, approved_by="Linh (TV5)", recorded_by="Hiền (TV4)",
+                approval_date="2026-12-27", snapshot_sha256=snapshot)
+
+
 def prepare(out, source, private=None):
     if not out.resolve().is_relative_to((ROOT / "runs").resolve()):
         raise ValueError("Output must stay under runs/")
@@ -104,9 +113,8 @@ def prepare(out, source, private=None):
     _, cases, meta = fixed_dev38(True)
     roe = [annotate(dev_case_to_gold_dict(q)) for q in cases if q["id"] in ROE38]
     write(out / "dev38-roe-periods.json", dict(stage="pending_tv5", source=meta, gold=roe))
-    write(out / "period-review.json", dict(stage="pending_tv5",
-          proposed={g["question_id"]: g["accepted_periods"] for g in gold + roe},
-          pending_composite=["D414", "D427"], snapshot_sha256=snapshot))
+    write(out / "period-review.json", period_review(
+        {g["question_id"]: g["accepted_periods"] for g in gold + roe}, snapshot))
     write(out / "hashes.json", {p.name: digest(p) for p in sorted(out.iterdir()) if p.suffix in (".zip", ".json")})
 
 
