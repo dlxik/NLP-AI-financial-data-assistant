@@ -1,7 +1,61 @@
 {
   "artifact": "semantic_schema_audit_extract",
+  "schema_version": "1.1",
+  "semantic_version": "1.0",
+  "semantic_owner": "TV2 (Cúc)",
+  "export_owner": "TV1 (Chi)",
   "source": "src/fin_assistant/semantic/catalog.py",
+  "source_sha256": "bf4dad2d3a9dbc3cad7d9ef9c956ea82e06feeb5af7ead69cc372570e631289f",
   "note": "Audit extract generated from code for TV1/TV2/QA cross-check. Semantic definitions remain owned by TV2; this file is not a semantic policy decision.",
+  "spec_refs": [
+    "docs/specs/danh-muc-chi-so-de-xuat.md",
+    "docs/specs/dac-ta-quy-tac-so-lieu-va-thoi-gian.md"
+  ],
+  "rules": {
+    "near_zero_abs_vnd": 1000000000.0,
+    "extreme_ratio": 10.0,
+    "equity_avg_method": "two_point",
+    "allow_ending_equity_fallback": false,
+    "latest_policy_multi": "common"
+  },
+  "transform_definitions": {
+    "q": "quý đơn lẻ, hoặc số dư cuối quý",
+    "ytd": "lũy kế từ đầu năm",
+    "ttm": "4 quý gần nhất",
+    "yoy": "% so với cùng quý năm trước (t−4)",
+    "qoq": "% so với quý liền trước (t−1)",
+    "_pp": "chênh lệch điểm %",
+    "_delta": "chênh lệch tiền VND"
+  },
+  "common_policy_rules": [
+    "R10",
+    "R11",
+    "R13",
+    "R14",
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5",
+    "T8"
+  ],
+  "out_of_catalog_codes": [
+    {
+      "tv1_item_code": "financing_cash_flow",
+      "item_code": "CF.FINANCING_CASH_FLOW",
+      "reason": "Present in TV1->TV2 adapter but outside semantic catalog v1.0"
+    },
+    {
+      "tv1_item_code": "investing_cash_flow",
+      "item_code": "CF.INVESTING_CASH_FLOW",
+      "reason": "Present in TV1->TV2 adapter but outside semantic catalog v1.0"
+    },
+    {
+      "tv1_item_code": "operating_cash_flow",
+      "item_code": "CF.OPERATING_CASH_FLOW",
+      "reason": "Present in TV1->TV2 adapter but outside semantic catalog v1.0"
+    }
+  ],
   "official_metric_ids": [
     "net_revenue",
     "gross_profit",
@@ -22,6 +76,7 @@
     {
       "kind": "item",
       "code": "BS.EQUITY_PARENT",
+      "tv1_item_code": "equity_parent",
       "name_vi": "Vốn chủ sở hữu thuộc cổ đông công ty mẹ",
       "item_type": "stock",
       "unit": "VND",
@@ -41,6 +96,7 @@
     {
       "kind": "item",
       "code": "BS.EQUITY_TOTAL",
+      "tv1_item_code": "equity_total",
       "name_vi": "Vốn chủ sở hữu (gồm lợi ích cổ đông không kiểm soát)",
       "item_type": "stock",
       "unit": "VND",
@@ -60,6 +116,7 @@
     {
       "kind": "item",
       "code": "BS.NCI",
+      "tv1_item_code": "nci",
       "name_vi": "Lợi ích cổ đông không kiểm soát",
       "item_type": "stock",
       "unit": "VND",
@@ -79,6 +136,7 @@
     {
       "kind": "item",
       "code": "BS.TOTAL_ASSETS",
+      "tv1_item_code": "total_assets",
       "name_vi": "Tổng tài sản",
       "item_type": "stock",
       "unit": "VND",
@@ -99,6 +157,7 @@
     {
       "kind": "item",
       "code": "BS.TOTAL_LIABILITIES",
+      "tv1_item_code": "total_liabilities",
       "name_vi": "Nợ phải trả",
       "item_type": "stock",
       "unit": "VND",
@@ -117,6 +176,7 @@
     {
       "kind": "item",
       "code": "IS.BANK_INTEREST_INCOME",
+      "tv1_item_code": "bank_interest_income",
       "name_vi": "Thu nhập lãi và các khoản thu nhập tương tự",
       "item_type": "flow",
       "unit": "VND",
@@ -134,6 +194,7 @@
     {
       "kind": "item",
       "code": "IS.BANK_NII",
+      "tv1_item_code": "net_interest_income",
       "name_vi": "Thu nhập lãi thuần",
       "item_type": "flow",
       "unit": "VND",
@@ -151,6 +212,7 @@
     {
       "kind": "item",
       "code": "IS.BANK_TOI",
+      "tv1_item_code": "total_operating_income",
       "name_vi": "Tổng thu nhập hoạt động (tổng mục I–VII)",
       "item_type": "flow",
       "unit": "VND",
@@ -168,6 +230,7 @@
     {
       "kind": "item",
       "code": "IS.GROSS_PROFIT",
+      "tv1_item_code": "gross_profit",
       "name_vi": "Lợi nhuận gộp về bán hàng và cung cấp dịch vụ",
       "item_type": "flow",
       "unit": "VND",
@@ -186,6 +249,7 @@
     {
       "kind": "item",
       "code": "IS.NET_REVENUE",
+      "tv1_item_code": "net_revenue",
       "name_vi": "Doanh thu thuần về bán hàng và cung cấp dịch vụ",
       "item_type": "flow",
       "unit": "VND",
@@ -204,6 +268,7 @@
     {
       "kind": "item",
       "code": "IS.NPAT",
+      "tv1_item_code": "net_income_total",
       "name_vi": "Lợi nhuận sau thuế thu nhập doanh nghiệp",
       "item_type": "flow",
       "unit": "VND",
@@ -224,6 +289,7 @@
     {
       "kind": "item",
       "code": "IS.NPAT_PARENT",
+      "tv1_item_code": "net_income_parent",
       "name_vi": "Lợi nhuận sau thuế của cổ đông công ty mẹ",
       "item_type": "flow",
       "unit": "VND",
@@ -255,6 +321,7 @@
       "unit": "VND",
       "formula_vi": "Thu nhập lãi và các khoản tương tự (B03/TCTD dòng 1)",
       "item_code": "IS.BANK_INTEREST_INCOME",
+      "tv1_item_code": "bank_interest_income",
       "numerator": null,
       "denominator": null,
       "official": false,
@@ -266,7 +333,31 @@
       "changes": [
         "qoq",
         "yoy"
-      ]
+      ],
+      "allowed_transforms": [
+        "q",
+        "yoy",
+        "qoq",
+        "yoy_delta",
+        "qoq_delta",
+        "ytd",
+        "ytd_yoy",
+        "ytd_yoy_delta",
+        "ttm",
+        "ttm_yoy",
+        "ttm_qoq",
+        "ttm_yoy_delta",
+        "ttm_qoq_delta"
+      ],
+      "effective_window": "as_requested",
+      "policy_rules": [
+        "R1",
+        "R2",
+        "R3",
+        "R7",
+        "T6"
+      ],
+      "policy_note": ""
     },
     {
       "kind": "metric",
@@ -280,6 +371,7 @@
       "unit": "VND",
       "formula_vi": "Thu nhập lãi thuần (B03/TCTD mục I)",
       "item_code": "IS.BANK_NII",
+      "tv1_item_code": "net_interest_income",
       "numerator": null,
       "denominator": null,
       "official": true,
@@ -291,7 +383,31 @@
       "changes": [
         "qoq",
         "yoy"
-      ]
+      ],
+      "allowed_transforms": [
+        "q",
+        "yoy",
+        "qoq",
+        "yoy_delta",
+        "qoq_delta",
+        "ytd",
+        "ytd_yoy",
+        "ytd_yoy_delta",
+        "ttm",
+        "ttm_yoy",
+        "ttm_qoq",
+        "ttm_yoy_delta",
+        "ttm_qoq_delta"
+      ],
+      "effective_window": "as_requested",
+      "policy_rules": [
+        "R1",
+        "R2",
+        "R3",
+        "R7",
+        "T6"
+      ],
+      "policy_note": ""
     },
     {
       "kind": "metric",
@@ -305,6 +421,7 @@
       "unit": "VND",
       "formula_vi": "Tổng thu nhập hoạt động (B03/TCTD mục I–VII)",
       "item_code": "IS.BANK_TOI",
+      "tv1_item_code": "total_operating_income",
       "numerator": null,
       "denominator": null,
       "official": true,
@@ -316,7 +433,31 @@
       "changes": [
         "qoq",
         "yoy"
-      ]
+      ],
+      "allowed_transforms": [
+        "q",
+        "yoy",
+        "qoq",
+        "yoy_delta",
+        "qoq_delta",
+        "ytd",
+        "ytd_yoy",
+        "ytd_yoy_delta",
+        "ttm",
+        "ttm_yoy",
+        "ttm_qoq",
+        "ttm_yoy_delta",
+        "ttm_qoq_delta"
+      ],
+      "effective_window": "as_requested",
+      "policy_rules": [
+        "R1",
+        "R2",
+        "R3",
+        "R7",
+        "T6"
+      ],
+      "policy_note": ""
     },
     {
       "kind": "metric",
@@ -331,6 +472,7 @@
       "unit": "VND",
       "formula_vi": "VCSH thuộc cổ đông công ty mẹ (400 − 429), số dư cuối quý",
       "item_code": "BS.EQUITY_PARENT",
+      "tv1_item_code": "equity_parent",
       "numerator": null,
       "denominator": null,
       "official": true,
@@ -340,7 +482,21 @@
       "changes": [
         "qoq",
         "yoy"
-      ]
+      ],
+      "allowed_transforms": [
+        "q",
+        "yoy",
+        "qoq",
+        "yoy_delta",
+        "qoq_delta"
+      ],
+      "effective_window": "as_requested",
+      "policy_rules": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "policy_note": "Nếu thiếu dòng trực tiếp thì lấy VCSH − lợi ích CĐ không kiểm soát, cần đủ cả hai."
     },
     {
       "kind": "metric",
@@ -354,6 +510,7 @@
       "unit": "ratio",
       "formula_vi": "Lợi nhuận gộp / Doanh thu thuần (cùng cửa sổ)",
       "item_code": null,
+      "tv1_item_code": "",
       "numerator": "gross_profit",
       "denominator": "net_revenue",
       "official": true,
@@ -365,7 +522,26 @@
       "changes": [
         "qoq",
         "yoy"
-      ]
+      ],
+      "allowed_transforms": [
+        "q",
+        "yoy_pp",
+        "qoq_pp",
+        "ytd",
+        "ytd_yoy_pp",
+        "ttm",
+        "ttm_yoy_pp",
+        "ttm_qoq_pp"
+      ],
+      "effective_window": "as_requested",
+      "policy_rules": [
+        "R1",
+        "R2",
+        "R3",
+        "R7",
+        "T6"
+      ],
+      "policy_note": ""
     },
     {
       "kind": "metric",
@@ -379,6 +555,7 @@
       "unit": "VND",
       "formula_vi": "Lợi nhuận gộp (B02-DN mã 20)",
       "item_code": "IS.GROSS_PROFIT",
+      "tv1_item_code": "gross_profit",
       "numerator": null,
       "denominator": null,
       "official": true,
@@ -390,7 +567,31 @@
       "changes": [
         "qoq",
         "yoy"
-      ]
+      ],
+      "allowed_transforms": [
+        "q",
+        "yoy",
+        "qoq",
+        "yoy_delta",
+        "qoq_delta",
+        "ytd",
+        "ytd_yoy",
+        "ytd_yoy_delta",
+        "ttm",
+        "ttm_yoy",
+        "ttm_qoq",
+        "ttm_yoy_delta",
+        "ttm_qoq_delta"
+      ],
+      "effective_window": "as_requested",
+      "policy_rules": [
+        "R1",
+        "R2",
+        "R3",
+        "R7",
+        "T6"
+      ],
+      "policy_note": ""
     },
     {
       "kind": "metric",
@@ -404,13 +605,24 @@
       "unit": "times",
       "formula_vi": "Nợ phải trả (mã 300) / VCSH (mã 400), cuối quý — không phải nợ vay/VCSH",
       "item_code": null,
+      "tv1_item_code": "",
       "numerator": "total_liabilities",
       "denominator": "BS.EQUITY_TOTAL",
       "official": true,
       "windows": [
         "q"
       ],
-      "changes": []
+      "changes": [],
+      "allowed_transforms": [
+        "q"
+      ],
+      "effective_window": "as_requested",
+      "policy_rules": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "policy_note": "Không phải nợ vay/VCSH; v1.0 chưa hỗ trợ so sánh kỳ."
     },
     {
       "kind": "metric",
@@ -424,6 +636,7 @@
       "unit": "ratio",
       "formula_vi": "LNST toàn bộ (mã 60) / Doanh thu thuần (cùng cửa sổ)",
       "item_code": null,
+      "tv1_item_code": "",
       "numerator": "npat",
       "denominator": "net_revenue",
       "official": true,
@@ -435,7 +648,26 @@
       "changes": [
         "qoq",
         "yoy"
-      ]
+      ],
+      "allowed_transforms": [
+        "q",
+        "yoy_pp",
+        "qoq_pp",
+        "ytd",
+        "ytd_yoy_pp",
+        "ttm",
+        "ttm_yoy_pp",
+        "ttm_qoq_pp"
+      ],
+      "effective_window": "as_requested",
+      "policy_rules": [
+        "R1",
+        "R2",
+        "R3",
+        "R7",
+        "T6"
+      ],
+      "policy_note": "Tử số là LNST toàn bộ (mã 60), không phải mã 61."
     },
     {
       "kind": "metric",
@@ -449,6 +681,7 @@
       "unit": "VND",
       "formula_vi": "Doanh thu thuần (B02-DN mã 10)",
       "item_code": "IS.NET_REVENUE",
+      "tv1_item_code": "net_revenue",
       "numerator": null,
       "denominator": null,
       "official": true,
@@ -460,7 +693,32 @@
       "changes": [
         "qoq",
         "yoy"
-      ]
+      ],
+      "allowed_transforms": [
+        "q",
+        "yoy",
+        "qoq",
+        "yoy_delta",
+        "qoq_delta",
+        "ytd",
+        "ytd_yoy",
+        "ytd_yoy_delta",
+        "ttm",
+        "ttm_yoy",
+        "ttm_qoq",
+        "ttm_yoy_delta",
+        "ttm_qoq_delta"
+      ],
+      "effective_window": "as_requested",
+      "policy_rules": [
+        "R1",
+        "R2",
+        "R3",
+        "R7",
+        "T6",
+        "R9"
+      ],
+      "policy_note": "Ngân hàng không có dòng này; hệ thống hỏi làm rõ, không tự thay bằng chỉ tiêu khác."
     },
     {
       "kind": "metric",
@@ -475,6 +733,7 @@
       "unit": "VND",
       "formula_vi": "LNST toàn bộ (B02-DN mã 60; TCTD mục XIII)",
       "item_code": "IS.NPAT",
+      "tv1_item_code": "net_income_total",
       "numerator": null,
       "denominator": null,
       "official": true,
@@ -486,7 +745,31 @@
       "changes": [
         "qoq",
         "yoy"
-      ]
+      ],
+      "allowed_transforms": [
+        "q",
+        "yoy",
+        "qoq",
+        "yoy_delta",
+        "qoq_delta",
+        "ytd",
+        "ytd_yoy",
+        "ytd_yoy_delta",
+        "ttm",
+        "ttm_yoy",
+        "ttm_qoq",
+        "ttm_yoy_delta",
+        "ttm_qoq_delta"
+      ],
+      "effective_window": "as_requested",
+      "policy_rules": [
+        "R1",
+        "R2",
+        "R3",
+        "R7",
+        "T6"
+      ],
+      "policy_note": ""
     },
     {
       "kind": "metric",
@@ -501,6 +784,7 @@
       "unit": "VND",
       "formula_vi": "LNST của cổ đông công ty mẹ (B02-DN/HN mã 61)",
       "item_code": "IS.NPAT_PARENT",
+      "tv1_item_code": "net_income_parent",
       "numerator": null,
       "denominator": null,
       "official": true,
@@ -512,7 +796,31 @@
       "changes": [
         "qoq",
         "yoy"
-      ]
+      ],
+      "allowed_transforms": [
+        "q",
+        "yoy",
+        "qoq",
+        "yoy_delta",
+        "qoq_delta",
+        "ytd",
+        "ytd_yoy",
+        "ytd_yoy_delta",
+        "ttm",
+        "ttm_yoy",
+        "ttm_qoq",
+        "ttm_yoy_delta",
+        "ttm_qoq_delta"
+      ],
+      "effective_window": "as_requested",
+      "policy_rules": [
+        "R1",
+        "R2",
+        "R3",
+        "R7",
+        "T6"
+      ],
+      "policy_note": ""
     },
     {
       "kind": "metric",
@@ -527,6 +835,7 @@
       "unit": "ratio",
       "formula_vi": "Σ LNST toàn bộ 4 quý / Tổng tài sản bình quân",
       "item_code": null,
+      "tv1_item_code": "",
       "numerator": "npat",
       "denominator": "total_assets",
       "official": true,
@@ -536,7 +845,23 @@
       "changes": [
         "qoq",
         "yoy"
-      ]
+      ],
+      "allowed_transforms": [
+        "q",
+        "yoy_pp",
+        "qoq_pp"
+      ],
+      "effective_window": "ttm",
+      "policy_rules": [
+        "R2",
+        "R3",
+        "R5",
+        "R6",
+        "R7",
+        "T6",
+        "R1"
+      ],
+      "policy_note": ""
     },
     {
       "kind": "metric",
@@ -551,6 +876,7 @@
       "unit": "ratio",
       "formula_vi": "Σ LNST toàn bộ 4 quý / Tổng VCSH bình quân (gồm lợi ích CĐ không kiểm soát)",
       "item_code": null,
+      "tv1_item_code": "",
       "numerator": "npat",
       "denominator": "BS.EQUITY_TOTAL",
       "official": false,
@@ -560,7 +886,22 @@
       "changes": [
         "qoq",
         "yoy"
-      ]
+      ],
+      "allowed_transforms": [
+        "q",
+        "yoy_pp",
+        "qoq_pp"
+      ],
+      "effective_window": "ttm",
+      "policy_rules": [
+        "R2",
+        "R3",
+        "R5",
+        "R6",
+        "R7",
+        "T6"
+      ],
+      "policy_note": "Quy ước Gold pilot, không thuộc 14 chỉ số chính thức; không dùng thay roe_ttm."
     },
     {
       "kind": "metric",
@@ -575,6 +916,7 @@
       "unit": "ratio",
       "formula_vi": "Σ LNST cổ đông mẹ 4 quý / VCSH cổ đông mẹ bình quân",
       "item_code": null,
+      "tv1_item_code": "",
       "numerator": "npat_parent",
       "denominator": "equity_parent",
       "official": true,
@@ -584,7 +926,23 @@
       "changes": [
         "qoq",
         "yoy"
-      ]
+      ],
+      "allowed_transforms": [
+        "q",
+        "yoy_pp",
+        "qoq_pp"
+      ],
+      "effective_window": "ttm",
+      "policy_rules": [
+        "R2",
+        "R3",
+        "R5",
+        "R6",
+        "R7",
+        "T6",
+        "R4"
+      ],
+      "policy_note": "Cách hiểu mặc định của \"ROE\"; tử và mẫu đều thuộc cổ đông mẹ."
     },
     {
       "kind": "metric",
@@ -599,6 +957,7 @@
       "unit": "VND",
       "formula_vi": "Tổng tài sản, số dư cuối quý",
       "item_code": "BS.TOTAL_ASSETS",
+      "tv1_item_code": "total_assets",
       "numerator": null,
       "denominator": null,
       "official": true,
@@ -608,7 +967,21 @@
       "changes": [
         "qoq",
         "yoy"
-      ]
+      ],
+      "allowed_transforms": [
+        "q",
+        "yoy",
+        "qoq",
+        "yoy_delta",
+        "qoq_delta"
+      ],
+      "effective_window": "as_requested",
+      "policy_rules": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "policy_note": ""
     },
     {
       "kind": "metric",
@@ -622,6 +995,7 @@
       "unit": "VND",
       "formula_vi": "Nợ phải trả (B01-DN mã 300), số dư cuối quý",
       "item_code": "BS.TOTAL_LIABILITIES",
+      "tv1_item_code": "total_liabilities",
       "numerator": null,
       "denominator": null,
       "official": true,
@@ -631,7 +1005,21 @@
       "changes": [
         "qoq",
         "yoy"
-      ]
+      ],
+      "allowed_transforms": [
+        "q",
+        "yoy",
+        "qoq",
+        "yoy_delta",
+        "qoq_delta"
+      ],
+      "effective_window": "as_requested",
+      "policy_rules": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "policy_note": "v1.0 chỉ áp dụng cho phi tài chính; việc mở cho ngân hàng chưa quyết định."
     }
   ]
 }

@@ -1,9 +1,9 @@
-﻿"""Export TV1 release artifacts for a frozen snapshot.
+"""Export TV1 release artifacts for a frozen snapshot.
 
 Outputs (under data/snapshots/<version>/, gitignored):
 - b1_raw_<version>.csv            (raw CSV for Method B1)
 - d_duckdb_<version>.duckdb        (DuckDB for Method D)
-- release_artifacts_<version>.json (sha256/rows manifest)
+- release_artifacts_<version>.json (sha256/rows manifest; no self-hash inside)
 
 Also exports semantic schema audit extracts (tracked, for TV2/QA audit):
 - data/reference/semantic_schema_audit_v1.json
@@ -27,12 +27,29 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from fin_assistant.etl.semantic_adapter import TV1_TO_TV2_ITEM_CODE
 from fin_assistant.pipelines.auxiliary import build_duckdb_from_facts
-from fin_assistant.semantic.catalog import ITEMS, METRICS, OFFICIAL_METRICS
+from fin_assistant.semantic.catalog import (
+    ITEMS,
+    METRICS,
+    OFFICIAL_METRICS,
+    check_transform,
+    parse_transform,
+)
+
+
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
 
 
 def sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    return sha256_bytes(path.read_bytes())
+
+
+def sha256_text_lf(path: Path) -> str:
+    # Normalize line endings to LF before hashing (per TV2 audit instruction).
+    text = path.read_bytes().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+    return sha256_bytes(text)
 
 
 def file_record(path: Path, *, rows: int | None = None) -> dict:
@@ -42,13 +59,119 @@ def file_record(path: Path, *, rows: int | None = None) -> dict:
     return rec
 
 
+TRANSFORM_DEFINITIONS = {
+    "q": "quý đơn lẻ, hoặc số dư cuối quý",
+    "ytd": "lũy kế từ đầu năm",
+    "ttm": "4 quý gần nhất",
+    "yoy": "% so với cùng quý năm trước (t−4)",
+    "qoq": "% so với quý liền trước (t−1)",
+    "_pp": "chênh lệch điểm %",
+    "_delta": "chênh lệch tiền VND",
+}
+
+COMMON_POLICY_RULES = ["R10", "R11", "R13", "R14", "T1", "T2", "T3", "T4", "T5", "T8"]
+
+POLICY_RULES_BY_KIND = {
+    "flow": ["R1", "R2", "R3", "R7", "T6"],
+    "stock": ["R1", "R2", "R3"],
+    "ratio_window": ["R1", "R2", "R3", "R7", "T6"],
+    "ratio_ttm": ["R2", "R3", "R5", "R6", "R7", "T6"],
+    "ratio_stock": ["R2", "R3", "R4"],
+}
+
+POLICY_NOTES = {
+    "net_revenue": "Ngân hàng không có dòng này; hệ thống hỏi làm rõ, không tự thay bằng chỉ tiêu khác.",
+    "equity_parent": "Nếu thiếu dòng trực tiếp thì lấy VCSH − lợi ích CĐ không kiểm soát, cần đủ cả hai.",
+    "roe_ttm": "Cách hiểu mặc định của \"ROE\"; tử và mẫu đều thuộc cổ đông mẹ.",
+    "roe_total": "Quy ước Gold pilot, không thuộc 14 chỉ số chính thức; không dùng thay roe_ttm.",
+    "net_margin": "Tử số là LNST toàn bộ (mã 60), không phải mã 61.",
+    "total_liabilities": "v1.0 chỉ áp dụng cho phi tài chính; việc mở cho ngân hàng chưa quyết định.",
+    "liabilities_to_equity": "Không phải nợ vay/VCSH; v1.0 chưa hỗ trợ so sánh kỳ.",
+}
+
+
+def policy_rules_for_metric(metric_id: str, metric_kind: str) -> list[str]:
+    rules = list(POLICY_RULES_BY_KIND[metric_kind])
+    if metric_id == "net_revenue":
+        rules.append("R9")
+    if metric_id == "roe_ttm":
+        rules.append("R4")
+    if metric_id == "roa_ttm":
+        rules.append("R1")
+    # de-dupe while preserving order
+    seen = set()
+    out = []
+    for r in rules:
+        if r not in seen:
+            out.append(r)
+            seen.add(r)
+    return out
+
+
+def allowed_transforms_for_metric(metric) -> list[str]:
+    # Candidate specs cover all supported window/change/pp/delta combinations.
+    candidates = [
+        "q",
+        "yoy",
+        "qoq",
+        "yoy_delta",
+        "qoq_delta",
+        "yoy_pp",
+        "qoq_pp",
+        "ytd",
+        "ytd_yoy",
+        "ytd_yoy_delta",
+        "ytd_yoy_pp",
+        "ytd_qoq",
+        "ttm",
+        "ttm_yoy",
+        "ttm_qoq",
+        "ttm_yoy_delta",
+        "ttm_qoq_delta",
+        "ttm_yoy_pp",
+        "ttm_qoq_pp",
+    ]
+    allowed = []
+    for spec in candidates:
+        try:
+            t = parse_transform(spec)
+            check_transform(metric, t)
+        except Exception:
+            continue
+        allowed.append(spec)
+    return allowed
+
+
+def effective_window_for_metric(metric_id: str) -> str:
+    if metric_id in {"roe_ttm", "roe_total", "roa_ttm"}:
+        return "ttm"
+    return "as_requested"
+
+
 def export_semantic_schema(out_json: Path, out_csv: Path) -> dict:
+    catalog_path = ROOT / "src/fin_assistant/semantic/catalog.py"
+    rules_path = ROOT / "configs/rules.v1.json"
+    rules = json.loads(rules_path.read_text(encoding="utf-8"))
+
+    tv2_to_tv1 = {v: k for k, v in TV1_TO_TV2_ITEM_CODE.items()}
+    out_of_catalog_codes = []
+    for tv1_code, tv2_code in sorted(TV1_TO_TV2_ITEM_CODE.items()):
+        if tv2_code not in ITEMS:
+            out_of_catalog_codes.append(
+                {
+                    "tv1_item_code": tv1_code,
+                    "item_code": tv2_code,
+                    "reason": "Present in TV1->TV2 adapter but outside semantic catalog v1.0",
+                }
+            )
+
     items = []
     for code, item in sorted(ITEMS.items()):
         items.append(
             {
                 "kind": "item",
                 "code": code,
+                "tv1_item_code": tv2_to_tv1.get(code, ""),
                 "name_vi": item.name_vi,
                 "item_type": item.item_type,
                 "unit": item.unit,
@@ -62,6 +185,7 @@ def export_semantic_schema(out_json: Path, out_csv: Path) -> dict:
         )
     metrics = []
     for mid, m in sorted(METRICS.items()):
+        allowed = allowed_transforms_for_metric(m)
         metrics.append(
             {
                 "kind": "metric",
@@ -73,20 +197,38 @@ def export_semantic_schema(out_json: Path, out_csv: Path) -> dict:
                 "unit": m.unit,
                 "formula_vi": m.formula_vi,
                 "item_code": m.item_code,
+                "tv1_item_code": tv2_to_tv1.get(m.item_code, "") if m.item_code else "",
                 "numerator": m.numerator,
                 "denominator": m.denominator,
                 "official": m.official,
                 "windows": sorted(m.windows),
                 "changes": sorted(m.changes),
+                "allowed_transforms": allowed,
+                "effective_window": effective_window_for_metric(mid),
+                "policy_rules": policy_rules_for_metric(mid, m.kind),
+                "policy_note": POLICY_NOTES.get(mid, ""),
             }
         )
     payload = {
         "artifact": "semantic_schema_audit_extract",
+        "schema_version": "1.1",
+        "semantic_version": "1.0",
+        "semantic_owner": "TV2 (Cúc)",
+        "export_owner": "TV1 (Chi)",
         "source": "src/fin_assistant/semantic/catalog.py",
+        "source_sha256": sha256_text_lf(catalog_path),
         "note": (
             "Audit extract generated from code for TV1/TV2/QA cross-check. "
             "Semantic definitions remain owned by TV2; this file is not a semantic policy decision."
         ),
+        "spec_refs": [
+            "docs/specs/danh-muc-chi-so-de-xuat.md",
+            "docs/specs/dac-ta-quy-tac-so-lieu-va-thoi-gian.md",
+        ],
+        "rules": rules,
+        "transform_definitions": TRANSFORM_DEFINITIONS,
+        "common_policy_rules": COMMON_POLICY_RULES,
+        "out_of_catalog_codes": out_of_catalog_codes,
         "official_metric_ids": list(OFFICIAL_METRICS),
         "items": items,
         "metrics": metrics,
@@ -95,8 +237,9 @@ def export_semantic_schema(out_json: Path, out_csv: Path) -> dict:
     out_json.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     fieldnames = [
-        "kind", "code", "name_vi", "layer", "metric_kind", "item_type", "unit", "groups",
+        "kind", "code", "tv1_item_code", "name_vi", "layer", "metric_kind", "item_type", "unit", "groups",
         "item_code", "numerator", "denominator", "official", "windows", "changes",
+        "allowed_transforms", "effective_window", "policy_rules", "policy_note",
         "formula_vi", "template_refs",
     ]
     with out_csv.open("w", encoding="utf-8", newline="") as f:
@@ -104,7 +247,7 @@ def export_semantic_schema(out_json: Path, out_csv: Path) -> dict:
         w.writeheader()
         for row in items + metrics:
             r = dict(row)
-            for k in ("groups", "windows", "changes"):
+            for k in ("groups", "windows", "changes", "allowed_transforms", "policy_rules"):
                 if isinstance(r.get(k), list):
                     r[k] = "|".join(r[k])
             if isinstance(r.get("template_refs"), dict):
@@ -187,11 +330,11 @@ def main() -> None:
             "Data files under data/snapshots are gitignored (licensing/source policy).",
             "DuckDB is regenerated from the frozen fact_financials CSV; do not use it to modify Gold/Snapshot.",
             "For Method D, pass this .duckdb path as duckdb_path; SQL is read-only in the runner.",
+            "release_artifacts manifest hash is not embedded inside this JSON (self-hash would be circular); use sidecar .sha256 if needed.",
         ],
     }
     out_manifest = snap_dir / f"release_artifacts_{version}.json"
     out_manifest.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    manifest["outputs"]["release_manifest"] = file_record(out_manifest)
 
     schema = export_semantic_schema(
         ROOT / "data/reference/semantic_schema_audit_v1.json",
