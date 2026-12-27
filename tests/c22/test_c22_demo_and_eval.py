@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import json
 import sys
+from csv import DictWriter
 from pathlib import Path
 
 from fin_assistant.c22.demo_service import (
     DEMO_PRESETS,
+    attach_source_locators,
     build_synthetic_demo_store,
     format_input_rows,
+    load_source_locators,
     run_custom_question,
     run_preset,
 )
@@ -69,6 +72,39 @@ def test_demo_m5_presets_and_traceability_fields() -> None:
     rows_b0 = format_input_rows(res_b0["output"], lookup)
     assert rows_b0[0]["source_report_id"] == "AAA_2024Q3_CONSOL_ORIG"
     assert "ok_real_fpt_roe" in DEMO_PRESETS
+
+
+def test_demo_m5_pdf_locators_require_exact_evidence(tmp_path: Path) -> None:
+    first, second = run_preset("ok_multistep_aaa")["input_rows"]
+    common = {key: first[key] for key in ("source_report_id", "source_ref", "ticker", "unit")}
+    fixture = {
+        **common, "observed_value": str(first["value"]), "pdf_page": "7", "printed_page": "5",
+        "line_code": "20", "verification_status": "verified", "line_locator_status": "verified",
+        "source_url": "https://example.com/report.pdf",
+    }
+    unverified = {**fixture, "verification_status": "version_mismatch"}
+    path = tmp_path / "locators.csv"
+    def write(*entries):
+        with path.open("w", encoding="utf-8", newline="") as stream:
+            writer = DictWriter(stream, fieldnames=list(fixture))
+            writer.writeheader()
+            writer.writerows(entries)
+
+    write(fixture)
+    matched, absent, different_value = attach_source_locators(
+        [first, second, {**first, "value": first["value"] + 1}], load_source_locators(path),
+    )
+    assert (matched["pdf_page"], matched["printed_page"], matched["line_code"]) == ("7", "5", "20")
+    assert matched["pdf_url"] == "https://example.com/report.pdf#page=7"
+    assert absent["pdf_url"] == different_value["pdf_url"] == ""
+
+    write(unverified)
+    (cross_version,) = attach_source_locators([first], load_source_locators(path))
+    assert cross_version["verification_status"] == "version_mismatch"
+    assert cross_version["pdf_url"] == cross_version["pdf_page"] == ""
+
+    write(fixture, {**fixture, "pdf_page": "8"})
+    assert not load_source_locators(path)
 
 
 def test_stratified_selector_and_reproduce_script_offline(tmp_path: Path) -> None:

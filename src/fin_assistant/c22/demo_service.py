@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import hashlib
 import json
+from csv import DictReader
 from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit, urlunsplit
 
 import pandas as pd
 
@@ -53,10 +56,11 @@ def build_source_report_lookup(facts_df: pd.DataFrame) -> dict[tuple[Any, ...], 
                 lookup[("ref", ticker, sref)] = srid_clean
         raw_item = str(getattr(row, "item_code", "")).strip()
         item_tv2 = TV1_TO_TV2_ITEM_CODE.get(raw_item, raw_item)
-        fy = int(getattr(row, "fiscal_year", 0))
-        fq = int(getattr(row, "fiscal_quarter", 0))
+        fy = getattr(row, "fiscal_year", 0)
+        fq = getattr(row, "fiscal_quarter", 0)
         pt = str(getattr(row, "period_type", "Q")).strip()
-        lookup[("item", ticker, item_tv2, fy, fq, pt)] = srid_clean
+        if pd.notna(fy) and pd.notna(fq):
+            lookup[("item", ticker, item_tv2, int(fy), int(fq), pt)] = srid_clean
     return lookup
 
 
@@ -325,6 +329,63 @@ def format_input_rows(
     return rows
 
 
+_LOCATOR_FIELDS = (
+    "source_report_id", "source_ref", "ticker", "observed_value", "unit", "pdf_page", "printed_page",
+    "line_code", "line_label", "line_locator_status", "verification_status", "source_url",
+)
+
+
+def load_source_locators(path: Path) -> dict[tuple[str, str, str, Decimal, str], dict[str, str]]:
+    """Load locators by report, cell reference, ticker, observed value and unit."""
+    locators = {}
+    ambiguous = set()
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        reader = DictReader(stream)
+        required = set(_LOCATOR_FIELDS[:5])
+        if not required.issubset(reader.fieldnames or ()):
+            raise ValueError(f"CSV truy vết thiếu cột: {', '.join(sorted(required - set(reader.fieldnames or ())))}")
+        for entry in reader:
+            values = {field: (entry.get(field) or "").strip() for field in _LOCATOR_FIELDS}
+            try:
+                observed = Decimal(values["observed_value"])
+            except InvalidOperation:
+                continue
+            report, ref, ticker, unit = (values[k] for k in ("source_report_id", "source_ref", "ticker", "unit"))
+            if not all((report, ref, ticker, unit)) or not observed.is_finite():
+                continue
+            key = (report, ref, ticker.upper(), observed, unit)
+            details = {field: values[field] for field in _LOCATOR_FIELDS[5:]}
+            if key in locators and locators[key] != details:
+                ambiguous.add(key)
+            locators[key] = details
+    return {key: value for key, value in locators.items() if key not in ambiguous}
+
+
+def attach_source_locators(
+    rows: list[dict[str, Any]], locators: dict[tuple[str, str, str, Decimal, str], dict[str, str]],
+) -> list[dict[str, Any]]:
+    """Keep unverified and unmatched inputs visible without guessing a PDF location."""
+    enriched = []
+    for row in rows:
+        key = (row["source_report_id"], row["source_ref"], row["ticker"].upper(), Decimal(str(row["value"])), row["unit"])
+        match = locators.get(key, {})
+        status = match.get("verification_status") or ""
+        fields = {field: match.get(field, "") for field in _LOCATOR_FIELDS[5:-1]}
+        if status in ("source_unverified", "version_mismatch"):
+            fields = {field: "" for field in fields} | {"verification_status": status}
+        pdf_url = ""
+        if match and status not in ("source_unverified", "version_mismatch"):
+            try:
+                parts = urlsplit(match["source_url"])
+                page = int(fields["pdf_page"]) if fields["pdf_page"].isascii() and fields["pdf_page"].isdigit() else 0
+                if parts.scheme in ("https", "http") and parts.hostname and not parts.username and not parts.password:
+                    pdf_url = urlunsplit(parts._replace(fragment=f"page={page}" if page > 0 else parts.fragment))
+            except ValueError:
+                pass
+        enriched.append({**row, **fields, "pdf_url": pdf_url})
+    return enriched
+
+
 def run_custom_question(
     question: str,
     *,
@@ -360,6 +421,7 @@ def run_custom_question(
             from ..method_c.v21 import VERSION as V21_VERSION
 
             pipe = MethodC(llm_config, client, store, language_version=V21_VERSION)
+            pipe.pipeline_name = "C2.1"
         else:
             pipe = MethodC22(llm_config, client, store)
         res = pipe.run_question(

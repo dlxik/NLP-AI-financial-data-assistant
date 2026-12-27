@@ -341,6 +341,43 @@ Cùng cấu hình `qwen2.5:7b` Q4_K_M, `repair`, `seed = 11`, `ctx = 8192`, `tim
 - `exp-dev27-7b-c21-v211.zip` — SHA-256 `189b546794f891eba737caab817e78da3406ddcd999dd99f1fe52272ff403f34`
 - `exp-dev27-b-7b-c21-v211.zip` — SHA-256 `96d382029f6571ba1c385100ffd0ac8e404d76a66055509350a25779a62a1214`
 
+## 14. Dev-38 `pdf-candidate` và kiểm cách hỏi UTF-8 (27/12/2026)
+
+TV3 dùng `qwen2.5:7b` Q4_K_M, context 8.192, seed 11, timeout 600 giây mỗi lượt gọi và tối đa ba lượt gọi mỗi câu cho C2.1/C2.2. Bảng dưới là điểm TV3 tái lập bằng `scripts/score_phase4.py`. Bộ B dùng điểm nghiêm ngặt của runner tại `240f623`.
+
+| Tập | Commit | Phương pháp | Đúng hành vi | Đúng số | Sai âm thầm | Lỗi thực thi |
+|---|---|---|---:|---:|---:|---:|
+| Dev-38 `pdf-candidate` | `c777102` | B0 | 38/38 | 38/38 | 0 | 0 |
+| Dev-38 `pdf-candidate` | `099e726` | C2.1 repair | 12/38 | 12/38 | 13 | 13 |
+| Dev-38 `pdf-candidate` | `099e726` | C2.2 repair | 33/38 | 33/38 | 5 | 0 |
+| Dev-27 bộ B | `240f623` | C2.2 repair | 10/27 | 7/23 | 10 | 7 |
+| 8 cách hỏi UTF-8 | `240f623` | C2.2 repair | 4/8 | 2/6 | 3 | 0 |
+
+Năm ca sai âm thầm của C2.2 trên Dev-38 đều lệch kỳ (`D2R01`, `D2R03`, `D2R05`, `D2R07`, `D2R09`). Điểm dùng nhãn của `pdf-candidate`. Phê duyệt kỳ mới tại `c777102` chỉ áp dụng cho D414 và D427 của Dev-27. Bản ZIP 8 câu trước đó bị lỗi mã hóa. Bảng này dùng lượt đã tái tạo dữ liệu UTF-8 và kiểm lại từng câu sau khi đóng gói.
+
+Với cùng request và model digest, lượt đối chứng độc lập D414/D418 trên hai máy tái hiện chênh lệch ngay ở phản hồi đầu. Lanh chạy Ollama `0.5.7` với runner CUDA và batch 512. Hiền dùng Ollama `0.40.26`, với batch và microbatch 1.024 trong dòng khởi động được bàn giao. Cả hai dùng context 8.192 và một slot xử lý. Model digest là `845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e`. Chênh lệch runtime chưa được tách theo từng biến.
+
+Gói bàn giao TV5 lưu trong `runs/phase4/`.
+
+- `linh-dev38-pdf-candidate-7b-099e726.zip` có SHA-256 `bbcf27e2e2b7a694ddd7f5656a156f00aba0e6b72ff8373d12a2974dc0887835`.
+- `linh-new-wording-utf8-240f623.zip` có SHA-256 `14ecf563e5221253ff8997b35e1b60f526549a416e0ac46f345be7be59e9866f`.
+
+Kết quả hiện có chưa đủ để khóa chạy mù theo ngưỡng hai lượt Dev-27 và kiểm khái quát hóa trên bộ diễn đạt lại.
+
+## 15. Bằng chứng TV3 cho buổi chốt GĐ4 (27/12/2026)
+
+**Đối chiếu r2 tại `2f13aac`.** TV3 kiểm SHA-256 của hai ZIP và chấm lại bằng cùng một Gold Dev-27 cục bộ có `accepted_periods`. Điểm khớp [biên bản TV5](tv5-gd4-r2-independent-check-20261226.md). Lanh đạt 21/27 đúng hành vi, 17/23 đúng số, 1 sai âm thầm. Hiền đạt 17/27, 14/23, 1 sai âm thầm. Hash Gold cục bộ `15d7f435…` và manifest scorer cục bộ `d09cf986…` khác hai hash TV5 ghi khi kiểm độc lập. Dùng hash của TV5 khi chuẩn bị hồ sơ khóa.
+
+Facts, Wide CSV và system prompt khớp hash. Hai Dev ZIP khác byte nhưng 27 bản ghi câu hỏi giống nhau sau khi đọc JSON, gồm ID, nội dung, ngày hỏi và thứ tự. Hai máy dùng cùng model digest và blob trọng số. Cả 8 câu đổi đúng/sai đã lệch ở phản hồi đầu tiên. Đối chứng D414/D418 dùng hai request giống nhau từng byte và tái hiện lệch ở cả hai câu. Máy Lanh dùng Ollama `0.5.7` và máy Hiền dùng `0.40.26`. Chưa tách ảnh hưởng riêng của phiên bản, runner và các thông số tính toán. Vì vậy không dùng chênh lệch 21 so với 17 làm ước lượng độ dao động trên cùng một cấu hình.
+
+**Kiểm chứng `39f264d`.** TV3 chạy C2.2 với 7B, `repair`, seed 11, context 8.192, timeout 600 giây và tối đa ba lần gọi mỗi câu. Hai tập chạy tuần tự gồm Dev-38 `pdf-candidate` và 27 câu bộ B đã pin SHA-256. Log, dự đoán, trace và bảng chấm được đóng gói theo từng tập. Phát lại ngoại tuyến 24 kế hoạch cuối đọc được của bộ B và 38 của Dev-38 trước đó cho cùng danh sách mã lỗi giữa verifier `099e726` và `39f264d`. Phép phát lại kiểm ảnh hưởng trên kế hoạch đã lưu. Lượt 7B đo đầu ra trên đúng commit vá.
+
+Dev-27 gốc được xếp sau hai lượt trên, dùng `dev-27-v1.1.zip` khi gọi model và Gold từ `dev27-original.zip` để chấm cục bộ với `accepted_periods`. Ba gói chấm độc lập cần chuyển riêng cho TV5. Khi đối chiếu hai môi trường, `/api/ps` sau probe ghi `size_vram=0` trên máy Hiền và 3.441.653.760 byte trên máy Lanh. Đây là thêm một khác biệt runtime bên cạnh phiên bản Ollama và tham số runner. Hai probe chưa cô lập được ảnh hưởng của từng biến.
+
+**Demo M5.** Sau khi chạy `streamlit run scripts/demo_m5_app.py`, có thể chọn CSV đối chiếu nguồn của TV1/TV5 ở thanh bên. Demo nối trang/dòng PDF theo mã báo cáo, mã ô nguồn, mã chứng khoán, giá trị quan sát và đơn vị. Những ô thiếu bằng chứng phù hợp vẫn hiển thị mã và nguồn dữ liệu đã dùng. JSON tải từ demo lưu câu hỏi, phương pháp, kế hoạch offline nếu có, hash Snapshot/cấu hình và thông tin truy vết.
+
+**Cổng Dev để năm người chốt.** So `39f264d` với mốc cùng nguồn và quy tắc kỳ. Với bộ B, chấm lại `240f623` bằng Gold đi kèm cho 13/27 đúng hành vi, 10/23 đúng số và 7 sai âm thầm. Điểm nghiêm ngặt của runner ở bảng trên dùng quy tắc kỳ khác. Với Dev-38, mốc `099e726` là C2.2 33/38, 5 sai âm thầm. Giữ riêng quyết định về các nhãn ROE Dev-38 vì phê duyệt D414/D427 chỉ áp dụng cho Dev-27. Hai lượt r2 trên hai máy chưa đáp ứng yêu cầu hai lượt cùng đạt ngưỡng Dev-27. Kiểm thử phiên giả lập đã xác minh đủ 252 lượt với 180 đầu ra và 72 lỗi kỹ thuật như dự kiến. Chữ ký năm người, hash Gold/scorer đã khóa và quyết định cổng Dev cần được ghi theo [quy trình TV4](tv4-gd4-chay-mu.md) trước phiên thật.
+
 
 
 

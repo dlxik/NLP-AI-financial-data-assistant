@@ -14,8 +14,11 @@ import streamlit as st  # noqa: E402
 
 from fin_assistant.c22.demo_service import (  # noqa: E402
     DEMO_PRESETS,
+    attach_source_locators,
     build_synthetic_demo_store,
+    compute_file_sha256,
     load_demo_store,
+    load_source_locators,
     run_custom_question,
     run_preset,
 )
@@ -41,8 +44,7 @@ def _format_value(val: float | None, unit: str | None) -> str:
 def main() -> None:
     st.title("Trợ lý Dữ liệu Tài chính Tiếng Việt — Demo Truy vết M5")
     st.caption(
-        "Hiển thị đầy đủ: (1) Câu hiểu lại · (2) Kết quả kèm kỳ & phiên bản · "
-        "(3) Từng bước phép tính & công thức · (4) Cảnh báo & miễn trừ · (5) Truy vết về tận ô nguồn gốc"
+        "Đọc kế hoạch, công thức và các ô đầu vào. Liên kết PDF xuất hiện khi có bản ghi đối chiếu nguồn phù hợp."
     )
 
     with st.sidebar:
@@ -56,16 +58,31 @@ def main() -> None:
         facts_path = (ROOT / facts_input) if not Path(facts_input).is_absolute() else Path(facts_input)
 
         @st.cache_resource
-        def _cached_snapshot(path_str: str):
+        def _cached_snapshot(path_str: str, file_revision: tuple[int, int] | None):
             p = Path(path_str)
-            return load_demo_store(p if p.is_file() else None)
+            return load_demo_store(p if file_revision is not None else None)
 
-        snap_store, snap_lookup, snap_meta = _cached_snapshot(str(facts_path))
+        stat = facts_path.stat() if facts_path.is_file() else None
+        revision = (stat.st_mtime_ns, stat.st_size) if stat else None
+        snap_store, snap_lookup, snap_meta = _cached_snapshot(str(facts_path), revision)
         if snap_meta["mode"] == "snapshot_csv":
             st.success(f"Snapshot thật: {snap_meta['rows']} dòng · {snap_meta['tickers']} mã")
             st.code(f"SHA-256: {snap_meta['facts_sha256'][:16]}...", language="text")
         else:
             st.info("Chưa có CSV cục bộ — đang dùng kho giả lập tích hợp (AAA, SYN_BANK, SYN_E).")
+
+        default_locator = "runs/tv5-audit/locator-reconciliation-20261213/locator-reconciliation-100.csv"
+        locator_input = st.text_input("CSV đối chiếu trang và dòng PDF (tùy chọn)",
+                                      value=default_locator if (ROOT / default_locator).is_file() else "")
+        locators = {}
+        locator_sha256 = None
+        if locator_input:
+            try:
+                locator_path = ROOT / locator_input
+                locators = load_source_locators(locator_path)
+                locator_sha256 = compute_file_sha256(locator_path)
+            except (OSError, ValueError) as exc:
+                st.warning(f"Không đọc được CSV đối chiếu nguồn: {exc}")
 
         method = st.selectbox(
             "Phương pháp chạy câu hỏi tùy chỉnh",
@@ -102,6 +119,12 @@ def main() -> None:
             snapshot_lookup=snap_lookup if snap_meta["mode"] == "snapshot_csv" else None,
         )
         p_used = st.session_state["last_result"]["preset"]
+        mode = st.session_state["last_result"]["mode_used"]
+        st.session_state["last_result"]["reproduction"] = {
+            "method": p_used.method, "question": p_used.question, "question_date": p_used.question_date,
+            "offline_plan": p_used.offline_json, "source_mode": mode,
+            "snapshot_sha256": snap_meta["facts_sha256"] if mode == "snapshot_csv" else None,
+        }
         st.session_state["last_question"] = p_used.question
         st.session_state["last_date"] = p_used.question_date
         if p_used.offline_json:
@@ -124,16 +147,15 @@ def main() -> None:
         offline_json_str = st.text_area("Kế hoạch JSON c-query-2.2", value=offline_json_str, height=180)
 
     if st.button("Chạy phân tích & truy vết", type="primary"):
+        st.session_state.pop("last_result", None)
         if use_syn:
             run_store, run_lookup = build_synthetic_demo_store()
         else:
             run_store, run_lookup = snap_store, snap_lookup
-        llm_cfg = None
-        if "LLM" in method:
-            cfg_p = (ROOT / cfg_path_str) if not Path(cfg_path_str).is_absolute() else Path(cfg_path_str)
-            llm_cfg = load_llm_config(cfg_p)
         try:
-            st.session_state["last_result"] = run_custom_question(
+            cfg_p = ROOT / cfg_path_str if "LLM" in method else None
+            llm_cfg = load_llm_config(cfg_p) if cfg_p else None
+            result = run_custom_question(
                 q_text,
                 question_date=default_date,
                 method=method,
@@ -142,6 +164,14 @@ def main() -> None:
                 llm_config=llm_cfg,
                 offline_plan_json=offline_json_str if method == "C2.2 (Offline JSON)" else None,
             )
+            mode = "synthetic" if use_syn else snap_meta["mode"]
+            result["reproduction"] = {
+                "method": method, "question": q_text, "question_date": default_date, "source_mode": mode,
+                "snapshot_sha256": snap_meta["facts_sha256"] if mode == "snapshot_csv" else None,
+                "llm_config_sha256": compute_file_sha256(cfg_p) if cfg_p else None,
+                "offline_plan": json.loads(offline_json_str) if method == "C2.2 (Offline JSON)" else None,
+            }
+            st.session_state["last_result"] = result
         except Exception as exc:  # noqa: BLE001
             st.error(f"Lỗi thực thi: {exc}")
 
@@ -198,13 +228,26 @@ def main() -> None:
         st.write(out.message)
     st.caption(res["disclaimer"])
 
-    st.markdown("### 5. Truy vết về tận ô số trên báo cáo gốc")
-    if res["input_rows"]:
-        n_srid = sum(1 for r in res["input_rows"] if r.get("source_report_id") and r["source_report_id"] != "(chưa gắn mã báo cáo)")
-        st.caption(f"Đã truy vết {len(res['input_rows'])} ô nguồn ({n_srid}/{len(res['input_rows'])} ô gắn mã `source_report_id`).")
-        st.dataframe(res["input_rows"], use_container_width=True)
+    st.markdown("### 5. Ô đầu vào và báo cáo nguồn")
+    reproduction = res.get("reproduction", {})
+    snapshot_used = reproduction.get("source_mode") == "snapshot_csv"
+    input_rows = attach_source_locators(res["input_rows"], locators if snapshot_used else {})
+    if input_rows:
+        n_srid = sum(1 for row in input_rows if row["source_report_id"] != "(chưa gắn mã báo cáo)")
+        n_pdf = sum(1 for row in input_rows if row["pdf_url"])
+        st.caption(f"{len(input_rows)} ô đầu vào · {n_srid} có mã báo cáo · {n_pdf} có liên kết PDF đối chiếu.")
+        st.dataframe(input_rows, use_container_width=True, column_config={"pdf_url": st.column_config.LinkColumn("PDF nguồn")})
     else:
         st.write("Không có ô số đầu vào được truy xuất (ví dụ: câu hỏi lại trước khi tra cứu hoặc thiếu toàn bộ ô).")
+
+    st.download_button(
+        "Tải hồ sơ tái lập (JSON)",
+        json.dumps({"reproduction": reproduction, "locator_sha256": locator_sha256 if snapshot_used else None,
+                    "output": res["output_dict"], "input_rows": input_rows, "step_rows": res["step_rows"],
+                    "log_record": res.get("log_record")},
+                   ensure_ascii=False, indent=2),
+        file_name="m5-trace.json", mime="application/json",
+    )
 
     attempts = out.details.get("c_attempts") or []
     if attempts:
