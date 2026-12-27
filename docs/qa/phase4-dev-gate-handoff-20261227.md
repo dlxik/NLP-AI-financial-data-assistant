@@ -51,8 +51,8 @@ Gói gửi Linh gồm `eval_summary`, log mô hình, predictions, per-step trace
 
 ### Chi · TV1 · Dữ liệu và nguồn
 
-- [ ] Xác nhận hash Snapshot dùng cho đối chứng. Gửi manifest và trạng thái hồ sơ 52 báo cáo cho Hiền và Linh.
-- [ ] Bổ sung nguồn còn thiếu hoặc ghi lý do `source_unverified`. Xác nhận các ô ngoại lệ còn mở nếu có.
+- [x] Xác nhận hash Snapshot dùng cho đối chứng. Gửi manifest và trạng thái hồ sơ 52 báo cáo cho Hiền và Linh. | Đối chứng Dev (bảng trên): **Snapshot v2.0** (`data/reference/snapshot_v2.0_manifest.json`, SHA-256 `1bf32fe1...`; data hashes: `fact_financials_vn30_v2.0.csv` rows=9578 sha256=`9e299c28...`, `fact_financials_wide_v2.0.csv` rows=868 sha256=`99fd77b1...`, source v1.0 sha256=`f883d64e...`). Snapshot v3.0 local manifest: `data/snapshots/v3.0/manifest_v3.0.json` SHA-256 `c0b85a81...`. Hồ sơ 52 báo cáo (TV1/TV4 handoff, nội bộ gitignored): 52/52 `source_report_id` verified, 38 PDF unique có hash, 0 `source_unverified` ở mức report; manifest/index tại `runs/phase4/tv4-v1/handoff/tv1-52-reports/`.
+- [x] Bổ sung nguồn còn thiếu hoặc ghi lý do `source_unverified`. Xác nhận các ô ngoại lệ còn mở nếu có. | Không bổ sung nguồn mới vào snapshot khóa. 2 ô CTG FY2022 (`92133805d28a8e03` net_income_parent, `99d7c77684a919cf` net_income_total) = `source_unverified (version/source mismatch)` (snapshot khớp cột so sánh 2022 trong BCTC 2023, không khớp BCTC gốc 2022); Linh (TV5) đã xác nhận H416/H432 chấm theo Snapshot/Gold khóa, không sửa. 3 ô STB đã chốt (2 NCI = convention "-"=0; 1 net_income_parent FY2023 = accepted proxy TM24 p.70). 6 ô `total_liabilities` ngân hàng thiếu trong snapshot khóa (HDB 2022/2023, VPB 2023/2024, MBB 2024/2025) = giới hạn ETL/catalog, cần quyết định TV1+TV2+TV5 ở snapshot phiên bản mới. CSV locator bản gửi Linh: `runs/tv5-audit/chi-batches-20261225-audit-v3-locator-filled.csv` (SHA-256 `443ed34b...`, sửa encoding/note; bản cũ `1a932ac5...` superseded).
 
 ## Rà bước sai đầu tiên của Dev-27 tại 39f264d
 
