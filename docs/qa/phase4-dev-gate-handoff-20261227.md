@@ -2,7 +2,7 @@
 
 Trên nhánh `main`, chạy `git pull --ff-only origin main` và xem checklist theo tên bên dưới. Khi xong một mục, đánh dấu `[x]` và ghi đường dẫn hoặc commit bàn giao. Với tệp nội bộ, chỉ ghi trạng thái đã bàn giao trong checklist.
 
-**Trạng thái hiện tại: chưa khóa phiên mù.** Lanh rà lỗi Dev-27, Hiền xác nhận bộ diễn đạt lại, Linh chấm độc lập và Chi xác nhận nguồn có thể làm song song. Cúc đối chiếu mốc C2.1/B0 và hỗ trợ khi Lanh có trace cần rà.
+**Trạng thái hiện tại: chưa khóa phiên mù.** Hai lượt Dev-27 gốc sau sửa đã xong. Việc tiếp theo là chạy bộ diễn đạt lại khi nhận ZIP của Hiền và chấm độc lập hai lượt mới.
 
 ## Kết quả đã có
 
@@ -13,6 +13,8 @@ Ba lượt dưới đây dùng C2.2 `repair`, `qwen2.5:7b` Q4_K_M, seed 11 và S
 | Dev-27 gốc | Hiền | 17/27 | 14/23 | 0/27 | SHA-256 của ZIP khớp. TV3 chấm lại với `dev27-original.zip` và tái lập quyết định từng câu. Chờ TV5 chấm độc lập. |
 | Bộ B | Lanh | 13/27 | 10/23 | 7/27 | Bằng mốc `240f623` theo cả ba chỉ số khi dùng cùng Gold. Chờ TV5 chấm độc lập lượt `39f264d`. |
 | Dev-38 | Lanh | 32/38 | 32/38 | 5/38 | TV5 đã tái lập. Mốc `099e726` đạt 33/38 và có 5 sai âm thầm. D2R10 chuyển sang lỗi thực thi. |
+
+Sau vòng sửa tại `f7a601c`, Lanh chạy Dev-27 gốc hai lượt trên cùng máy với Ollama `0.5.7`, cùng model digest, Snapshot, config và seed. Hai lượt kết thúc lúc 22:38 ngày 27/12 và 00:04 ngày 28/12. Khi chấm với `dev27-original.zip`, cả hai đạt **21/27 đúng hành vi, 17/23 đúng số, 0 sai âm thầm, 6 lỗi thực thi và 51 lượt gọi**. Hai tệp `decisions.jsonl` khớp byte. Sáu ca lỗi là D404, D405, D410, D411, D420 và D421. [ZIP và SHA-256 của hai lượt](../../artifacts/phase4/tv5-log-handoff.md).
 
 Dev-27 của Hiền có 9 lỗi thực thi (D405, D411, D414, D415, D417, D418, D420, D421, D427). D425 là ca chưa đạt còn lại. `first_pass` suy ra đạt 11/27 đúng hành vi, 9/23 đúng số và 0 sai âm thầm. [Gói kết quả và SHA-256](../../artifacts/phase4/tv5-log-handoff.md).
 
@@ -30,19 +32,19 @@ Gói gửi Linh gồm `eval_summary`, log mô hình, predictions, per-step trace
 
 - [x] Rà bước sai đầu tiên của 9 lỗi thực thi và D425. Xem bảng bên dưới và phần ca cần Cúc đối chiếu.
 - [x] Sửa một vòng theo nhóm lỗi. Hướng dẫn sửa riêng nhãn kỳ, giữ kế hoạch cho lần sửa đầu và bắt trường hợp hỏi lại về phạm vi ROE mà đổi năm thành quý.
-- [ ] Chốt môi trường với Hiền rồi chạy Dev-27 gốc hai lượt trên môi trường đó. Gửi Linh ZIP + SHA-256 và metadata từng lượt.
+- [x] Chạy Dev-27 gốc hai lượt trên máy Lanh. ZIP + SHA-256 và metadata từng lượt đã có trong gói bàn giao TV5.
 - [ ] Phối hợp Hiền chạy đủ 27 câu diễn đạt lại theo điều kiện bên dưới. Bàn giao ZIP + SHA-256 cho Linh.
 
 ### Hiền · TV4 · Bộ câu và phiên mù
 
 - [x] Xác nhận tên ZIP và SHA-256 của 27 câu diễn đạt lại với Lanh. Đối chiếu ý nghĩa, đáp án và `accepted_periods`, rồi gửi Gold và nhãn kỳ cho Linh qua kênh nội bộ. — *TV4 xác nhận 27/12: gói Bộ B đã chạy là `dev27-b-private.zip` (SHA-256 `81628b91e8743e0f059cc261907079418246ce3097028fde1996e0227365bf13`); bộ 27 câu diễn đạt mới giữ riêng là `dev27-c-private.zip` (SHA-256 `ed4edd12100021efca7330450875785b3c10f8371f83422bfe1f7314002f0823`). Cả hai dùng cùng Gold và `accepted_periods` với `dev27-original.zip` (`e31d9672…`, gồm `D414=['FY2025']`, `D427=['FY2023']` TV5 đã duyệt tại `c777102`). Đồng thời xác nhận 8 cách hỏi mới trong `linh-new-wording-utf8-*` (`D404, D405, D411, D415, D418, D425, D426, D427`) giữ nguyên ý nghĩa, đơn vị, đáp án Gold và `accepted_periods` của 8 ID gốc để TV5 chốt điểm 4/8. Gold và nhãn kỳ bàn giao TV5 qua kênh nội bộ.*
-- [ ] Chốt máy chạy và thông số runtime với Lanh. Nếu Hiền vận hành lượt diễn đạt lại, đóng gói ZIP + SHA-256 và gửi Linh. — *(Đang chờ Lanh chốt một máy/môi trường thống nhất sau vòng sửa lỗi; máy Hiền đã ghi nhận Ollama `0.40.26`, `llamacpp`, `size_vram=0`, `ctx=8192`.)*
+- [ ] Bàn giao `dev27-c-private.zip` qua kênh nội bộ để Lanh chạy trên cùng máy và cấu hình đã dùng cho hai lượt Dev-27 gốc.
 - [x] Sau khi có nguồn của Chi và phiếu nhãn độc lập của Linh, đối chiếu nhãn 36 câu giữ riêng và ghi các bất đồng còn mở. — *TV4–TV5 đã đối chiếu khớp 36/36 nhãn và 30/30 đáp án số; không còn bất đồng nhãn mở (`H416` đã chốt `accepted_with_evidence`, `H432` gắn cờ `source_unverified` cho 2 ô CTG FY2022 và giữ chấm có điều kiện theo Snapshot/Gold khóa, khớp `19ecbf7`). Hồ sơ xác nhận cập nhật nội bộ ngày 27/12; phiên mù vẫn chưa khóa cho tới khi đủ chữ ký 5 người.*
 
 ### Linh · TV5 · Chấm và kiểm định
 
 - [ ] Kiểm SHA-256 và chấm độc lập Dev-27 gốc của Hiền và Bộ B tại `39f264d` bằng Gold và scorer đã duyệt cho từng tập. Ghi mẫu số, hash Gold/scorer và kết quả vào phiếu đối chiếu.
-- [ ] Xác nhận nhãn bộ diễn đạt lại với Hiền. Chấm các lượt mới của Lanh và Hiền, đối chiếu với mốc C2.1/B0 rồi cập nhật phiếu cổng Dev.
+- [ ] Chấm độc lập hai lượt `f7a601c` của Lanh. Xác nhận nhãn bộ diễn đạt lại với Hiền, chấm lượt này khi có kết quả và đối chiếu với mốc C2.1/B0 trước khi cập nhật phiếu cổng Dev.
 
 ### Cúc · TV2 · Bộ thực thi và đối chứng
 
@@ -73,7 +75,7 @@ Gói gửi Linh gồm `eval_summary`, log mô hình, predictions, per-step trace
 
 **Ca đề nghị Cúc kiểm tra đối chứng.** D414/D415/D427 kiểm cách bộ thực thi nhận kế hoạch hợp lệ cho phạm vi ROE, cơ sở bình quân hoặc cuối năm và đơn vị `pp`/`times`. D420/D421 kiểm truy vết `equity_total`/`nci` và phép trừ cuối theo VND. Kiểm thử ngoại tuyến đã chạy cả 27 kế hoạch Gold trên Snapshot v2.0 và đạt. Trace lượt Hiền xác định lỗi ở khâu lập hoặc kiểm kế hoạch. Bảng trên là đầu mối để Cúc đối chiếu công thức và dấu vết nguồn.
 
-**Phạm vi vòng sửa.** Parser vẫn yêu cầu loại kỳ rõ ràng. Lần sửa đầu cho lỗi kỳ giữ lại JSON trước để mô hình sửa nhãn, lần lặp lỗi tiếp tục lập lại kế hoạch. Verifier giữ việc hỏi lại về phạm vi ROE và nhắc dùng kỳ FY nếu câu chỉ nêu một năm. Phép phát lại ngoại tuyến xác nhận D425 được phát hiện và ba ca D415/D418/D420 có hướng dẫn sửa nhãn cụ thể. Kiểm thử nhanh D425 trên máy Lanh trả `needs_clarification`, `FY2024` và hai lựa chọn ROE sau một lượt gọi. Hai lượt đầy đủ còn chờ thống nhất máy chạy.
+**Phạm vi vòng sửa.** Parser vẫn yêu cầu loại kỳ rõ ràng. Lần sửa đầu cho lỗi kỳ giữ lại JSON trước để mô hình sửa nhãn, lần lặp lỗi tiếp tục lập lại kế hoạch. Verifier giữ việc hỏi lại về phạm vi ROE và nhắc dùng kỳ FY nếu câu chỉ nêu một năm. Phép phát lại ngoại tuyến xác nhận D425 được phát hiện và ba ca D415/D418/D420 có hướng dẫn sửa nhãn cụ thể. Kiểm thử nhanh D425 trên máy Lanh trả `needs_clarification`, `FY2024` và hai lựa chọn ROE sau một lượt gọi.
 
 ## Lệnh chạy trên máy đã thống nhất
 
@@ -95,6 +97,6 @@ Chấm mỗi lượt với `scripts/score_phase4.py --dev-run <thư-mục-kết-
 
 ## Điều kiện quyết định
 
-**Chưa khóa phiên mù.** Dev-27 gốc của Hiền đạt 17/27 nên bước tiếp theo là một vòng sửa theo bước sai đầu tiên. Bộ B đạt 13/27 nên chưa có bằng chứng đạt yêu cầu về khái quát hóa. Theo kế hoạch vòng 2, hai lượt Dev-27 gốc trên cùng môi trường cần cùng đạt ít nhất 19/27, tối đa 2/27 sai âm thầm và đúng số cao hơn C2.1. Sau đó đối chiếu bộ diễn đạt lại và hồi quy Dev-38. Khi đủ bằng chứng và xác nhận nguồn, cả nhóm ghi quyết định và ký, Hiền và Linh mới lập hồ sơ khóa với hash Gold và scorer.
+**Chưa khóa phiên mù.** Hai lượt `f7a601c` cùng đạt ngưỡng ít nhất 19/27 đúng hành vi và tối đa 2/27 sai âm thầm theo điểm chấm cục bộ. Còn chấm độc lập và đối chiếu đúng số với C2.1, chạy đủ bộ C, rà hồi quy Dev-38 và ghi quyết định của nhóm. Khi đủ bằng chứng và xác nhận nguồn, cả nhóm ký, Hiền và Linh lập hồ sơ khóa với hash Gold và scorer.
 
 [Kế hoạch vòng 2](ke-hoach-vong-2-gd4-20261221.md#7-quyết-định-sau-khi-chạy-dev) · [Phiếu TV5 ngày 27/12](tv5-gd4-new-dev-independent-check-20261227.md) · [Quy trình TV4](tv4-gd4-chay-mu.md)
