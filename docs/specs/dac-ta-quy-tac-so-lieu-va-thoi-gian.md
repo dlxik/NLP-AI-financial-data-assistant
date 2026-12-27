@@ -188,17 +188,18 @@ Phép lọc `screen(metric, tickers, op, threshold)`, với `op` thuộc `>`, `>
 - Cả hai đầu `ok` thì áp R1–R3 cho tăng trưởng % (tiền tệ), hoặc lấy hiệu trực tiếp cho điểm % (tỷ lệ).
 
 ### R14 — Ràng buộc kiểu giữa chỉ số và phép biến đổi
-Cú pháp phép biến đổi: `[ytd|ttm][_][yoy|qoq][_pp]`.
+Cú pháp phép biến đổi: `[ytd|ttm][_][yoy|qoq][_pp|_delta]`. `_pp` là chênh lệch điểm %, `_delta` là chênh lệch tiền (VND).
 
 | Loại chỉ số | Cửa sổ hợp lệ | So sánh hợp lệ |
 |---|---|---|
-| Tiền tệ flow (doanh thu, LN…) | quý, `ytd`, `ttm` | `yoy`, `qoq` → % tăng trưởng |
-| Tiền tệ stock (tài sản, nợ, VCSH) | chỉ quý (số cuối kỳ) | `yoy`, `qoq` → % tăng trưởng |
+| Tiền tệ flow (doanh thu, LN…) | quý, `ytd`, `ttm` | `yoy`, `qoq` → % tăng trưởng; `yoy_delta`, `qoq_delta` → chênh lệch VND |
+| Tiền tệ stock (tài sản, nợ, VCSH) | chỉ quý (số cuối kỳ) | `yoy`, `qoq` → % tăng trưởng; `yoy_delta`, `qoq_delta` → chênh lệch VND |
 | Tỷ lệ theo cửa sổ (biên LN) | quý, `ytd`, `ttm` (tỷ số của tổng, **không** phải trung bình các tỷ số) | **chỉ** `yoy_pp`, `qoq_pp` |
 | ROE, ROA (TTM cố định) | chỉ quý | **chỉ** `yoy_pp`, `qoq_pp` |
 | Nợ phải trả / VCSH (lần) | chỉ quý | chưa hỗ trợ ở v1.0 |
 
-Thêm hai ràng buộc:
+Thêm ba ràng buộc:
+- `_pp` và `_delta` phải đi sau `yoy` hoặc `qoq`. `_delta` chỉ dùng cho chỉ số tiền tệ, `_pp` chỉ dùng cho chỉ số tỷ lệ.
 - Lũy kế chỉ so sánh với cùng kỳ năm trước (`ytd_qoq` không hợp lệ).
 - Vi phạm ràng buộc → `TransformError`. Bộ thực thi truy vấn chuyển lỗi này thành `QueryError`, và trường hợp đó được ghi nhận là "không biểu đạt được".
 

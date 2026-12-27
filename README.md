@@ -69,7 +69,7 @@ get_metric(store, "gross_margin", "AAA", "2024Q3", transform="yoy_pp")  # thay �
 rank(store, "roe_ttm", store.tickers(), "latest", top_n=5, as_of="2025-02-15")
 ```
 
-Phép biến đổi: `[ytd|ttm][_][yoy|qoq][_pp]` — xem R14 trong [đặc tả](docs/specs/dac-ta-quy-tac-so-lieu-va-thoi-gian.md).
+Phép biến đổi: `[ytd|ttm][_][yoy|qoq][_pp|_delta]` — xem R14 trong [đặc tả](docs/specs/dac-ta-quy-tac-so-lieu-va-thoi-gian.md).
 
 ## Ví dụ dùng B0
 
