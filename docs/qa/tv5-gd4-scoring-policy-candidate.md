@@ -7,6 +7,16 @@
 từ chối ứng viên hỏi lại ROE ngoài bốn token đã duyệt, và có lệnh chấm
 `scripts/score_phase4.py`. Đây là kiểm thử mã, **chưa phải chữ ký khóa quy ước**.
 
+**Tiến độ 27/12:** Phiếu rà độc lập 36 câu đã bàn giao cho TV4; hai bên khớp
+36/36 nhãn và 30/30 đáp án số trong bản đối chiếu nháp. TV5 đã chấm độc lập
+[r1](tv5-gd4-r1-independent-check-20261226.md) và
+[r2](tv5-gd4-r2-independent-check-20261226.md) Dev-27. D414 chỉ nhận `FY2025`,
+D427 chỉ nhận `FY2023` trong Dev-27; TV5 đã duyệt hai danh sách kỳ này ngày
+27/12. H416 đã có bằng chứng nguồn; H432 giữ trong mẫu 36 câu và chấm có điều
+kiện theo Snapshot/Gold đã khóa, đồng thời gắn cờ `source_unverified` cho hai
+ô CTG FY2022 do xung đột phiên bản báo cáo. Những kết quả này **không** đồng
+nghĩa Gold 36 câu, toàn bộ quy ước chấm, hay phiên mù đã được năm người khóa.
+
 ## 1. Mẫu số và các đại lượng
 
 Chấm **từng job** theo `(question_id, phương pháp, phiên bản, first_pass/repair, seed)`. Job lỗi, thiếu, JSON sai hoặc Output Contract không hợp lệ vẫn nằm trong mẫu số `N`. Không gộp ba seed thành 108 câu độc lập. Dùng cùng một bộ Gold và cùng mã scorer cho C2.1/C2.2; B0/A/B chỉ là đối chứng nếu cấu hình đã đăng ký.
