@@ -16,6 +16,8 @@ D427 chỉ nhận `FY2023` trong Dev-27; TV5 đã duyệt hai danh sách kỳ n�
 kiện theo Snapshot/Gold đã khóa, đồng thời gắn cờ `source_unverified` cho hai
 ô CTG FY2022 do xung đột phiên bản báo cáo. Những kết quả này **không** đồng
 nghĩa Gold 36 câu, toàn bộ quy ước chấm, hay phiên mù đã được năm người khóa.
+Các log Dev bàn giao tiếp theo và quyết định **chưa qua cổng khóa** được ghi
+riêng trong [phiếu TV5 ngày 27/12](tv5-gd4-new-dev-independent-check-20261227.md).
 
 ## 1. Mẫu số và các đại lượng
 
