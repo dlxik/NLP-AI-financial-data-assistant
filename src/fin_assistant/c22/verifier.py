@@ -354,6 +354,22 @@ def _roe_scope(step: PlanStep, by_id: dict[str, PlanStep]) -> str | None:
     return None
 
 
+def _check_roe_operand(step: PlanStep, by_id: dict[str, PlanStep]) -> VerificationIssue | None:
+    if step.op != "divide" or len(step.operands) != 2:
+        return None
+    profit, equity = (_step_concept(by_id[key], by_id) for key in step.operands)
+    if equity not in ("equity_total", "equity_parent"):
+        return None
+    expected_profit = "npat" if equity == "equity_total" else "npat_parent"
+    if profit in ("npat", "npat_parent", "npat_nci") and profit != expected_profit:
+        return VerificationIssue(
+            code="roe_operand_scope_mismatch",
+            step_id=step.step_id,
+            message=f"Bước '{step.step_id}' tính ROE với '{equity}' phải dùng '{expected_profit}', không dùng '{profit}'.",
+        )
+    return None
+
+
 _ROE_MENTION_RE = re.compile(
     r"\broe\s+(?:(?:cua|theo|tinh cho)\s+)?(?:rieng\s+)?"
     r"(?:(?P<total>toan bo|toan tap doan|hop nhat|tong)|(?:co dong\s+)?(?:cong ty\s+)?me)\b"
@@ -428,16 +444,15 @@ def _check_profit_ratio(
     num, den = (by_id[key] for key in output.operands)
     if not re.search(r"\b(?:lnst|lai sau thue|loi nhuan sau thue)\b", q_norm):
         return []
-    if _NCI_PROFIT_CUE_RE.search(q_norm):
-        if (re.search(r"\b(?:thay doi|bien dong|chenh|chenh lech)\b", q_norm)
-                and (
-                    (num.op == den.op == "subtract"
-                     and len(num.operands) == len(den.operands) == 2
-                     and all(
-                         [by_id[key].metric for key in step.operands] in (["npat", "npat_parent"], ["npat_parent", "npat"])
-                         for step in (num, den)
-                     ))
-                )):
+    nci_cue = _NCI_PROFIT_CUE_RE.search(q_norm)
+    if nci_cue:
+        if (
+            re.search(r"\b(?:thay doi|bien dong|chenh(?: lech)?)\b[^.,;?]{0,60}$", q_norm[:nci_cue.start()])
+            and num.op == "subtract"
+            and len(num.operands) == 2
+            and {by_id[key].metric for key in num.operands} == {"npat", "npat_parent"}
+            and all(by_id[key].change is None for key in num.operands)
+        ):
             return [VerificationIssue(
                 code="profit_change_ratio_mismatch", step_id=output.step_id,
                 message="Chia chênh lệch LNST của cổ đông không kiểm soát giữa hai kỳ cho chênh lệch LNST hợp nhất giữa hai kỳ.",
@@ -534,6 +549,11 @@ def _check_directions(
         if step.op == "divide" and len(step.operands) == 2:
             num = by_id[step.operands[0]]
             den = by_id[step.operands[1]]
+            if roe_order is not None and step.step_id == response.plan.output_step:
+                for operand in (num, den):
+                    issue = _check_roe_operand(operand, by_id)
+                    if issue is not None:
+                        issues.append(issue)
             num_c, den_c = _step_concept(num, by_id), _step_concept(den, by_id)
             appended_div_issue = False
             if div_num_c and div_den_c and div_num_c != div_den_c:

@@ -1247,6 +1247,20 @@ def test_verifier_checks_profit_share_scope_and_cumulative_period():
     assert {"profit_change_ratio_mismatch"} <= {i.code for i in nci_rev_issues} - SOFT_VERIFIER_CODES
     assert not verify_c22_response(nci_rev_q, parse_c22_response(_gold_plan_for_case("D411", "MSN", "FY2025")), known_tickers={"MSN"})
 
+    single_period_nci_plan = _plan(
+        [
+            _lk("T25", "npat", "MSN", "FY2025"),
+            _lk("P25", "npat_parent", "MSN", "FY2025"),
+            _lk("T24", "npat", "MSN", "FY2024"),
+            _op("N25", "subtract", "T25", "P25", "VND"),
+            _op("DT", "subtract", "T25", "T24", "VND"),
+            _op("R", "divide", "N25", "DT", "ratio"),
+        ],
+        "R", ticker="MSN", period="FY2025", unit="ratio",
+    )
+    issues = verify_c22_response(nci_rev_q, parse_c22_response(single_period_nci_plan), known_tickers={"MSN"})
+    assert {"profit_change_ratio_mismatch"} <= {i.code for i in issues} - SOFT_VERIFIER_CODES
+
 
 @pytest.mark.parametrize("question", [
     "Lấy ROE mẹ làm mốc, ROE toàn bộ của SAB năm 2023 gấp bao nhiêu lần ROE mẹ?",
@@ -1261,6 +1275,31 @@ def test_verifier_orders_roe_by_comparison_even_if_base_is_mentioned_first(quest
     step["operands"].reverse()
     issues = verify_c22_response(question, parse_c22_response(correct), known_tickers={"SAB"})
     assert "roe_scope_order_mismatch" in {issue.code for issue in issues}
+
+
+def test_verifier_requires_matching_profit_and_equity_in_explicit_roe_comparison():
+    question = (
+        "ROE toàn bộ gấp bao nhiêu lần ROE mẹ của SAB năm 2023? "
+        "Dùng vốn bình quân đầu và cuối năm cho cả hai chỉ số."
+    )
+    plan = _plan(
+        [
+            _lk("T", "npat", "SAB", "FY2023"),
+            _lk("P", "npat_parent", "SAB", "FY2023"),
+            _lk("E0", "equity_total", "SAB", "FY2023"),
+            _lk("E1", "equity_total", "SAB", "FY2022"),
+            _op("E", "avg", "E0", "E1", "VND"),
+            _op("N", "subtract", "T", "P", "VND"),
+            _op("A", "divide", "N", "E", "ratio"),
+            _op("B", "divide", "T", "E0", "ratio"),
+            _op("R", "divide", "A", "B", "times"),
+        ],
+        "R", ticker="SAB", period="FY2023", unit="times",
+    )
+    issues = verify_c22_response(question, parse_c22_response(plan), known_tickers={"SAB"})
+    assert any(issue.code == "roe_operand_scope_mismatch" and issue.step_id == "A" for issue in issues)
+    gold = parse_c22_response(_gold_plan_for_case("D427", "SAB", "FY2023"))
+    assert not verify_c22_response(question, gold, known_tickers={"SAB"})
 
 
 @pytest.mark.parametrize(("question", "good", "wrong", "error"), [
