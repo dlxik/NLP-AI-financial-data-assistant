@@ -18,7 +18,7 @@ Dev-27 của Hiền có 9 lỗi thực thi (D405, D411, D414, D415, D417, D418, 
 
 ## Yêu cầu về 27 câu diễn đạt lại
 
-Bộ B đã chạy đủ 27 câu trên máy Lanh. Việc cần phối hợp là xác nhận với Hiền **ZIP đầu vào và SHA-256 của đúng 27 câu diễn đạt lại đã đăng ký**, kèm Gold và `accepted_periods` để Linh kiểm. Nếu SHA-256 trùng gói Bộ B đã chạy, lượt được yêu cầu là chạy lại chính Bộ B trên môi trường thống nhất. Nếu là gói khác, ghi rõ tên, hash và báo điểm riêng. Hai lượt thử 8 cách hỏi đã chấm tạm chỉ là bằng chứng bổ sung.
+Bộ B đã chạy đủ 27 câu trên máy Lanh. Hiền xác nhận lượt 27 câu diễn đạt lại tiếp theo dùng **`dev27-c-private.zip`**, SHA-256 `ed4edd12100021efca7330450875785b3c10f8371f83422bfe1f7314002f0823`. Báo điểm riêng với Bộ B và hai lượt thử 8 cách hỏi. Hiền bàn giao gói câu qua kênh nội bộ cho máy chạy đã thống nhất.
 
 Lanh và Hiền chốt một máy hoặc một môi trường tương đương đã kiểm trước khi chạy. Ghi commit, SHA-256 của input/Snapshot/config, phiên bản Ollama, model digest, CPU/GPU, runner, context, seed, timeout và số lượt gọi tối đa. Máy Hiền ghi Ollama `0.40.26`, runner `llamacpp`, `size_vram=0` và context 8.192. Các lượt trước trên hai máy đã có khác biệt runtime và phản hồi đầu dù cùng model digest.
 
@@ -28,8 +28,9 @@ Gói gửi Linh gồm `eval_summary`, log mô hình, predictions, per-step trace
 
 ### Lanh · TV3 · Mô hình và verifier
 
-- [ ] Rà bước sai đầu tiên của 9 lỗi thực thi và D425. Ghi nhóm lỗi, trích trace liên quan và gửi Cúc các ca cần đối chiếu bộ thực thi.
-- [ ] Sửa một vòng theo nhóm lỗi. Ghi commit sửa, chốt môi trường với Hiền rồi chạy Dev-27 gốc hai lượt trên môi trường đó. Gửi Linh ZIP + SHA-256 và metadata từng lượt.
+- [x] Rà bước sai đầu tiên của 9 lỗi thực thi và D425. Xem bảng bên dưới và phần ca cần Cúc đối chiếu.
+- [x] Sửa một vòng theo nhóm lỗi. Hướng dẫn sửa riêng nhãn kỳ, giữ kế hoạch cho lần sửa đầu và bắt trường hợp hỏi lại về phạm vi ROE mà đổi năm thành quý.
+- [ ] Chốt môi trường với Hiền rồi chạy Dev-27 gốc hai lượt trên môi trường đó. Gửi Linh ZIP + SHA-256 và metadata từng lượt.
 - [ ] Phối hợp Hiền chạy đủ 27 câu diễn đạt lại theo điều kiện bên dưới. Bàn giao ZIP + SHA-256 cho Linh.
 
 ### Hiền · TV4 · Bộ câu và phiên mù
@@ -52,6 +53,45 @@ Gói gửi Linh gồm `eval_summary`, log mô hình, predictions, per-step trace
 
 - [ ] Xác nhận hash Snapshot dùng cho đối chứng. Gửi manifest và trạng thái hồ sơ 52 báo cáo cho Hiền và Linh.
 - [ ] Bổ sung nguồn còn thiếu hoặc ghi lý do `source_unverified`. Xác nhận các ô ngoại lệ còn mở nếu có.
+
+## Rà bước sai đầu tiên của Dev-27 tại 39f264d
+
+Đối chiếu lần sinh đầu của mỗi câu với trace các lần sửa và quyết định của scorer. Chín câu mang nhãn `execution_error` đều bị chặn trước khi xác nhận được kế hoạch để thực thi. [ZIP và SHA-256 của Hiền](../../artifacts/phase4/tv5-log-handoff.md).
+
+| Ca | Bước sai đầu tiên | Kết quả sau các lần sửa |
+|---|---|---|
+| D405 | Verifier tại Q7. Nhánh LNST hợp nhất không nối vào kết quả tỷ trọng. | Hai lần sửa chèn hằng `1`, rồi `100` vào `operands`. |
+| D411 | Parser tại Q5. `subtract` thiếu đủ hai tham chiếu bước. Kế hoạch đã lẫn số dư `nci` với phần LNST. | Verifier chặn `nci` dùng thay LNST tại Q3/Q4. |
+| D414 | Verifier tại Q9. Q3/Q4 nằm ngoài nhánh kết quả và kế hoạch chưa biểu diễn đúng ROE trừ ROA theo cùng cơ sở bình quân. | Hai lần sửa còn bước rời nhánh kết quả. |
+| D415 | Parser tại Q1. Dùng `2024` cho kỳ tra cứu. | Lặp nhãn thiếu loại kỳ trong cả ba lần. Công thức dùng số dư cuối năm cần được giữ khi sửa kế hoạch. |
+| D417 | Parser tại Q4. Dùng hằng `1` làm tham chiếu bước. | Sau lỗi nhãn `2025`, kế hoạch còn dùng cùng toán hạng hai lần. |
+| D418 | Parser tại Q1. Dùng `2023` cho kỳ tra cứu. | Lặp nhãn thiếu loại kỳ trong cả ba lần. |
+| D420 | Kế hoạch chọn `total_assets` tại Q1/Q2 cho biến động vốn chủ. Parser chặn tiếp ở Q4 vì kỳ `2025`. | Hai lần sửa còn giữ nhánh tài sản và phép chia, trong khi câu hỏi cần phần chênh lệch VND. |
+| D421 | Kế hoạch lấy một số dư `nci` trừ LNST hợp nhất tại Q3. Verifier chặn vì thiếu LNST thuộc cổ đông không kiểm soát. | Chưa nối đúng `nci cuối − nci đầu` và `npat − npat_parent` vào phép trừ cuối. |
+| D425 | Kế hoạch hỏi lại đúng phạm vi ROE và giữ mã GVR, nhưng đặt `period=2024Q4` cho câu chỉ nêu năm 2024. | Scorer yêu cầu `FY2024`. Vòng sửa bổ sung `clarify_period_mismatch` để yêu cầu giữ kỳ năm. |
+| D427 | Verifier tại Q10. Q1/Q2 nằm ngoài nhánh kết quả. | Lần 2 sai phạm vi LNST/vốn. Lần 3 còn bước rời nhánh và sai đơn vị `times`. |
+
+**Ca đề nghị Cúc kiểm tra đối chứng.** D414/D415/D427 kiểm cách bộ thực thi nhận kế hoạch hợp lệ cho phạm vi ROE, cơ sở bình quân hoặc cuối năm và đơn vị `pp`/`times`. D420/D421 kiểm truy vết `equity_total`/`nci` và phép trừ cuối theo VND. Kiểm thử ngoại tuyến đã chạy cả 27 kế hoạch Gold trên Snapshot v2.0 và đạt. Trace lượt Hiền xác định lỗi ở khâu lập hoặc kiểm kế hoạch. Bảng trên là đầu mối để Cúc đối chiếu công thức và dấu vết nguồn.
+
+**Phạm vi vòng sửa.** Parser vẫn yêu cầu loại kỳ rõ ràng. Lần sửa đầu cho lỗi kỳ giữ lại JSON trước để mô hình sửa nhãn, lần lặp lỗi tiếp tục lập lại kế hoạch. Verifier giữ việc hỏi lại về phạm vi ROE và nhắc dùng kỳ FY nếu câu chỉ nêu một năm. Phép phát lại ngoại tuyến xác nhận D425 được phát hiện và ba ca D415/D418/D420 có hướng dẫn sửa nhãn cụ thể. Kiểm thử nhanh D425 trên máy Lanh trả `needs_clarification`, `FY2024` và hai lựa chọn ROE sau một lượt gọi. Hai lượt đầy đủ còn chờ thống nhất máy chạy.
+
+## Lệnh chạy trên máy đã thống nhất
+
+Chạy từ gốc repo, ở cùng commit đã sửa cho cả ba lượt. Kiểm SHA-256 của gói đầu vào và model digest trước khi chạy. Dùng cùng config `llm.phase4.ollama7b.json` trên cả ba lượt. Thư mục đầu ra phải mới.
+
+```powershell
+$runArgs = @(
+    '--facts', 'data/snapshots/v2.0/fact_financials_vn30_v2.0.csv',
+    '--wide-csv', 'data/snapshots/v2.0/fact_financials_wide_v2.0.csv',
+    '--config', 'configs/llm.phase4.ollama7b.json',
+    '--methods', 'C2.2', '--modes', 'repair', '--seeds', '11',
+    '--timeout', '600', '--repair-max-calls', '3'
+)
+python -u scripts/run_phase4_c22_eval.py @runArgs --dev-zip runs/phase4/dev-27-v1.1.zip --out-dir runs/phase4/period-repair-dev27-01
+python -u scripts/run_phase4_c22_eval.py @runArgs --dev-zip runs/phase4/dev-27-v1.1.zip --out-dir runs/phase4/period-repair-dev27-02
+```
+
+Chấm mỗi lượt với `scripts/score_phase4.py --dev-run <thư-mục-kết-quả> --dev-zip runs/phase4/dev27-original.zip --out <thư-mục-chấm-mới-dưới-runs>`. Khi tới bước đối chứng diễn đạt lại theo kế hoạch, dùng cùng lệnh chạy với `--dev-zip runs/phase4/dev27-c-private.zip` và `--out-dir runs/phase4/period-repair-dev27-c`.
 
 ## Điều kiện quyết định
 

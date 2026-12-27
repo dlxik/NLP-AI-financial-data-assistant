@@ -60,6 +60,10 @@ SOFT_VERIFIER_CODES: frozenset[str] = frozenset(
 _STEP_YEAR_RE = re.compile(r"(20[1-3]\d)")
 _PERIOD_YTD_RE = re.compile(r"^(?:(3|6|9|12)M|FY)20\d{2}$", re.IGNORECASE)
 _PERIOD_Q_RE = re.compile(r"^20\d{2}Q[1-4]$", re.IGNORECASE)
+_SUBANNUAL_CUE_RE = re.compile(
+    r"\b(?:quy|thang|ttm|cuoi nam|cuoi ky|dau nam|ngay)\b|\b(?:3|6|9|12)m\s*20\d{2}\b"
+    r"|\b\d{1,4}\s*[-/]\s*\d{1,2}(?:\s*[-/]\s*\d{1,4})?\b"
+)
 _SHARE_PATTERNS = (
     re.compile(r"\bty trong\s+(?:cua\s+)?([a-z0-9_ ]{3,60}?)\s+(?:trong|tren|so voi)\s+([a-z0-9_ ]{3,60})"),
     re.compile(
@@ -635,7 +639,8 @@ def verify_c22_response(
     )
     mentioned_years = set(_YEAR_RE.findall(question))
 
-    if _has_roe_conflict(q_norm):
+    roe_conflict = _has_roe_conflict(q_norm)
+    if roe_conflict:
         cands = set(plan.candidates)
         if plan.kind != "clarify" or not ({"roe_ttm", "roe_total"}.issubset(cands) or "roe_basis" in cands):
             issues.append(
@@ -671,6 +676,22 @@ def verify_c22_response(
                         message="Câu hỏi đã nêu năm/kỳ rõ ràng: kind='clarify' cần giữ trường 'period'.",
                     )
                 )
+        if (
+            roe_conflict
+            and len(mentioned_years) == 1
+            and plan.period
+            and _PERIOD_Q_RE.fullmatch(plan.period)
+            and not _QUARTER_MENTION_RE.search(q_norm)
+            and not _SUBANNUAL_CUE_RE.search(q_norm)
+        ):
+            year = next(iter(mentioned_years))
+            issues.append(
+                VerificationIssue(
+                    code="clarify_period_mismatch",
+                    step_id=None,
+                    message=f"Câu hỏi chỉ nêu năm {year} và cần xác nhận phạm vi ROE. Giữ kind='clarify' và đặt period='FY{year}'.",
+                )
+            )
         return issues
 
     if plan.kind != "plan":

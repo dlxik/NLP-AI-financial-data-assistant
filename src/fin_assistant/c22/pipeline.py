@@ -32,6 +32,7 @@ _SURGICAL_VERIFIER_CODES: frozenset[str] = frozenset(
     {
         "metric_confusion",
         "ownership_scope_conflict",
+        "clarify_period_mismatch",
         "unit_mismatch",
         "subtraction_direction_mismatch",
         "division_direction_mismatch",
@@ -72,8 +73,10 @@ def _build_repair_prompt(
     repeating = attempt_idx >= 1 and (_is_repeating(cur_norm, prev_norm) or category == prev_category)
     use_surgical = (
         not repeating
-        and stage == "verifier"
-        and category in _SURGICAL_VERIFIER_CODES
+        and (
+            (stage == "verifier" and category in _SURGICAL_VERIFIER_CODES)
+            or (stage == "plan_parse" and category == "period_outside_language")
+        )
     )
     if use_surgical:
         prompt = C22_REPAIR_TEMPLATE.format(

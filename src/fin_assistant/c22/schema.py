@@ -327,9 +327,16 @@ _HYBRID_FY_RE = re.compile(r"^FY(\d{4})(?:-12-31|Q4)$", re.IGNORECASE)
 
 
 def _canonicalize_period_label(label: str) -> str:
-    """Chuẩn hóa thuần cú pháp 2 bí danh năm tài chính không mơ hồ (``FY2024-12-31`` / ``FY2024Q4`` → ``FY2024``)."""
+    """Chuẩn hóa bí danh FY và hướng dẫn sửa khi thiếu loại kỳ."""
     if m := _HYBRID_FY_RE.match(label):
         return f"FY{m.group(1)}"
+    if re.fullmatch(r"[0-9]{4}", label):
+        raise CLanguageError(
+            f"Nhãn kỳ {label!r} thiếu loại kỳ. Với cả năm dùng 'FY{label}', "
+            f"với quý dùng '{label}Q1'…'{label}Q4' theo câu hỏi. "
+            "Sửa nhãn năm chưa đủ loại kỳ trong mọi trường period, output_period và decomposition.periods.",
+            "period_outside_language",
+        )
     return label
 
 

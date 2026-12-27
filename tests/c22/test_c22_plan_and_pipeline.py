@@ -306,6 +306,48 @@ def test_c22_verifier_catches_directions_units_periods_and_roe_conflict(store) -
     assert sum(i.code == "clarify_missing_context" for i in issues_ctx) == 2
 
 
+@pytest.mark.parametrize(
+    ("question", "wrong_period", "repair_hint"),
+    [
+        ("ROE 2024 của AAA theo hợp nhất toàn bộ hay cổ đông mẹ?", "2024", "thiếu loại kỳ"),
+        ("ROE 2024 của AAA theo hợp nhất toàn bộ hay cổ đông mẹ?", "2024Q4", "chỉ nêu năm 2024"),
+    ],
+)
+def test_c22_repairs_clarification_period(store, question, wrong_period, repair_hint) -> None:
+    plan = {
+        "kind": "clarify",
+        "metric": "roe_ttm",
+        "tickers": ["AAA"],
+        "period": wrong_period,
+        "candidates": ["roe_ttm", "roe_total"],
+        "reason": "Chọn phạm vi ROE.",
+    }
+    prompts = []
+
+    def responder(_system, prompt, _config):
+        prompts.append(prompt)
+        return json.dumps({"plan": plan if len(prompts) == 1 else {**plan, "period": "FY2024"}})
+
+    pipe = MethodC22(LLMConfig(model="mock", max_repair_calls=1), MockLLMClient(responder=responder), store)
+    result = pipe.run_question("SYN_ROE_PERIOD", question, question_date=QDATE)
+
+    assert result.is_valid
+    assert result.output is not None
+    assert result.output.status.value == "needs_clarification"
+    assert result.output.period == "FY2024"
+    assert len(prompts) == 2
+    assert repair_hint in prompts[1]
+    assert "[JSON LƯỢT TRƯỚC CỦA BẠN]" in prompts[1]
+
+    quarter_plan = parse_c22_response({"plan": {**plan, "period": "2024Q4"}})
+    for explicit in ("quý 4 năm 2024", "2024Q4", "31/12/2024"):
+        assert not verify_c22_response(
+            f"ROE {explicit} của AAA theo hợp nhất toàn bộ hay cổ đông mẹ?",
+            quarter_plan,
+            known_tickers={"AAA"},
+        )
+
+
 def test_c22_pipeline_repair_and_single_step_passthrough(store) -> None:
     bad_rev = _aaa_4step_payload()
     bad_rev["plan"]["steps"][3]["operands"] = ["Q3", "Q2"]  # Lần 1 đảo tử/mẫu -> verifier bắt lỗi
