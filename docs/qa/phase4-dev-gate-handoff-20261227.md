@@ -1,5 +1,9 @@
 # GĐ4 · Bàn giao cổng Dev sau lượt 39f264d
 
+Trên nhánh `main`, chạy `git pull --ff-only origin main` và xem checklist theo tên bên dưới. Khi xong một mục, đánh dấu `[x]` và ghi đường dẫn hoặc commit bàn giao. Với tệp nội bộ, chỉ ghi trạng thái đã bàn giao trong checklist.
+
+**Trạng thái hiện tại: chưa khóa phiên mù.** Lanh rà lỗi Dev-27, Hiền xác nhận bộ diễn đạt lại, Linh chấm độc lập và Chi xác nhận nguồn có thể làm song song. Cúc đối chiếu mốc C2.1/B0 và hỗ trợ khi Lanh có trace cần rà.
+
 ## Kết quả đã có
 
 Ba lượt dưới đây dùng C2.2 `repair`, `qwen2.5:7b` Q4_K_M, seed 11 và Snapshot v2.0. Dev-38 dùng nguồn `pdf-candidate`.
@@ -20,15 +24,34 @@ Lanh và Hiền chốt một máy hoặc một môi trường tương đương �
 
 Gói gửi Linh gồm `eval_summary`, log mô hình, predictions, per-step traces và runtime metadata, kèm `.zip.sha256`. Hiền chuyển Gold và dữ liệu niêm phong theo kênh nội bộ.
 
-## Phân công từ đây
+## Checklist theo người
 
-| Người | Việc tiếp theo | Bàn giao |
-|---|---|---|
-| **Lanh · TV3** | Rà bước sai đầu tiên của 9 lỗi thực thi và D425. Làm một vòng sửa theo nhóm lỗi, rồi chạy lại Dev-27 gốc hai lượt trên cùng môi trường. Phối hợp Hiền chốt gói diễn đạt lại và thực hiện lượt chạy đủ 27 câu theo kế hoạch cổng Dev. | Bảng phân nhóm lỗi, commit sửa, cấu hình chạy và ZIP + SHA-256 từng lượt cho Linh. |
-| **Hiền · TV4** | Xác nhận đúng phiên bản 27 câu diễn đạt lại, đối chiếu giữ nguyên ý nghĩa/đáp án và kỳ. Thống nhất máy chạy với Lanh. Phối hợp Linh đối chiếu nhãn của 36 câu giữ riêng khi có phiếu độc lập và nguồn. | Tên và SHA-256 của input, Gold và nhãn kỳ cho Linh qua kênh nội bộ, ZIP + SHA-256 của lượt chạy nếu Hiền vận hành. |
-| **Linh · TV5** | Kiểm SHA-256 và chấm độc lập Dev-27 gốc của Hiền và Bộ B `39f264d` bằng Gold và scorer đã duyệt cho từng tập. Xác nhận nhãn bộ diễn đạt lại với Hiền, rồi cập nhật phiếu cổng Dev khi có các lượt mới. | Phiếu đối chiếu với đúng mẫu số từng tập, hash Gold/scorer và kết luận điều kiện khóa. |
-| **Cúc · TV2** | Cùng Lanh rà các trace được phân về bộ thực thi. Xác nhận mốc C2.1 và B0 dùng cùng nguồn và quy tắc chấm để đối chiếu số câu đúng. | Kết luận ca thuộc bộ thực thi và kết quả đối chứng cho Linh. |
-| **Chi · TV1** | Xác nhận hash Snapshot dùng cho đối chứng và trạng thái hồ sơ nguồn của 52 báo cáo phục vụ phiên mù. Gửi Linh nguồn còn thiếu hoặc lý do `source_unverified`, cùng xác nhận các ô ngoại lệ nếu còn mở. | Manifest Snapshot và trạng thái xác minh nguồn cho Hiền và Linh. |
+### Lanh · TV3 · Mô hình và verifier
+
+- [ ] Rà bước sai đầu tiên của 9 lỗi thực thi và D425. Ghi nhóm lỗi, trích trace liên quan và gửi Cúc các ca cần đối chiếu bộ thực thi.
+- [ ] Sửa một vòng theo nhóm lỗi. Ghi commit sửa, chốt môi trường với Hiền rồi chạy Dev-27 gốc hai lượt trên môi trường đó. Gửi Linh ZIP + SHA-256 và metadata từng lượt.
+- [ ] Phối hợp Hiền chạy đủ 27 câu diễn đạt lại theo điều kiện bên dưới. Bàn giao ZIP + SHA-256 cho Linh.
+
+### Hiền · TV4 · Bộ câu và phiên mù
+
+- [ ] Xác nhận tên ZIP và SHA-256 của 27 câu diễn đạt lại với Lanh. Đối chiếu ý nghĩa, đáp án và `accepted_periods`, rồi gửi Gold và nhãn kỳ cho Linh qua kênh nội bộ.
+- [ ] Chốt máy chạy và thông số runtime với Lanh. Nếu Hiền vận hành lượt diễn đạt lại, đóng gói ZIP + SHA-256 và gửi Linh.
+- [ ] Sau khi có nguồn của Chi và phiếu nhãn độc lập của Linh, đối chiếu nhãn 36 câu giữ riêng và ghi các bất đồng còn mở.
+
+### Linh · TV5 · Chấm và kiểm định
+
+- [ ] Kiểm SHA-256 và chấm độc lập Dev-27 gốc của Hiền và Bộ B tại `39f264d` bằng Gold và scorer đã duyệt cho từng tập. Ghi mẫu số, hash Gold/scorer và kết quả vào phiếu đối chiếu.
+- [ ] Xác nhận nhãn bộ diễn đạt lại với Hiền. Chấm các lượt mới của Lanh và Hiền, đối chiếu với mốc C2.1/B0 rồi cập nhật phiếu cổng Dev.
+
+### Cúc · TV2 · Bộ thực thi và đối chứng
+
+- [ ] Xác nhận mốc C2.1 và B0 trên cùng nguồn và quy tắc chấm. Gửi số liệu đối chứng cho Linh.
+- [ ] Rà trace thuộc bộ thực thi khi Lanh bàn giao. Trả lại kết luận và ca tái lập cho Lanh.
+
+### Chi · TV1 · Dữ liệu và nguồn
+
+- [ ] Xác nhận hash Snapshot dùng cho đối chứng. Gửi manifest và trạng thái hồ sơ 52 báo cáo cho Hiền và Linh.
+- [ ] Bổ sung nguồn còn thiếu hoặc ghi lý do `source_unverified`. Xác nhận các ô ngoại lệ còn mở nếu có.
 
 ## Điều kiện quyết định
 
