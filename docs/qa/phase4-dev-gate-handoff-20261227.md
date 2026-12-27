@@ -2,7 +2,7 @@
 
 Trên nhánh `main`, chạy `git pull --ff-only origin main` và xem checklist theo tên bên dưới. Khi xong một mục, đánh dấu `[x]` và ghi đường dẫn hoặc commit bàn giao. Với tệp nội bộ, chỉ ghi trạng thái đã bàn giao trong checklist.
 
-**Trạng thái hiện tại: chưa khóa phiên mù.** Hai lượt Dev-27 gốc sau sửa đã xong. Việc tiếp theo là chạy bộ diễn đạt lại khi nhận ZIP của Hiền và chấm độc lập hai lượt mới.
+**Trạng thái hiện tại: chưa khóa phiên mù.** Hai lượt Dev-27 gốc đã được TV5 chấm độc lập. Bộ C đã chạy đủ 27 câu và chờ TV5 chấm độc lập.
 
 ## Kết quả đã có
 
@@ -24,6 +24,15 @@ Dev-27 của Hiền có 9 lỗi thực thi (D405, D411, D414, D415, D417, D418, 
 
 Bộ B đã chạy đủ 27 câu trên máy Lanh. Hiền xác nhận lượt 27 câu diễn đạt lại tiếp theo dùng **`dev27-c-private.zip`**, SHA-256 `ed4edd12100021efca7330450875785b3c10f8371f83422bfe1f7314002f0823`. Báo điểm riêng với Bộ B và hai lượt thử 8 cách hỏi. Hiền bàn giao gói câu qua kênh nội bộ cho máy chạy đã thống nhất.
 
+Lanh chạy bộ C xong lúc **01:29 ngày 28/12** tại `f7a601c`. ZIP đầu vào khớp SHA-256 đã đăng ký, có đủ 27 ID và Gold bên trong khớp `dev27-original.zip`. Runtime metadata ghi cùng Ollama `0.5.7`, model digest và `size_vram=3441653760` như hai lượt gốc. Config, Snapshot và Gold đối chiếu cũng khớp hash.
+
+| Lượt chấm cục bộ bộ C | Đúng hành vi | Đúng số | Sai âm thầm | Lỗi thực thi | Lượt gọi |
+|---|---:|---:|---:|---:|---:|
+| `repair` | 16/27 | 14/23 | 2/27 | 9 | 51 |
+| `first_pass` suy ra | 12/27 | 10/23 | 2/27 |  |  |
+
+Điểm `repair` giảm **5 câu đúng hành vi** và **3 câu đúng số** so với cả hai lượt gốc. Chênh lệch giữa hai lượt gốc là 0 câu. Mức giảm của bộ C vượt tiêu chí giảm rõ trong kế hoạch vòng 2. [Ba gói kết quả kèm runtime metadata và SHA-256](../../artifacts/phase4/tv5-log-handoff.md).
+
 Lanh và Hiền chốt một máy hoặc một môi trường tương đương đã kiểm trước khi chạy. Ghi commit, SHA-256 của input/Snapshot/config, phiên bản Ollama, model digest, CPU/GPU, runner, context, seed, timeout và số lượt gọi tối đa. Máy Hiền ghi Ollama `0.40.26`, runner `llamacpp`, `size_vram=0` và context 8.192. Các lượt trước trên hai máy đã có khác biệt runtime và phản hồi đầu dù cùng model digest.
 
 Gói gửi Linh gồm `eval_summary`, log mô hình, predictions, per-step traces và runtime metadata, kèm `.zip.sha256`. Hiền chuyển Gold và dữ liệu niêm phong theo kênh nội bộ.
@@ -35,12 +44,12 @@ Gói gửi Linh gồm `eval_summary`, log mô hình, predictions, per-step trace
 - [x] Rà bước sai đầu tiên của 9 lỗi thực thi và D425. Xem bảng bên dưới và phần ca cần Cúc đối chiếu.
 - [x] Sửa một vòng theo nhóm lỗi. Hướng dẫn sửa riêng nhãn kỳ, giữ kế hoạch cho lần sửa đầu và bắt trường hợp hỏi lại về phạm vi ROE mà đổi năm thành quý.
 - [x] Chạy Dev-27 gốc hai lượt trên máy Lanh. ZIP + SHA-256 và metadata từng lượt đã có trong gói bàn giao TV5.
-- [ ] Phối hợp Hiền chạy đủ 27 câu diễn đạt lại theo điều kiện bên dưới. Bàn giao ZIP + SHA-256 cho Linh.
+- [x] Chạy đủ 27 câu bộ C trên máy Lanh. ZIP kết quả, runtime metadata và SHA-256 đã có trong gói bàn giao TV5.
 
 ### Hiền · TV4 · Bộ câu và phiên mù
 
 - [x] Xác nhận tên ZIP và SHA-256 của 27 câu diễn đạt lại với Lanh. Đối chiếu ý nghĩa, đáp án và `accepted_periods`, rồi gửi Gold và nhãn kỳ cho Linh qua kênh nội bộ. — *TV4 xác nhận 27/12: gói Bộ B đã chạy là `dev27-b-private.zip` (SHA-256 `81628b91e8743e0f059cc261907079418246ce3097028fde1996e0227365bf13`); bộ 27 câu diễn đạt mới giữ riêng là `dev27-c-private.zip` (SHA-256 `ed4edd12100021efca7330450875785b3c10f8371f83422bfe1f7314002f0823`). Cả hai dùng cùng Gold và `accepted_periods` với `dev27-original.zip` (`e31d9672…`, gồm `D414=['FY2025']`, `D427=['FY2023']` TV5 đã duyệt tại `c777102`). Đồng thời xác nhận 8 cách hỏi mới trong `linh-new-wording-utf8-*` (`D404, D405, D411, D415, D418, D425, D426, D427`) giữ nguyên ý nghĩa, đơn vị, đáp án Gold và `accepted_periods` của 8 ID gốc để TV5 chốt điểm 4/8. Gold và nhãn kỳ bàn giao TV5 qua kênh nội bộ.*
-- [ ] Bàn giao `dev27-c-private.zip` qua kênh nội bộ để Lanh chạy trên cùng máy và cấu hình đã dùng cho hai lượt Dev-27 gốc.
+- [x] Bàn giao `dev27-c-private.zip` qua kênh nội bộ. Lanh đã kiểm SHA-256 và chạy trên cùng máy và cấu hình của hai lượt Dev-27 gốc.
 - [x] Sau khi có nguồn của Chi và phiếu nhãn độc lập của Linh, đối chiếu nhãn 36 câu giữ riêng và ghi các bất đồng còn mở. — *TV4–TV5 đã đối chiếu khớp 36/36 nhãn và 30/30 đáp án số; không còn bất đồng nhãn mở (`H416` đã chốt `accepted_with_evidence`, `H432` gắn cờ `source_unverified` cho 2 ô CTG FY2022 và giữ chấm có điều kiện theo Snapshot/Gold khóa, khớp `19ecbf7`). Hồ sơ xác nhận cập nhật nội bộ ngày 27/12; phiên mù vẫn chưa khóa cho tới khi đủ chữ ký 5 người.*
 
 ### Linh · TV5 · Chấm và kiểm định
@@ -100,6 +109,6 @@ Chấm mỗi lượt với `scripts/score_phase4.py --dev-run <thư-mục-kết-
 
 ## Điều kiện quyết định
 
-**Chưa khóa phiên mù.** TV5 đã xác nhận độc lập hai lượt `f7a601c` cùng vượt ngưỡng ít nhất 19/27 đúng hành vi, tối đa 2/27 sai âm thầm và đúng số tốt hơn C2.1 trên cùng Gold. Còn chạy/chấm đủ bộ C, xác nhận mốc B0 cùng nguồn, rà hồi quy Dev-38 và ghi quyết định của nhóm. Khi đủ bằng chứng và xác nhận nguồn, cả nhóm ký, Hiền và Linh lập hồ sơ khóa với hash Gold và scorer.
+**Chưa khóa phiên mù.** TV5 đã xác nhận độc lập hai lượt `f7a601c` đạt ngưỡng Dev-27 gốc và đúng số tốt hơn C2.1 trên cùng Gold. Điểm bộ C chấm cục bộ giảm 5 câu đúng hành vi. Còn TV5 chấm độc lập bộ C, đối chiếu B0 trên cùng nguồn, rà hồi quy Dev-38 và ghi quyết định của nhóm. Khi đủ bằng chứng và xác nhận nguồn, cả nhóm ký, Hiền và Linh lập hồ sơ khóa với hash Gold và scorer.
 
 [Kế hoạch vòng 2](ke-hoach-vong-2-gd4-20261221.md#7-quyết-định-sau-khi-chạy-dev) · [Phiếu TV5 ngày 27/12](tv5-gd4-new-dev-independent-check-20261227.md) · [Quy trình TV4](tv4-gd4-chay-mu.md)

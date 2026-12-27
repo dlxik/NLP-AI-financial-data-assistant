@@ -9,6 +9,7 @@ Mỗi ZIP có tệp `.zip.sha256` cùng tên. Các gói log gồm dự đoán, t
 | `linh-dev27-7b-c22-240f623.zip` | Log C2.2 Dev-27 gốc ở `240f623`. |
 | `tv4-dev27-39f264d-s11-hien.zip` | Dev-27 gốc do Hiền chạy, gồm kết quả, runtime và bảng chấm. TV5 đã kiểm SHA và tái lập độc lập 17/27 đúng hành vi, 14/23 đúng số, 0 sai âm thầm và 9 lỗi thực thi. |
 | `dev27-original-01-f7a601c-lanh.zip` và `dev27-original-02-f7a601c-lanh.zip` | Hai lượt Dev-27 gốc sau sửa trên máy Lanh. TV5 đã kiểm SHA và tái lập độc lập mỗi lượt 21/27 đúng hành vi, 17/23 đúng số, 0 sai âm thầm và 6 lỗi thực thi; quyết định từng câu trùng byte. |
+| `dev27-paraphrase-c-f7a601c-lanh.zip` | Lượt C2.2 `repair` trên đủ 27 câu bộ C với cùng môi trường hai lượt Dev-27 gốc. Có runtime metadata, log, dự đoán, trace và bảng chấm cục bộ 16/27 đúng hành vi, 14/23 đúng số, 2 sai âm thầm, 9 lỗi thực thi. Chờ TV5 chấm độc lập. |
 | `linh-set-b-7b-c22-240f623.zip` | Log C2.2 bộ B ở `240f623`. |
 | `linh-set-b-7b-39f264d.zip` | C2.2 `repair` trên bộ B tại `39f264d`. TV5 đã kiểm SHA và tái lập độc lập 13/27 đúng hành vi, 10/23 đúng số và 7 sai âm thầm. |
 | `exp-dev27-7b-c21-v211.zip` và `exp-dev27-b-7b-c21-v211.zip` | Log C2.1 đối chứng trên Dev-27 gốc và bộ B. |
