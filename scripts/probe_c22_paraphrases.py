@@ -45,6 +45,15 @@ def _wrong_plan(qid: str, ticker: str, period: str) -> dict[str, Any]:
     if qid == "D427":  # chia ngược: ROE mẹ / ROE toàn bộ
         steps = [_lk("Q1", "roe_ttm", ticker, period, "ratio"), _lk("Q2", "roe_total", ticker, period, "ratio"), _op("Q3", "divide", "Q1", "Q2", "times")]
         return _plan(steps, "Q3", ticker=ticker, period=period, unit="times")
+    if qid == "D421":  # trừ LNST hợp nhất thay vì LNST của cổ đông không kiểm soát
+        steps = [
+            _lk("Q1", "nci", ticker, "FY2023"), _lk("Q2", "nci", ticker, "FY2022"), _op("Q3", "subtract", "Q1", "Q2"),
+            _lk("Q4", "npat", ticker, "FY2023"), _op("Q5", "subtract", "Q3", "Q4"),
+        ]
+        return _plan(steps, "Q5", ticker=ticker, period=period, unit="VND")
+    if qid == "D422":  # đúng phép chia nhưng trả theo số lần thay vì tỷ lệ
+        steps = [_lk("Q1", "total_liabilities", ticker, period), _lk("Q2", "total_assets", ticker, period), _op("Q3", "divide", "Q1", "Q2", "times")]
+        return _plan(steps, "Q3", ticker=ticker, period=period, unit="times")
     raise KeyError(qid)
 
 
@@ -87,6 +96,58 @@ CASES: list[tuple[str, str, str, list[str]]] = [
     ]),
 ]
 
+# Vòng 2 (28/12/2026): soạn sau khi verifier đã sửa theo bộ trên. Không sửa verifier cho khớp từng câu ở đây.
+CASES_ROUND2: list[tuple[str, str, str, list[str]]] = [
+    ("D404", "MSN", "FY2024", [
+        "LNST hợp nhất MSN năm 2024 có bao nhiêu phần trăm thuộc về cổ đông công ty mẹ?",
+        "Tỷ lệ LNST mẹ trên LNST hợp nhất của MSN năm 2024?",
+        "Năm 2024, cổ đông mẹ của MSN hưởng tỷ lệ bao nhiêu trong lợi nhuận sau thuế toàn tập đoàn?",
+        "Phần lãi sau thuế của cổ đông mẹ bằng mấy phần lãi sau thuế hợp nhất của MSN trong năm 2024?",
+    ]),
+    ("D410", "VNM", "FY2024", [
+        "Năm 2024, LNST của VNM chia cho cổ đông ngoài công ty mẹ là bao nhiêu VND?",
+        "LNST hợp nhất trừ LNST mẹ của VNM năm 2024 ra bao nhiêu?",
+        "Cổ đông không nắm quyền kiểm soát của VNM được hưởng bao nhiêu lợi nhuận năm 2024?",
+        "Phần LNST năm 2024 của các cổ đông thiểu số tại công ty con của VNM là bao nhiêu VND?",
+    ]),
+    ("D415", "GVR", "FY2024", [
+        "ROE mẹ gấp mấy lần ROA hợp nhất của GVR năm 2024, tính trên số dư tại ngày 31/12?",
+        "Lấy vốn và tài sản thời điểm cuối năm 2024 làm mẫu số, ROE mẹ của GVR gấp mấy lần ROA hợp nhất?",
+        "Với mẫu số là số dư cuối kỳ, ROE mẹ của GVR năm 2024 bằng bao nhiêu lần ROA hợp nhất?",
+        "So ROE mẹ với ROA hợp nhất của GVR năm 2024 theo số lần, mẫu số chỉ là số cuối năm.",
+    ]),
+    ("D417", "POW", "FY2025", [
+        "Đà tăng LNST hợp nhất của POW năm 2025 hơn đà tăng năm 2024 mấy điểm phần trăm?",
+        "Tăng trưởng LNST hợp nhất của POW cải thiện bao nhiêu điểm phần trăm từ năm 2024 sang năm 2025?",
+        "Chênh lệch giữa tăng trưởng LNST hợp nhất năm 2025 và năm 2024 của POW là bao nhiêu điểm phần trăm?",
+        "POW tăng LNST hợp nhất năm 2025 nhanh hơn năm trước đó bao nhiêu điểm phần trăm?",
+    ]),
+    ("D421", "MSN", "FY2023", [
+        "Lợi ích không kiểm soát của MSN thay đổi bao nhiêu trong năm 2023 sau khi trừ LNST thuộc nhóm cổ đông này? Trả VND.",
+        "Lấy lợi ích cổ đông không kiểm soát của MSN cuối năm 2023 trừ đầu năm, rồi trừ tiếp LNST của nhóm này, còn bao nhiêu VND?",
+        "Năm 2023, mức tăng lợi ích cổ đông thiểu số của MSN chênh bao nhiêu VND so với phần LNST họ được hưởng?",
+        "Biến động số dư lợi ích không kiểm soát năm 2023 của MSN trừ LNST của cổ đông không kiểm soát là bao nhiêu VND?",
+    ]),
+    ("D422", "SAB", "FY2023", [
+        "Cuối năm 2023, nợ phải trả của SAB bằng bao nhiêu phần trăm tổng tài sản?",
+        "Nợ phải trả trên tổng tài sản của SAB tại 31/12/2023 là bao nhiêu?",
+        "Tổng tài sản của SAB cuối năm 2023 được tài trợ bằng nợ phải trả theo tỷ lệ bao nhiêu?",
+        "Tỷ trọng nợ phải trả trong tổng tài sản của SAB cuối năm 2023?",
+    ]),
+    ("D426", "POW", "FY2025", [
+        "Tính một ROE năm 2025 của POW dùng chung cho cả cổ đông mẹ lẫn toàn tập đoàn.",
+        "Cho một con số ROE năm 2025 của POW vừa cho cổ đông mẹ vừa cho cả tập đoàn.",
+        "ROE năm 2025 của POW là bao nhiêu? Tôi chưa rõ nên lấy phần cổ đông mẹ hay toàn bộ.",
+        "POW năm 2025 có ROE bao nhiêu? Có hai cách tính theo cổ đông mẹ và theo toàn tập đoàn, tôi chưa chọn.",
+    ]),
+    ("D427", "SAB", "FY2023", [
+        "SAB năm 2023: ROE toàn bộ so với ROE mẹ là mấy lần? Vốn lấy bình quân đầu và cuối năm.",
+        "Nếu coi ROE mẹ của SAB năm 2023 là 1 thì ROE toàn bộ là bao nhiêu? Vốn bình quân đầu và cuối năm.",
+        "ROE toàn tập đoàn của SAB năm 2023 lớn gấp bao nhiêu lần ROE cổ đông mẹ, dùng vốn bình quân đầu cuối năm?",
+        "ROE toàn bộ trên ROE mẹ của SAB năm 2023, vốn bình quân đầu cuối năm, đơn vị lần?",
+    ]),
+]
+
 
 def _codes(question: str, plan: dict[str, Any]) -> list[str]:
     issues = verify_c22_response(question, parse_c22_response(plan), known_tickers=KNOWN)
@@ -105,16 +166,22 @@ def main() -> None:
     with (ROOT / "benchmark/dev/phase4/tasks.csv").open(encoding="utf-8-sig", newline="") as fh:
         dev27 = {r["id"]: r["question"] for r in csv.DictReader(fh)}
 
-    totals = {"gốc": [0, 0, 0], "diễn đạt khác": [0, 0, 0]}
-    for qid, ticker, period, variants in CASES:
+    totals = {"gốc": [0, 0, 0], "diễn đạt khác": [0, 0, 0], "diễn đạt khác, vòng 2": [0, 0, 0]}
+    rounds = [("diễn đạt khác", c) for c in CASES] + [("diễn đạt khác, vòng 2", c) for c in CASES_ROUND2]
+    seen: set[str] = set()
+    for group, (qid, ticker, period, variants) in rounds:
         gold, wrong = _gold_plan_for_case(qid, ticker, period), _wrong_plan(qid, ticker, period)
         for idx, question in enumerate([dev27[qid], *variants]):
+            if idx == 0 and qid in seen:
+                continue
+            seen.add(qid)
             false_alarm, caught = _codes(question, gold), _codes(question, wrong)
-            row = totals["gốc" if idx == 0 else "diễn đạt khác"]
+            row = totals["gốc" if idx == 0 else group]
             row[0] += 1
             row[1] += bool(false_alarm)
             row[2] += not caught
-            print(f"{qid}.{idx} | chặn nhầm: {', '.join(false_alarm) or '-'} | bắt lỗi: {', '.join(caught) or 'BỎ LỌT'} | {question}")
+            tag = f"{qid}.{idx}" + (" v2" if idx and group.endswith("vòng 2") else "")
+            print(f"{tag} | chặn nhầm: {', '.join(false_alarm) or '-'} | bắt lỗi: {', '.join(caught) or 'BỎ LỌT'} | {question}")
     print()
     for name, (n, fa, miss) in totals.items():
         print(f"{name}: {n} câu, chặn nhầm kế hoạch đúng {fa}/{n}, bỏ lọt kế hoạch sai {miss}/{n}")

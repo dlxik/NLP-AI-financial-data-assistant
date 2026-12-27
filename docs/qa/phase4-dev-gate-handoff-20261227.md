@@ -62,6 +62,7 @@ Gói gửi Linh gồm `eval_summary`, log mô hình, predictions, per-step trace
 
 - [x] Xác nhận mốc C2.1 và B0 trên cùng nguồn và quy tắc chấm. Gửi số liệu đối chứng cho Linh. — *Dev-27 gốc: B0 2/27 đúng hành vi, 2/23 đúng số, 9 sai âm thầm; C2.1 11/27, 7/23, 13. B0 trên bộ B và bộ C chờ máy giữ gói câu hỏi chạy. [Phiếu TV2 ngày 28/12](tv2-gd4-moc-c21-b0-20261228.md).*
 - [x] Rà trace thuộc bộ thực thi khi Lanh bàn giao. Trả lại kết luận và ca tái lập cho Lanh. — *Không tìm thấy lỗi bộ thực thi. Hai ca cần Lanh xem: D405 (parser chặn vì nhãn kỳ đầu ra) và D414 lượt Hiền (verifier chặn nhầm vì bước lặp). [Mục 4 của phiếu TV2](tv2-gd4-moc-c21-b0-20261228.md).*
+- [x] Rà 9 lỗi thực thi của bộ C và các cụm từ trong verifier trùng câu Dev. — *Không có lỗi bộ thực thi. Bốn ca D405, D410, D416, D425 đúng nội dung nhưng hỏng hình thức. Verifier vẫn chặn nhầm và bỏ lọt khi đổi cách hỏi. [Phiếu TV2 rà bộ C](tv2-gd4-ra-bo-c-20261228.md).*
 
 ### Chi · TV1 · Dữ liệu và nguồn
 
