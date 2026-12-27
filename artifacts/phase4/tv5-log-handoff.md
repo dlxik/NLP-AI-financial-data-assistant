@@ -11,8 +11,9 @@ Mỗi ZIP có tệp `.zip.sha256` cùng tên. Các gói log gồm dự đoán, t
 | `exp-dev27-7b-c21-v211.zip` và `exp-dev27-b-7b-c21-v211.zip` | Log C2.1 đối chứng trên Dev-27 gốc và bộ B. |
 | `exp-dev27-7b-full-c22-v08-r1.zip` và `exp-dev27-b-7b-full-c22-v08-r1.zip` | Log C2.2 r1 trên Dev-27 gốc và bộ B. |
 | `linh-dev38-pdf-candidate-7b-099e726.zip` | Cả C2.1 và C2.2 trên cùng Dev-38 `pdf-candidate` tại `099e726`. |
+| `linh-dev38-pdf-candidate-7b-39f264d.zip` | C2.2 `repair` trên Dev-38 `pdf-candidate` tại `39f264d`. Chấm cục bộ đúng 32/38 câu, có 5 sai âm thầm. |
 | `linh-new-wording-utf8-240f623.zip` và `linh-new-wording-utf8-c777102.zip` | Hai lượt C2.2 trên 8 cách hỏi mới đã kiểm UTF-8. |
 
 Probe cho thấy D414 và D418 lệch ngay phản hồi đầu dù SHA-256 request và model digest trùng. Hiền dùng Ollama `0.40.26`, Lanh dùng `0.5.7`. Hai môi trường còn khác runner và dùng VRAM. Chưa cô lập được từng yếu tố, nên chênh lệch r2 21/27 và 17/27 chưa đo được mức dao động khi chạy lại trên cùng một môi trường.
 
-Ba lượt kiểm C2.2 tại `39f264d` đang chạy tuần tự trên Dev-38, bộ B và Dev-27 gốc. Cổng Dev vẫn chờ kết quả và quyết định của nhóm.
+Dev-38 tại `39f264d` đã hoàn tất. Bộ B đang chạy trên máy Lanh. Dev-27 gốc được tách khỏi hàng đợi trên máy Lanh để Hiền chạy riêng. Cổng Dev vẫn chờ kết quả và quyết định của nhóm.
