@@ -10,11 +10,13 @@ Ba lượt dưới đây dùng C2.2 `repair`, `qwen2.5:7b` Q4_K_M, seed 11 và S
 
 | Tập | Máy | Đúng hành vi | Đúng số | Sai âm thầm | Đối chiếu |
 |---|---|---:|---:|---:|---|
-| Dev-27 gốc | Hiền | 17/27 | 14/23 | 0/27 | SHA-256 của ZIP khớp. TV3 chấm lại với `dev27-original.zip` và tái lập quyết định từng câu. Chờ TV5 chấm độc lập. |
-| Bộ B | Lanh | 13/27 | 10/23 | 7/27 | Bằng mốc `240f623` theo cả ba chỉ số khi dùng cùng Gold. Chờ TV5 chấm độc lập lượt `39f264d`. |
+| Dev-27 gốc | Hiền | 17/27 | 14/23 | 0/27 | TV5 đã kiểm SHA-256 ZIP `b65e72542b1521f8a7e9edc4f034a0b0a7c16a21747255111f27857a7c26f1a4` và chấm độc lập: khớp điểm cục bộ; 9 lỗi thực thi. |
+| Bộ B | Lanh | 13/27 | 10/23 | 7/27 | TV5 đã kiểm SHA-256 ZIP `67d342d9c5637794673dff6e535a7b2e26684c7f46985d7581cc117ebe2b3b5e` và chấm độc lập: khớp điểm cục bộ; 7 lỗi thực thi. |
 | Dev-38 | Lanh | 32/38 | 32/38 | 5/38 | TV5 đã tái lập. Mốc `099e726` đạt 33/38 và có 5 sai âm thầm. D2R10 chuyển sang lỗi thực thi. |
 
-Sau vòng sửa tại `f7a601c`, Lanh chạy Dev-27 gốc hai lượt trên cùng máy với Ollama `0.5.7`, cùng model digest, Snapshot, config và seed. Hai lượt kết thúc lúc 22:38 ngày 27/12 và 00:04 ngày 28/12. Khi chấm với `dev27-original.zip`, cả hai đạt **21/27 đúng hành vi, 17/23 đúng số, 0 sai âm thầm, 6 lỗi thực thi và 51 lượt gọi**. Hai tệp `decisions.jsonl` khớp byte. Sáu ca lỗi là D404, D405, D410, D411, D420 và D421. [ZIP và SHA-256 của hai lượt](../../artifacts/phase4/tv5-log-handoff.md).
+Sau vòng sửa tại `f7a601c`, Lanh chạy Dev-27 gốc hai lượt trên cùng máy với Ollama `0.5.7`, cùng model digest, Snapshot, config và seed. Hai lượt kết thúc lúc 22:38 ngày 27/12 và 00:04 ngày 28/12. TV5 đã kiểm độc lập SHA-256 của hai ZIP (`a5b6504f09ad99fa83542e83abea6e37707ccdeca2a6c8d021e3a1dfc16f843d`, `9a15f98c844e6434556e60b7fc0e3dafc16e60adbf660adca755f93e5b92f68f`) và chấm lại log gốc với Gold khóa SHA-256 `2f0d8453afea08bb0852e017078068b747c671b52daa5699fce70dea3b6970e6`, scorer manifest SHA-256 `d92f39053a9b92f5d8301aa401ab382d9a3435d462b508195778616ce710ac76`. Cả hai tái lập **21/27 đúng hành vi, 17/23 đúng số, 0 sai âm thầm, 6 lỗi thực thi và 51 lượt gọi**. Quyết định từng câu của hai lượt khớp byte (SHA-256 `40a1cef8fd944233d291a625c4b01ffeaca1e8f2eecdc17e3030fc5e76bd3c8f`). Sáu ca lỗi là D404, D405, D410, D411, D420 và D421. [ZIP và SHA-256 của hai lượt](../../artifacts/phase4/tv5-log-handoff.md).
+
+Đối chiếu cùng 27 câu, cùng Gold và scorer với C2.1 `repair`, seed 11: C2.1 đạt **11/27 đúng hành vi, 7/23 đúng số, 13 sai âm thầm**; C2.2 sau sửa hơn **10 câu đúng hành vi, 10 câu đúng số ròng** và giảm 13 sai âm thầm. Theo ID, C2.2 lấy lại 11 câu đúng số (D401, D403, D406, D412, D414, D415, D416, D417, D418, D422, D427), song D405 từ đúng số ở C2.1 chuyển thành lỗi thực thi. Đây là cải thiện tổng thể, không phải cải thiện từng ca. Hồ sơ chấm chi tiết lưu nội bộ ở `runs/tv5-audit/dev27-postfix-20261228/`; Gold/log không đưa lên repo công khai.
 
 Dev-27 của Hiền có 9 lỗi thực thi (D405, D411, D414, D415, D417, D418, D420, D421, D427). D425 là ca chưa đạt còn lại. `first_pass` suy ra đạt 11/27 đúng hành vi, 9/23 đúng số và 0 sai âm thầm. [Gói kết quả và SHA-256](../../artifacts/phase4/tv5-log-handoff.md).
 
@@ -43,8 +45,9 @@ Gói gửi Linh gồm `eval_summary`, log mô hình, predictions, per-step trace
 
 ### Linh · TV5 · Chấm và kiểm định
 
-- [ ] Kiểm SHA-256 và chấm độc lập Dev-27 gốc của Hiền và Bộ B tại `39f264d` bằng Gold và scorer đã duyệt cho từng tập. Ghi mẫu số, hash Gold/scorer và kết quả vào phiếu đối chiếu.
-- [ ] Chấm độc lập hai lượt `f7a601c` của Lanh. Xác nhận nhãn bộ diễn đạt lại với Hiền, chấm lượt này khi có kết quả và đối chiếu với mốc C2.1/B0 trước khi cập nhật phiếu cổng Dev.
+- [x] Kiểm SHA-256 và chấm độc lập Dev-27 gốc của Hiền và Bộ B tại `39f264d`. Cả hai khớp điểm cục bộ ở bảng trên; dùng Gold SHA-256 `2f0d8453afea08bb0852e017078068b747c671b52daa5699fce70dea3b6970e6` và scorer manifest SHA-256 `d92f39053a9b92f5d8301aa401ab382d9a3435d462b508195778616ce710ac76`; mẫu số 27 câu, 23 câu số. Phiếu chi tiết ở `runs/tv5-audit/dev27-postfix-20261228/` (nội bộ).
+- [x] Kiểm SHA-256 và chấm độc lập hai lượt `f7a601c` của Lanh; so từng câu với C2.1 trên cùng Gold/scorer. Số liệu và ngoại lệ D405 ghi ở phần Kết quả đã có.
+- [ ] Nhận và chấm đủ 27 câu bộ C trên cùng quy ước; đối chiếu B0 sau khi TV2 xác nhận mốc cùng nguồn và Gold, rồi cập nhật quyết định cổng Dev.
 
 ### Cúc · TV2 · Bộ thực thi và đối chứng
 
@@ -97,6 +100,6 @@ Chấm mỗi lượt với `scripts/score_phase4.py --dev-run <thư-mục-kết-
 
 ## Điều kiện quyết định
 
-**Chưa khóa phiên mù.** Hai lượt `f7a601c` cùng đạt ngưỡng ít nhất 19/27 đúng hành vi và tối đa 2/27 sai âm thầm theo điểm chấm cục bộ. Còn chấm độc lập và đối chiếu đúng số với C2.1, chạy đủ bộ C, rà hồi quy Dev-38 và ghi quyết định của nhóm. Khi đủ bằng chứng và xác nhận nguồn, cả nhóm ký, Hiền và Linh lập hồ sơ khóa với hash Gold và scorer.
+**Chưa khóa phiên mù.** TV5 đã xác nhận độc lập hai lượt `f7a601c` cùng vượt ngưỡng ít nhất 19/27 đúng hành vi, tối đa 2/27 sai âm thầm và đúng số tốt hơn C2.1 trên cùng Gold. Còn chạy/chấm đủ bộ C, xác nhận mốc B0 cùng nguồn, rà hồi quy Dev-38 và ghi quyết định của nhóm. Khi đủ bằng chứng và xác nhận nguồn, cả nhóm ký, Hiền và Linh lập hồ sơ khóa với hash Gold và scorer.
 
 [Kế hoạch vòng 2](ke-hoach-vong-2-gd4-20261221.md#7-quyết-định-sau-khi-chạy-dev) · [Phiếu TV5 ngày 27/12](tv5-gd4-new-dev-independent-check-20261227.md) · [Quy trình TV4](tv4-gd4-chay-mu.md)
