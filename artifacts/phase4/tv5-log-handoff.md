@@ -7,6 +7,7 @@ Mỗi ZIP có tệp `.zip.sha256` cùng tên. Các gói log gồm dự đoán, t
 | `linh-probe-and-r2-first-responses.zip` | Kết quả probe D414/D418 của cả hai máy, phiên bản Ollama, model digest, hash request và phản hồi đầu của 10 ca TV5 liệt kê ở r2. |
 | `exp-dev27-7b-full-c22-v08-r2-2f13aac.zip` | Log C2.2 r2 Dev-27 gốc của Lanh. |
 | `linh-dev27-7b-c22-240f623.zip` | Log C2.2 Dev-27 gốc ở `240f623`. |
+| `tv4-dev27-39f264d-s11-hien.zip` | Dev-27 gốc do Hiền chạy, gồm kết quả, runtime và bảng chấm. TV3 tái lập 17/27 đúng hành vi, 14/23 đúng số, 0 sai âm thầm và 9 lỗi thực thi. Chờ TV5 chấm độc lập. |
 | `linh-set-b-7b-c22-240f623.zip` | Log C2.2 bộ B ở `240f623`. |
 | `linh-set-b-7b-39f264d.zip` | C2.2 `repair` trên bộ B tại `39f264d`. Chấm cục bộ đạt 13/27 đúng hành vi, 10/23 đúng số và 7 sai âm thầm. |
 | `exp-dev27-7b-c21-v211.zip` và `exp-dev27-b-7b-c21-v211.zip` | Log C2.1 đối chứng trên Dev-27 gốc và bộ B. |
@@ -17,4 +18,4 @@ Mỗi ZIP có tệp `.zip.sha256` cùng tên. Các gói log gồm dự đoán, t
 
 Probe cho thấy D414 và D418 lệch ngay phản hồi đầu dù SHA-256 request và model digest trùng. Hiền dùng Ollama `0.40.26`, Lanh dùng `0.5.7`. Hai môi trường còn khác runner và dùng VRAM. Chưa cô lập được từng yếu tố, nên chênh lệch r2 21/27 và 17/27 chưa đo được mức dao động khi chạy lại trên cùng một môi trường.
 
-Dev-38 và bộ B tại `39f264d` đã hoàn tất. Điểm chấm cục bộ của bộ B bằng mốc `240f623` theo cả ba chỉ số. Dev-27 gốc được tách khỏi hàng đợi trên máy Lanh để Hiền chạy riêng. Cổng Dev vẫn chưa khóa chạy mù theo [phiếu TV5 ngày 27/12](../../docs/qa/tv5-gd4-new-dev-independent-check-20261227.md).
+Dev-38, bộ B và Dev-27 gốc tại `39f264d` đã hoàn tất. Cổng Dev vẫn chưa khóa chạy mù. Xem [kết quả và phân công tiếp theo](../../docs/qa/phase4-dev-gate-handoff-20261227.md).
