@@ -4,7 +4,7 @@ Cập nhật ngày 28/12/2026 theo `main` tại `3b88241`. Dự án đã có Sna
 
 ## 1. Chốt vòng Dev
 
-- [ ] **Cúc (TV2)** rà độc lập 27 kế hoạch chuẩn sau bản sửa `72c7426` và ghi kết quả cho Lanh. [Checklist Dev](docs/qa/phase4-dev-gate-handoff-20261227.md#rà-ngoại-tuyến-sau-bộ-c).
+- [x] **Cúc (TV2)** rà độc lập 27 kế hoạch chuẩn sau bản sửa `72c7426` và ghi kết quả cho Lanh. 27/27 đạt. Cúc đề nghị áp ba sửa nhỏ ở verifier trước khi chốt commit. [Phiếu TV2](docs/qa/tv2-gd4-ra-ban-sua-72c7426-20261228.md) · [Checklist Dev](docs/qa/phase4-dev-gate-handoff-20261227.md#rà-ngoại-tuyến-sau-bộ-c).
 - [ ] **Lanh (TV3), Hiền (TV4) và Linh (TV5)** chốt commit, Snapshot, cấu hình và môi trường chạy. Sau xác nhận của Cúc, Lanh chạy hai lượt Dev-27 gốc và một lượt Dev-38 trên cùng commit. Bàn giao ZIP kết quả, runtime metadata và SHA-256 từng lượt cho Linh.
 - [ ] **Hiền** giữ kín bộ D gồm 27 câu diễn đạt lại, rồi bàn giao qua kênh nội bộ khi đến bước đối chứng. **Lanh** chạy bộ D trên cùng commit và môi trường của hai lượt Dev-27 gốc.
 - [ ] **Linh** kiểm SHA-256 và đối chiếu bảng chấm B0 của Hiền cho bộ B/C. Hiền và Linh đăng ký Gold, scorer và hash cho vòng mới. Linh chấm độc lập các lượt mới, báo song song điểm Dev-38 theo Gold lịch sử và chính sách kỳ ROE đã đăng ký. [Gói bàn giao TV5](artifacts/phase4/tv5-log-handoff.md) · [Quyết định nhãn ROE](docs/qa/tv5-gd4-dev-c-va-roe-period-decision-20261228.md).
@@ -13,7 +13,7 @@ Hai lượt Dev-27 gốc trước đó tại `f7a601c` đều đạt 21/27 đún
 
 ## 2. Quyết định và thực hiện phiên mù GĐ4
 
-- [ ] **Cúc, Hiền và Lanh** xác nhận bản B0 thực sự được nạp nếu nhóm chọn B0 cho phiên mù. TV4 đề nghị bản đóng băng `b0-1.2.zip`, SHA-256 `1c20a9fa3ddb5aeffafef48dacb9d32dd828d33e94be6c3fb774f0bda55488cd`. Runner hiện khởi tạo `B0System` từ mã Python trong môi trường chạy. Cúc bàn giao ZIP và Hiền kiểm hash, Lanh xác nhận cách runner nạp đúng phiên bản. [Runner](scripts/tv4_blind.py#L228).
+- [ ] **Cúc, Hiền và Lanh** xác nhận bản B0 thực sự được nạp nếu nhóm chọn B0 cho phiên mù. TV4 đề nghị bản đóng băng `b0-1.2.zip`, SHA-256 `1c20a9fa3ddb5aeffafef48dacb9d32dd828d33e94be6c3fb774f0bda55488cd`. Runner hiện khởi tạo `B0System` từ mã Python trong môi trường chạy. Cúc đã bàn giao ZIP và Hiền đã kiểm hash. Cúc xác nhận runner hiện nạp B0 của `main`, không phải gói đóng băng, và đã gửi bản vá runner. Còn chờ Hiền và Lanh duyệt, áp bản vá. [Runner](scripts/tv4_blind.py#L228) · [Phiếu TV2, mục 4](docs/qa/tv2-gd4-ra-ban-sua-72c7426-20261228.md#4-bản-b0-mà-runner-phiên-mù-nạp).
 - [ ] **Chi (TV1)** chuyển xác nhận Snapshot và hồ sơ nguồn đã chuẩn bị vào biên bản khóa của đúng phiên. Giữ ghi chú các ngoại lệ nguồn và giới hạn ETL trong hồ sơ bàn giao. [Hồ sơ TV1](docs/qa/phase4-dev-gate-handoff-20261227.md#chi--tv1--dữ-liệu-và-nguồn).
 - [ ] **Cả nhóm** ghi quyết định cổng và ký khi đủ điều kiện. **Hiền và Linh** khóa manifest với hash Gold, scorer và biên bản. Sau khi khóa, Hiền chạy phiên 36 câu giữ riêng, chuyển log cho Linh chấm, đối chiếu và tái lập độc lập. Nếu vòng Dev chưa đạt, ghi rõ kết quả và trạng thái chưa mở phiên mù trong báo cáo. [Quy trình khóa, chạy và chấm](docs/qa/tv4-gd4-chay-mu.md).
 

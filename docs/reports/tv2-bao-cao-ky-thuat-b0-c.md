@@ -142,5 +142,5 @@ B0, C và C2.2 trả cùng dạng `formula` và `inputs`. Demo của TV3 đang h
 ## 7. Giới hạn và việc còn lại
 
 - **Cỡ mẫu nhỏ.** Dev có 27 câu thuộc 9 họ, và phiên mù cũng dùng 9 họ này. Kết quả không suy rộng cho loại câu khác.
-- **Phiên bản B0.** Mã B0 trên `main` đã khác gói đóng băng nhưng cùng nhãn `b0-1.2`. Hai bản có cùng điểm trên câu gốc Dev-27, bộ C và Dev-38. Trên bộ B, bản `main` đúng 2/27, bản đóng băng đúng 1/27 vì không ghi chỉ số, mã và kỳ khi hỏi lại. TV2 và TV4 đã đồng ý dùng gói đóng băng nếu đưa B0 vào phiên mù ([phiếu rà](../qa/tv2-gd4-ra-ban-sua-72c7426-20261228.md)).
+- **Phiên bản B0.** Mã B0 trên `main` đã khác gói đóng băng nhưng cùng nhãn `b0-1.2`. Hai bản có cùng điểm trên câu gốc Dev-27, bộ C và Dev-38. Trên bộ B, bản `main` đúng 2/27, bản đóng băng đúng 1/27 vì không ghi chỉ số, mã và kỳ khi hỏi lại. TV2 và TV4 đã đồng ý dùng gói đóng băng nếu đưa B0 vào phiên mù ([phiếu rà](../qa/tv2-gd4-ra-ban-sua-72c7426-20261228.md)). Runner phiên mù hiện vẫn nạp bản `main`, chờ TV3 và TV4 áp bản vá.
 - **Mục 3 cần cập nhật** sau phiên chạy mù.
