@@ -17,7 +17,10 @@ def test_other_zip_is_rejected(tmp_path):
 
 
 @needs_files
-def test_frozen_build_is_loaded_and_only_sees_the_question():
+def test_frozen_build_is_loaded_and_only_sees_the_question(tmp_path, monkeypatch):
+    # PYTHONPATH của máy chạy không được lọt vào tiến trình B0.
+    (tmp_path / "pandas.py").write_text("raise RuntimeError('PYTHONPATH')", encoding="utf-8")
+    monkeypatch.setenv("PYTHONPATH", str(tmp_path))
     # Bản main giữ mã và kỳ khi hỏi lại, bản đóng băng thì không: dấu hiệu nạp đúng gói.
     questions = [
         dict(question_id="A", question="Biên lợi nhuận của FPT năm 2024 là bao nhiêu?", question_date="2026-12-18", gold=1),

@@ -24,6 +24,9 @@ ROOT = Path(__file__).resolve().parents[1]
 B0_SHA256 = "1c20a9fa3ddb5aeffafef48dacb9d32dd828d33e94be6c3fb774f0bda55488cd"
 DEFAULT_ZIP = ROOT / "artifacts/tv2/b0-1.2.zip"
 COMPANIES = ROOT / "data/reference/vn30_constituents_2026-11-27.csv"
+# Bỏ PYTHONPATH và thư mục script nhưng giữ thư viện cài theo người dùng (``-I`` tắt cả phần này).
+# ``-P`` chỉ có từ Python 3.11; worker luôn kiểm gói được nạp nằm trong ZIP.
+ISOLATION = ["-E", "-P"] if sys.version_info >= (3, 11) else ["-E"]
 
 
 def check_zip(path: Path) -> str:
@@ -41,7 +44,7 @@ def run_frozen(questions: list[dict], facts: Path, *, zip_path: Path = DEFAULT_Z
     payload = {"zip": str(Path(zip_path).resolve()), "facts": str(Path(facts).resolve()),
                "companies": str(Path(companies).resolve()),
                "questions": [{k: q[k] for k in ("question_id", "question", "question_date")} for q in questions]}
-    done = subprocess.run([sys.executable, "-I", "-W", "ignore", str(Path(__file__).resolve()), "--worker"],
+    done = subprocess.run([sys.executable, *ISOLATION, "-W", "ignore", str(Path(__file__).resolve()), "--worker"],
                           input=json.dumps(payload).encode(), capture_output=True, check=False)
     if done.returncode:
         raise RuntimeError("B0 đóng băng dừng lỗi: " + done.stderr.decode("utf-8", "replace")[-2000:])
