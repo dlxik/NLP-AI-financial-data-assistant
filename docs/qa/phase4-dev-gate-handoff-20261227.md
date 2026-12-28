@@ -118,7 +118,7 @@ Chấm mỗi lượt với `scripts/score_phase4.py --dev-run <thư-mục-kết-
 - D405 vẫn báo lỗi khi `output_period` có hai năm. Thông báo chỉ nêu kỳ cuối `FY2025` để sửa tường minh. Khi sửa kỳ để phát lại, cả ba kế hoạch đã lưu của D405 cho đúng kết quả. Kiểm thử giữ rào chặn kế hoạch dùng số dư `nci` cho câu chỉ hỏi về LNST.
 - D410 và D416 bỏ được bước tên `output_step` khi không có tham chiếu tới bước đó và trường `output_step` đã chọn bước thật. D425 bổ sung metric cho phép hỏi lại khi đúng hai lựa chọn ROE. Ba kế hoạch đã lưu cho kết quả đúng khi phát lại bằng câu hỏi bộ C.
 - Verifier phân biệt cơ sở mẫu số ROE/ROA, đơn vị tỷ lệ và số lần, phạm vi ROE, và hai thành phần LNST/số dư NCI. Probe trên 32 cách hỏi vòng 2 chấp nhận mọi kế hoạch chuẩn và chặn mọi kế hoạch sai mẫu đã đăng ký trong script. Kết quả trên bộ probe đã biết dùng để kiểm hồi quy.
-- [x] Cúc rà độc lập 27 kế hoạch chuẩn bằng `python -m pytest tests/c22/test_c22_dev27_gold_plans.py::test_dev27_all_gold_plans_pass_on_snapshot_v2`. — *27/27 đạt tại `61673b7` với câu gốc, bộ B và bộ C. Đề nghị áp ba sửa nhỏ ở verifier trước khi chạy mô hình, vì kế hoạch sai của D415 bộ C vẫn lọt. [Phiếu TV2 ngày 28/12](tv2-gd4-ra-ban-sua-72c7426-20261228.md).*
+- [x] Cúc rà độc lập 27 kế hoạch chuẩn bằng `python -m pytest tests/c22/test_c22_dev27_gold_plans.py::test_dev27_all_gold_plans_pass_on_snapshot_v2`. — *27/27 đạt tại `61673b7` với câu gốc, bộ B và bộ C. Ba sửa nhỏ ở verifier đã gộp. Cúc kiểm lại và xác nhận `f112091` ngày 29/12: 81/81 đạt, kế hoạch sai của D415 bộ C bị chặn. [Phiếu TV2, mục 6](tv2-gd4-ra-ban-sua-72c7426-20261228.md#6-xác-nhận-trên-f112091-29122026).*
 
 ## Bàn giao B0 và bộ diễn đạt lại vòng tiếp theo
 
@@ -135,6 +135,6 @@ Nếu nhóm chọn B0 cho phiên mù, TV4 xác nhận dùng bản đóng băng `
 
 ## Điều kiện quyết định
 
-**Chưa khóa phiên mù.** TV5 đã xác nhận độc lập hai lượt `f7a601c` đạt ngưỡng Dev-27 gốc và đúng số tốt hơn C2.1 trên cùng Gold. Bộ C chấm độc lập giảm 5 câu đúng hành vi, nên **không đạt cổng diễn đạt lại**. Bản sửa kế tiếp đang chờ Cúc rà 27 kế hoạch chuẩn. Hai lượt Dev-27 gốc, Dev-38 và đối chứng bộ D cần kết quả trên commit sẽ khóa. TV5 chấm độc lập và báo song song điểm Dev-38 theo Gold lịch sử và chính sách kỳ ROE đã đăng ký. Cả nhóm ký khi đủ bằng chứng và xác nhận nguồn, rồi Hiền và Linh lập hồ sơ khóa với hash Gold và scorer.
+**Chưa khóa phiên mù.** TV5 đã xác nhận độc lập hai lượt `f7a601c` đạt ngưỡng Dev-27 gốc và đúng số tốt hơn C2.1 trên cùng Gold. Bộ C chấm độc lập giảm 5 câu đúng hành vi, nên **không đạt cổng diễn đạt lại**. Cúc đã xác nhận 27 kế hoạch chuẩn trên bản sửa kế tiếp `f112091`. Hai lượt Dev-27 gốc, Dev-38 và đối chứng bộ D cần kết quả trên commit sẽ khóa. TV5 chấm độc lập và báo song song điểm Dev-38 theo Gold lịch sử và chính sách kỳ ROE đã đăng ký. Cả nhóm ký khi đủ bằng chứng và xác nhận nguồn, rồi Hiền và Linh lập hồ sơ khóa với hash Gold và scorer.
 
 [Kế hoạch vòng 2](ke-hoach-vong-2-gd4-20261221.md#7-quyết-định-sau-khi-chạy-dev) · [Phiếu TV5 ngày 27/12](tv5-gd4-new-dev-independent-check-20261227.md) · [Quy trình TV4](tv4-gd4-chay-mu.md)
