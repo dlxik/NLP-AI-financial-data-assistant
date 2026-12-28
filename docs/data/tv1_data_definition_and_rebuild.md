@@ -117,7 +117,7 @@ Ghi chú: DuckDB được dựng từ fact_financials qua adapter TV2 (`to_fact_
 
 ## 6) Những gì TV1 cần từ thành viên khác (để chốt 100% kế hoạch)
 
-1. **TV2 (Cúc):** xác nhận `data/reference/semantic_schema_audit_v1.json/csv` có đủ trường cần kiểm toán không; nếu cần field bổ sung (vd. mô tả cửa sổ/biến đổi, owner, version semantic) thì trả lời yêu cầu cụ thể để TV1 export lại.
+1. **TV2 (Cúc) — đã xác nhận (2026-12-28):** `data/reference/semantic_schema_audit_v1.json/csv` đủ trường cho kiểm toán/release. Đã bổ sung `R4` vào `policy_rules` của `roe_total` (chỉ số chia cho vốn chủ) và export lại.
 2. **TV3 (Lanh):** đã kiểm trực tiếp gói B1/D v3.0 của TV1. Hai file khớp SHA-256 và số dòng ghi trong manifest. Cả hai dùng được theo định dạng hiện tại qua `--raw-csv` và `--duckdb`.
 3. **TV4 (Hiền):** nếu cần hoàn thiện `printed_page` độc lập cho 91 fact_id, gửi mapping `fact_id -> printed_page` hoặc xác nhận TV1 được dùng cột `pdf_page` 1-based làm locator chính.
 4. **TV5 (Linh):** (đã chốt H416/H432) chỉ cần phản hồi nếu muốn TV1 bổ sung `printed_page` hoặc đóng gói thêm bằng chứng nào vào biên bản phát hành.

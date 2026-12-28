@@ -94,7 +94,7 @@ def policy_rules_for_metric(metric_id: str, metric_kind: str) -> list[str]:
     rules = list(POLICY_RULES_BY_KIND[metric_kind])
     if metric_id == "net_revenue":
         rules.append("R9")
-    if metric_id == "roe_ttm":
+    if metric_id in {"roe_ttm", "roe_total"}:
         rules.append("R4")
     if metric_id == "roa_ttm":
         rules.append("R1")
