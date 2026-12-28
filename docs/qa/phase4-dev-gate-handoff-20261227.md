@@ -113,6 +113,13 @@ python -u scripts/run_phase4_c22_eval.py @runArgs --dev-zip runs/phase4/dev-27-v
 
 Chấm mỗi lượt với `scripts/score_phase4.py --dev-run <thư-mục-kết-quả> --dev-zip runs/phase4/dev27-original.zip --out <thư-mục-chấm-mới-dưới-runs>`. Khi tới bước đối chứng diễn đạt lại theo kế hoạch, dùng cùng lệnh chạy với `--dev-zip runs/phase4/dev27-c-private.zip` và `--out-dir runs/phase4/period-repair-dev27-c`.
 
+## Rà ngoại tuyến sau bộ C
+
+- D405 vẫn báo lỗi khi `output_period` có hai năm. Thông báo chỉ nêu kỳ cuối `FY2025` để sửa tường minh. Khi sửa kỳ để phát lại, cả ba kế hoạch đã lưu của D405 cho đúng kết quả. Kiểm thử giữ rào chặn kế hoạch dùng số dư `nci` cho câu chỉ hỏi về LNST.
+- D410 và D416 bỏ được bước tên `output_step` khi không có tham chiếu tới bước đó và trường `output_step` đã chọn bước thật. D425 bổ sung metric cho phép hỏi lại khi đúng hai lựa chọn ROE. Ba kế hoạch đã lưu cho kết quả đúng khi phát lại bằng câu hỏi bộ C.
+- Verifier phân biệt cơ sở mẫu số ROE/ROA, đơn vị tỷ lệ và số lần, phạm vi ROE, và hai thành phần LNST/số dư NCI. Probe trên 32 cách hỏi vòng 2 chấp nhận mọi kế hoạch chuẩn và chặn mọi kế hoạch sai mẫu đã đăng ký trong script. Kết quả trên bộ probe đã biết dùng để kiểm hồi quy.
+- [ ] Cúc rà độc lập 27 kế hoạch chuẩn bằng `python -m pytest tests/c22/test_c22_dev27_gold_plans.py::test_dev27_all_gold_plans_pass_on_snapshot_v2`. Chờ xác nhận trước khi chạy mô hình.
+
 ## Điều kiện quyết định
 
 **Chưa khóa phiên mù.** TV5 đã xác nhận độc lập hai lượt `f7a601c` đạt ngưỡng Dev-27 gốc và đúng số tốt hơn C2.1 trên cùng Gold. Bộ C chấm độc lập giảm 5 câu đúng hành vi, nên **không đạt cổng diễn đạt lại**. Cần sửa nhóm lỗi, dùng bộ cách hỏi mới chưa lộ và đối chiếu B0 trên B/bộ mới. Dev-38 tại `f7a601c` đã có log và điểm cục bộ theo Gold lịch sử. TV5 cần chấm độc lập và báo song song kết quả theo chính sách kỳ ROE sau khi TV4–TV5 đăng ký Gold và hash. Chỉ khi đủ bằng chứng và xác nhận nguồn, cả nhóm ký, Hiền và Linh lập hồ sơ khóa với hash Gold và scorer.

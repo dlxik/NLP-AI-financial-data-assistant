@@ -10,7 +10,7 @@ import pandas as pd
 import pytest
 
 from fin_assistant.b0.system import B0System
-from fin_assistant.c22 import MethodC22, parse_c22_response, run_c22_offline
+from fin_assistant.c22 import MethodC22, parse_c22_response, run_c22_offline, verify_c22_response
 from fin_assistant.c22.router import route
 from fin_assistant.evaluation import GoldCase
 from fin_assistant.method_c.language import CLanguageError
@@ -19,6 +19,7 @@ from fin_assistant.pipelines.config import LLMConfig
 from fin_assistant.pipelines.llm_client import MockLLMClient
 from fin_assistant.semantic.store import FactStore, make_companies
 from scripts.probe_c22_paraphrases import CASES as PARAPHRASES
+from scripts.probe_c22_paraphrases import CASES_ROUND2, _wrong_plan
 from scripts.tv4_dev38 import fixed_dev38
 from tests.c22.test_c22_dev27_gold_plans import ROOT, _gold_plan_for_case, _lk, _op, _plan, score_phase4_case
 from tests.c22.test_c22_tv2_dev65 import _fact, _plans38, _run
@@ -129,6 +130,88 @@ def test_inline_operand_without_a_unique_ticker_is_an_error() -> None:
     raw["plan"]["steps"].insert(1, _lk("Q2", "npat", "BBB", "FY2024"))
     with pytest.raises(CLanguageError, match="không phải step_id"):
         parse_c22_response(raw)
+
+
+def test_parser_drops_only_an_unreferenced_output_placeholder() -> None:
+    plan = _gold_plan_for_case("D410", "AAA", "FY2024")["plan"]
+    placeholder = _lk("output_step", "nci", "AAA", "FY2024")
+    plan["steps"].append(placeholder)
+    parsed = parse_c22_response({"plan": plan}).plan
+    assert parsed.output_step == plan["output_step"]
+    assert "output_step" not in parsed.step_map()
+    assert plan["steps"][-1] is placeholder
+
+    for output in ("missing", "output_step", None):
+        with pytest.raises(CLanguageError, match="không được đặt là"):
+            parse_c22_response({"plan": {**plan, "output_step": output}})
+    for field in ("depends_on", "operands"):
+        plan["steps"][0][field] = ["output_step"]
+        with pytest.raises(CLanguageError, match="không được đặt là"):
+            parse_c22_response({"plan": plan})
+        del plan["steps"][0][field]
+
+
+def test_output_period_range_still_requires_an_explicit_fix() -> None:
+    payload = _gold_plan_for_case("D405", "AAA", "FY2025")
+    payload["plan"]["output_period"] = "FY2024-FY2025"
+    with pytest.raises(CLanguageError, match="Năm cuối là FY2025") as exc:
+        parse_c22_response(payload)
+    assert exc.value.category == "period_outside_language"
+    assert "FY2024" not in str(exc.value)
+    assert payload["plan"]["output_period"] == "FY2024-FY2025"
+
+    payload["plan"]["output_period"] = "FY2025"
+    assert parse_c22_response(payload).plan.output_period == "FY2025"
+    for step in payload["plan"]["steps"]:
+        if step.get("metric") == "npat_parent":
+            step["metric"] = "nci"
+    issues = verify_c22_response(
+        "Phần LNST mẹ chiếm tỷ lệ nào trong LNST hợp nhất cộng dồn hai năm 2024 và 2025 của AAA?",
+        parse_c22_response(payload),
+        known_tickers={"AAA"},
+    )
+    assert any(issue.code == "metric_confusion" for issue in issues)
+
+
+def test_missing_clarify_metric_is_inferred_only_for_the_two_roe_choices() -> None:
+    payload = _gold_plan_for_case("D425", "AAA", "FY2024")
+    payload["plan"]["metric"] = None
+    parsed = parse_c22_response(payload).plan
+    assert parsed.metric == "roe_ttm"
+    assert set(parsed.candidates) == {"roe_ttm", "roe_total"}
+    assert parsed.period == "FY2024"
+    payload["plan"]["candidates"] = ["roe_ttm", "roa_ttm"]
+    with pytest.raises(CLanguageError):
+        parse_c22_response(payload)
+
+
+@pytest.mark.parametrize(("qid", "ticker", "period", "variants"), CASES_ROUND2, ids=[row[0] for row in CASES_ROUND2])
+def test_verifier_on_round2_paraphrases(qid, ticker, period, variants) -> None:
+    correct = parse_c22_response(_gold_plan_for_case(qid, ticker, period))
+    wrong = parse_c22_response(_wrong_plan(qid, ticker, period))
+    for question in variants:
+        assert not verify_c22_response(question, correct, known_tickers={ticker}), question
+        assert verify_c22_response(question, wrong, known_tickers={ticker}), question
+
+
+def test_nci_reconciliation_flags_the_profit_operand_not_balance_lookups() -> None:
+    wrong = parse_c22_response(_wrong_plan("D421", "AAA", "FY2023"))
+    issues = verify_c22_response(
+        "Lợi ích không kiểm soát của AAA thay đổi bao nhiêu trong năm 2023 sau khi trừ LNST thuộc nhóm cổ đông này?",
+        wrong,
+        known_tickers={"AAA"},
+    )
+    assert [(issue.code, issue.step_id) for issue in issues] == [("metric_confusion", "Q4")]
+
+
+def test_negative_closing_balance_does_not_block_catalog_roe() -> None:
+    plan = parse_c22_response(_wrong_plan("D415", "AAA", "FY2024"))
+    issues = verify_c22_response(
+        "ROE mẹ của AAA năm 2024 gấp mấy lần ROA hợp nhất? Không dùng số dư cuối năm làm mẫu số.",
+        plan,
+        known_tickers={"AAA"},
+    )
+    assert not issues
 
 
 # --- JSON gửi lại khi sửa lỗi -----------------------------------------------------

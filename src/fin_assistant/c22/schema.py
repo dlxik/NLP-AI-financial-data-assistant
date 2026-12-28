@@ -324,6 +324,7 @@ def _parse_decomposition(raw: Any) -> DecompositionResult:
 
 
 _HYBRID_FY_RE = re.compile(r"^FY(\d{4})(?:-12-31|Q4)$", re.IGNORECASE)
+_FY_RANGE_RE = re.compile(r"FY([0-9]{4})\s*[-–]\s*FY([0-9]{4})", re.IGNORECASE)
 
 
 def _canonicalize_period_label(label: str) -> str:
@@ -340,10 +341,17 @@ def _canonicalize_period_label(label: str) -> str:
     return label
 
 
-def _validate_period_label(period: str | None) -> str | None:
+def _validate_period_label(period: str | None, *, output: bool = False) -> str | None:
     label = _clean_str(period)
     if label is None:
         return None
+    if output and (years := _FY_RANGE_RE.fullmatch(label)):
+        final_year = max(years.groups())
+        raise CLanguageError(
+            "plan.output_period chứa hai năm, nhưng đầu ra cần một kỳ. "
+            f"Năm cuối là FY{final_year}. Kiểm tra công thức và kỳ của các toán hạng trước khi đặt kỳ đầu ra.",
+            "period_outside_language",
+        )
     label = _canonicalize_period_label(label)
     if not _PERIOD_RE.match(label):
         if m_hyb := re.match(r"^FY(\d{4})(?:-\d{2}-\d{2}|Q[1-4])$", label, re.IGNORECASE):
@@ -588,6 +596,29 @@ def _split_inline_operands(raw_steps: list[Any], plan_ticker: str | None) -> tup
     return out, tuple(split)
 
 
+def _drop_unused_output_placeholder(raw_steps: list[Any], output_step: str | None) -> list[Any]:
+    """Drop a stray step named output_step only when the plan already identifies its real output."""
+    if not output_step or not all(isinstance(step, dict) for step in raw_steps):
+        return raw_steps
+    placeholders = [
+        step for step in raw_steps if (_clean_str(step.get("step_id")) or "").lower() == "output_step"
+    ]
+    if len(placeholders) != 1:
+        return raw_steps
+    placeholder = placeholders[0]
+    kept = [step for step in raw_steps if step is not placeholder]
+    if not any(_clean_str(step.get("step_id")) == output_step for step in kept):
+        return raw_steps
+    for step in kept:
+        for field in ("operands", "depends_on"):
+            refs = step.get(field)
+            if isinstance(refs, (tuple, list)) and any(
+                (_clean_str(ref) or "").lower() == "output_step" for ref in refs
+            ):
+                return raw_steps
+    return kept
+
+
 def _parse_plan(raw: Any, *, as_of: str | None) -> SubQueryPlan:
     if not isinstance(raw, dict):
         raise CLanguageError("'plan' phải là JSON object")
@@ -602,6 +633,8 @@ def _parse_plan(raw: Any, *, as_of: str | None) -> SubQueryPlan:
         metric = _clean_str(raw.get("metric"))
         tickers = _clean_tickers(raw.get("tickers"), raw.get("ticker"))
         candidates = _clean_str_tuple(raw.get("candidates"), "plan.candidates")
+        if metric is None and len(candidates) == 2 and set(candidates) == {"roe_ttm", "roe_total"}:
+            metric = "roe_ttm"
         period = _validate_period_label(raw.get("period"))
         c1_clarify = {
             "kind": "clarify",
@@ -647,6 +680,8 @@ def _parse_plan(raw: Any, *, as_of: str | None) -> SubQueryPlan:
     raw_steps = raw.get("steps")
     if not isinstance(raw_steps, list) or not raw_steps:
         raise CLanguageError("plan.kind='plan' cần danh sách 'steps' khác rỗng")
+    output_step = _clean_str(raw.get("output_step"))
+    raw_steps = _drop_unused_output_placeholder(raw_steps, output_step)
     raw_steps, split_operands = _split_inline_operands(raw_steps, _clean_str(raw.get("output_ticker")))
 
     seen_ids: set[str] = set()
@@ -682,7 +717,6 @@ def _parse_plan(raw: Any, *, as_of: str | None) -> SubQueryPlan:
         else:
             steps.append(_parse_calc_step(item, step_id=sid, op=op, unit=unit, all_ids=seen_ids))
 
-    output_step = _clean_str(raw.get("output_step"))
     if not output_step or output_step not in seen_ids:
         raise CLanguageError(
             f"plan.output_step={output_step!r} phải khớp một step_id trong {raw_ids}"
@@ -694,7 +728,7 @@ def _parse_plan(raw: Any, *, as_of: str | None) -> SubQueryPlan:
     output_ticker = _clean_str(raw.get("output_ticker"))
     if output_ticker is not None:
         output_ticker = output_ticker.upper()
-    output_period = _validate_period_label(raw.get("output_period"))
+    output_period = _validate_period_label(raw.get("output_period"), output=True)
     output_metric = _clean_str(raw.get("output_metric"))
     assumptions = _clean_str_tuple(raw.get("assumptions"), "plan.assumptions")
 

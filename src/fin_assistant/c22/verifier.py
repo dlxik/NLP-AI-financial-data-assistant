@@ -29,13 +29,23 @@ _QUARTER_MENTION_RE = re.compile(r"\b(?:20\d{2}\s*q(?P<a>[1-4])\b|(?:quy\s*|q\s*
 # Câu cần thêm quý khác ngoài quý được nêu: so với quý trước, hoặc một khoảng nhiều quý.
 _OTHER_QUARTERS_RE = re.compile(r"\b(?:quy (?:lien )?(?:truoc|ke|sau)|qoq|den (?:het )?(?:quy|q)|cac quy|tung quy|moi quy)\b")
 _CUMULATIVE_CUE_RE = re.compile(r"\b(?:luy ke|cong don|tu dau nam|\d+\s*thang|(?:ba|chin|muoi hai)\s+thang)\b")
-_TIMES_CUE_RE = re.compile(r"\b(?:gap|bang)\s+(?:may|bao nhieu)\s+lan\b")
+_TIMES_CUE_RE = re.compile(r"\b(?:(?:may|bao nhieu)\s+lan|(?:don vi|theo(?: so)?)\s+lan)\b")
+_RATIO_CUE_RE = re.compile(
+    r"\b(?:ty\s+(?:le|trong)|(?:may|bao nhieu)\s+phan(?:\s+tram)?|chiem bao nhieu|toc do tang|tang truong)\b"
+    r"|\b(?:may|bao nhieu)\s*%"
+)
 _AVG_NEGATION_RE = re.compile(
     r"\b(?:thay vi|khong\s+(?:lay|tinh|dung|phai)|chu khong(?:\s+(?:lay|tinh|dung|phai))?)\s+binh quan\b"
 )
-_DUAL_ROE_COMPARE_RE = re.compile(
-    r"\b(?:muon ca hai pham vi|ca hai pham vi|gap may lan|gap bao nhieu lan|bang bao nhieu lan|cao gap may lan|chia cho|ty so|tinh theo so lan|theo so lan|la mot lan|la 1 lan)\b"
+_CLOSING_BALANCE_RE = re.compile(
+    r"\b(?:mau so|so du|von|tai san)\b[^.;?]{0,45}\b(?:cuoi\s+(?:nam|ky)|31\s*/\s*12)\b"
 )
+_AVERAGE_OR_OPENING_RE = re.compile(r"\b(?:binh quan|trung binh|dau\s+(?:nam|ky|(?:va\s+)?cuoi))\b")
+_NEGATED_BALANCE_RE = re.compile(r"\b(?:khong\s+(?:lay|dung|chia cho)|thay vi)\s*$")
+_PROFIT_CUE_RE = re.compile(r"\b(?:lnst|loi nhuan|lai sau thue)\b")
+_BALANCE_CUE_RE = re.compile(r"\b(?:bang can doi|so du|von|vcsh|tai san|no phai tra|roe|roa)\b")
+_NCI_BALANCE_CUE_RE = re.compile(r"\b(?:loi ich|so du|von)\b[^.;?]{0,40}\b(?:khong kiem soat|thieu so)\b")
+_CHANGE_CUE_RE = re.compile(r"\b(?:thay doi|bien dong|chenh|tang|giam|dau nam|cuoi nam)\b")
 _Q_ONLY_PHRASE_RE = re.compile(r"\b(?:rieng\s*(?:q|quy)\s*[1-4]|(?:q|quy)\s*[1-4]\s*rieng)\b")
 _NCI_PROFIT_CUE_RE = re.compile(
     r"\b(?:khong kiem soat|co dong thieu so|khong thuoc(?: ve)? co dong(?: cong ty)? me|sau khi tru phan co dong me|con lai sau khi loai phan(?: cua)? co dong me)\b"
@@ -71,11 +81,15 @@ _SHARE_PATTERNS = (
         r"(?:\s+(?:bao nhieu|nao|la|phan|tram))*\s*%?\s+(?:(?:trong|cua)\s+)?([a-z0-9_ ]{3,60})"
     ),
 )
+_DIVISION_RE = re.compile(
+    r"([a-z0-9_ ]{3,60}?)\s+(?:chiem bao nhieu phan tram|chia cho|tren)\s+([a-z0-9_ ]{3,60})"
+)
 _POOLED_RE = re.compile(r"\bcong don\b|(?<!lai )(?<!nhuan )\bgop (?:ca|hai|2|chung)\b")
 _PARENT_ROE_CUES = re.compile(r"\b(co dong me|cong ty me|von me|cua me|roe me|lnst me)\b")
 _TOTAL_ROE_CUES = re.compile(
-    r"\b(toan tap doan|hop nhat toan bo|roe toan bo|lnst toan bo|tong von|von tong|loi ich co dong khong kiem soat|tong lnst)\b"
+    r"\b(?:(?:toan|ca) tap doan|hop nhat toan bo|roe toan bo|lnst toan bo|tong von|von tong|loi ich co dong khong kiem soat|tong lnst)\b"
 )
+_SCOPE_CHOICE_RE = re.compile(r"\b(?:chua\s+(?:ro|chon|xac dinh|quyet dinh)|hay|hoac)\b")
 
 _METRIC_ALIASES: dict[str, tuple[str, ...]] = {
     "net_revenue": ("doanh thu thuan", "net_revenue"),
@@ -334,9 +348,15 @@ def _is_soft_issue(code: str) -> bool:
 def _has_roe_conflict(q_norm: str) -> bool:
     if "roe" not in q_norm or "khong gom" in q_norm:
         return False
-    if _DUAL_ROE_COMPARE_RE.search(q_norm):
+    if _roe_pair_expected_order(q_norm) is not None:
         return False
-    return bool(_PARENT_ROE_CUES.search(q_norm) and _TOTAL_ROE_CUES.search(q_norm))
+    return bool(
+        _PARENT_ROE_CUES.search(q_norm)
+        and (
+            _TOTAL_ROE_CUES.search(q_norm)
+            or (_SCOPE_CHOICE_RE.search(q_norm) and re.search(r"\b(?:toan bo|hop nhat)\b", q_norm))
+        )
+    )
 
 
 def _roe_scope(step: PlanStep, by_id: dict[str, PlanStep]) -> str | None:
@@ -382,7 +402,7 @@ _ROE_DEN_BEFORE_RE = re.compile(r"\b(?:so voi|coi|chia cho|mau so la)\s+(?:ca\s+
 _ROE_NUM_BEFORE_RE = re.compile(r"\btu so la\s+$")
 # Vai trò nêu ngay sau ROE. Không băng qua dấu câu hay "vốn", "số dư": "vốn bình quân làm mẫu số" nói về vốn.
 _ROE_ROLE_AFTER_RE = re.compile(
-    r"^(?:(?!\b(?:von|so du|tai san|lnst)\b)[^.,;?])*?\b(?:(?P<den>(?:lam|la) (?:mau so|goc|moc|mot lan|1 lan))|(?:lam|la) tu so)\b"
+    r"^(?:(?!\b(?:von|so du|tai san|lnst)\b)[^.,;?])*?\b(?:(?P<den>(?:lam|la) (?:mau so|goc|moc|mot lan|1(?: lan)?))|(?:lam|la) tu so)\b"
 )
 _ROE_RATIO_BETWEEN_RE = re.compile(r"\b(?:chia cho|tren|(?:gap|bang)\s+(?:may|bao nhieu)\s+lan)\b")
 
@@ -394,8 +414,6 @@ def _roe_pair_expected_order(q_norm: str) -> tuple[str, str] | None:
         "roe toan bo", q_norm,
     )
     q_norm = re.sub(r"\bty suat tuong ung cua (?:rieng )?co dong me\b", "roe me", q_norm)
-    if not _DUAL_ROE_COMPARE_RE.search(q_norm):
-        return None
     mentions = list(_ROE_MENTION_RE.finditer(q_norm))
     scopes = ["total" if m["total"] else "parent" for m in mentions]
     if len(set(scopes)) < 2:
@@ -408,7 +426,11 @@ def _roe_pair_expected_order(q_norm: str) -> tuple[str, str] | None:
         before = q_norm[: m.start()]
         after = q_norm[m.end() : mentions[i + 1].start() if i + 1 < len(mentions) else len(q_norm)]
         role = _ROE_ROLE_AFTER_RE.match(after)
-        if _ROE_DEN_BEFORE_RE.search(before) or (role and role["den"]):
+        before_role = _ROE_DEN_BEFORE_RE.search(before)
+        if (
+            before_role
+            and (not before_role[0].startswith("so voi") or _TIMES_CUE_RE.search(q_norm))
+        ) or (role and role["den"]):
             dens.add(scope)
         if _ROE_NUM_BEFORE_RE.search(before) or (role and not role["den"]):
             dens.add(other[scope])
@@ -497,13 +519,7 @@ def _check_directions(
     sub_left_c = _match_concept(sub_match.group(1)) if sub_match else None
     sub_right_c = _match_concept(sub_match.group(2)) if sub_match else None
 
-    div_match = re.search(
-        r"([a-z0-9_ ]{3,60}?)\s+(?:chiem bao nhieu phan tram|chia cho|tren)\s+([a-z0-9_ ]{3,60})",
-        q_norm,
-    )
-    if not div_match:
-        ratio_match = re.search(r"ty le\s+([a-z0-9_ ]{3,60}?)\s+tren\s+([a-z0-9_ ]{3,60})", q_norm)
-        div_match = ratio_match
+    div_match = _DIVISION_RE.search(q_norm)
     div_num_c = _match_concept(div_match.group(1)) if div_match else None
     div_den_c = _match_concept(div_match.group(2)) if div_match else None
     share = _share_direction(q_norm)
@@ -577,18 +593,7 @@ def _check_directions(
                 not appended_div_issue
                 and den_c in _WHOLE_TO_PARTS.get(num_c or "", set())
                 and not _TIMES_CUE_RE.search(q_norm)
-                and any(
-                    cue in q_norm
-                    for cue in (
-                        "bao nhieu phan",
-                        "ty trong",
-                        "chiem bao nhieu",
-                        "ty le",
-                        "may phan tram",
-                        "bao nhieu %",
-                        "bao nhieu phan tram",
-                    )
-                )
+                and _RATIO_CUE_RE.search(q_norm)
             ):
                 issues.append(
                     VerificationIssue(
@@ -619,6 +624,36 @@ def _check_directions(
                         )
                     )
     return issues
+
+
+def _check_nci_profit(
+    q_norm: str, plan: SubQueryPlan, by_id: dict[str, PlanStep], balances_requested: bool,
+) -> VerificationIssue | None:
+    """Check the profit component separately from balance-sheet NCI in a reconciliation."""
+    if not _PROFIT_CUE_RE.search(q_norm):
+        return None
+    output = by_id[plan.output_step or ""]
+    component = output
+    if balances_requested and _NCI_BALANCE_CUE_RE.search(q_norm) and _CHANGE_CUE_RE.search(q_norm):
+        if output.op == "subtract" and len(output.operands) == 2:
+            right = by_id[output.operands[1]]
+            profit = _step_concept(right, by_id)
+            if profit == "npat_nci":
+                return None
+            if profit in {"npat", "npat_parent"}:
+                component = right
+    elif not _NCI_PROFIT_CUE_RE.search(q_norm) or balances_requested:
+        return None
+    elif any(_step_concept(step, by_id) == "npat_nci" for step in plan.steps):
+        return None
+    return VerificationIssue(
+        code="metric_confusion",
+        step_id=component.step_id,
+        message=(
+            f"Bước '{component.step_id}' phải dùng LNST của cổ đông không kiểm soát: "
+            "tra 'npat' và 'npat_parent', rồi trừ theo thứ tự [npat_step, npat_parent_step]."
+        ),
+    )
 
 
 def verify_c22_response(
@@ -717,16 +752,13 @@ def verify_c22_response(
             "dau nam",
             "truoc",
             "bien dong",
+            "thay doi",
         )
     )
-    has_accel_cue = any(
-        cue in q_norm
-        for cue in (
-            "cao hon muc tang truong",
-            "tang toc",
-            "gia toc",
-            "moi nam so voi nam lien truoc",
-        )
+    output_step = by_id[plan.output_step or ""]
+    compares_growth_rates = output_step.op in ("diff_pp", "subtract") and all(
+        by_id[key].op == "pct_change" or by_id[key].change == "yoy"
+        for key in output_step.operands
     )
     allowed_years = set(mentioned_years)
     if mentioned_years:
@@ -734,25 +766,20 @@ def verify_c22_response(
         has_pct_change = any(s.op == "pct_change" or s.change in ("yoy", "qoq") for s in plan.steps)
         if has_lag_cue or has_pct_change:
             allowed_years.add(str(min_year - 1))
-            if has_accel_cue:
+            if len(mentioned_years) == 1 and compares_growth_rates and re.search(r"\btang\b", q_norm):
                 allowed_years.add(str(min_year - 2))
 
-    negates_avg = bool(_AVG_NEGATION_RE.search(q_norm)) or bool(
-        re.search(r"\bchi lay (?:so )?(?:von|tai san|so du).{0,35}\bcuoi nam\b", q_norm)
-        and "dau nam" not in q_norm
-    ) or bool(re.search(r"\bso du ngay 31/12", q_norm))
-    asks_nci_profit = bool(
-        any(cue in q_norm for cue in ("lnst", "loi nhuan", "lai sau thue"))
-        and _NCI_PROFIT_CUE_RE.search(q_norm)
-        and not any(cue in q_norm for cue in ("bang can doi", "von chu", "vcsh", "tai san"))
+    closing_balance = _CLOSING_BALANCE_RE.search(q_norm)
+    negates_avg = bool(_AVG_NEGATION_RE.search(q_norm)) or (
+        closing_balance is not None
+        and not _AVERAGE_OR_OPENING_RE.search(q_norm)
+        and not _NEGATED_BALANCE_RE.search(q_norm[:closing_balance.start()])
     )
-    has_nci_profit_sub = any(
-        s.op == "subtract"
-        and len(s.operands) == 2
-        and by_id[s.operands[0]].metric == "npat"
-        and by_id[s.operands[1]].metric == "npat_parent"
-        for s in plan.steps
+    balances_requested = bool(
+        _BALANCE_CUE_RE.search(q_norm)
+        or (_NCI_BALANCE_CUE_RE.search(q_norm) and _CHANGE_CUE_RE.search(q_norm))
     )
+    profit_only = bool(_PROFIT_CUE_RE.search(q_norm)) and not balances_requested
 
     for step in plan.steps:
         if step.op in LOOKUP_OPS:
@@ -792,7 +819,7 @@ def verify_c22_response(
                             ),
                         )
                     )
-            if step.metric == "nci" and asks_nci_profit and not has_nci_profit_sub:
+            if step.metric == "nci" and profit_only:
                 issues.append(
                     VerificationIssue(
                         code="metric_confusion",
@@ -955,28 +982,10 @@ def verify_c22_response(
     issues.extend(_check_directions(q_norm, response, by_id))
     issues.extend(_check_profit_ratio(q_norm, plan, by_id))
 
-    if (
-        ("lnst" in q_norm or "loi nhuan sau thue" in q_norm)
-        and "khong kiem soat" in q_norm
-        and not any(
-            s.op == "subtract"
-            and len(s.operands) == 2
-            and by_id[s.operands[0]].metric == "npat"
-            and by_id[s.operands[1]].metric == "npat_parent"
-            for s in plan.steps
-        )
-        and not any(i.code == "metric_confusion" and by_id.get(i.step_id or "", PlanStep("", "")).metric == "nci" for i in issues)
-    ):
-        issues.append(
-            VerificationIssue(
-                code="metric_confusion",
-                step_id=plan.output_step,
-                message=(
-                    "Câu hỏi yêu cầu LNST của cổ đông không kiểm soát: phải tra cả 'npat' (LNST hợp nhất) "
-                    "và 'npat_parent' (LNST mẹ) rồi tính op='subtract' với operands=[npat_step, npat_parent_step]."
-                ),
-            )
-        )
+    if not (profit_only and any(step.metric == "nci" for step in plan.steps)):
+        nci_issue = _check_nci_profit(q_norm, plan, by_id, balances_requested)
+        if nci_issue:
+            issues.append(nci_issue)
 
     if len(plan.steps) >= 2 and plan.output_step and plan.output_step in by_id:
         reachable: set[str] = set()
@@ -1068,17 +1077,15 @@ def verify_c22_response(
             "vnd" not in q_norm
             and not asks_pp
             and not asks_times
-            and any(
-                cue in q_norm
-                for cue in (
-                    "toc do tang",
-                    "tang truong",
-                    "ty le",
-                    "ty trong",
-                    "bao nhieu phan",
-                    "chiem bao nhieu phan tram",
-                )
-            )
+            and bool(_RATIO_CUE_RE.search(q_norm))
+        )
+        implicit_ratio = (
+            inferred_out_unit == "times"
+            and not (asks_times or asks_pp or asks_vnd)
+            and out_step.op == "divide"
+            and _roe_pair_expected_order(q_norm) is None
+            and (division := _DIVISION_RE.search(q_norm))
+            and all(_match_concept(operand) for operand in division.groups())
         )
         if asks_vnd and inferred_out_unit and inferred_out_unit != "VND":
             issues.append(
@@ -1115,15 +1122,15 @@ def verify_c22_response(
                     ),
                 )
             )
-        elif asks_ratio and inferred_out_unit == "VND":
+        elif (asks_ratio and inferred_out_unit in ("VND", "times")) or implicit_ratio:
             issues.append(
                 VerificationIssue(
                     code="unit_mismatch",
                     step_id=out_step.step_id,
                     message=(
                         f"Câu hỏi yêu cầu tỷ lệ/tăng trưởng (đơn vị 'ratio'), nhưng bước đầu ra "
-                        f"'{out_step.step_id}' đang trả 'VND'. Hãy thêm bước 'divide' hoặc 'pct_change' "
-                        "và cập nhật output_step."
+                        f"'{out_step.step_id}' đang trả '{inferred_out_unit}'. "
+                        "Hãy kiểm tra phép chia/tăng trưởng và đặt đơn vị đầu ra là 'ratio'."
                     ),
                 )
             )
