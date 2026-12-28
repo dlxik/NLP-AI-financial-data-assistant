@@ -13,6 +13,7 @@ Mỗi ZIP có tệp `.zip.sha256` cùng tên. Các gói log gồm dự đoán, t
 | `linh-set-b-7b-c22-240f623.zip` | Log C2.2 bộ B ở `240f623`. |
 | `linh-set-b-7b-39f264d.zip` | C2.2 `repair` trên bộ B tại `39f264d`. TV5 đã kiểm SHA và tái lập độc lập 13/27 đúng hành vi, 10/23 đúng số và 7 sai âm thầm. |
 | `exp-dev27-7b-c21-v211.zip` và `exp-dev27-b-7b-c21-v211.zip` | Log C2.1 đối chứng trên Dev-27 gốc và bộ B. |
+| `tv4-b0-dev27-b-c-20261228.zip` | Log và bảng chấm B0 do Hiền chạy trên bộ B và bộ C. Bộ B đạt 2/27 đúng hành vi, bộ C đạt 1/27. Cả hai đạt 1/23 đúng số và có 8 sai âm thầm. TV3 đã kiểm SHA-256, chờ TV5 đối chiếu độc lập. |
 | `exp-dev27-7b-full-c22-v08-r1.zip` và `exp-dev27-b-7b-full-c22-v08-r1.zip` | Log C2.2 r1 trên Dev-27 gốc và bộ B. |
 | `linh-dev38-pdf-candidate-7b-099e726.zip` | Cả C2.1 và C2.2 trên cùng Dev-38 `pdf-candidate` tại `099e726`. |
 | `linh-dev38-pdf-candidate-7b-39f264d.zip` | C2.2 `repair` trên Dev-38 `pdf-candidate` tại `39f264d`. Chấm cục bộ đúng 32/38 câu, có 5 sai âm thầm. |

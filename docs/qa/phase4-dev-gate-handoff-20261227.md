@@ -118,11 +118,11 @@ Chấm mỗi lượt với `scripts/score_phase4.py --dev-run <thư-mục-kết-
 - D405 vẫn báo lỗi khi `output_period` có hai năm. Thông báo chỉ nêu kỳ cuối `FY2025` để sửa tường minh. Khi sửa kỳ để phát lại, cả ba kế hoạch đã lưu của D405 cho đúng kết quả. Kiểm thử giữ rào chặn kế hoạch dùng số dư `nci` cho câu chỉ hỏi về LNST.
 - D410 và D416 bỏ được bước tên `output_step` khi không có tham chiếu tới bước đó và trường `output_step` đã chọn bước thật. D425 bổ sung metric cho phép hỏi lại khi đúng hai lựa chọn ROE. Ba kế hoạch đã lưu cho kết quả đúng khi phát lại bằng câu hỏi bộ C.
 - Verifier phân biệt cơ sở mẫu số ROE/ROA, đơn vị tỷ lệ và số lần, phạm vi ROE, và hai thành phần LNST/số dư NCI. Probe trên 32 cách hỏi vòng 2 chấp nhận mọi kế hoạch chuẩn và chặn mọi kế hoạch sai mẫu đã đăng ký trong script. Kết quả trên bộ probe đã biết dùng để kiểm hồi quy.
-- [ ] Cúc rà độc lập 27 kế hoạch chuẩn bằng `python -m pytest tests/c22/test_c22_dev27_gold_plans.py::test_dev27_all_gold_plans_pass_on_snapshot_v2`. Chờ xác nhận trước khi chạy mô hình.
+- [x] Cúc rà độc lập 27 kế hoạch chuẩn bằng `python -m pytest tests/c22/test_c22_dev27_gold_plans.py::test_dev27_all_gold_plans_pass_on_snapshot_v2`. — *27/27 đạt tại `61673b7` với câu gốc, bộ B và bộ C. Đề nghị áp ba sửa nhỏ ở verifier trước khi chạy mô hình, vì kế hoạch sai của D415 bộ C vẫn lọt. [Phiếu TV2 ngày 28/12](tv2-gd4-ra-ban-sua-72c7426-20261228.md).*
 
 ## Bàn giao B0 và bộ diễn đạt lại vòng tiếp theo
 
-TV3 đã kiểm SHA-256 gói `tv4-b0-dev27-b-c-20261228.zip` (`4235d8512873f6c304732d54f0d6bb43b5f39f598121994a5bbb2af32d789088`). Bảng chấm của Hiền dùng cùng Gold Dev-27 và `accepted_periods`. Gói kết quả lưu qua kênh nội bộ để Linh kiểm độc lập.
+TV3 đã kiểm SHA-256 gói `tv4-b0-dev27-b-c-20261228.zip` (`4235d8512873f6c304732d54f0d6bb43b5f39f598121994a5bbb2af32d789088`). Bảng chấm của Hiền dùng cùng Gold Dev-27 và `accepted_periods`. Linh có thể lấy gói kết quả và tệp SHA-256 từ [danh sách bàn giao](../../artifacts/phase4/tv5-log-handoff.md) để kiểm độc lập.
 
 | Tập B0 | Đúng hành vi | Đúng số | Sai âm thầm |
 |---|---:|---:|---:|

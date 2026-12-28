@@ -88,6 +88,28 @@ def test_offline_session_and_handoff(tmp_path):
         runner.verify(folder)
 
 
+def test_live_session_uses_frozen_b0_rows(tmp_path, monkeypatch):
+    execute = runner.execute
+    with pytest.raises(ValueError, match="frozen B0"):
+        execute(tmp_path / "missing", questions(), None, None, None, "live", {})
+
+    def with_rows(folder, qs, store, cfg, client, kind, hashes):
+        b0 = runner.B0System(store, policy="default")
+        rows = []
+        for q in qs:
+            out = runner.answer_contract(b0, q["question"], question_id=q["question_id"],
+                                         question_date=q["question_date"]).to_dict()
+            rows.append(dict(question_id=q["question_id"], output=out, latency_ms=123.0))
+        monkeypatch.setattr(runner, "B0System", None)  # Phiên không được dựng B0 từ src/.
+        return execute(folder, qs, store, cfg, client, kind, hashes, b0_rows=rows)
+
+    monkeypatch.setattr(runner, "execute", with_rows)
+    result = runner.smoke(tmp_path / "frozen")
+    assert result["counts"] == {"execution_error": 72, "collected": 180}
+    _, rows = score_view(tmp_path / "frozen")
+    assert [r["execution_meta"]["latency_ms"] for r in rows if r["method"] == "B0"] == [123.0] * 36
+
+
 def test_timeout_and_successful_repair(tmp_path, monkeypatch):
     original = runner.MockLLMClient.generate
     calls = 0
