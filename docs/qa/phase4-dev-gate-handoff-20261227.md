@@ -122,7 +122,7 @@ Chấm mỗi lượt với `scripts/score_phase4.py --dev-run <thư-mục-kết-
 
 ## Bàn giao B0 và bộ diễn đạt lại vòng tiếp theo
 
-TV3 đã kiểm SHA-256 gói `tv4-b0-dev27-b-c-20261228.zip` (`4235d8512873f6c304732d54f0d6bb43b5f39f598121994a5bbb2af32d789088`). Bảng chấm của Hiền dùng cùng Gold Dev-27 và `accepted_periods`. Gói kết quả lưu qua kênh nội bộ để Linh kiểm độc lập.
+TV3 đã kiểm SHA-256 gói `tv4-b0-dev27-b-c-20261228.zip` (`4235d8512873f6c304732d54f0d6bb43b5f39f598121994a5bbb2af32d789088`). Bảng chấm của Hiền dùng cùng Gold Dev-27 và `accepted_periods`. Linh có thể lấy gói kết quả và tệp SHA-256 từ [danh sách bàn giao](../../artifacts/phase4/tv5-log-handoff.md) để kiểm độc lập.
 
 | Tập B0 | Đúng hành vi | Đúng số | Sai âm thầm |
 |---|---:|---:|---:|
