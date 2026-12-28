@@ -14,6 +14,8 @@ Ba lượt dưới đây dùng C2.2 `repair`, `qwen2.5:7b` Q4_K_M, seed 11 và S
 | Bộ B | Lanh | 13/27 | 10/23 | 7/27 | TV5 đã kiểm SHA-256 ZIP `67d342d9c5637794673dff6e535a7b2e26684c7f46985d7581cc117ebe2b3b5e` và chấm độc lập: khớp điểm cục bộ; 7 lỗi thực thi. |
 | Dev-38 | Lanh | 32/38 | 32/38 | 5/38 | TV5 đã tái lập. Mốc `099e726` đạt 33/38 và có 5 sai âm thầm. D2R10 chuyển sang lỗi thực thi. |
 
+Ngày 28/12, Lanh chạy Dev-38 `pdf-candidate` tại `f7a601c` từ 13:07 đến 14:09 trên Ollama `0.5.7`. Theo Gold lịch sử cùng hash với các lượt trước, `repair` đạt **32/38 đúng hành vi, 32/38 đúng số, 5 sai âm thầm, 1 lỗi thực thi (D2R10)** và 57 lượt gọi. Các trạng thái đúng hành vi, sai âm thầm và thu thập khớp từng câu với `39f264d`. `first_pass` suy ra đạt 21/38 đúng hành vi, 21/38 đúng số và 4 sai âm thầm. [Gói log, runtime và SHA-256](../../artifacts/phase4/tv5-log-handoff.md).
+
 Sau vòng sửa tại `f7a601c`, Lanh chạy Dev-27 gốc hai lượt trên cùng máy với Ollama `0.5.7`, cùng model digest, Snapshot, config và seed. Hai lượt kết thúc lúc 22:38 ngày 27/12 và 00:04 ngày 28/12. TV5 đã kiểm độc lập SHA-256 của hai ZIP (`a5b6504f09ad99fa83542e83abea6e37707ccdeca2a6c8d021e3a1dfc16f843d`, `9a15f98c844e6434556e60b7fc0e3dafc16e60adbf660adca755f93e5b92f68f`) và chấm lại log gốc với Gold khóa SHA-256 `2f0d8453afea08bb0852e017078068b747c671b52daa5699fce70dea3b6970e6`, scorer manifest SHA-256 `d92f39053a9b92f5d8301aa401ab382d9a3435d462b508195778616ce710ac76`. Cả hai tái lập **21/27 đúng hành vi, 17/23 đúng số, 0 sai âm thầm, 6 lỗi thực thi và 51 lượt gọi**. Quyết định từng câu của hai lượt khớp byte (SHA-256 `40a1cef8fd944233d291a625c4b01ffeaca1e8f2eecdc17e3030fc5e76bd3c8f`). Sáu ca lỗi là D404, D405, D410, D411, D420 và D421. [ZIP và SHA-256 của hai lượt](../../artifacts/phase4/tv5-log-handoff.md).
 
 Đối chiếu cùng 27 câu, cùng Gold và scorer với C2.1 `repair`, seed 11: C2.1 đạt **11/27 đúng hành vi, 7/23 đúng số, 13 sai âm thầm**; C2.2 sau sửa hơn **10 câu đúng hành vi, 10 câu đúng số ròng** và giảm 13 sai âm thầm. Theo ID, C2.2 lấy lại 11 câu đúng số (D401, D403, D406, D412, D414, D415, D416, D417, D418, D422, D427), song D405 từ đúng số ở C2.1 chuyển thành lỗi thực thi. Đây là cải thiện tổng thể, không phải cải thiện từng ca. Hồ sơ chấm chi tiết lưu nội bộ ở `runs/tv5-audit/dev27-postfix-20261228/`; Gold/log không đưa lên repo công khai.
@@ -41,6 +43,7 @@ Gói gửi Linh gồm `eval_summary`, log mô hình, predictions, per-step trace
 
 ### Lanh · TV3 · Mô hình và verifier
 
+- [x] Chạy Dev-38 tại `f7a601c` và lưu bảng chấm theo Gold lịch sử. Xác nhận hai lượt C2.1 ngày 26/12 dùng Ollama `0.5.7` và cùng model digest qua [đối chiếu log máy chủ](phase4-tv3-dev-experiments-20261220.md#133-xác-nhận-bổ-sung-runtime-của-hai-lượt-c21).
 - [x] Rà bước sai đầu tiên của 9 lỗi thực thi và D425. Xem bảng bên dưới và phần ca cần Cúc đối chiếu.
 - [x] Sửa một vòng theo nhóm lỗi. Hướng dẫn sửa riêng nhãn kỳ, giữ kế hoạch cho lần sửa đầu và bắt trường hợp hỏi lại về phạm vi ROE mà đổi năm thành quý.
 - [x] Chạy Dev-27 gốc hai lượt trên máy Lanh. ZIP + SHA-256 và metadata từng lượt đã có trong gói bàn giao TV5.
@@ -112,6 +115,6 @@ Chấm mỗi lượt với `scripts/score_phase4.py --dev-run <thư-mục-kết-
 
 ## Điều kiện quyết định
 
-**Chưa khóa phiên mù.** TV5 đã xác nhận độc lập hai lượt `f7a601c` đạt ngưỡng Dev-27 gốc và đúng số tốt hơn C2.1 trên cùng Gold. Nhưng bộ C chấm độc lập giảm 5 câu đúng hành vi, nên **không đạt cổng diễn đạt lại**. Cần sửa nhóm lỗi, dùng bộ cách hỏi mới chưa lộ, đối chiếu B0 trên B/bộ mới và rà hồi quy Dev-38. Quyết định nhãn kỳ ROE Dev-38 là hậu kiểm và phải công bố song song hai điểm; không dùng để thay điểm lịch sử. Chỉ khi đủ bằng chứng và xác nhận nguồn, cả nhóm ký, Hiền và Linh lập hồ sơ khóa với hash Gold và scorer.
+**Chưa khóa phiên mù.** TV5 đã xác nhận độc lập hai lượt `f7a601c` đạt ngưỡng Dev-27 gốc và đúng số tốt hơn C2.1 trên cùng Gold. Bộ C chấm độc lập giảm 5 câu đúng hành vi, nên **không đạt cổng diễn đạt lại**. Cần sửa nhóm lỗi, dùng bộ cách hỏi mới chưa lộ và đối chiếu B0 trên B/bộ mới. Dev-38 tại `f7a601c` đã có log và điểm cục bộ theo Gold lịch sử. TV5 cần chấm độc lập và báo song song kết quả theo chính sách kỳ ROE sau khi TV4–TV5 đăng ký Gold và hash. Chỉ khi đủ bằng chứng và xác nhận nguồn, cả nhóm ký, Hiền và Linh lập hồ sơ khóa với hash Gold và scorer.
 
 [Kế hoạch vòng 2](ke-hoach-vong-2-gd4-20261221.md#7-quyết-định-sau-khi-chạy-dev) · [Phiếu TV5 ngày 27/12](tv5-gd4-new-dev-independent-check-20261227.md) · [Quy trình TV4](tv4-gd4-chay-mu.md)

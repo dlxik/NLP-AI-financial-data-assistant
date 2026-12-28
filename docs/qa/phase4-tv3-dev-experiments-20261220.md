@@ -341,6 +341,12 @@ Cùng cấu hình `qwen2.5:7b` Q4_K_M, `repair`, `seed = 11`, `ctx = 8192`, `tim
 - `exp-dev27-7b-c21-v211.zip` — SHA-256 `189b546794f891eba737caab817e78da3406ddcd999dd99f1fe52272ff403f34`
 - `exp-dev27-b-7b-c21-v211.zip` — SHA-256 `96d382029f6571ba1c385100ffd0ac8e404d76a66055509350a25779a62a1214`
 
+### 13.3. Xác nhận bổ sung runtime của hai lượt C2.1
+
+TV3 đối chiếu dấu thời gian và số lượt gọi trong JSONL với `server.log` của Ollama trên máy Lanh. Ngày 26/12, lượt Dev-27 gốc chạy 17:44:48–17:50:53 với 34 yêu cầu `/api/chat` và lượt Bộ B chạy 17:51:45–18:00:01 với 46 yêu cầu. Cả hai cửa sổ khớp số lượt gọi của runner. Giờ ghi theo UTC+7.
+
+Máy chủ ghi khởi động lúc 23:12:28 ngày 25/12 với **Ollama `0.5.7`**. Lần nạp runner lúc 17:44:48 ngày 26/12 dùng CUDA, context 8.192, batch 512 và blob trọng số `sha256:2bada8a7450677000f678be90653b85d364de7db25eb5ea54136ada5f3933730`. Máy chủ ghi lần nạp kế tiếp lúc 18:58:22. Blob lúc 17:44:48 khớp lớp model trong manifest `qwen2.5:7b` Q4_K_M có thời gian sửa cuối 22:43:00 ngày 19/12. SHA-256 của manifest, cũng là model digest Ollama, là **`845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e`**. Phiên bản và digest được xác nhận từ log máy chủ và manifest cục bộ.
+
 ## 14. Dev-38 `pdf-candidate` và kiểm cách hỏi UTF-8 (27/12/2026)
 
 TV3 dùng `qwen2.5:7b` Q4_K_M, context 8.192, seed 11, timeout 600 giây mỗi lượt gọi và tối đa ba lượt gọi mỗi câu cho C2.1/C2.2. Bảng dưới là điểm TV3 tái lập bằng `scripts/score_phase4.py`. Bộ B dùng điểm nghiêm ngặt của runner tại `240f623`.
