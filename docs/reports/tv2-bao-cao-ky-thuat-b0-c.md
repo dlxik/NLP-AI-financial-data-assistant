@@ -1,6 +1,6 @@
 # Báo cáo kỹ thuật: B0, C và Semantic Layer
 
-TV2 (Cúc) · Giai đoạn 4 · Bản nháp ngày 28/12/2026, trước phiên chạy mù
+TV2 (Cúc) · Giai đoạn 4 · Bản nháp ngày 29/12/2026, trước phiên chạy mù
 
 ## 1. Tóm tắt
 
@@ -48,14 +48,16 @@ Snapshot v2.0, mô hình `qwen2.5:7b`, seed 11, chế độ `repair`. N = 27, tr
 | B0 | Câu gốc | 11 | 9 | 2/27 | 2/23 |
 | B0 `b0-1.2` đóng băng | Bộ B (đổi cách hỏi) | 9 | 8 | 1/27 | 1/23 |
 | B0 `b0-1.2` đóng băng | Bộ C (đổi cách hỏi) | 9 | 8 | 1/27 | 1/23 |
+| B0 `b0-1.2` đóng băng | Bộ D (đổi cách hỏi) | 10 | 7 | 3/27 | 3/23 |
 | C2.1 | Câu gốc | 20 | 13 | 11/27 | 7/23 |
 | C2.2 `f7a601c` | Câu gốc | 17 | 0 | 21/27 | 17/23 |
 | C2.2 `f7a601c` | Bộ C (đổi cách hỏi) | 16 | 2 | 16/27 | 14/23 |
 
-Ở bảng này, số câu sai âm thầm bằng W. TV5 đã [chấm độc lập C2.2 trên bộ C](../qa/tv5-gd4-dev-c-va-roe-period-decision-20261228.md). Điểm B0 trên bộ B và C do TV2 chấm, TV5 chưa kiểm.
+Ở bảng này, số câu sai âm thầm bằng W. TV5 đã [chấm độc lập C2.2 trên bộ C](../qa/tv5-gd4-dev-c-va-roe-period-decision-20261228.md). TV5 cũng đã [chấm độc lập B0 đóng băng trên bộ D](../qa/tv5-b0-d-dev38-independent-20261229.md), từng câu khớp với TV2. Điểm B0 đóng băng trên bộ B và C do TV2 chấm, TV5 chưa kiểm. C2.2 trên bộ D chưa có kết quả.
 
 - **C2.2 hơn C2.1 trên câu gốc**, nhưng hai bản khác nhau cả prompt lẫn định dạng đầu ra. Đây là so sánh hai hệ thống hoàn chỉnh, chưa tách được riêng phần đóng góp của kiến trúc.
 - **Đổi cách hỏi làm mất 5 câu.** C2.2 còn nhạy với cách đặt câu.
+- **B0 đúng rất ít ở mọi cách hỏi:** 1 đến 3 trên 27 câu, và sai âm thầm 7 đến 9 câu.
 
 ### Dev-38: tra cứu và tỷ lệ chuẩn
 
@@ -142,5 +144,5 @@ B0, C và C2.2 trả cùng dạng `formula` và `inputs`. Demo của TV3 đang h
 ## 7. Giới hạn và việc còn lại
 
 - **Cỡ mẫu nhỏ.** Dev có 27 câu thuộc 9 họ, và phiên mù cũng dùng 9 họ này. Kết quả không suy rộng cho loại câu khác.
-- **Phiên bản B0.** Mã B0 trên `main` đã khác gói đóng băng nhưng cùng nhãn `b0-1.2`. Hai bản có cùng điểm trên câu gốc Dev-27, bộ C và Dev-38. Trên bộ B, bản `main` đúng 2/27, bản đóng băng đúng 1/27 vì không ghi chỉ số, mã và kỳ khi hỏi lại. TV2 và TV4 đã đồng ý dùng gói đóng băng nếu đưa B0 vào phiên mù ([phiếu rà](../qa/tv2-gd4-ra-ban-sua-72c7426-20261228.md)). Runner phiên mù hiện vẫn nạp bản `main`, chờ TV3 và TV4 áp bản vá.
+- **Phiên bản B0.** Mã B0 trên `main` đã khác gói đóng băng nhưng cùng nhãn `b0-1.2`. Hai bản có cùng điểm trên câu gốc Dev-27, bộ C và Dev-38. Trên bộ B, bản `main` đúng 2/27, bản đóng băng đúng 1/27 vì không ghi chỉ số, mã và kỳ khi hỏi lại. TV2 và TV4 đã đồng ý dùng gói đóng băng nếu đưa B0 vào phiên mù ([phiếu rà](../qa/tv2-gd4-ra-ban-sua-72c7426-20261228.md)). Runner phiên mù đã được sửa để chạy B0 từ gói đóng băng và ghi hash gói vào hồ sơ khóa.
 - **Mục 3 cần cập nhật** sau phiên chạy mù.
