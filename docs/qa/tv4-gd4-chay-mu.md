@@ -53,7 +53,7 @@ Chờ hai lần chạy 7B cùng đạt ít nhất 19/27 đúng và tối đa 2/2
 4. TV4 dùng lệnh dưới với đúng ba tệp đã chọn. Ví dụ giả định nhóm đã đặt bản sao riêng ở `runs/phase4/approved-input/`. Runner chỉ đọc ba trường question_id, question, question_date của mỗi câu.
 
 ```powershell
-$inputs = @('--questions','runs/phase4/approved-input/questions.for-runner.json','--facts','runs/phase4/approved-input/facts.csv','--config','runs/phase4/approved-input/config.json')
+$inputs = @('--questions','runs/phase4/approved-input/questions.for-runner.json','--facts','runs/phase4/approved-input/facts.csv','--config','runs/phase4/approved-input/config.json','--b0-zip','artifacts/tv2/b0-1.2.zip')
 python scripts/tv4_blind.py draft runs/phase4/gate-01 @inputs
 ```
 

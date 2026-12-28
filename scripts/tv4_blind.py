@@ -12,7 +12,8 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
+sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
+import b0_frozen
 from fin_assistant.b0.output import answer_contract
 from fin_assistant.b0.system import B0System
 from fin_assistant.c22.demo_service import build_synthetic_demo_store
@@ -50,6 +51,7 @@ def read(path):
 
 def code_hash():
     paths = [Path(__file__).resolve(), ROOT / "scripts/tv4_score_view.py",
+             ROOT / "scripts/b0_frozen.py",
              *sorted((ROOT / "src/fin_assistant").rglob("*.py"))]
     return hashlib.sha256(encode({p.relative_to(ROOT).as_posix(): sha(p) for p in paths})).hexdigest()
 
@@ -92,8 +94,8 @@ def schedule(questions):
     return jobs
 
 
-def manifest(questions, facts, config):
-    return dict(questions=sha(questions), snapshot=sha(facts), config=sha(config),
+def manifest(questions, facts, config, b0_zip):
+    return dict(b0=b0_frozen.check_zip(b0_zip), questions=sha(questions), snapshot=sha(facts), config=sha(config),
                 companies=sha(ROOT / DEFAULT_VN30_PATH), code=code_hash(), rules=sha(ROOT / "configs/rules.v1.json"),
                 schedule=hashlib.sha256(encode(schedule(read(questions)))).hexdigest())
 
@@ -215,7 +217,9 @@ def run_llm(job, q, method, client, config):
     return run_result_to_protocol_record(job, result, config), result.log_record.to_dict()
 
 
-def execute(folder, questions, store, config, client, kind, hashes, lock_sha=None):
+def execute(folder, questions, store, config, client, kind, hashes, lock_sha=None, b0_rows=None):
+    if kind == "live" and b0_rows is None:
+        raise ValueError("Live session requires frozen B0 outputs")
     jobs = schedule(questions)
     if hashes["schedule"] != hashlib.sha256(encode(jobs)).hexdigest():
         raise ValueError("Plan changed")
@@ -225,7 +229,9 @@ def execute(folder, questions, store, config, client, kind, hashes, lock_sha=Non
     save(folder / "custody.json", dict(kind=kind, hashes=hashes, lock_sha256=lock_sha,
          started_utc=datetime.now(timezone.utc).isoformat(), python=sys.version, model=config.model,
          timeout_sec=config.timeout_sec, scorer_sha256=scorer_hash()))
-    b0 = B0System(store, policy="default")
+    # Phiên thật dùng đầu ra của gói B0 đóng băng; mã B0 trong src/ chỉ phục vụ chạy giả lập.
+    frozen = {r["question_id"]: r for r in b0_rows} if b0_rows is not None else None
+    b0 = B0System(store, policy="default") if frozen is None else None
     client = AttemptClient(client)
     c21 = MethodC(config, client, store, language_version=VERSION)
     c21.pipeline_name = "C2.1"
@@ -236,11 +242,15 @@ def execute(folder, questions, store, config, client, kind, hashes, lock_sha=Non
         for job in jobs:
             q = by_id[job["question_id"]]
             if job["method"] == "B0":
-                start = time.perf_counter()
-                out = answer_contract(b0, q["question"], question_id=q["question_id"],
-                                      question_date=q["question_date"])
-                record = build_protocol_record(job=job, raw_response=out.message or "",
-                    output_dict=out.to_dict(), error_type=None, latency_ms=(time.perf_counter()-start)*1000,
+                if frozen is not None:
+                    output, latency = (frozen[q["question_id"]][k] for k in ("output", "latency_ms"))
+                else:
+                    start = time.perf_counter()
+                    output = answer_contract(b0, q["question"], question_id=q["question_id"],
+                                             question_date=q["question_date"]).to_dict()
+                    latency = (time.perf_counter() - start) * 1000
+                record = build_protocol_record(job=job, raw_response=output.get("message") or "",
+                    output_dict=output, error_type=None, latency_ms=latency,
                     num_llm_calls=0, prompt_tokens=0, completion_tokens=0)
             else:
                 record, detail = run_llm(job, q, methods[job["method"]], client, config)
@@ -281,7 +291,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("action", choices=("smoke", "verify", "draft", "live"))
     parser.add_argument("folder", type=Path)
-    for name in ("questions", "facts", "config", "lock"):
+    for name in ("questions", "facts", "config", "lock", "b0-zip"):
         parser.add_argument("--" + name, type=Path)
     parser.add_argument("--lock-sha256")
     args = parser.parse_args()
@@ -291,9 +301,10 @@ def main():
         return verify(args.folder)
     if args.action == "smoke":
         return smoke(args.folder)
-    if not all((args.questions, args.facts, args.config)):
-        parser.error("Require --questions --facts --config")
-    hashes = manifest(args.questions, args.facts, args.config)
+    if not all((args.questions, args.facts, args.config, args.b0_zip)):
+        parser.error("Require --questions --facts --config --b0-zip")
+    inputs = (args.questions, args.facts, args.config, args.b0_zip)
+    hashes = manifest(*inputs)
     if args.action == "draft":
         args.folder.mkdir(parents=True, exist_ok=False)
         save(args.folder / "scorer-files.json", scorer_files())
@@ -312,9 +323,11 @@ def main():
         raise ValueError("Expected approved Ollama configuration, 0 retries, 2 repairs")
     store = build_fact_store(pd.read_csv(args.facts), load_vn30_reference(ROOT / DEFAULT_VN30_PATH))
     questions = read(args.questions)
-    if hashes != manifest(args.questions, args.facts, args.config):
+    b0_rows = b0_frozen.run_frozen(questions, args.facts, zip_path=args.b0_zip, companies=ROOT / DEFAULT_VN30_PATH)
+    if hashes != manifest(*inputs):
         raise ValueError("Inputs changed while loading")
-    return execute(args.folder, questions, store, cfg, create_llm_client(cfg), "live", hashes, args.lock_sha256)
+    return execute(args.folder, questions, store, cfg, create_llm_client(cfg), "live", hashes, args.lock_sha256,
+                   b0_rows=b0_rows)
 
 
 if __name__ == "__main__":
