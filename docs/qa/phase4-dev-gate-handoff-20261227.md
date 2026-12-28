@@ -4,6 +4,8 @@ Trên nhánh `main`, chạy `git pull --ff-only origin main` và xem checklist t
 
 **Trạng thái hiện tại: chưa khóa phiên mù.** TV5 đã chấm độc lập bộ C; lượt diễn đạt lại giảm 5 câu đúng hành vi so với Dev-27 gốc, vượt mức giảm tối đa 2 câu. [Phiếu TV5 ngày 28/12](tv5-gd4-dev-c-va-roe-period-decision-20261228.md).
 
+Ngày 29/12, TV5 kiểm SHA và chấm độc lập log B0 đóng băng bộ D do Cúc gửi: **3/27 đúng hành vi, 3/23 đúng số, 7 sai âm thầm**; quyết định từng câu khớp byte. ZIP đầu vào D chưa được TV5 nhận, và hai hash câu hỏi trong manifest chưa được TV4 giải thích, nên chưa xác nhận gói 27 câu là bản cuối. TV5 cũng tái lập Dev-38 `f7a601c`: **32/38, 5 sai âm thầm** theo Gold lịch sử; **37/38, 0 sai âm thầm** theo chính sách kỳ ROE điều kiện. [Phiếu chi tiết](tv5-b0-d-dev38-independent-20261229.md).
+
 ## Kết quả đã có
 
 Ba lượt dưới đây dùng C2.2 `repair`, `qwen2.5:7b` Q4_K_M, seed 11 và Snapshot v2.0. Dev-38 dùng nguồn `pdf-candidate`.
