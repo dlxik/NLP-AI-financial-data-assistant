@@ -214,6 +214,38 @@ def test_negative_closing_balance_does_not_block_catalog_roe() -> None:
     assert not issues
 
 
+@pytest.mark.parametrize("basis", [
+    "số cuối năm", "số dư chốt năm", "số dư lúc kết thúc năm", "số dư tại thời điểm khóa sổ",
+])
+def test_closing_balance_roe_and_roa_require_explicit_calculation(basis: str) -> None:
+    question = f"Dùng {basis} 2024, ROE mẹ của AAA bằng mấy lần ROA hợp nhất?"
+    correct = parse_c22_response(_gold_plan_for_case("D415", "AAA", "FY2024"))
+    averaged = parse_c22_response(_wrong_plan("D415", "AAA", "FY2024"))
+    assert not verify_c22_response(question, correct, known_tickers={"AAA"})
+    issues = verify_c22_response(question, averaged, known_tickers={"AAA"})
+    assert {issue.step_id for issue in issues if issue.code == "metric_confusion"} == {"Q1", "Q2"}
+
+
+def test_fiscal_year_end_date_does_not_require_closing_balance() -> None:
+    question = "ROE mẹ của AAA gấp mấy lần ROA hợp nhất cho năm kết thúc 31/12/2024?"
+    plan = parse_c22_response(_wrong_plan("D415", "AAA", "FY2024"))
+    assert not verify_c22_response(question, plan, known_tickers={"AAA"})
+
+
+@pytest.mark.parametrize(("question", "metric"), [
+    ("LNST của cổ đông mẹ AAA năm 2024 là bao nhiêu, không tính phần cổ đông không kiểm soát?", "npat_parent"),
+    ("LNST cổ đông mẹ AAA năm 2024 không gồm phần của cổ đông không kiểm soát là bao nhiêu?", "npat_parent"),
+    ("LNST hợp nhất của AAA năm 2024, đã gồm phần cổ đông không kiểm soát, là bao nhiêu?", "npat"),
+])
+def test_profit_scope_qualifier_does_not_request_nci_profit(question: str, metric: str) -> None:
+    def issues_for(lookup_metric: str):
+        plan = _plan([_lk("Q1", lookup_metric, "AAA", "FY2024")], "Q1", ticker="AAA", period="FY2024", unit="VND")
+        return verify_c22_response(question, parse_c22_response(plan), known_tickers={"AAA"})
+
+    assert not issues_for(metric)
+    assert any(issue.code == "metric_confusion" for issue in issues_for("nci"))
+
+
 # --- JSON gửi lại khi sửa lỗi -----------------------------------------------------
 def test_repair_prompt_keeps_the_whole_13_step_plan(store: FactStore) -> None:
     good = _gold_plan_for_case("D427", "AAA", "FY2024")

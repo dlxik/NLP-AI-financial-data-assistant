@@ -38,7 +38,9 @@ _AVG_NEGATION_RE = re.compile(
     r"\b(?:thay vi|khong\s+(?:lay|tinh|dung|phai)|chu khong(?:\s+(?:lay|tinh|dung|phai))?)\s+binh quan\b"
 )
 _CLOSING_BALANCE_RE = re.compile(
-    r"\b(?:mau so|so du|von|tai san)\b[^.;?]{0,45}\b(?:cuoi\s+(?:nam|ky)|31\s*/\s*12)\b"
+    r"\bso\s+(?:cuoi\s+(?:nam|ky)|chot nam|khoa so)\b"
+    r"|\b(?:mau so|so du|von|tai san)\b[^.;?]{0,45}\b"
+    r"(?:cuoi\s+(?:nam|ky)|chot nam|ket thuc nam|khoa so|(?<!nam ket thuc )31\s*/\s*12)\b"
 )
 _AVERAGE_OR_OPENING_RE = re.compile(r"\b(?:binh quan|trung binh|dau\s+(?:nam|ky|(?:va\s+)?cuoi))\b")
 _NEGATED_BALANCE_RE = re.compile(r"\b(?:khong\s+(?:lay|dung|chia cho)|thay vi)\s*$")
@@ -49,6 +51,10 @@ _CHANGE_CUE_RE = re.compile(r"\b(?:thay doi|bien dong|chenh|tang|giam|dau nam|cu
 _Q_ONLY_PHRASE_RE = re.compile(r"\b(?:rieng\s*(?:q|quy)\s*[1-4]|(?:q|quy)\s*[1-4]\s*rieng)\b")
 _NCI_PROFIT_CUE_RE = re.compile(
     r"\b(?:khong kiem soat|co dong thieu so|khong thuoc(?: ve)? co dong(?: cong ty)? me|sau khi tru phan co dong me|con lai sau khi loai phan(?: cua)? co dong me)\b"
+)
+_NCI_SCOPE_QUALIFIER_RE = re.compile(
+    r"\b(?:khong|da) (?:tinh|gom|bao gom) (?:phan (?:cua )?)?"
+    r"(?:co dong khong kiem soat|co dong thieu so)\b"
 )
 _VND_CUE_RE = re.compile(r"\b(?:bao nhieu|don vi|theo)\s+vnd\b")
 _WHOLE_TO_PARTS: dict[str, set[str]] = {
@@ -398,13 +404,15 @@ _ROE_MENTION_RE = re.compile(
     r"\broe\s+(?:(?:cua|theo|tinh cho)\s+)?(?:rieng\s+)?"
     r"(?:(?P<total>toan bo|toan tap doan|hop nhat|tong)|(?:co dong\s+)?(?:cong ty\s+)?me)\b"
 )
-_ROE_DEN_BEFORE_RE = re.compile(r"\b(?:so voi|coi|chia cho|mau so la)\s+(?:ca\s+)?$")
+_ROE_DEN_BEFORE_RE = re.compile(r"\b(?:so voi|coi|chia(?: cho)?|mau so la)\s+(?:ca\s+)?$")
 _ROE_NUM_BEFORE_RE = re.compile(r"\btu so la\s+$")
 # Vai trò nêu ngay sau ROE. Không băng qua dấu câu hay "vốn", "số dư": "vốn bình quân làm mẫu số" nói về vốn.
 _ROE_ROLE_AFTER_RE = re.compile(
     r"^(?:(?!\b(?:von|so du|tai san|lnst)\b)[^.,;?])*?\b(?:(?P<den>(?:lam|la) (?:mau so|goc|moc|mot lan|1(?: lan)?))|(?:lam|la) tu so)\b"
 )
 _ROE_RATIO_BETWEEN_RE = re.compile(r"\b(?:chia cho|tren|(?:gap|bang)\s+(?:may|bao nhieu)\s+lan)\b")
+_ROE_GAP_BEFORE_RE = re.compile(r"\bgap\s+$")
+_ROE_TIMES_AFTER_RE = re.compile(r"^[^.,;?]*?\b(?:may|bao nhieu)\s+lan\b")
 
 
 def _roe_pair_expected_order(q_norm: str) -> tuple[str, str] | None:
@@ -439,9 +447,19 @@ def _roe_pair_expected_order(q_norm: str) -> tuple[str, str] | None:
         return other[den], den
     if dens:
         return None
-    # 2. "<ROE A> gấp mấy lần <ROE B>".
+    # 2. "<ROE A> gấp mấy lần <ROE B>" hoặc "<ROE A> gấp <ROE B> mấy lần".
     for i in range(len(mentions) - 1):
-        if scopes[i] != scopes[i + 1] and _ROE_RATIO_BETWEEN_RE.search(q_norm[mentions[i].end() : mentions[i + 1].start()]):
+        if scopes[i] == scopes[i + 1]:
+            continue
+        next_mention = mentions[i + 1]
+        between = q_norm[mentions[i].end() : next_mention.start()]
+        end = mentions[i + 2].start() if i + 2 < len(mentions) else len(q_norm)
+        after = q_norm[next_mention.end() : end]
+        if _ROE_RATIO_BETWEEN_RE.search(between) or (
+            _ROE_GAP_BEFORE_RE.search(between)
+            and not re.search(r"[.,;?]", between)
+            and _ROE_TIMES_AFTER_RE.match(after)
+        ):
             return scopes[i], scopes[i + 1]
     # 3. "Tỷ số giữa A và B". Chỉ liệt kê hai ROE thì chưa đủ để kết luận thứ tự.
     if re.search(r"\bt[yi] so giua\s+$", q_norm[: mentions[0].start()]):
@@ -664,7 +682,7 @@ def verify_c22_response(
 ) -> list[VerificationIssue]:
     """Đối chiếu kế hoạch ``C22Response`` với câu hỏi gốc (mã, kỳ, chiều trừ, tử/mẫu, đơn vị)."""
     issues: list[VerificationIssue] = []
-    q_norm = _norm_vi(question)
+    q_norm = _NCI_SCOPE_QUALIFIER_RE.sub("", _norm_vi(question))
     plan = response.plan
 
     mentioned_tickers = (

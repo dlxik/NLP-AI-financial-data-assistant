@@ -1289,6 +1289,8 @@ def test_verifier_distinguishes_noncontrolling_profit_from_balance_sheet_nci():
     "Lấy ROE mẹ làm mốc, ROE toàn bộ của SAB năm 2023 gấp bao nhiêu lần ROE mẹ?",
     "So với ROE mẹ, ROE toàn bộ của SAB năm 2023 cao gấp bao nhiêu lần?",
     "ROE mẹ được lấy làm mẫu số. Tính tỷ số ROE toàn bộ chia cho ROE mẹ của SAB năm 2023.",
+    "ROE toàn bộ của SAB năm 2023 gấp ROE mẹ mấy lần?",
+    "ROE toàn bộ của SAB năm 2023 chia ROE mẹ được bao nhiêu lần?",
 ])
 def test_verifier_orders_roe_by_comparison_even_if_base_is_mentioned_first(question):
     question += " Dùng vốn bình quân đầu và cuối năm cho cả hai chỉ số."
