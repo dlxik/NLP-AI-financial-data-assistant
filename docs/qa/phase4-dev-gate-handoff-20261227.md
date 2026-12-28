@@ -2,7 +2,7 @@
 
 Trên nhánh `main`, chạy `git pull --ff-only origin main` và xem checklist theo tên bên dưới. Khi xong một mục, đánh dấu `[x]` và ghi đường dẫn hoặc commit bàn giao. Với tệp nội bộ, chỉ ghi trạng thái đã bàn giao trong checklist.
 
-**Trạng thái hiện tại: chưa khóa phiên mù.** Hai lượt Dev-27 gốc đã được TV5 chấm độc lập. Bộ C đã chạy đủ 27 câu và chờ TV5 chấm độc lập.
+**Trạng thái hiện tại: chưa khóa phiên mù.** TV5 đã chấm độc lập bộ C; lượt diễn đạt lại giảm 5 câu đúng hành vi so với Dev-27 gốc, vượt mức giảm tối đa 2 câu. [Phiếu TV5 ngày 28/12](tv5-gd4-dev-c-va-roe-period-decision-20261228.md).
 
 ## Kết quả đã có
 
@@ -56,7 +56,9 @@ Gói gửi Linh gồm `eval_summary`, log mô hình, predictions, per-step trace
 
 - [x] Kiểm SHA-256 và chấm độc lập Dev-27 gốc của Hiền và Bộ B tại `39f264d`. Cả hai khớp điểm cục bộ ở bảng trên; dùng Gold SHA-256 `2f0d8453afea08bb0852e017078068b747c671b52daa5699fce70dea3b6970e6` và scorer manifest SHA-256 `d92f39053a9b92f5d8301aa401ab382d9a3435d462b508195778616ce710ac76`; mẫu số 27 câu, 23 câu số. Phiếu chi tiết ở `runs/tv5-audit/dev27-postfix-20261228/` (nội bộ).
 - [x] Kiểm SHA-256 và chấm độc lập hai lượt `f7a601c` của Lanh; so từng câu với C2.1 trên cùng Gold/scorer. Số liệu và ngoại lệ D405 ghi ở phần Kết quả đã có.
-- [ ] Nhận và chấm đủ 27 câu bộ C trên cùng quy ước; đối chiếu B0 sau khi TV2 xác nhận mốc cùng nguồn và Gold, rồi cập nhật quyết định cổng Dev.
+- [x] Kiểm SHA-256 và chấm độc lập đủ 27 câu bộ C trên cùng Gold/scorer; xác nhận 16/27 đúng hành vi, 14/23 đúng số, 2 sai âm thầm, 9 lỗi thực thi. [Phiếu TV5 ngày 28/12](tv5-gd4-dev-c-va-roe-period-decision-20261228.md).
+- [x] Xác nhận TV2 đã đối chiếu mốc C2.1/B0 trên Dev-27 gốc cùng nguồn và quy tắc; duyệt nhãn kỳ ROE Dev-38 cho đúng 5 ID, báo song song điểm lịch sử và điểm điều kiện.
+- [ ] Nhận điểm B0 trên bộ B và bộ diễn đạt mới; chấm log Dev-38 từ bản mã mới; quyết định cổng chung sau vòng sửa và bộ câu chưa lộ.
 
 ### Cúc · TV2 · Bộ thực thi và đối chứng
 
@@ -110,6 +112,6 @@ Chấm mỗi lượt với `scripts/score_phase4.py --dev-run <thư-mục-kết-
 
 ## Điều kiện quyết định
 
-**Chưa khóa phiên mù.** TV5 đã xác nhận độc lập hai lượt `f7a601c` đạt ngưỡng Dev-27 gốc và đúng số tốt hơn C2.1 trên cùng Gold. Điểm bộ C chấm cục bộ giảm 5 câu đúng hành vi. Còn TV5 chấm độc lập bộ C, đối chiếu B0 trên cùng nguồn, rà hồi quy Dev-38 và ghi quyết định của nhóm. Khi đủ bằng chứng và xác nhận nguồn, cả nhóm ký, Hiền và Linh lập hồ sơ khóa với hash Gold và scorer.
+**Chưa khóa phiên mù.** TV5 đã xác nhận độc lập hai lượt `f7a601c` đạt ngưỡng Dev-27 gốc và đúng số tốt hơn C2.1 trên cùng Gold. Nhưng bộ C chấm độc lập giảm 5 câu đúng hành vi, nên **không đạt cổng diễn đạt lại**. Cần sửa nhóm lỗi, dùng bộ cách hỏi mới chưa lộ, đối chiếu B0 trên B/bộ mới và rà hồi quy Dev-38. Quyết định nhãn kỳ ROE Dev-38 là hậu kiểm và phải công bố song song hai điểm; không dùng để thay điểm lịch sử. Chỉ khi đủ bằng chứng và xác nhận nguồn, cả nhóm ký, Hiền và Linh lập hồ sơ khóa với hash Gold và scorer.
 
 [Kế hoạch vòng 2](ke-hoach-vong-2-gd4-20261221.md#7-quyết-định-sau-khi-chạy-dev) · [Phiếu TV5 ngày 27/12](tv5-gd4-new-dev-independent-check-20261227.md) · [Quy trình TV4](tv4-gd4-chay-mu.md)
