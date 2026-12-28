@@ -405,6 +405,8 @@ _ROE_MENTION_RE = re.compile(
     r"(?:(?P<total>toan bo|toan tap doan|hop nhat|tong)|(?:co dong\s+)?(?:cong ty\s+)?me)\b"
 )
 _ROE_DEN_BEFORE_RE = re.compile(r"\b(?:so voi|coi|chia(?: cho)?|mau so la)\s+(?:ca\s+)?$")
+# "Chia ROE A cho ROE B": A là tử số, khác "ROE A chia ROE B" (ROE ngay sau "chia" là mẫu số).
+_ROE_DIVIDE_BY_RE = re.compile(r"\bchia\s+((?:ca\s+)?roe\b(?:(?!\bchia\b)[^.,;?])*?)\s+cho\s+(?=(?:ca\s+)?roe\b)")
 _ROE_NUM_BEFORE_RE = re.compile(r"\btu so la\s+$")
 # Vai trò nêu ngay sau ROE. Không băng qua dấu câu hay "vốn", "số dư": "vốn bình quân làm mẫu số" nói về vốn.
 _ROE_ROLE_AFTER_RE = re.compile(
@@ -422,6 +424,7 @@ def _roe_pair_expected_order(q_norm: str) -> tuple[str, str] | None:
         "roe toan bo", q_norm,
     )
     q_norm = re.sub(r"\bty suat tuong ung cua (?:rieng )?co dong me\b", "roe me", q_norm)
+    q_norm = _ROE_DIVIDE_BY_RE.sub(r"\1 chia cho ", q_norm)
     mentions = list(_ROE_MENTION_RE.finditer(q_norm))
     scopes = ["total" if m["total"] else "parent" for m in mentions]
     if len(set(scopes)) < 2:
