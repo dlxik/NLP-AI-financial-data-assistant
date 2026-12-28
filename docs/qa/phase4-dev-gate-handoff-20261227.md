@@ -120,8 +120,21 @@ Chấm mỗi lượt với `scripts/score_phase4.py --dev-run <thư-mục-kết-
 - Verifier phân biệt cơ sở mẫu số ROE/ROA, đơn vị tỷ lệ và số lần, phạm vi ROE, và hai thành phần LNST/số dư NCI. Probe trên 32 cách hỏi vòng 2 chấp nhận mọi kế hoạch chuẩn và chặn mọi kế hoạch sai mẫu đã đăng ký trong script. Kết quả trên bộ probe đã biết dùng để kiểm hồi quy.
 - [ ] Cúc rà độc lập 27 kế hoạch chuẩn bằng `python -m pytest tests/c22/test_c22_dev27_gold_plans.py::test_dev27_all_gold_plans_pass_on_snapshot_v2`. Chờ xác nhận trước khi chạy mô hình.
 
+## Bàn giao B0 và bộ diễn đạt lại vòng tiếp theo
+
+TV3 đã kiểm SHA-256 gói `tv4-b0-dev27-b-c-20261228.zip` (`4235d8512873f6c304732d54f0d6bb43b5f39f598121994a5bbb2af32d789088`). Bảng chấm của Hiền dùng cùng Gold Dev-27 và `accepted_periods`. Gói kết quả lưu qua kênh nội bộ để Linh kiểm độc lập.
+
+| Tập B0 | Đúng hành vi | Đúng số | Sai âm thầm |
+|---|---:|---:|---:|
+| Bộ B | 2/27 (D402, D426) | 1/23 | 8/27 |
+| Bộ C | 1/27 (D401) | 1/23 | 8/27 |
+
+Hiền đã niêm phong 27 câu bộ D tại `dev27-d-private.zip`, SHA-256 `a3bfab98869cbe2a0f1f724534b573d10659b97665aa65940143839c58bd64ef`. Sau khi Cúc xác nhận 27 kế hoạch chuẩn, Lanh chốt commit cùng Hiền và Linh. Hai lượt Dev-27 gốc và lượt Dev-38 chạy trên đúng commit đó. Hiền giữ gói D và chuyển vào môi trường chạy khi tới bước đối chứng diễn đạt lại. Lanh ghi SHA-256, cấu hình, runtime và log theo từng lượt cho Linh.
+
+Nếu nhóm chọn B0 cho phiên mù, TV4 xác nhận dùng bản đóng băng `b0-1.2.zip`, SHA-256 `1c20a9fa3ddb5aeffafef48dacb9d32dd828d33e94be6c3fb774f0bda55488cd`. Cúc chuyển ZIP cho Hiền kiểm hash trước khi khóa.
+
 ## Điều kiện quyết định
 
-**Chưa khóa phiên mù.** TV5 đã xác nhận độc lập hai lượt `f7a601c` đạt ngưỡng Dev-27 gốc và đúng số tốt hơn C2.1 trên cùng Gold. Bộ C chấm độc lập giảm 5 câu đúng hành vi, nên **không đạt cổng diễn đạt lại**. Cần sửa nhóm lỗi, dùng bộ cách hỏi mới chưa lộ và đối chiếu B0 trên B/bộ mới. Dev-38 tại `f7a601c` đã có log và điểm cục bộ theo Gold lịch sử. TV5 cần chấm độc lập và báo song song kết quả theo chính sách kỳ ROE sau khi TV4–TV5 đăng ký Gold và hash. Chỉ khi đủ bằng chứng và xác nhận nguồn, cả nhóm ký, Hiền và Linh lập hồ sơ khóa với hash Gold và scorer.
+**Chưa khóa phiên mù.** TV5 đã xác nhận độc lập hai lượt `f7a601c` đạt ngưỡng Dev-27 gốc và đúng số tốt hơn C2.1 trên cùng Gold. Bộ C chấm độc lập giảm 5 câu đúng hành vi, nên **không đạt cổng diễn đạt lại**. Bản sửa kế tiếp đang chờ Cúc rà 27 kế hoạch chuẩn. Hai lượt Dev-27 gốc, Dev-38 và đối chứng bộ D cần kết quả trên commit sẽ khóa. TV5 chấm độc lập và báo song song điểm Dev-38 theo Gold lịch sử và chính sách kỳ ROE đã đăng ký. Cả nhóm ký khi đủ bằng chứng và xác nhận nguồn, rồi Hiền và Linh lập hồ sơ khóa với hash Gold và scorer.
 
 [Kế hoạch vòng 2](ke-hoach-vong-2-gd4-20261221.md#7-quyết-định-sau-khi-chạy-dev) · [Phiếu TV5 ngày 27/12](tv5-gd4-new-dev-independent-check-20261227.md) · [Quy trình TV4](tv4-gd4-chay-mu.md)
