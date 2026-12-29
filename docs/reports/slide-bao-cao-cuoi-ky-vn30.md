@@ -26,12 +26,12 @@
 ---
 
 ## Slide 3 · 4 "bẫy" ngôn ngữ & tài chính Việt Nam *(0:45)*
-**Vì sao câu hỏi tiếng Việt ngắn gọn lại dễ đánh lừa LLM?**
+**Vì sao câu hỏi tiếng Việt ngắn gọn lại dễ đánh lừa LLM?** *(Rút từ chuẩn mực kế toán VN & các công trình QA tài chính ACL/EMNLP)*
 
-1. **Bẫy đơn vị:** Biên lợi nhuận tăng từ 20% lên 25% là tăng **+5 điểm phần trăm**, khác hẳn tăng tương đối **+25%**.
-2. **Bẫy kỳ báo cáo:** Doanh thu *riêng Quý 3* khác với *lũy kế 9 tháng*; số dư *cuối năm* khác dòng phát sinh *cả năm*.
-3. **Bẫy phạm vi sở hữu:** ROE của *cổ đông công ty mẹ* khác với ROE *toàn tập đoàn*; vốn chủ âm hay mẫu số bằng 0 thì không được chia.
-4. **Bẫy phiên bản báo cáo:** Số liệu quý công bố ban đầu và số liệu sau kiểm toán có thể chênh lệch dù cùng một công thức.
+1. **Bẫy đơn vị (`%` vs điểm `%`):** Biên LN tăng từ 20% lên 25% là **+5 điểm %**, khác hẳn tăng tương đối **+25%** *(nguồn: lỗi scale/unit trong TAT-QA, ACL 2021; BizBench, ACL 2024)*.
+2. **Bẫy kỳ báo cáo (`Q` vs `YTD`):** Doanh thu *riêng Quý 3* khác *lũy kế 9 tháng*; số dư *cuối năm* khác dòng phát sinh *cả năm* *(nguồn: VAS 27 — BCTC giữa niên độ; Thông tư 200/2014/TT-BTC)*.
+3. **Bẫy ngành & phạm vi sở hữu:** Ngân hàng không có "Doanh thu thuần" mà dùng *Thu nhập lãi thuần*; ROE *cổ đông mẹ* khác ROE *toàn tập đoàn* *(nguồn: Thông tư 49/2014/TT-NHNN; Thông tư 202/2014/TT-BTC)*.
+4. **Bẫy phiên bản báo cáo:** Số liệu quý công bố ban đầu và số liệu sau kiểm toán/điều chỉnh hồi tố có thể chênh lệch dù cùng công thức *(nguồn: VAS 29; Thông tư 96/2020/TT-BTC, Khoản 5 Điều 14)*.
 
 ---
 
