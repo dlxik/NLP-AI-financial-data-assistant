@@ -1,17 +1,16 @@
-# Nội dung Slide Báo cáo Cuối kỳ (13 Slides — Trọng tâm Kỹ thuật)
+# Slide Báo cáo Cuối kỳ — Chuẩn 10 phút trình bày + 5 phút Q&A
 
-> **Cơ sở số liệu:** Báo cáo kỹ thuật cuối kỳ (`overleaf_report_nlp_vn30.zip`) & nhánh `main` tại `122ed00` (mã chạy chốt `f112091`).
-> **Phong cách trình bày:** Ngắn gọn, trực quan, tập trung vào kiến trúc kỹ thuật, số liệu đối chứng và bài học phương pháp luận.
+> **Bố cục thời gian:** **10 slides** (~1 phút/slide, tổng **10 phút**), bám sát 4 yêu cầu trọng tâm: **(1) Vấn đề BTL giải quyết · (2) Kiến thức NLP vận dụng & Vì sao · (3) Kết quả đạt được · (4) Sẵn sàng 5 phút Q&A**.
+> **Cơ sở số liệu:** Nhánh `main` (`122ed00`, mã chạy chốt `f112091`, báo cáo `overleaf_report_nlp_vn30.zip`).
 
 ---
 
-## Slide 1 · Trang bìa
-**Tiêu đề:** Trợ lý Hỏi Đáp Dữ liệu Tài chính Tiếng Việt trên Báo cáo Tài chính VN30  
-**Phụ đề:** Lớp ngữ nghĩa tài chính, kiểm soát sai âm thầm, đối chứng kiến trúc LLM và truy vết nguồn dữ liệu  
+## Slide 1 · Trang bìa *(0:00 – 0:30)*
+**Trợ lý Hỏi Đáp Dữ liệu Tài chính Tiếng Việt trên BCTC Doanh nghiệp VN30**  
+*Kiểm soát sai âm thầm bằng Semantic Parsing nhiều bước, Verifier nghiệp vụ và Truy vết nguồn*
 
-- **Đơn vị:** Viện Trí tuệ Nhân tạo — Trường Đại học Công nghệ — ĐHQGHN
-- **Học phần:** Xử lý ngôn ngữ tự nhiên · Tháng 12/2026
-- **Nhóm thực hiện (5 vai trò tách biệt):**
+- **Đơn vị:** Viện Trí tuệ Nhân tạo — Trường ĐH Công nghệ — ĐHQGHN · Học phần **Xử lý ngôn ngữ tự nhiên**
+- **Nhóm 5 thành viên (tách vai độc lập):**
   - Lê Hồng Phương Chi (`24022270` · TV1: Data & ETL)
   - Nguyễn Thị Thu Cúc (`24022273` · TV2: Semantic Layer, B0 & C)
   - Nguyễn Thị Lan Anh (`24022256` · TV3: LLM Pipeline, Sandbox & Demo M5)
@@ -20,196 +19,130 @@
 
 ---
 
-## Slide 2 · Bài toán & Bốn "bẫy kỹ thuật" gây sai âm thầm
-**Thông điệp chính:** Thách thức lớn nhất của QA tài chính không phải trả lời trôi chảy, mà là chống **sai âm thầm** (*con số trông hợp lý nhưng sai bản chất và không cảnh báo*).
+## Slide 2 · Trọng tâm vấn đề BTL giải quyết *(0:30 – 1:30)*
+**Bài toán:** Chuyển câu hỏi tài chính tiếng Việt nhiều bước thành con số chính xác, có truy vết về ô BCTC gốc và **không sai âm thầm**.
 
-1. **Bẫy đơn vị (`%` vs `pp` vs `times`):** Biên LN tăng từ 20% → 25% là `+5 pp` (`0,05`), khác với tăng tương đối `+25%` (`0,25`); "gấp mấy lần" phải dùng `times`.
-2. **Bẫy kỳ báo cáo (`Q` vs `YTD` vs `FY`):** Doanh thu riêng `Q3` khác lũy kế `9M`; số dư cuối năm (`2024Q4`) khác dòng phát sinh cả năm (`FY2024`).
-3. **Bẫy ngành & phạm vi sở hữu:** Ngân hàng không có "Doanh thu thuần" (phải hỏi làm rõ `NII` vs `TOI`); ROE cổ đông mẹ (`roe_ttm`) khác ROE toàn tập đoàn (`roe_total`); vốn âm / mẫu số 0 phải báo `not_meaningful`.
-4. **Bẫy phiên bản báo cáo (`report_version`):** Cùng công thức đúng nhưng chạy trên báo cáo quý gốc vs kiểm toán/trình bày lại sẽ ra số khác nhau.
+**Vì sao LLM thông thường thất bại (4 "bẫy" ngôn ngữ — nghiệp vụ Việt Nam)?**
+1. **Đơn vị (`%` vs `pp` vs `times`):** Biên LN 20% → 25% là `+5 pp` (`0,05`), không phải `+25%`; "gấp mấy lần" là `times`.
+2. **Kỳ báo cáo (`Q` vs `YTD` vs `FY`):** Doanh thu riêng `Q3` khác lũy kế `9M`; số dư cuối năm (`2024Q4`) khác dòng phát sinh cả năm (`FY2024`).
+3. **Mơ hồ ngữ nghĩa ngành & phạm vi:** Ngân hàng không có "Doanh thu thuần" (phải hỏi lại `NII` vs `TOI`); ROE cổ đông mẹ (`roe_ttm`) ≠ ROE toàn tập đoàn (`roe_total`).
+4. **Phiên bản báo cáo (`report_version`):** Cùng công thức đúng nhưng chạy trên BCTC quý gốc vs kiểm toán sẽ ra số khác nhau.
 
-> *Ghi chú trình bày:* Nhấn mạnh mục tiêu cốt lõi là so sánh có kiểm soát các kiến trúc (quy tắc, LLM viết code, LLM lập kế hoạch JSON) dưới cùng một thước đo sai âm thầm.
-
----
-
-## Slide 3 · Kiến trúc hệ thống 5 tầng & Cơ chế tách biệt 5 vai
-**Thông điệp chính:** Mọi phương pháp dùng chung Snapshot khóa và Hợp đồng đầu ra để cô lập từng nguồn lỗi.
-
-```
-[Câu hỏi tiếng Việt + Ngày hỏi as_of_date]
-        │
-        ├──► B0 (Quy tắc đóng băng b0-1.2) ──────────────────────┐
-        ├──► A / B (LLM sinh Pandas / gọi hàm) ──► Sandbox cô lập├──► Semantic Layer v1.0
-        └──► C1 / C2.1 / C2.2 (LLM JSON + Verifier 2 tầng) ──────┘      (14+2 chỉ số, R1–R14, T1–T8)
-                                                                                 │
-                                                                         Snapshot VN30
-                                                                     (long 9.578 / wide 868)
-                                                                                 │
-                              ┌──────────────────────────────────────────────────┴────────────────────┐
-                              ▼                                                                       ▼
-                Hợp đồng đầu ra (6 trạng thái)                                        Demo M5 (Streamlit)
-                + Bộ chấm 4 đại lượng & Bootstrap                                     + Truy vết trang/dòng PDF
-```
-
-- **Ba cặp đối chứng khoa học:** `B0 vs C` (cô lập hiểu câu), `A vs B` (đo tác dụng Lớp ngữ nghĩa), `B vs C / C2.1 vs C2.2` (đánh đổi linh hoạt vs kiểm soát trước thực thi).
-- **Tách vai chống rò rỉ:** Người viết hàm (TV2) ≠ Người giữ Test & tính Gold (TV4) ≠ Người tối ưu LLM (TV3) ≠ Người chấm độc lập (TV5).
+> **Câu hỏi nghiên cứu:** So sánh có kiểm soát giữa *luật (B0)*, *LLM sinh mã (A/B)* và *LLM lập kế hoạch có cấu trúc + kiểm tra (C1/C2.1/C2.2)* về **độ đúng hành vi** và **tỷ lệ sai âm thầm**.
 
 ---
 
-## Slide 4 · Kho dữ liệu VN30 & Kiểm toán nguồn (TV1 + TV5)
-**Thông điệp chính:** Dữ liệu sạch có khóa toàn vẹn SHA-256 và đối chiếu trực tiếp xuống báo cáo PDF gốc.
+## Slide 3 · Kiến thức NLP đã vận dụng & Vì sao chọn *(1:30 – 2:45)*
+**Trọng tâm kỹ thuật NLP xuyên suốt hệ thống:**
 
-| Phiên bản | Quy mô | Vai trò & Toàn vẹn (SHA-256) |
+| Kiến thức / Kỹ thuật NLP | Áp dụng ở đâu? | Vì sao chọn cho bài toán này? |
 |---|---|---|
-| **Snapshot v1.0** | 26 mã VN30 (15 phi TC, 11 NH), 2020Q1–2026Q3 | 9.582 dòng long / 858 wide (`f883d64e…`) — khóa cho GĐ3 |
-| **Snapshot v2.0** | 9.578 dòng long / 868 wide | `9e299c28…` — cách ly (quarantine) 3 ô lỗi audit, dùng cho GĐ4 |
-| **Snapshot v3.0** | 9.801 dòng thô (B1) / 10.429 DuckDB (D) | `c0b85a81…` — kiểm tích hợp cho 2 thí nghiệm phụ B1 & D |
-
-- **Schema `fact_financials`:** Giá trị nguyên `int64` (VND), khóa tổ hợp `(ticker, period, item_code, scope, report_version, as_of_date)`, truy vết `derived_from` và `source_report_id`.
-- **Kiểm toán 100 mẫu phân tầng:** `95/100` khớp ban đầu → **`96/100` đạt** sau phụ lục giải trình (100% có `pdf_page`, 4 ca ngoại lệ công khai).
-- **Hồ sơ 52 báo cáo nguồn (GĐ4):** **`52/52` report ID verified** (38 PDF unique có hash); chốt minh bạch `H416` (`accepted_with_evidence`) và `H432` (`CTG FY2022` gắn cờ `source_unverified`).
-
----
-
-## Slide 5 · Lớp ngữ nghĩa (Semantic Layer v1.0) & B0 đóng băng (TV2)
-**Thông điệp chính:** Đưa toàn bộ nghiệp vụ kế toán Việt Nam ra khỏi LLM, đóng gói thành thư viện tất định có kiểm thử.
-
-- **Danh mục 3 lớp (`semantic_schema_audit_v1`):**
-  - 12 khoản mục gốc (`BS.*`, `IS.*`),
-  - **14 chỉ số chính thức** + 2 chỉ số phụ (`bank_interest_income`, `roe_total`),
-  - Phép biến đổi cửa sổ/so sánh (`q`, `ytd`, `ttm`, `yoy`, `qoq`, `_pp`, `_delta`).
-- **Hệ quy tắc số liệu khó (R1–R14, T1–T8):** Ngưỡng mẫu gần 0 ($10^9$ VND), bình quân 2 điểm bắt buộc cho ROE/ROA (cấm lấy số cuối kỳ thay thế), chặn thay thế "doanh thu thuần" ngân hàng (R9), lọc `as_of_date <= question_date`.
-- **Truy vết tự động:** Mọi hàm `get_metric()` trả kèm công thức tiếng Việt và danh sách ô nguồn (`item_code`, `period`, `value`, `source_ref`, `source_report_id`).
-- **Cô lập B0 đóng băng (`scripts/b0_frozen.py`):** Chạy `b0-1.2.zip` (`1c20a9fa…`) ở tiến trình con độc lập (`-E -P`), kiểm cứng SHA-256 và chặn nạp nhầm `src/fin_assistant`; bắt buộc qua `--b0-zip` trong runner phiên mù.
+| **Rule-based Semantic Parsing & Entity/Slot Extraction** | Hệ nền `B0` (`b0-1.2`) | Tách mã, kỳ, chỉ số, phép toán tất định; làm mốc chuẩn so với LLM. |
+| **Program of Thoughts (PoT) / Code Generation** | Nhánh `A` & `B` | Tách bước suy luận ngôn ngữ khỏi tính toán số học (chạy trong Sandbox). |
+| **Structured Output / JSON Schema Parsing** | Nhánh `C1`, `C2.1`, `C2.2` | Cấm LLM viết code tự do, ép đầu ra đúng lược đồ để loại bỏ lỗi cú pháp. |
+| **Question Decomposition & Sub-query Planning** | Nhánh `C2.2` | Phân rã câu hỏi ghép tiếng Việt thành đồ thị câu hỏi con `Q1..Qk`. |
+| **Neuro-symbolic Verification & Self-Repair** | `Verifier 2 tầng` + `Repair` | Kiểm tra ý định tiếng Việt so với kế hoạch JSON trước khi chạy; sửa có ngân sách. |
+| **Selective QA & Ambiguity Detection** | `Output Contract` (6 trạng thái) | Biết **hỏi lại** khi mơ hồ (ROE/ngân hàng) và **từ chối** khi thiếu dữ liệu. |
+| **NLP Evaluation, Kappa & Paraphrase Robustness** | Bộ chấm 4 đại lượng & Bộ B/C/D | Đo đồng thuận (`κ = 0,8843`), chống overfit từ khóa và kiểm định Bootstrap 2.000 lần. |
 
 ---
 
-## Slide 6 · Benchmark, Output Contract & Bộ chấm 4 đại lượng (TV4 + TV5)
-**Thông điệp chính:** Đánh giá hành vi toàn diện trên mẫu số đầy đủ, phân biệt rõ *trả sai*, *hỏi thừa*, *báo thiếu* và *lỗi kỹ thuật*.
+## Slide 4 · Kiến trúc 5 tầng & Dữ liệu kiểm toán chuẩn hóa *(2:45 – 3:45)*
+*(Chèn Hình `fig_architecture.png`)*
 
-- **Bộ Benchmark phân tầng (chống rò rỉ):**
-  - 30 Pilot · 38 Dev-38 · 42 Test GĐ3 (**Cohen's $\kappa = 0,8843$**) · 27 Dev-27 GĐ4 (+ 4 bộ diễn đạt A/B/C/D) · 36 câu giữ riêng GĐ4 (TV4–TV5 khớp 36/36 nhãn, 30/30 số).
-- **Output Contract (6 trạng thái bắt buộc):** `ok` · `empty_valid` · `missing_data` · `not_meaningful` · `needs_clarification` · `not_applicable`. Loại bỏ hoàn toàn cảnh báo chung chung không nêu mã/kỳ/ô.
-- **4 đại lượng bắt buộc trên mẫu số toàn phần $N$:**
-  - Tỷ lệ trả lời ($A/N$) · Sai trong đã trả lời ($W/A$) · Đúng toàn bộ ($(A-W)/N$) · **Sai âm thầm ($S_{\text{silent}}/N$)**.
-- **Kiểm định thống kê & độ bền:** Đã qua bài *"tấn công bộ chấm"* (4 kịch bản giả lập gian lận); ước lượng chênh lệch bằng **Bootstrap 2.000 lần theo cụm họ câu** (không gộp 3 seed thành mẫu độc lập).
-
----
-
-## Slide 7 · Kết quả Test mù GĐ3 (798 lượt, 42 câu ghép): Bùng nổ sai âm thầm
-**Thông điệp chính:** Cho LLM tự sửa lỗi lập trình Python giúp chạy ra số nhiều hơn, nhưng làm **sai âm thầm tăng vọt lên 95,2%**.
-
-*(Mô hình `qwen2.5:3b`, 3 seed `11/22/33`, Snapshot v1.0, `Scorer v1.2`)*
-
-| Hệ thống & Chế độ | Tỷ lệ trả lời ($A/N$) | Sai trong đã trả lời ($W/A$) | Đúng toàn bộ | **Sai âm thầm / $N$** |
-|---|---:|---:|---:|---:|
-| **B0** · lần đầu | 14,3% | 100% | **0%** | 14,3% |
-| **A** · lần đầu | 23,8% | 100% | **0%** | 23,8% |
-| **A · được sửa** | **95,2%** | 100% | **0%** | **95,2%** |
-| **B** · lần đầu / được sửa | 0% / 2,4% | N/A / 100% | **0%** | 0% / 2,4% |
-| **C1** · lần đầu / được sửa | 14,3% / 14,3% | 100% | **0%** | 14,3% / 14,3% |
-
-- **Nhánh A (LLM + Pandas):** Sandbox v1.0 vượt qua **12/12 ca kiểm thử bảo mật**, nhưng vòng sửa lỗi kỹ thuật chỉ vá cú pháp Python, khiến 40/42 câu chạy ra con số sai bản chất tài chính.
-- **Nhánh B:** Mô hình 3B nghẽn ở giao diện gọi thư viện + viết logic ghép (`0% → 2,4%`).
-- **Nhánh C1:** An toàn hơn A (`14,3%` vs `95,2%` sai âm thầm) nhờ dừng báo `unsupported` ở `108/126` lượt — nhưng độ phủ quá thấp.
+- **Kho dữ liệu VN30 (`Snapshot v1.0 / v2.0`):** **26 mã** (15 phi tài chính, 11 ngân hàng), 2020Q1–2026Q3, `9.578` dòng long / `868` dòng wide, khóa cứng SHA-256.
+- **Kiểm toán nguồn gốc:**
+  - Đối chiếu **100 mẫu phân tầng** với PDF gốc: **`96/100` đạt** (4 ngoại lệ công khai, 100% có `pdf_page`).
+  - Xác minh **52/52 báo cáo nguồn** (38 PDF unique có hash) cho tập giữ riêng GĐ4.
+- **Lớp ngữ nghĩa (`Semantic Layer v1.0`):** Đóng gói **14 chỉ số chính thức + 2 chỉ số phụ** cùng quy tắc **R1–R14, T1–T8** (ngưỡng mẫu gần 0, bình quân 2 điểm ROE/ROA, chặn thay thế doanh thu ngân hàng) và tự động trả về tọa độ `source_ref` / `source_report_id`.
+- **Cô lập đánh giá:** Tách 5 vai trò độc lập (TV1–TV5), gói `b0-1.2.zip` chạy tiến trình riêng (`b0_frozen.py`, SHA-256 `1c20a9fa…`).
 
 ---
 
-## Slide 8 · Chẩn đoán 3 nguyên nhân gốc từ 16 ca lỗi mẫu GĐ3
-**Thông điệp chính:** Muốn tăng độ đúng thực sự phải giải quyết đồng thời **ngôn ngữ truy vấn**, **phiên bản dữ liệu** và **ngữ cảnh hỏi lại**.
+## Slide 5 · Giao thức đánh giá chống rò rỉ & Bộ chấm 4 đại lượng *(3:45 – 4:40)*
+**Vì sao không thể chỉ báo 1 con số Accuracy?** Một hệ thống đoán bừa ra số sai nguy hiểm hơn nhiều so với hệ thống biết dừng lại hoặc hỏi làm rõ.
 
-1. **Giới hạn biểu đạt của `C1` (`c-query-1.0`):**
-   - Thử viết truy vấn chuẩn bằng tay trên 27 câu ghép GĐ4: **20/27 câu không biểu đạt được** (ghép 2 chỉ tiêu cùng kỳ, cộng dồn nhiều năm, biến động đại lượng tự ghép, so sánh 2 chỉ số dẫn xuất) vì thiếu bước trung gian.
-2. **Lệch phiên bản báo cáo nguồn (14 ca số học chẩn đoán):**
-   - Tính trực tiếp từ ô nguồn niêm phong: khớp Gold **14/14**.
-   - Chạy đúng công thức đó trên Snapshot v1.0: chỉ khớp **6/14** (7 lệch phiên bản, 1 thiếu ô).
-3. **Đánh mất ngữ cảnh khi hỏi lại (2 ca ROE):**
-   - `C1` đưa đúng 2 lựa chọn ROE nhưng làm mất `ticker` và `period` theo yêu cầu Output Contract.
-
-> *Chuyển tiếp sang GĐ4:* Giữ nguyên điểm GĐ3 đã niêm phong → chuyển Snapshot v2.0 + nâng mô hình lên `qwen2.5:7b` + thiết kế kiến trúc kế hoạch nhiều bước có kiểm chứng **C2.2**.
+- **Output Contract (6 trạng thái):** `ok` · `empty_valid` · `missing_data` · `not_meaningful` · `needs_clarification` · `not_applicable` (loại bỏ cảnh báo chung chung).
+- **4 đại lượng trên mẫu số toàn phần $N$:**
+  - Tỷ lệ trả lời ($A/N$) · Tỷ lệ sai trong lượt đã trả lời ($W/A$) · Đúng toàn bộ ($(A-W)/N$) · **Sai âm thầm ($S_{\text{silent}}/N$)**.
+- **Bộ Benchmark đa tầng (chống rò rỉ):**
+  - 30 Pilot · 38 Dev-38 · 42 Test GĐ3 (**Cohen's $\kappa = 0,8843$**) · 27 Dev-27 GĐ4 (+ 4 bộ diễn đạt A/B/C/D) · 36 Holdout GĐ4 (TV4–TV5 khớp 36/36 nhãn, 30/30 số).
+- **Kiểm định chặt chẽ:** Đã qua bài *"tấn công bộ chấm"* (4 kịch bản giả lập gian lận) + **Bootstrap 2.000 lần theo cụm họ câu**.
 
 ---
 
-## Slide 9 · Kiến trúc GĐ4: C2.2 Sub-query Plan & Verifier 2 tầng (TV2 + TV3)
-**Thông điệp chính:** Biến JSON hợp lệ cú pháp thành **kế hoạch hợp lệ nghiệp vụ** trước khi tính toán.
+## Slide 6 · Kết quả GĐ3 (798 lượt, 42 câu ghép): Phát hiện cốt lõi *(4:40 – 5:45)*
+*(Chèn Hình trái của `fig_gd3_gd4_results.png`)*
 
-```
-Câu hỏi ─► LLM (7B) ─► JSON { decomposition + plan (Q1..Qk) }
-                             │
-                             ▼
-                    [1. Parser đồ thị & kỳ] ──► Lỗi cú pháp/kỳ ──► Repair (giữ JSON cũ ở lượt 1)
-                             │
-                             ▼
-                    [2. Verifier 2 tầng]
-                      • Lỗi CỨNG (chặn tuyệt đối): nhầm BS.NCI vs LNST NCI, sai mẫu số cuối năm/bình quân,
-                        đảo chiều chia ROE, xung đột phạm vi ROE chưa hỏi lại, sai đơn vị VND/pp/times
-                      • Tín hiệu MỀM: nhắc 1 lần trong repair, ghi cờ audit nếu giữ nguyên
-                             │
-                             ▼
-                    [3. Executor tất định trên FactStore] ─► Số + Công thức + Trace + Ô nguồn
-```
+| Hệ thống (`qwen2.5:3b`, 3 seed) | Tỷ lệ trả lời ($A/N$) | Đúng toàn bộ | **Sai âm thầm / $N$** |
+|---|---:|---:|---:|
+| `B0` (quy tắc) | 14,3% | 0% | 14,3% |
+| `A` (LLM + Pandas) · lần đầu | 23,8% | 0% | 23,8% |
+| **`A` (LLM + Pandas) · tự sửa** | **95,2%** | **0%** | **95,2%** |
+| `B` (LLM + hàm chuẩn) · tự sửa | 2,4% | 0% | 2,4% |
+| `C1` (JSON giới hạn) · tự sửa | 14,3% | 0% | 14,3% |
 
-- **Kiểm chứng ngoại tuyến tại `f112091`:** **81/81 kế hoạch chuẩn** (27 câu × 3 bộ gốc/B/C) đạt 100%; bộ kiểm thử toàn dự án đạt **991/991 test**.
+**Chẩn đoán 3 nguyên nhân gốc (từ 16 ca lỗi mẫu độc lập):**
+1. **Tự sửa mã làm bùng nổ sai âm thầm ở A (`23,8% → 95,2%`):** vá được lỗi cú pháp Python nhưng sai kỳ/đơn vị/công thức tài chính (dù Sandbox đạt 12/12 ca bảo mật).
+2. **`C1` không biểu đạt được 20/27 cấu trúc câu ghép** (thiếu bước trung gian → báo `unsupported` 108/126 lượt).
+3. **Lệch phiên bản nguồn (`6/14` khớp Snapshot v1.0 vs `14/14` trên ô niêm phong)** & **mất mã–kỳ khi hỏi lại ROE**.
 
 ---
 
-## Slide 10 · Kết quả kiểm định GĐ4 tại `f112091`: Dev-27 & Đối chứng
-**Thông điệp chính:** Trên Dev-27 gốc, `C2.2` đạt **21/27 đúng hành vi, 0 sai âm thầm**, vượt trội hoàn toàn `C2.1` và `B0`.
+## Slide 7 · Giải pháp GĐ4: Kiến trúc C2.2 (Sub-query Plan + Verifier 2 tầng) *(5:45 – 6:45)*
+**Ý tưởng NLP cốt lõi:** Chuyển từ *sinh mã tự do* sang **phân rã kế hoạch nhiều bước có kiểm chứng ngữ nghĩa trước khi tính**.
 
-*(Chấm độc lập TV5 tại `aa133f2` · `qwen2.5:7b`, seed 11, Snapshot v2.0, `accepted_periods`)*
-
-| Hệ thống & Phiên bản | Chế độ | Đúng hành vi | Đúng số (`ok`) | **Sai âm thầm** | Lỗi thực thi |
-|---|---|---:|---:|---:|---:|
-| `B0` (`main` / đóng băng) | `first_pass` | 2/27 | 2/23 | 9/27 | 0 |
-| `C2.1` (`v2.1.1`) | `repair` | 11/27 | 7/23 | 13/27 | 2 |
-| `C2.2` (`v0.7.1`, `ctx=6144`) | `repair` | 18/27 | 14/23 | 5/27 | 4 |
-| `C2.2` (`v0.8` r1) | `repair` | 20/27 | 16/23 | 3/27 | 4 |
-| **`C2.2` (`f112091`, cả 2 lượt)** | **`repair`** | **21/27** | **17/23** | **0/27** | **6** |
-| `C2.2` (`f112091`, suy ra) | `first_pass` | 13/27 | 10/23 | 0/27 | — |
-
-- **Ổn định tuyệt đối:** 2 lượt độc lập trên cùng máy trùng nhau từng byte (`decisions.jsonl` SHA-256 `40a1cef8…`, dao động = 0).
-- **Vượt trội có ý nghĩa thống kê (Bootstrap 95% theo 9 họ):** `C2.2 − C2.1` tăng đúng số từ **+18 đến +68 điểm %** và giảm sai âm thầm từ **−70 đến −26 điểm %**.
+1. **Bước 1 — Decomposition & Sub-query Plan (`qwen2.5:7b`):** LLM phân rã câu tiếng Việt thành ý định (`intent`, `tickers`, `periods`, `ownership_scope`, `expected_unit`) và đồ thị bước `Q1..Qk` (`lookup`, `add/subtract/multiply/divide`, `avg`, `pct_change`, `diff_pp`).
+2. **Bước 2 — Parser đồ thị & kỳ:** Kiểm tra DAG, toán hạng tham chiếu bước trước, định dạng kỳ rõ ràng (`FY`/`Q`/`YTD`).
+3. **Bước 3 — Verifier 2 tầng (Neuro-symbolic Guard):**
+   - **Chặn cứng:** nhầm số dư `BS.NCI` với LNST cổ đông thiểu số, dùng bình quân khi đề đòi số cuối năm, đảo chiều chia ROE, xung đột phạm vi ROE chưa hỏi lại, sai đơn vị `VND/pp/times`.
+   - **Tín hiệu mềm:** nhắc sửa 1 lần trong `repair` (tối đa 3 lượt gọi, giữ JSON cũ ở lượt sửa đầu).
+4. **Bước 4 — Executor tất định:** Tính trên `FactStore` + gắn trace & ô nguồn → **81/81 kế hoạch chuẩn đạt 100%**.
 
 ---
 
-## Slide 11 · Khái quát hóa diễn đạt (Bộ B → C → D) & Hồi quy Dev-38
-**Thông điệp chính:** Khắc phục tình trạng quá khớp Dev gốc; đạt ngưỡng cổng Dev trên **Bộ D chưa từng lộ**.
+## Slide 8 · Kết quả đột phá GĐ4 tại `f112091`: Dev-27 & Khái quát hóa Bộ D *(6:45 – 7:55)*
+*(Chèn Hình phải của `fig_gd3_gd4_results.png` và `fig_dev38_and_paraphrase.png`)*
 
-- **Tiến trình khái quát hóa (27 câu đổi hoàn toàn cách hỏi tiếng Việt):**
-  - Bộ B (`v0.8` r1): `9/27` (`9` sw) — tụt mạnh do overfit & lỗi mềm ROE thả qua `D425/D426`.
-  - Bộ B (`39f264d`): `13/27` (`7` sw) → Bộ C (`f7a601c`): `16/27` (`2` sw).
-  - **Bộ D mới chưa lộ (`f112091`, độ giống tối đa `0,680`):** **`19/27` đúng hành vi, `15/23` đúng số, `2/27` sai âm thầm** (chỉ giảm đúng 2 câu so với gốc `21/27` → **Đạt ngưỡng cổng Dev!**; đối chứng `B0` đóng băng trên Bộ D chỉ đạt `3/27`, `7` sw).
-- **Hồi quy Dev-38 (`pdf-candidate`, `f112091`):**
-  - Gold lịch sử: **33/38** (`0` lỗi thực thi; vượt xa `C2.1` `12/38`).
-  - Chính sách kỳ ROE 5 ID đã duyệt (`D2R01/03/05/07/09`): **38/38, 0 sai âm thầm** (`first_pass` `29/38, 0 sw`).
-- **Phát hiện quan trọng về tái lập runtime:** Probe `D414/D418` trên 2 máy trùng model digest (`845dbda0…`) và trùng byte request vẫn lệch phản hồi đầu do khác bản Ollama (`0.5.7` CUDA `batch 512` vs `0.40.26` CPU `batch 1024`) → bắt buộc khóa cứng thông số runtime.
+| Tập (`qwen2.5:7b`, chấm độc lập TV5) | Hệ thống | Đúng hành vi | Đúng số | **Sai âm thầm** |
+|---|---|---:|---:|---:|
+| Dev-27 gốc | `B0` / `C2.1` | 2/27 / 11/27 | 2/23 / 7/23 | 9/27 / 13/27 |
+| **Dev-27 gốc (`f112091`, 2 lượt)** | **`C2.2 repair`** | **21/27** | **17/23** | **0/27** |
+| Bộ B (`39f264d`) → Bộ C (`f7a601c`) | `C2.2 repair` | 13/27 → 16/27 | 10/23 → 14/23 | 7/27 → 2/27 |
+| **Bộ D mới chưa lộ (`f112091`)** | **`C2.2 repair`** | **19/27** | **15/23** | **2/27** |
+| **Dev-38 `pdf-candidate` (`f112091`)** | **`C2.2 repair`** | **33/38** (*38/38* ROE) | **33/38** (*38/38*) | **5/38** (*0/38*) |
 
----
-
-## Slide 12 · Demo truy vết nguồn (M5), Kiểm thử & Phiên mù 36 câu
-**Thông điệp chính:** Đưa hệ thống từ phòng thí nghiệm tới giao diện minh bạch, có thể kiểm chứng ngược về PDF gốc.
-
-- **Ứng dụng Demo M5 (`scripts/demo_m5_app.py`, Streamlit):**
-  1. Hiển thị **câu hiểu lại** (mã, kỳ, chỉ số, phạm vi cổ đông).
-  2. Hiển thị **kết quả số kèm kỳ và phiên bản báo cáo**.
-  3. Hiển thị **công thức áp dụng** & chuỗi bước kế hoạch.
-  4. Hiển thị **cảnh báo định vị cụ thể** + khuyến cáo miễn trừ đầu tư.
-  5. **Truy vết ngược về ô nguồn & trang/dòng PDF** (nối CSV locator TV1/TV5) + xuất **JSON tái lập** kèm hash Snapshot/config.
-- **Độ phủ kiểm thử & Tái lập:** **991 test Python đạt** (gồm 2/2 test `b0-1.2.zip` thật, 81/81 kế hoạch chuẩn) + 22 test giao thức Node + `scripts/run_phase4_reproduce.py`.
-- **Trạng thái phiên mù GĐ4 (36 câu giữ riêng — 252 lượt):** 5/5 thành viên đã ký biên bản chốt cổng (`122ed00`), khóa `lock.approved.json` (`160162cf…`) trên bản clone `core.autocrlf=false` (`scorer_sha256` toàn LF `d09cf986…`) và đã kích hoạt chạy ngầm.
+- **Vượt trội có ý nghĩa thống kê:** `C2.2` hơn `C2.1` **+10 câu đúng số** (Bootstrap CI 95%: `+18` đến `+68` điểm %) và giảm **13 sai âm thầm** (`−70` đến `−26` điểm %); 2 lượt Dev-27 gốc **trùng byte 100%** (dao động = 0).
+- **Khái quát hóa đạt ngưỡng cổng Dev:** Trên **Bộ D hoàn toàn mới chưa từng lộ** (độ giống tối đa `0,680`), `C2.2` giữ **19/27** (giảm đúng 2 câu, đạt trần `≤ 2`), vượt xa `B0` đóng băng (`3/27`, 7 sw).
+- **Phát hiện tái lập runtime:** Probe `D414/D418` cho thấy khác phiên bản Ollama (`0.5.7` CUDA vs `0.40.26` CPU) làm lệch phản hồi đầu dù cùng model digest → bắt buộc khóa cứng môi trường.
 
 ---
 
-## Slide 13 · Đối chiếu M1–M5, Giới hạn & Hướng phát triển
-**Thông điệp chính:** Hoàn thành nền tảng kỹ thuật M1–M5, công khai trung thực giới hạn và định hướng mở rộng rõ ràng.
+## Slide 9 · Demo truy vết nguồn (M5), Kiểm thử & Phiên mù 36 câu *(7:55 – 8:55)*
+- **Demo tương tác M5 (`scripts/demo_m5_app.py` — Streamlit):**
+  - Nhập câu hỏi tiếng Việt → hiển thị đủ **5 yếu tố**: *(1)* Câu hiểu lại (mã, kỳ, chỉ số, phạm vi), *(2)* Con số kèm kỳ & phiên bản báo cáo, *(3)* Công thức & đồ thị bước, *(4)* Cảnh báo định vị cụ thể + disclaimer đầu tư, *(5)* **Truy vết ngược tới mã báo cáo & trang/dòng PDF gốc** + xuất JSON tái lập.
+- **Độ tin cậy kỹ thuật:** **991/991 test Python đạt** (gồm 2/2 test gói `b0-1.2.zip` thật, 81/81 kế hoạch chuẩn) + 22 test Node + `scripts/run_phase4_reproduce.py`.
+- **Phiên mù 36 câu GĐ4 (252 lượt):** Đã đạt cổng Dev, ký duyệt 5/5 thành viên (`122ed00`) và lập hồ sơ khóa `lock.approved.json` (`160162cf…`, `scorer_sha256` toàn LF `d09cf986…`) trên bản clone `core.autocrlf=false`.
 
-| Mục tiêu | Trạng thái | Bằng chứng cốt lõi |
-|---|---|---|
-| **M1 (Dữ liệu)** | **Đạt** | 26 mã VN30, Snapshot v1/v2/v3 có SHA-256, audit 100 mẫu (96/100) & 52/52 báo cáo |
-| **M2 (Chỉ số)** | **Đạt** | 14+2 chỉ số, quy tắc R1–R14 & T1–T8, `semantic_schema_audit_v1`, 991 test đạt |
-| **M3 (Benchmark)** | **Đạt** | 30 Pilot, 38 Dev, 42 Test ($\kappa = 0,8843$), 27 Dev-GĐ4 (+A/B/C/D), 36 Holdout |
-| **M4 (Thực nghiệm)** | **Đạt GĐ3 & Cổng Dev** | 798 lượt GĐ3 + chẩn đoán 16 ca + vòng `f112091` đạt cổng + khóa phiên mù 252 lượt |
-| **M5 (Demo & Tái lập)** | **Đạt xây dựng** | Demo Streamlit truy vết PDF + xuất JSON tái lập + `run_phase4_reproduce.py` |
+---
 
-- **Giới hạn công khai:** (1) 26 mã VN30 & 9 họ câu thiết kế; (2) thiếu `total_liabilities` ngân hàng ở Snapshot khóa & ca `CTG FY2022` `source_unverified`; (3) `faithfulness = N/A`; (4) chưa chạy ablation tách riêng prompt/verifier.
-- **Hướng phát triển:** (1) Định tuyến kết hợp `B0` (câu đơn) + `C2.2` (câu ghép) để tối ưu tốc độ; (2) Thực nghiệm ablation & hoán đổi thực thể đo `faithfulness`; (3) Mở rộng dữ liệu ngân hàng & quản lý đa phiên bản báo cáo tự động.
+## Slide 10 · Tổng kết M1–M5, Giới hạn & Hướng phát triển *(8:55 – 10:00)*
+- **Hoàn thành đủ 5 mục tiêu M1–M5:** Dữ liệu VN30 kiểm toán PDF (`M1`) · Lớp ngữ nghĩa 14+2 chỉ số (`M2`) · Benchmark chống rò rỉ $\kappa = 0,8843$ (`M3`) · Thực nghiệm GĐ3 + bước nhảy C2.2 GĐ4 (`M4`) · Demo truy vết PDF & 991 test tái lập (`M5`).
+- **Giá trị cốt lõi rút ra:** Trong bài toán NLP định lượng có rủi ro cao (tài chính), **tách lập luận có cấu trúc + kiểm chứng nghiệp vụ trước thực thi (`C2.2`)** an toàn và hiệu quả hơn hẳn để LLM tự viết code (`A`), triệt tiêu sai âm thầm từ `95,2%` (GĐ3) xuống `0%` trên Dev-27 và `2/27` trên Bộ D chưa lộ.
+- **Giới hạn công khai:** 26 mã VN30 & 9 họ câu; thiếu `total_liabilities` ngân hàng ở Snapshot khóa & ca `CTG FY2022` `source_unverified`; `faithfulness = N/A`; chưa tách ablation riêng prompt vs verifier.
+- **Hướng phát triển:** Định tuyến lai `B0` (câu đơn) + `C2.2` (câu ghép); thực nghiệm ablation & hoán đổi thực thể đo `faithfulness`; mở rộng dữ liệu ngân hàng & đa phiên bản tự động.
+
+---
+
+## Phụ lục chuẩn bị cho 5 phút Q&A (Câu hỏi giảng viên hay hỏi & cách trả lời 20 giây)
+
+1. **Vì sao GĐ3 cả 4 phương pháp đều 0% mà GĐ4 lại lên được 21/27 (Dev-27) và 19/27 (Bộ D)?**
+   > GĐ3 dùng mô hình nhỏ `qwen2.5:3b`, ngôn ngữ `C1` thiếu bước trung gian (không viết được 20/27 câu ghép), và Snapshot v1.0 có lệch phiên bản nguồn ở 7/14 ca chẩn đoán. GĐ4 nâng lên `7B`, dùng Snapshot v2.0 và đổi kiến trúc sang phân rã kế hoạch nhiều bước + Verifier 2 tầng (`C2.2`) nên vượt từ `11/27` (`C2.1`) lên `21/27` (`0` sai âm thầm) và giữ `19/27` trên Bộ D chưa lộ.
+2. **Verifier dùng luật có bị overfit vào câu Dev không?**
+   > Nhóm đã phát hiện chính hiện tượng này khi Bộ B ở `v0.8` r1 tụt từ `20/27` xuống `9/27`. Vì vậy nhóm đổi thiết kế sang kiểm tra cấu trúc nghiệp vụ (đồ thị, phạm vi sở hữu, cơ sở mẫu số, đơn vị) và dùng **Bộ D hoàn toàn mới chưa từng mở cho người sửa** để kiểm chứng độc lập — kết quả giữ `19/27` (giảm đúng 2 câu), chứng minh đã khái quát hóa tốt hơn nhiều.
+3. **Tại sao không dùng RAG văn bản thuần hoặc Text-to-SQL?**
+   > RAG văn bản thuần dễ sai số học và không đảm bảo công thức kế toán; nhánh Text-to-SQL (`D` trên DuckDB) đã kiểm tích hợp nhưng vẫn dễ sai định nghĩa nghiệp vụ & nhãn Output Contract khi dùng mô hình 7B chưa tinh chỉnh; còn `B1` (CSV thô) vượt ngưỡng 401.149 token so với context 8.192. `C2.2` kết hợp Lớp ngữ nghĩa tất định giúp kiểm soát tuyệt đối công thức và truy vết về tận ô PDF.
+4. **Điểm khác biệt nhất về mặt đánh giá NLP của nhóm là gì?**
+   > Tách **sai âm thầm** khỏi lỗi thực thi, áp dụng **tách 5 vai trò độc lập** (không rò rỉ Test), kiểm **Cohen's $\kappa = 0,8843$**, vượt qua bài **tấn công bộ chấm** và dùng **Bootstrap 2.000 lần theo cụm họ câu** (không gộp 3 seed chạy McNemar).
+5. **Nếu dùng trong thực tế tài chính, hệ thống đã đủ an toàn chưa?**
+   > Chưa thể dùng trực tiếp để ra quyết định đầu tư (hệ thống luôn hiển thị disclaimer và vẫn còn `2/27` sai âm thầm trên Bộ D, `6/27` lỗi thực thi). Tuy nhiên cơ chế truy vết về đúng trang/dòng PDF gốc giúp chuyên viên phân tích kiểm chứng lại con số trong vài giây thay vì tin mù quáng vào AI.
