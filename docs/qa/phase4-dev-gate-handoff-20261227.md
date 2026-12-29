@@ -133,12 +133,21 @@ TV3 đã kiểm SHA-256 gói `tv4-b0-dev27-b-c-20261228.zip` (`4235d8512873f6c30
 | Bộ B | 2/27 (D402, D426) | 1/23 | 8/27 |
 | Bộ C | 1/27 (D401) | 1/23 | 8/27 |
 
-Hiền đã niêm phong 27 câu bộ D tại `dev27-d-private.zip`, SHA-256 `a3bfab98869cbe2a0f1f724534b573d10659b97665aa65940143839c58bd64ef`. Sau khi Cúc xác nhận 27 kế hoạch chuẩn, Lanh chốt commit cùng Hiền và Linh. Hai lượt Dev-27 gốc và lượt Dev-38 chạy trên đúng commit đó. Hiền giữ gói D và chuyển vào môi trường chạy khi tới bước đối chứng diễn đạt lại. Lanh ghi SHA-256, cấu hình, runtime và log theo từng lượt cho Linh.
+Ngày 29/12, Lanh chạy đủ 27 câu bộ D trên `f112091` với C2.2 `repair`, Qwen2.5 7B Q4_K_M, Ollama `0.5.7`, seed 11, context 8.192 và tối đa ba lượt gọi mỗi câu. Snapshot, cấu hình và model digest khớp hai lượt Dev-27 gốc. Chạy mô hình từ 12:11 đến 13:50, chấm cục bộ và đóng ZIP lúc 13:51. [Gói kết quả và SHA-256](../../artifacts/phase4/tv5-log-handoff.md#c22-bộ-d-tại-f112091)
+
+| C2.2 bộ D | Đúng hành vi | Đúng số | Sai âm thầm | Lỗi thực thi | Lượt gọi |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `repair` | 19/27 | 15/23 | 2/27 | 6 | 44 |
+| `first_pass` suy ra | 16/27 | 13/23 | 1/27 | — | — |
+
+Hai ca sai âm thầm của `repair` là D403 và D415, đều có giá trị ngoài dung sai. So với mỗi lượt Dev-27 gốc cùng commit, bộ D giảm 2 câu đúng hành vi và 2 câu đúng số. Mức giảm hành vi bằng ngưỡng tối đa theo kế hoạch vòng 2. Đây là điểm chấm cục bộ, chờ TV5 chấm độc lập. [Tiêu chí cổng](ke-hoach-vong-2-gd4-20261221.md#7-quyết-định-sau-khi-chạy-dev)
+
+ZIP đầu vào `dev27-d-private.zip` khớp SHA-256 đã công bố `a3bfab98869cbe2a0f1f724534b573d10659b97665aa65940143839c58bd64ef`. Hash byte thực tế của `questions.for-runner.json` là `1abf89b53d2839da26c28382f00ce4fdcbd4d758cba4824f76792657efa5f7d8`, khớp trường `questions_sha256` và đầu vào B0 đã ghi. Trường lồng `sha256["questions.for-runner.json"]` ghi `9f14555960fdd21d958e537185e52e7de836a67f8722977ba30f0c6c0a0f7d3a`. TV4 cần giải thích hai hash trong hồ sơ khóa. Gold trong ZIP D khớp nội dung Gold Dev-27 dùng để chấm cục bộ. [Phiếu đối chiếu TV5](tv5-b0-d-dev38-independent-20261229.md)
 
 Nếu nhóm chọn B0 cho phiên mù, TV4 xác nhận dùng bản đóng băng `b0-1.2.zip`, SHA-256 `1c20a9fa3ddb5aeffafef48dacb9d32dd828d33e94be6c3fb774f0bda55488cd`. Cúc chuyển ZIP cho Hiền kiểm hash trước khi khóa.
 
 ## Điều kiện quyết định
 
-**Chưa khóa phiên mù.** TV5 đã xác nhận độc lập hai lượt `f7a601c` đạt ngưỡng Dev-27 gốc và đúng số tốt hơn C2.1 trên cùng Gold. Bộ C chấm độc lập giảm 5 câu đúng hành vi, nên **không đạt cổng diễn đạt lại**. Cúc đã xác nhận 27 kế hoạch chuẩn trên bản sửa kế tiếp `f112091`. Hai lượt Dev-27 gốc, Dev-38 và đối chứng bộ D cần kết quả trên commit sẽ khóa. TV5 chấm độc lập và báo song song điểm Dev-38 theo Gold lịch sử và chính sách kỳ ROE đã đăng ký. Cả nhóm ký khi đủ bằng chứng và xác nhận nguồn, rồi Hiền và Linh lập hồ sơ khóa với hash Gold và scorer.
+**Chưa khóa phiên mù.** Hai lượt Dev-27 gốc, Dev-38 và bộ D đã chạy và chấm cục bộ trên `f112091`. TV5 cần kiểm SHA-256, chấm độc lập các lượt mới và báo song song điểm Dev-38 theo Gold lịch sử và chính sách kỳ ROE đã đăng ký. TV4 cần xác nhận hash câu hỏi bộ D. Cả nhóm ký khi đủ bằng chứng và xác nhận nguồn, rồi Hiền và Linh lập hồ sơ khóa với hash Gold và scorer.
 
 [Kế hoạch vòng 2](ke-hoach-vong-2-gd4-20261221.md#7-quyết-định-sau-khi-chạy-dev) · [Phiếu TV5 ngày 27/12](tv5-gd4-new-dev-independent-check-20261227.md) · [Quy trình TV4](tv4-gd4-chay-mu.md)

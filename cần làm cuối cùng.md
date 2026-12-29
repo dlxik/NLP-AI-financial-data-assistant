@@ -5,11 +5,12 @@ Cập nhật ngày 28/12/2026 theo `main` tại `3b88241`. Dự án đã có Sna
 ## 1. Chốt vòng Dev
 
 - [x] **Cúc (TV2)** rà độc lập 27 kế hoạch chuẩn sau bản sửa `72c7426` và ghi kết quả cho Lanh. 27/27 đạt. Ba sửa nhỏ ở verifier đã gộp, Cúc xác nhận `f112091` ngày 29/12. [Phiếu TV2](docs/qa/tv2-gd4-ra-ban-sua-72c7426-20261228.md) · [Checklist Dev](docs/qa/phase4-dev-gate-handoff-20261227.md#rà-ngoại-tuyến-sau-bộ-c).
-- [ ] **Lanh (TV3), Hiền (TV4) và Linh (TV5)** chốt commit, Snapshot, cấu hình và môi trường chạy. Sau xác nhận của Cúc, Lanh chạy hai lượt Dev-27 gốc và một lượt Dev-38 trên cùng commit. Bàn giao ZIP kết quả, runtime metadata và SHA-256 từng lượt cho Linh.
-- [ ] **Hiền** giữ kín bộ D gồm 27 câu diễn đạt lại, rồi bàn giao qua kênh nội bộ khi đến bước đối chứng. **Lanh** chạy bộ D trên cùng commit và môi trường của hai lượt Dev-27 gốc.
+- [x] **Lanh (TV3)** chạy hai lượt Dev-27 gốc và một lượt Dev-38 trên `f112091` sau xác nhận của Cúc. ZIP kết quả, runtime metadata và SHA-256 từng lượt đã có trong [gói bàn giao TV5](artifacts/phase4/tv5-log-handoff.md).
+- [x] **Lanh** chạy đủ 27 câu bộ D trên cùng commit, Snapshot, cấu hình và môi trường của hai lượt Dev-27 gốc. [Gói kết quả bộ D](artifacts/phase4/tv5-log-handoff.md#c22-bộ-d-tại-f112091).
+- [ ] **Hiền (TV4)** xác nhận và giải thích hai hash câu hỏi trong manifest bộ D. [Biên bản đối chiếu](docs/qa/phase4-dev-gate-handoff-20261227.md#bàn-giao-b0-và-bộ-diễn-đạt-lại-vòng-tiếp-theo).
 - [ ] **Linh** kiểm SHA-256 và đối chiếu bảng chấm B0 của Hiền cho bộ B/C. Hiền và Linh đăng ký Gold, scorer và hash cho vòng mới. Linh chấm độc lập các lượt mới, báo song song điểm Dev-38 theo Gold lịch sử và chính sách kỳ ROE đã đăng ký. [Gói bàn giao TV5](artifacts/phase4/tv5-log-handoff.md) · [Quyết định nhãn ROE](docs/qa/tv5-gd4-dev-c-va-roe-period-decision-20261228.md).
 
-Hai lượt Dev-27 gốc trước đó tại `f7a601c` đều đạt 21/27 đúng hành vi, 17/23 đúng số và 0 sai âm thầm. Bộ C đạt 16/27 đúng hành vi, giảm 5 câu và vượt mức giảm cho phép. Để quyết định cổng trên bản sửa mới, theo kế hoạch hai lượt gốc cần cùng đạt ít nhất 19/27 đúng hành vi, tối đa 2/27 sai âm thầm và đúng số cao hơn C2.1. Sau đó đối chiếu bộ D và hồi quy Dev-38. [Kế hoạch vòng 2](docs/qa/ke-hoach-vong-2-gd4-20261221.md#7-quyết-định-sau-khi-chạy-dev).
+Tại `f112091`, hai lượt Dev-27 gốc đều đạt 21/27 đúng hành vi, 17/23 đúng số và 0 sai âm thầm theo chấm cục bộ. Bộ D đạt 19/27 đúng hành vi, 15/23 đúng số và 2 sai âm thầm, giảm đúng 2 câu đúng hành vi. Dev-38 đạt 33/38 đúng hành vi theo Gold lịch sử. Chờ TV5 chấm độc lập và nhóm quyết định cổng. [Kế hoạch vòng 2](docs/qa/ke-hoach-vong-2-gd4-20261221.md#7-quyết-định-sau-khi-chạy-dev).
 
 ## 2. Quyết định và thực hiện phiên mù GĐ4
 

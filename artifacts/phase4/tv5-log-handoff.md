@@ -25,3 +25,11 @@ Mỗi ZIP có tệp `.zip.sha256` cùng tên. Các gói log gồm dự đoán, t
 Probe cho thấy D414 và D418 lệch ngay phản hồi đầu dù SHA-256 request và model digest trùng. Hiền dùng Ollama `0.40.26`, Lanh dùng `0.5.7`. Hai môi trường còn khác runner và dùng VRAM. Chưa cô lập được từng yếu tố, nên chênh lệch r2 21/27 và 17/27 chưa đo được mức dao động khi chạy lại trên cùng một môi trường.
 
 Dev-38, bộ B và Dev-27 gốc tại `39f264d` đã hoàn tất. Cổng Dev vẫn chưa khóa chạy mù. Xem [kết quả và phân công tiếp theo](../../docs/qa/phase4-dev-gate-handoff-20261227.md).
+
+## C2.2 bộ D tại `f112091`
+
+[ZIP kết quả](dev27-paraphrase-d-f112091-lanh.zip) · [Tệp SHA-256](dev27-paraphrase-d-f112091-lanh.zip.sha256)
+
+SHA-256 gói kết quả là `c1da9bd486969d35b79d5362de1ea4f76bc8d10f9a9330ee225cf8171ddc294a`. ZIP chứa metadata, log mô hình, dự đoán, trace và bảng chấm cục bộ. Gold chấm cục bộ có SHA-256 `15d7f43541b4d4ee9ec28aa9d14f72ac5eba12b3279780d5fac8dd6cda0c18f5`, scorer manifest SHA-256 `d09cf986088470ea208c5e5d8b987704971f8af851392af594f3d0ee737b2ad4`.
+
+Điểm `repair` là 19/27 đúng hành vi, 15/23 đúng số, 2 sai âm thầm, 6 lỗi thực thi và 44 lượt gọi. TV5 chờ kiểm SHA-256 và chấm độc lập. [Biên bản và đối chiếu hash đầu vào](../../docs/qa/phase4-dev-gate-handoff-20261227.md#bàn-giao-b0-và-bộ-diễn-đạt-lại-vòng-tiếp-theo)
