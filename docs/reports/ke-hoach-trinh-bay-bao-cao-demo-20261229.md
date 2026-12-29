@@ -26,36 +26,36 @@ Thông báo nêu ngày trình bày **30/12/2026, 8:30–12:30, GĐ4**. Mốc “
 
 Theo xác nhận của nhóm trong trao đổi: **30/12 là buổi trình bày/vấn đáp; hạn nộp sản phẩm là mốc riêng**. Trước buổi trình bày ưu tiên slide, demo, số liệu và luyện nói. Việc chuyển báo cáo sang ACL có thể hoàn thiện theo hạn nộp, tiếp thu góp ý trên lớp.
 
-## 3. Khung 11 slide trong 10 phút, có video
+## 3. Khung 13 slide cũ, mỗi người nói một phần liên tiếp
 
-Chọn phương án video nằm trong 10 phút để không vượt giờ. Tổng nội dung 9:45, còn 0:15 dự phòng. Không cần mục lục hoặc slide phân công riêng; ghi tên và vai trò trên bìa hoặc slide kết.
+Theo yêu cầu chốt: giữ đủ nội dung 13 slide cũ, chỉ đổi thứ tự để mỗi người trình bày một khối. **Hiền → Chi → Cúc → Lanh → Linh**, không quay lại người đã nói xong. Tổng 9:30 gồm video 2:30, còn 0:30 dự phòng. Lời đọc từng slide, câu nối và bảng đối chiếu slide cũ nằm trong [kịch bản 13 slide/5 người](kich-ban-tung-slide-13-trang-5-nguoi-20261229.md); dùng bản đó để dựng và tập.
 
 | Slide | Nội dung duy nhất cần nói | Người | Thời gian |
 |---|---|---|---:|
 | 1 | Tên đề tài và câu hỏi nghiên cứu | Hiền | 0:15 |
-| 2 | Một câu hỏi mơ hồ, vì sao con số có vẻ hợp lý vẫn sai | Hiền | 0:40 |
-| 3 | Dữ liệu VN30, kỳ/phiên bản báo cáo, kiểm toán nguồn | Chi | 0:55 |
-| 4 | Kiến trúc: B0/A/B/C1 và nền tảng dùng chung | Cúc | 0:50 |
-| 5 | NLP: nhận diện thực thể, semantic parsing, structured output, selective QA | Cúc | 0:50 |
-| 6 | C2.2: decomposition → JSON plan → parser/verifier → executor → phản hồi sửa | Lanh | 0:55 |
-| 7 | Thiết kế so sánh, Dev/Test, Gold độc lập và giới hạn mẫu | Hiền | 0:35 |
-| 8 | Phát hiện GĐ3: số câu xuất được tăng nhưng sai âm thầm cũng tăng | Linh | 0:45 |
-| 9 | Bảng C2.1/B0/C2.2 trên Dev gốc và bộ D, kèm mẫu số | Linh | 1:05 |
+| 2 | Vấn đề: sai âm thầm | Hiền | 0:35 |
+| 3 | Thiết kế nghiên cứu, Gold độc lập và 5 vai trò | Hiền | 0:25 |
+| 4 | Bốn bẫy ngôn ngữ và tài chính | Chi | 0:30 |
+| 5 | Dữ liệu VN30 và kiểm toán nguồn | Chi | 0:35 |
+| 6 | NLP: từ câu hỏi đến phép tính | Cúc | 0:45 |
+| 7 | Kiến trúc và lớp ngữ nghĩa | Cúc | 0:35 |
+| 8 | NLP: kiểm soát lỗi và hỏi lại | Lanh | 0:35 |
+| 9 | C2.2: kế hoạch nhiều bước có kiểm tra | Lanh | 0:40 |
 | 10 | Video sản phẩm 2:30: hiểu câu → tính → nguồn → hỏi lại/thiếu dữ liệu | Lanh dẫn video | 2:30 |
-| 11 | Kết luận, 3 giới hạn, hướng phát triển | Chi | 0:25 |
-| | Tổng | Cả 5 người | **9:45** |
+| 11 | Kết quả GĐ3: lỗi chạy và sai âm thầm | Linh | 0:40 |
+| 12 | Kết quả GĐ4 và độ bền diễn đạt | Linh | 1:00 |
+| 13 | Kết luận, giới hạn và hướng phát triển | Linh | 0:25 |
+| | Tổng | Cả 5 người | **9:30** |
 
-Nếu giữ deck 13 slide, gom phần vai trò vào slide thiết lập đánh giá, gom bốn bẫy vào ví dụ mở đầu, cắt lời giới thiệu dài; vẫn phải tính video vào thời lượng. Không đọc danh sách commit, hash, tên file hoặc toàn bộ lịch sử sửa lỗi trên sân khấu.
+Video được đặt trong phần Lanh để minh họa cách vận hành trước khi Linh công bố hiệu quả định lượng. Không đọc danh sách commit, hash, tên file hoặc toàn bộ lịch sử sửa lỗi trên sân khấu. Kịch bản 13 slide liên tiếp thay phương án 11 slide phân vai đan xen trước đây.
 
-Lời dẫn ngắn để tập:
+Tập theo năm khối liên tiếp, dùng lời đọc chi tiết trong kịch bản đã liên kết ở trên:
 
-- **Hiền, mở đầu:** “Một trợ lý tài chính không chỉ cần đọc hiểu câu hỏi mà còn phải chọn đúng kỳ, đúng cơ sở tính và biết khi nào cần hỏi lại. Nhóm em so sánh các cách chuyển câu hỏi tiếng Việt thành phép tính để kiểm tra vấn đề này.”
-- **Chi, dữ liệu:** “Nhóm dùng 26 mã đủ điều kiện trong VN30. Mỗi ô giữ mã, kỳ, phiên bản và nguồn; vì cùng năm nhưng khác báo cáo vẫn có thể khác số. Mẫu kiểm toán 100 giá trị đạt 96 ca theo hồ sơ giải trình, đây là kết quả trên mẫu chứ không phải tỷ lệ đúng toàn kho.”
-- **Cúc, NLP:** “Mô hình cần nhận diện mã, kỳ, chỉ số và phạm vi sở hữu. B0 làm bằng luật; A sinh mã Pandas; B sinh mã gọi hàm ngữ nghĩa; C sinh truy vấn có cấu trúc. C2.2 thêm kế hoạch trung gian để biểu đạt câu ghép.”
-- **Lanh, C2.2:** “Ví dụ lợi nhuận gộp chia cho giá vốn: phải tra doanh thu, tra lợi nhuận gộp, lấy hiệu để có giá vốn rồi mới chia. Parser kiểm cấu trúc, verifier kiểm các ràng buộc đã lập trình; khi bị chặn, mô hình nhận thông báo để sửa trong ngân sách tối đa ba lượt gọi.”
-- **Hiền, đánh giá:** “Gold được tính và rà độc lập. Tập dùng phát triển tách khỏi Test. Bộ D đổi lời hỏi nhưng giữ nội dung và đáp án, để kiểm tra mô hình có phụ thuộc cách diễn đạt hay không.”
-- **Linh, kết quả:** “Với 42 câu ghép GĐ3, tỷ lệ A trả được số tăng từ 23,8 lên 95,2 phần trăm, nhưng các số đó không đạt Gold và bị chấm sai âm thầm. Ở thí nghiệm Dev GĐ4, C2.2 đạt 21 trên 27 hành vi đúng và 17 trên 23 đáp án số đúng. Khi đổi cách hỏi ở bộ D, điểm còn 19 trên 27, vẫn có hai sai âm thầm. Đây là tiến bộ của cả hệ thống trong phạm vi đã đo.”
-- **Chi, kết:** “Kết quả cho thấy lợi ích của biểu diễn câu hỏi bằng kế hoạch có kiểm tra và nguồn đối chiếu. Hệ thống còn hạn chế về họ câu, dữ liệu ngân hàng và độ bền diễn đạt; chưa dùng để tự động ra quyết định đầu tư.”
+- **Hiền, slide 1–3:** mở bài, vấn đề và cách tổ chức nghiên cứu; chuyển cho Chi.
+- **Chi, slide 4–5:** các bẫy tài chính và dữ liệu; chuyển cho Cúc.
+- **Cúc, slide 6–7:** biểu diễn NLP và kiến trúc; chuyển cho Lanh.
+- **Lanh, slide 8–10:** kiểm soát lỗi, C2.2 và video; kết video là chuyển cho Linh.
+- **Linh, slide 11–13:** kết quả GĐ3/GĐ4, giới hạn và kết luận luôn; không chuyển lại người khác.
 
 ## 4. Bảng số liệu được phép đưa vào slide và báo cáo
 

@@ -1,5 +1,7 @@
 # Nội dung Slide Báo cáo Cuối kỳ (13 Slides — Dễ hiểu, Tinh gọn cho 10 phút)
 
+> **Cập nhật cách trình bày:** nội dung và số slide trong tệp này là bản gốc để đối chiếu. Khi dựng bản thuyết trình cuối, dùng [kịch bản 13 slide, 5 người nói liên tiếp](kich-ban-tung-slide-13-trang-5-nguoi-20261229.md): **Hiền → Chi → Cúc → Lanh → Linh**, tổng 9:30 gồm video 2:30. Bản đó có bảng đổi thứ tự, lời đọc và các câu cần sửa để khớp bằng chứng; thay các mốc thời gian cũ dưới đây.
+
 > **Nguyên tắc thiết kế:** 13 slides (~45 giây/slide = **10 phút trình bày**), mỗi slide chỉ giữ **1 ý chính + 3–4 gạch đầu dòng ngắn**, lược bỏ các mã hash/commit/số liệu phụ để người nghe nắm trọn **(1) Vấn đề · (2) Kiến thức NLP & Vì sao · (3) Kết quả đạt được**.
 
 ---
