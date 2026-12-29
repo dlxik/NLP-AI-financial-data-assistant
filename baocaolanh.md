@@ -2,16 +2,16 @@
 
 - **Dự án** — Trợ lý hỏi đáp tiếng Việt trên dữ liệu báo cáo tài chính VN30
 - **Phạm vi** — Giai đoạn 1–4, từ khung tích hợp ban đầu đến verifier C2.2 và runner phiên mù
-- **Mốc mã nguồn** — `main` tại `ee768bf`, ngày 28/12/2026
+- **Mốc báo cáo** — 29/12/2026, bằng chứng trên `main` đến `3cf37d2`, mã chạy C2.2 tại `f112091`
 - **Vai trò** — LLM pipeline, thực thi cô lập, thử nghiệm, demo và bàn giao bằng chứng tái lập
 
 ## 1. Tóm tắt kết quả
 
 TV3 xây dựng luồng từ câu hỏi tiếng Việt đến đầu ra có thể chấm và truy vết. Công việc gồm hợp đồng đầu ra, adapter B0, sandbox, phương pháp A/B, tích hợp ngôn ngữ C, runner đánh giá nhiều hệ thống, nguyên mẫu C2.2, các vòng sửa parser/verifier và demo M5. TV1 phụ trách dữ liệu, TV2 phụ trách lớp ngữ nghĩa và B0, TV4 giữ câu hỏi/Gold và điều phối phiên mù, TV5 kiểm toán và chấm độc lập. Việc tích hợp dùng chung các thành phần này nên kết quả hệ thống là kết quả phối hợp. [Kế hoạch và phân công](kehoach.md)
 
-Kết quả mạnh nhất của C2.2 trên câu ghép là **21/27 đúng hành vi, 17/23 đúng số, 0 sai âm thầm và 6 lỗi thực thi**, ở cả hai lượt 7B trên Dev-27 gốc tại `f7a601c`. Cùng Gold và bộ chấm, C2.1 đạt **11/27 đúng hành vi, 7/23 đúng số và 13 sai âm thầm**. Khi giữ cấu hình và đổi cách hỏi sang bộ C, C2.2 còn **16/27 đúng hành vi, 14/23 đúng số, 2 sai âm thầm và 9 lỗi thực thi**. Mức giảm 5 câu vượt ngưỡng cổng Dev. Hai kết quả cho thấy hệ thống đã tiến bộ trên câu ghép đã khảo sát nhưng còn nhạy với cách diễn đạt. [Biên bản cổng Dev](docs/qa/phase4-dev-gate-handoff-20261227.md) · [Chấm độc lập bộ C](docs/qa/tv5-gd4-dev-c-va-roe-period-decision-20261228.md)
+Tại `f112091`, hai lượt Qwen2.5 7B trên Dev-27 gốc cùng đạt **21/27 đúng hành vi, 17/23 đúng số, 0 sai âm thầm**. Bộ diễn đạt lại D đạt **19/27, 15/23, 2 sai âm thầm**, giảm đúng hai câu đúng hành vi so với Dev gốc. Dev-38 `pdf-candidate` đạt **33/38**, có 5 sai âm thầm theo Gold lịch sử và 0 lỗi thực thi. Các điểm tại `f112091` là chấm cục bộ, chờ TV5 tái lập. Ở mốc `f7a601c`, TV5 đã xác nhận độc lập điểm 21/27 trên Dev gốc và 16/27 trên bộ C. Đối chứng C2.1 trên Dev gốc đạt 11/27 đúng hành vi, 7/23 đúng số và 13 sai âm thầm. [Biên bản cổng Dev](docs/qa/phase4-dev-gate-handoff-20261227.md) · [Chấm độc lập bộ C](docs/qa/tv5-gd4-dev-c-va-roe-period-decision-20261228.md)
 
-Ở mốc sau sửa, **81/81 lượt kiểm kế hoạch chuẩn** qua parser, verifier và executor trên câu gốc, B và C. Khi phát lại **254 lượt đã lưu mà parser đọc được**, verifier chỉ đổi quyết định ở kế hoạch sai D415 bộ C. Đây là kiểm ngoại tuyến trên kế hoạch có sẵn. Bản tích hợp `ee768bf` đạt **988 test**, một ca bỏ qua vì workspace thiếu ZIP B0 đã khóa. Bộ D vẫn niêm phong theo bàn giao, chưa có kết quả mô hình trên bộ D hoặc phiên mù GĐ4 trong báo cáo này. [Code verifier](src/fin_assistant/c22/verifier.py) · [Test kế hoạch chuẩn](tests/c22/test_c22_dev27_gold_plans.py) · [Nhánh tích hợp](https://github.com/dlxik/NLP-AI-financial-data-assistant/commit/ee768bfe0201b10b76634461213667b76f3aae38)
+Mốc `f112091` đạt **991 test, 0 bỏ qua**, gồm **2/2 test với ZIP B0 đã khóa**. Cả **81/81 lượt kiểm kế hoạch chuẩn** qua parser, verifier và executor trên câu gốc, B và C. Bộ D đã chạy xong, kết quả chạm ngưỡng giảm tối đa của cổng diễn đạt lại. Phiên mù 36 câu vẫn chờ đối chiếu độc lập và quyết định khóa của nhóm. [Phiếu xác nhận TV2](docs/qa/tv2-gd4-ra-ban-sua-72c7426-20261228.md#6-xác-nhận-trên-f112091-29122026) · [Bàn giao bộ D](artifacts/phase4/tv5-log-handoff.md#c22-bộ-d-tại-f112091)
 
 ## 2. Công việc đã thực hiện
 
@@ -61,10 +61,12 @@ A/B được giữ làm đối chứng. Trên Dev-38 của GĐ3, A đạt **0/38
 
 **Sau bộ C.** `72c7426` sửa định dạng và ý định ở ba nhóm câu. D405 được nhắc dùng kỳ cuối khi trường kết quả ghi hai năm. D410/D416 chỉ bỏ bước placeholder nếu không có tham chiếu hợp lệ đến nó. D425 bổ sung metric hỏi lại khi có đúng hai lựa chọn ROE. Phát lại với JSON D405 đã sửa kỳ cho số đúng, qua đó định vị lỗi ở parser/kế hoạch. `21bb369` nhận thêm cách nói số dư chốt năm, thứ tự trong “ROE A gấp ROE B mấy lần” hoặc “A chia B”, và phân biệt cụm nói rõ phạm vi LNST với yêu cầu tính LNST cổ đông không kiểm soát. Ca D415 bộ C trước đó lọt verifier dù dùng ROE và ROA bình quân. Phát lại sau sửa chặn cả hai bước sai, đồng thời giữ kế hoạch chuẩn. TV3 thêm 10 ca kiểm hồi quy. [Bàn giao kỹ thuật](docs/qa/phase4-dev-gate-handoff-20261227.md#rà-ngoại-tuyến-sau-bộ-c) · [Phiếu rà của Cúc](docs/qa/tv2-gd4-ra-ban-sua-72c7426-20261228.md) · [Commit verifier](https://github.com/dlxik/NLP-AI-financial-data-assistant/commit/21bb3694aaea1a06d86a9841de1786855a7e702d)
 
+**Rà bản cuối với TV2.** Khi phát lại 254 lượt đã lưu mà parser đọc được tại vòng `21bb369`, thay đổi quan sát được là chặn kế hoạch sai D415 bộ C. Sau đó Cúc phát hiện lỗi mới ở “Chia ROE A cho ROE B”. Quy tắc cũ coi ROE ngay sau “chia” là mẫu số, nên có thể chặn kế hoạch đúng và nhận kế hoạch đảo. Cúc sửa ở `f112091`. Lanh duyệt các dạng câu đặt “chia” ở đầu hoặc giữa, xác nhận kế hoạch đảo bị chặn, kiểm lại 81 kế hoạch chuẩn và gộp lên `main`. Probe độc lập của TV2 còn ghi 1 ca chặn nhầm và 3 ca bỏ lọt trên 32 cách hỏi do TV2 soạn, nên kết quả kiểm hồi quy chỉ áp dụng cho các ca đã thử. [Xác nhận của TV2](docs/qa/tv2-gd4-ra-ban-sua-72c7426-20261228.md#6-xác-nhận-trên-f112091-29122026)
+
 ### 2.5. Demo M5 và tích hợp runner phiên mù GĐ4
 
 - **M5:** giao diện Streamlit trình bày câu hỏi, kết quả, bước tính, cảnh báo và ô nguồn. Khi có CSV đối chiếu của TV1/TV5, nối vị trí PDF bằng mã báo cáo, mã tham chiếu nguồn, ticker, giá trị và đơn vị. Ô chưa có locator vẫn hiển thị mã nguồn. Xuất JSON tái lập kèm câu hỏi, phương pháp, kế hoạch offline nếu có, hash snapshot/cấu hình và trace. Có chế độ chạy minh họa bằng dữ liệu và kế hoạch giả lập để trình bày luồng mà không cần gọi mô hình. [Demo](scripts/demo_m5_app.py) · [Dịch vụ và locator](src/fin_assistant/c22/demo_service.py) · [Script tái lập](scripts/run_phase4_reproduce.py) · [Test demo](tests/c22/test_c22_demo_and_eval.py)
-- **Runner phiên mù:** Cúc xây `b0_frozen.py` và nhánh `--b0-zip`. TV3 rà, kiểm môi trường Python cô lập, nhập cùng verifier và push `ee768bf`. `draft` và `live` ghi kiểm chứng SHA-256 của bản B0 trong manifest khóa. Khi chạy, B0 được nạp từ ZIP trong tiến trình riêng. Cấu hình runner yêu cầu đúng digest đã duyệt. Thử `draft → live → verify` với 36 câu giả lập, ZIP thử nghiệm và mock LLM cho **252 lượt**, có **36 đầu ra B0** từ tiến trình riêng. Test đầu cuối bằng ZIP đã khóa còn thiếu artifact trên máy này. [Runner](scripts/tv4_blind.py) · [B0 cô lập](scripts/b0_frozen.py) · [Quy trình phiên mù](docs/qa/tv4-gd4-chay-mu.md)
+- **Runner phiên mù:** Cúc xây `b0_frozen.py` và nhánh `--b0-zip`. TV3 rà, tích hợp tại `ee768bf` và chạy `draft → live → verify` với 36 câu giả lập, ZIP thử nghiệm và mock LLM. Kết quả có **252 lượt**, gồm 36 đầu ra B0 từ tiến trình riêng. Runner kiểm SHA-256 của B0 và đưa vào manifest khóa. Bản sửa `384d3cd` chuyển từ `-I` sang `-E -P` trên Python 3.11 trở lên, dùng `-E` trên 3.10, để nạp được thư viện cài theo người dùng. TV3 kiểm ZIP B0 chính thức tại `f112091`: **2/2 test** đạt và **81/81 đầu ra** trùng giữa cờ cũ và mới khi bỏ thời gian đo, đều qua Output Contract. Kiểm gói B0 thật và phiên mô phỏng đã hoàn tất. Phiên mù thật còn chờ hồ sơ khóa. [Runner](scripts/tv4_blind.py) · [B0 cô lập](scripts/b0_frozen.py) · [Quy trình phiên mù](docs/qa/tv4-gd4-chay-mu.md)
 
 ## 3. Bảng điểm GĐ4 và cách đọc
 
@@ -86,15 +88,24 @@ Dev-27 có ba câu mỗi họ, gồm cầu nối biến động vốn mẹ, tỷ
 | Dev-27 gốc, `f7a601c`, mỗi lượt | 7B C2.2 first_pass suy ra | 13/27 | 10/23 | 0/27 | — |
 | Bộ C, `f7a601c` | 7B C2.2 repair | **16/27** | **14/23** | **2/27** | 9 |
 | Bộ C, `f7a601c` | 7B C2.2 first_pass suy ra | 12/27 | 10/23 | 2/27 | — |
+| Dev-27 gốc, `f112091`, mỗi lượt trong hai lượt | 7B C2.2 repair | **21/27** | **17/23** | **0/27** | 6 |
+| Dev-27 gốc, `f112091`, mỗi lượt | 7B C2.2 first_pass suy ra | 13/27 | 10/23 | 0/27 | — |
+| Bộ D, `f112091` | 7B C2.2 repair | **19/27** | **15/23** | **2/27** | 6 |
+| Bộ D, `f112091` | 7B C2.2 first_pass suy ra | 16/27 | 13/23 | 1/27 | — |
 | Dev-27 gốc, đối chứng TV2 trên `main` | B0 | 2/27 | 2/23 | 9/27 | — |
 | Bộ B, đối chứng TV2 | B0 đóng băng | 1/27 | 1/23 | 8/27 | — |
 | Bộ C, đối chứng TV2 | B0 đóng băng | 1/27 | 1/23 | 8/27 | — |
+| Bộ D, TV5 chấm lại log TV2 | B0 đóng băng | 3/27 | 3/23 | 7/27 | — |
 
 Bảng dùng điểm theo quy tắc `accepted_periods` của Dev-27 khi có hai cách chấm. Chấm nghiêm ngặt, v0.8 r1 đạt **19/27** trên gốc và **7/27** trên B. Bản B0 của `main` do Hiền chạy đạt **2/27** trên B và **1/27** trên C. Chênh ở B do một ca hỏi lại có ghi ngữ cảnh khác bản đóng băng. Nếu cấu hình phiên mù chọn B0 đóng băng, lấy đúng số của bản đóng băng làm đối chứng. [Nhật ký Dev-27](docs/qa/phase4-tv3-dev-experiments-20261220.md#11-kết-quả-c22-v08-lượt-1-với-qwen257b-trên-đủ-27-câu-dev-26122026) · [Bàn giao cổng Dev](docs/qa/phase4-dev-gate-handoff-20261227.md) · [Đối chứng B0 đóng băng](docs/qa/tv2-gd4-ra-ban-sua-72c7426-20261228.md)
 
 **Chi phí và độ lặp.** Hai lượt gốc `f7a601c` đều dùng 51 lượt gọi, tức khoảng 1,89 lượt/câu, và quyết định chấm từng câu trùng byte. Bộ C cũng dùng 51 lượt gọi. Ở đối chứng r1 ghi trong log, C2.2 mất khoảng **161 giây/câu** trên gốc và **185 giây/câu** trên B, còn C2.1 lần lượt khoảng **13** và **18 giây/câu**. Đây là thời gian của các bản/cấu hình đã ghi trên máy chạy, cần lưu cùng metadata khi trích. Ở lượt r2 `2f13aac`, Lanh đạt **21/27**, Hiền **17/27** trên cùng câu và Gold. Probe D414/D418 với yêu cầu giống từng byte vẫn cho phản hồi đầu khác. Hai máy khác phiên bản Ollama (`0.5.7` và `0.40.26`) và trạng thái VRAM được ghi. Chưa cô lập tác động từng biến, nên dùng hai lượt cùng máy để mô tả độ lặp trong cấu hình cụ thể. [Nhật ký đối chứng và runtime](docs/qa/phase4-tv3-dev-experiments-20261220.md) · [Chấm độc lập r2](docs/qa/tv5-gd4-r2-independent-check-20261226.md)
 
-**Tác động của repair.** Hai lượt `f7a601c` gốc tăng từ **13 lên 21** câu đúng hành vi, trong khi bộ C tăng từ **12 lên 16** và giữ 2 sai âm thầm. Sáu lỗi thực thi còn lại trên gốc tập trung ở D404, D405, D410, D411, D420 và D421. Bộ C vượt ngưỡng sai âm thầm cho phép ở một số mốc trước, còn tại `f7a601c` vấn đề chính của cổng là mất 5 câu đúng khi đổi cách hỏi. Các bản vá sau đó đã có bằng chứng ngoại tuyến, chưa có lượt 7B mới để lượng hóa tác dụng cuối cùng. [Bàn giao cổng Dev](docs/qa/phase4-dev-gate-handoff-20261227.md) · [Rà lỗi bộ C](docs/qa/tv2-gd4-ra-bo-c-20261228.md)
+**Tác động của repair.** Tại `f112091`, hai lượt gốc tăng từ **13 lên 21** đúng hành vi khi so với `first_pass` suy ra. Bộ D tăng từ **16 lên 19**, đúng số từ 13 lên 15 và sai âm thầm từ 1 lên 2. So với mỗi lượt gốc, bộ D giảm 2 câu đúng hành vi và 2 câu đúng số. Cả hai lượt gốc có 51 lượt gọi và quyết định chấm từng câu trùng byte. Bộ D có 44 lượt gọi, chạy khoảng 100 phút, gần bằng lượt gốc thứ hai dù gọi ít hơn. Các lượt này dùng Ollama 0.5.7, Qwen2.5 7B Q4_K_M, seed 11, context 8.192, timeout 600 giây và tối đa ba lượt gọi mỗi câu. [Bàn giao cổng Dev](docs/qa/phase4-dev-gate-handoff-20261227.md) · [Gói bộ D](artifacts/phase4/tv5-log-handoff.md#c22-bộ-d-tại-f112091)
+
+**Hai sai âm thầm còn lại trên bộ D.** D403 tính chênh lệch tỷ trọng theo chiều ngược, cho khoảng +3,30 điểm phần trăm trong khi Gold là −3,30. D415 lập hai tỷ lệ từ cùng cặp LNST mẹ và tổng tài sản rồi chia ra 1,0 lần, trong khi Gold khoảng 1,3006 lần. Lỗi D415 này khác với kế hoạch dùng mẫu số bình quân của bộ C đã bị chặn khi phát lại. Sáu lỗi thực thi trên D gồm bốn lỗi verifier và hai lỗi ngôn ngữ truy vấn. [Trace và quyết định chấm bộ D](artifacts/phase4/dev27-paraphrase-d-f112091-lanh.zip)
+
+**Đối chứng B0 trên D.** TV5 chấm lại log Cúc và xác nhận 3/27 đúng hành vi, 3/23 đúng số, 7 sai âm thầm. Hash byte của câu hỏi trong ZIP D mà TV3 chạy khớp hash đầu vào B0 đã ghi. Trường hash lồng trong manifest còn lệch, chờ TV4 giải thích và TV5 xác nhận gói trước khi coi đây là đối chứng đã khóa. [Phiếu chấm B0 của TV5](docs/qa/tv5-b0-d-dev38-independent-20261229.md)
 
 ### 3.2. Dev-38 và chính sách kỳ ROE
 
@@ -107,6 +118,7 @@ Bảng dùng điểm theo quy tắc `accepted_periods` của Dev-27 khi có hai 
 | `pdf-candidate`, Gold lịch sử, `099e726` | 7B C2.1 repair | 12/38 | 13/38 | 13 lỗi thực thi. |
 | `pdf-candidate`, Gold lịch sử, `099e726` | 7B C2.2 repair | 33/38 | 5/38 | 0 lỗi thực thi. |
 | `pdf-candidate`, Gold lịch sử, `39f264d` và `f7a601c` | 7B C2.2 repair | 32/38 | 5/38 | Mỗi mốc có 1 lỗi thực thi ở D2R10. |
+| `pdf-candidate`, Gold lịch sử, `f112091` | 7B C2.2 repair | 33/38 | 5/38 | 0 lỗi thực thi, 50 lượt gọi. `First_pass` suy ra đúng 24/38, 5 sai âm thầm. |
 | `pdf-candidate`, Gold điều kiện, `099e726` / `39f264d` | 7B C2.2 repair | 38/38 và 37/38 | 0/38 | Phân tích độ nhạy sau khi xem kết quả. |
 
 TV5 chấp thuận `FY2024` và `TTM@2024-12-31` cho đúng năm ID **D2R01, D2R03, D2R05, D2R07, D2R09**. Cùng là LNST mẹ cả năm chia vốn mẹ bình quân ở hai mốc cuối năm, khớp dữ liệu và công thức. Bảng chính giữ điểm lịch sử vì quyết định được đưa ra sau lượt chạy. Cần đăng ký hai nhãn trước lần chấm mới và áp dụng đồng nhất cho mọi hệ thống. Mức B0 24/38 khi dữ liệu lệch Gold cũng cần giữ đúng ngữ cảnh, vì có thể đánh giá sai vai trò của verifier nếu quy cả 14 ca về lỗi phương pháp. [Rà nguồn và đối chiếu B0](docs/qa/doi-chieu-bai-bao-20261221.md#21-b0-và-c22-trên-38-câu-dev-cũ) · [Quyết định kỳ của TV5](docs/qa/tv5-gd4-dev-c-va-roe-period-decision-20261228.md)
@@ -114,7 +126,8 @@ TV5 chấp thuận `FY2024` và `TTM@2024-12-31` cho đúng năm ID **D2R01, D2R
 ### 3.3. Tín hiệu từ các vòng nhỏ và điều kiện khóa
 
 - Ở v0.7.1, 7B repair đạt **8/9** trên mẫu một câu mỗi họ, nhưng **18/27** trên đủ Dev-27. Vì phần mẫu khó hơn còn lại chỉ đạt 10/18, báo cáo chính dùng cả 27 câu. Một số lượt 3B trên đủ Dev-27 cho 6–7/27 repair, tùy bản. Nhiều biến đi cùng nhau qua các vòng phát triển, nên 3B/7B chủ yếu dùng để chọn cấu hình thí nghiệm. Cấu hình 27B là mẫu thử, workspace chưa có kết quả 27B đã kiểm để báo điểm. [Nhật ký thử nghiệm](docs/qa/phase4-tv3-dev-experiments-20261220.md) · [Cấu hình 27B mẫu](configs/llm.phase4.27b.example.json)
-- Cổng yêu cầu hai lượt Dev gốc cùng đạt ít nhất **19/27 đúng**, tối đa **2/27 sai âm thầm**, đúng số tốt hơn C2.1, kiểm Dev-38 và giảm không quá ngưỡng trên bộ diễn đạt chưa dùng. Hai lượt `f7a601c` đạt phần Dev gốc, bộ C mất 5 câu trong khi hai lượt gốc chênh 0, vượt mức giảm tối đa 2. Bộ C đã dùng để phân tích lỗi. Với bản đã merge, cần xác nhận commit chạy, lặp Dev trên cấu hình cố định, tiếp nhận bộ D qua TV4, đối chiếu hash, chạy C2.2 và gửi log để TV5 chấm. Chỉ số phiên mù của 36 câu và khả năng khái quát sang họ câu mới vẫn chưa được xác nhận. [Điều kiện cổng](docs/qa/ke-hoach-vong-2-gd4-20261221.md#7-quyết-định-sau-khi-chạy-dev) · [Quy trình bàn giao](docs/qa/phase4-dev-gate-handoff-20261227.md#điều-kiện-quyết-định)
+- Cổng yêu cầu hai lượt Dev gốc cùng đạt ít nhất **19/27 đúng**, tối đa **2/27 sai âm thầm**, đúng số tốt hơn C2.1, kiểm Dev-38 và giảm không quá ngưỡng trên bộ diễn đạt chưa dùng. Bộ C tại `f7a601c` mất 5 câu đúng hành vi và đã được dùng để phân tích lỗi. Theo chấm cục bộ trên `f112091`, hai lượt gốc đạt ngưỡng và bộ D giảm đúng 2 câu. So sánh C và D hữu ích để theo dõi kết quả qua các vòng. Vì cả bộ diễn đạt lẫn phiên bản code đều thay đổi, chênh 16/27 → 19/27 chưa đo riêng tác dụng của bản vá. [Điều kiện cổng](docs/qa/ke-hoach-vong-2-gd4-20261221.md#7-quyết-định-sau-khi-chạy-dev)
+- **Việc còn chờ:** TV5 chấm độc lập hai lượt gốc, bộ D và Dev-38 trên `f112091`. TV4 cần giải thích trường hash lồng trong manifest D. Sau đó nhóm mới quyết định khóa với Gold, scorer và nguồn đã xác nhận. Chưa có kết quả phiên mù 36 câu hoặc phép thử ngoài chín họ đã thiết kế. [Biên bản hiện tại](docs/qa/phase4-dev-gate-handoff-20261227.md#điều-kiện-quyết-định)
 
 ## 4. Đối chiếu với công trình liên quan
 
@@ -131,7 +144,7 @@ TV5 chấp thuận `FY2024` và `TTM@2024-12-31` cho đúng năm ID **D2R01, D2R
 ### 4.1. Phần đã đủ căn cứ để đưa vào báo cáo
 
 1. **Kiến trúc có giá trị kỹ thuật rõ.** Dùng mô hình để ánh xạ câu hỏi thành kế hoạch, sau đó truy dữ liệu và tính bằng bộ thực thi. C2.2 kết hợp được điều kiện tài chính Việt Nam về năm/quý/lũy kế, chủ thể hợp nhất, vốn/NCI và cách biểu diễn phần trăm.
-2. **Có bằng chứng lỗi trước và sau sửa có thể kiểm lại.** Test mù GĐ3 chỉ ra giới hạn của A/B/C1. Ở GĐ4, 81 lượt kế hoạch chuẩn, trace theo bước, probe đối lập và chấm độc lập cho phép truy lỗi về parser, verifier, lựa chọn dữ liệu hoặc đầu ra. D415 là ví dụ cho thấy đáp án sai đã bị phát hiện ở bước nào sau sửa.
+2. **Có bằng chứng lỗi trước và sau sửa có thể kiểm lại.** Test mù GĐ3 chỉ ra giới hạn của A/B/C1. Ở GĐ4, 81 lượt kế hoạch chuẩn, trace theo bước, probe đối lập và chấm độc lập cho phép truy lỗi về parser, verifier, lựa chọn dữ liệu hoặc đầu ra. D415 minh họa chính xác phạm vi kết luận. Bản vá chặn được đường sai mẫu số bình quân trong log bộ C, còn bộ D cho thấy một kế hoạch khác dùng lặp cùng hai toán hạng vẫn lọt.
 3. **Đối chứng Dev gốc cho thấy cải thiện của hệ thống hoàn chỉnh.** Trên cùng Gold/scorer, C2.2 `f7a601c` hơn C2.1 10 câu đúng hành vi và giảm 13 sai âm thầm. C2.1 đối chứng đã được nâng cấp, nhưng prompt, giao diện, verifier và budget thực tế vẫn có thể khác. Kết quả hỗ trợ lựa chọn phiên bản hệ thống cho vòng tiếp theo, chưa tách được đóng góp riêng của từng thành phần.
 4. **Tái lập và minh bạch dữ liệu là phần nổi bật.** Có commit, hash, runtime, transcript và score kèm nhau. Ngoại lệ lệch phiên bản nguồn và nhãn ROE hậu kiểm được giải trình riêng. Demo nối kết quả xuống ô nguồn khi có bằng chứng vị trí.
 
@@ -139,24 +152,25 @@ TV5 chấp thuận `FY2024` và `TTM@2024-12-31` cho đúng năm ID **D2R01, D2R
 
 | Điểm yếu hiện tại | Hệ quả đối với báo cáo | Phép kiểm phù hợp |
 | --- | --- | --- |
-| Verifier dựa phần nào vào từ khóa/paraphrase đã thấy | Bộ C mất 5 câu dù hai lượt gốc lặp lại ổn định. Có thể phát sinh cả chặn nhầm và bỏ lọt khi đổi câu. | Chạy bộ D niêm phong đúng commit. Báo tách tỷ lệ chặn kế hoạch đúng và nhận kế hoạch sai trên các cặp đối lập. Giữ câu đã dùng sửa trong nhóm hồi quy. |
+| Verifier dựa phần nào vào từ khóa và cách diễn đạt đã thấy | Bộ C mất 5 câu. Bộ D mất 2 câu ở commit sau và vẫn có hai sai âm thầm, trong đó một ca đảo chiều trừ và một ca dùng lặp cùng hai toán hạng. | Dùng trace D403/D415 để thiết kế cặp kế hoạch đối lập. Tách tỷ lệ chặn nhầm kế hoạch đúng và bỏ lọt kế hoạch sai. Dùng tập diễn đạt khác nếu điều chỉnh verifier theo log D. |
 | Khó tách tác dụng prompt, Verifier và executor | Chênh lệch giữa C2.1/C2.2 chưa chứng minh lợi ích nhân quả của riêng phân rã hoặc verifier. | Ablation cùng snapshot, Gold, mô hình, seed, ví dụ, context và ngân sách gọi. Giữ một mốc C2.2, lần lượt bỏ verifier hoặc repair, đo thay đổi đầu ra và thời gian theo từng câu. |
-| Độ phủ và rủi ro phụ thuộc độ khó | B0 làm tốt Dev-38 trên dữ liệu khớp nguồn, nhưng chỉ 1/27 trên B và C đóng băng. C2.2 có độ trễ và còn lỗi thực thi. | Đo số ca tuyến B0 nhận nhầm, số ca chuyển C2.2, sai âm thầm, lỗi thực thi, thời gian và token. Đăng ký routing như một cấu hình riêng nếu đưa vào đánh giá. |
+| Độ phủ và rủi ro phụ thuộc độ khó | B0 làm tốt Dev-38 trên nguồn khớp Gold, nhưng bản đóng băng chỉ đạt 1/27 trên B và C, 3/27 trên log D. C2.2 trên D trả đúng hành vi 19/27, dùng 44 lượt gọi và mất khoảng 100 phút trên máy thử. | Đo số ca tuyến B0 nhận nhầm, số ca chuyển C2.2, sai âm thầm, lỗi thực thi, thời gian và token. Đăng ký routing như một cấu hình riêng nếu đưa vào đánh giá. |
 | Dữ liệu giới hạn 26 mã và họ câu đã biết | Các mẫu niêm phong GĐ4 vẫn thuộc chín họ câu thiết kế. Chọn thành phần VN30 tại một mốc tạo giới hạn bao phủ lịch sử. | Báo theo họ câu, nguồn và thời điểm. Nếu suy rộng sang họ mới hoặc cổ phiếu ngoài mẫu, chuẩn bị tập ngoài miền riêng. |
 | Trace và verifier chưa đo đầy đủ độ trung thực | Kết quả đúng có thể xảy ra khi kế hoạch sai nhưng tình cờ cho cùng số. Locator cần đối chiếu ngoài ở các ô được gắn nhãn. | Thêm phép hoán đổi đầu vào/cặp đối lập để kiểm hành vi, so khớp kế hoạch theo toán tử và ô nguồn. Dùng bootstrap ghép cặp theo họ nếu báo độ bất định. [Hướng dẫn kiểm định NLP](https://aclanthology.org/P18-1128/) |
-| Tái lập phụ thuộc runtime và artifact đã khóa | Đã thấy chênh lệch giữa hai máy. B0 thật trên runner tích hợp còn thiếu ZIP ở local. | Ghi model digest, phiên bản runtime, phần cứng, context, timeout, snapshot và hash package. Chạy test với B0 thật trước khi khóa. |
+| Tái lập phụ thuộc runtime và provenance đầu vào | Hai lượt cùng máy tại `f112091` trùng quyết định nhưng lệch thời gian. Probe trước đó trên hai máy đã lệch ngay phản hồi đầu. Manifest D còn hai trường hash câu hỏi khác nhau. | Giữ cố định model digest, phiên bản runtime, phần cứng, context, timeout và snapshot. Đối chiếu hash byte của câu hỏi với ZIP đã đăng ký trước khi ký hồ sơ. |
 
-**Đánh giá tổng thể:** phần TV3 đạt yêu cầu của một nguyên mẫu nghiên cứu có thể tái lập, nhất là đường thực thi có ràng buộc nghiệp vụ và phân tích lỗi dựa trên log. Kết quả 21/27 cho phép trình bày cải thiện Dev có đối chứng. Mức 16/27 ở bộ C, thiếu lượt bộ D và chưa khóa phiên mù là các giới hạn cần đặt ngay cạnh con số đó. Điểm mới nên trình bày là **thiết kế, tích hợp và đánh giá hỏi đáp tiếng Việt trên snapshot VN30 có kiểm kỳ, phạm vi tài chính và truy vết**, trong phạm vi các tài liệu đã đối chiếu. Chưa đủ bằng chứng tuyên bố đứng đầu benchmark, tổng quát hóa rộng hoặc sẵn sàng dùng để ra quyết định tài chính.
+**Đánh giá tổng thể.** Điểm mạnh của phần TV3 là nguyên mẫu thực thi có ràng buộc nghiệp vụ, khả năng truy vết đến ô nguồn và thí nghiệm có thể kiểm lại. C2.2 đạt 21/27 lặp lại trên Dev gốc và 19/27 trên bộ D, giúp đánh giá độ nhạy với cách diễn đạt ở đúng commit chạy. Bộ D chạm ngưỡng giảm tối đa và có hai sai âm thầm. Điểm mới có thể trình bày là **thiết kế, tích hợp và đánh giá hỏi đáp tiếng Việt trên snapshot VN30 có kiểm kỳ, phạm vi tài chính và truy vết**, trong phạm vi tài liệu đã đối chiếu. Bằng chứng hiện tại thuộc các họ câu Dev và chưa có phép đo mù GĐ4 để đánh giá khả năng khái quát hoặc mức phù hợp cho quyết định tài chính.
 
 ## 5. Nguồn bằng chứng có trên máy và bàn giao
 
 | Bằng chứng | Nơi tra cứu và trạng thái |
 | --- | --- |
 | Kết quả chạy 7B tại `f7a601c` | Bốn ZIP trong `artifacts/phase4/` gồm hai lượt Dev-27 gốc, bộ C và Dev-38 PDF-candidate. Khi soạn báo cáo đã đọc `runtime-metadata.json`, `score/aggregate.json` và kiểm cả bốn SHA-256 theo sidecar, đều khớp. [Danh sách gói và digest](artifacts/phase4/tv5-log-handoff.md) |
+| Kết quả chạy 7B tại `f112091` | Bốn ZIP gồm [Dev-27 lượt 1](artifacts/phase4/dev27-original-01-f112091-lanh.zip), [Dev-27 lượt 2](artifacts/phase4/dev27-original-02-f112091-lanh.zip), [Dev-38](artifacts/phase4/dev38-pdf-candidate-f112091-lanh.zip) và [bộ D](artifacts/phase4/dev27-paraphrase-d-f112091-lanh.zip). Đã kiểm SHA-256 của cả bốn gói và đọc bảng chấm, log theo câu. [Biên bản và tệp SHA-256](artifacts/phase4/tv5-log-handoff.md) |
 | Dữ liệu và log trung gian | `runs/phase4/` có batch summaries các bản 3B/7B, gói Dev B/C, log đối chứng C2.1, probe hai máy và kết quả chấm cục bộ. Một phần nằm trong thư mục Git ignore nên máy khác có thể thiếu. Dùng biên bản và danh mục artifact để yêu cầu đúng bản qua kênh nội bộ. [Nhật ký đường dẫn](docs/qa/phase4-tv3-dev-experiments-20261220.md) |
 | Gold/scorer và số liệu độc lập | Dùng phiếu TV5 và digest bộ chấm đã khóa làm nguồn cho số liệu công bố. Gold lịch sử và Gold kỳ ROE có điều kiện phục vụ hai mục tiêu khác nhau. [Bàn giao cổng Dev](docs/qa/phase4-dev-gate-handoff-20261227.md) · [Quyết định kỳ ROE](docs/qa/tv5-gd4-dev-c-va-roe-period-decision-20261228.md) |
-| Mã nguồn cá nhân và tích hợp | Mốc GĐ1 `1cf2245/e12e55d`, GĐ2 `2928158/12341d1/85b1e8f`, GĐ3 `c0fea83/3c939e9/300890b`, GĐ4 `cb6a78a/f7a601c/72c7426/21bb369`, demo truy vết `4d06a9d`, tích hợp runner `ee768bf`. Các mốc nằm trong lịch sử `main`. |
-| Dữ liệu còn niêm phong | Không có bằng chứng đã nhận và chạy bộ D ở mốc báo cáo. Phiên mù GĐ4 còn chờ quyết định nhóm và hồ sơ khóa. Báo cáo chỉ sử dụng điểm tổng hợp và tài liệu kỹ thuật đã có, không chép nội dung câu hỏi/Gold riêng tư hoặc transcript thô. |
+| Mã nguồn cá nhân và tích hợp | Mốc GĐ1 `1cf2245/e12e55d`, GĐ2 `2928158/12341d1/85b1e8f`, GĐ3 `c0fea83/3c939e9/300890b`, GĐ4 `cb6a78a/f7a601c/72c7426/21bb369`, demo `4d06a9d`, tích hợp runner `ee768bf`, mốc mã chạy đã rà `f112091`. Các mốc nằm trong lịch sử `main`. |
+| Dữ liệu và trạng thái khóa | Đầu vào bộ D đã được kiểm SHA-256, dùng đủ 27 câu và đối chiếu với Gold Dev-27. Kết quả chạy D đã công bố tại `3cf37d2`. Gói 36 câu phiên mù GĐ4 còn niêm phong theo hồ sơ hiện tại. [Trạng thái và phân công](cần%20làm%20cuối%20cùng.md) |
 
 ### Lệnh kiểm ngoại tuyến để tái lập phần kỹ thuật
 
@@ -164,7 +178,7 @@ Chạy ở thư mục gốc repo. Test kế hoạch chuẩn cần Snapshot v2.0 
 
 ```powershell
 python -m pytest tests/c22/test_c22_dev27_gold_plans.py tests/c22/test_c22_round2_tv2.py
-python -m pytest tests/test_tv4_blind.py tests/test_b0_frozen.py
+python -m pytest tests/test_tv4_blind.py tests/test_b0_frozen.py -rs
 python scripts/tv4_blind.py smoke runs/phase4/bao-cao-smoke-moi
 python scripts/tv4_blind.py verify runs/phase4/bao-cao-smoke-moi
 # Khi đã có Streamlit và muốn mở demo
