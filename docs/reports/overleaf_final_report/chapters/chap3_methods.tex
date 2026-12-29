@@ -1,0 +1,62 @@
+\chapter{Kiến trúc hệ thống và các phương pháp đối chứng}
+
+\section{Kiến trúc tổng thể năm tầng}
+
+Hệ thống được thiết kế theo kiến trúc năm tầng tách biệt (Hình~\ref{fig:architecture}), bảo đảm mọi phương pháp đối chứng (\code{B0}, \code{A}, \code{B}, \code{C1}, \code{C2.1}, \code{C2.2}) đều nhận chung đầu vào gồm câu hỏi tiếng Việt cùng ngày hỏi \code{question\_date}, truy vấn trên cùng Snapshot dữ liệu đã khóa và xuất kết quả qua cùng Hợp đồng đầu ra để bộ chấm đánh giá công bằng.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/fig_architecture.png}
+    \caption{Kiến trúc tổng thể năm tầng của hệ thống trợ lý hỏi đáp dữ liệu tài chính VN30.}
+    \label{fig:architecture}
+\end{figure}
+
+Ba cặp đối chứng được thiết kế để cô lập tác động của từng thành phần kiến trúc: \textbf{B0 vs C} (dùng chung Bộ thực thi và Lớp ngữ nghĩa để cô lập bước hiểu câu hỏi), \textbf{A vs B} (cùng sinh mã Python trong Sandbox để đo vai trò của Lớp ngữ nghĩa chuẩn hóa), và \textbf{B vs C / C2.1 vs C2.2} (đo sự đánh đổi giữa viết mã tự do, công thức đơn và kế hoạch nhiều bước có kiểm tra trước thực thi).
+
+\section{Lớp ngữ nghĩa tài chính và truy vết nguồn}
+
+Lớp ngữ nghĩa tài chính (\code{Semantic Layer v1.0}, do TV2 xây dựng và đối chiếu tự động qua \code{semantic\_schema\_audit\_v1.json}) tách bạch ba lớp khái niệm: (i) 12 khoản mục gốc (\code{BS.*} và \code{IS.*}), (ii) \textbf{14 chỉ số chính thức} (\code{net\_revenue}, \code{gross\_profit}, \code{npat}, \code{npat\_parent}, \code{total\_assets}, \code{total\_liabilities}, \code{equity\_parent}, \code{bank\_nii}, \code{bank\_toi}, \code{gross\_margin}, \code{net\_margin}, \code{roe\_ttm}, \code{roa\_ttm}, \code{liabilities\_to\_equity}) cùng 2 chỉ số phụ (\code{bank\_interest\_income}, \code{roe\_total}), và (iii) các phép biến đổi cửa sổ/so sánh (\code{q}, \code{ytd}, \code{ttm}, \code{yoy}, \code{qoq}, \code{\_pp}, \code{\_delta}).
+
+Toàn bộ các ca biên kế toán được mã hóa tường minh thành hệ quy tắc \textbf{R1--R14} và \textbf{T1--T8}: ngưỡng mẫu số gần 0 ($10^9$ VND), tỷ lệ cực đoan ($> 10$), phương pháp bình quân hai điểm cho ROE/ROA (\code{allow\_ending\_equity\_fallback = false}), chặn thay thế ``doanh thu thuần'' của ngân hàng bằng chỉ tiêu khác (R9), và lọc thời điểm công bố \code{as\_of\_date <= question\_date}. Mọi kết quả từ \code{get\_metric} đều trả kèm công thức tiếng Việt và danh sách ô nguồn (\code{item\_code}, \code{period}, \code{value}, \code{source\_ref}, \code{source\_report\_id}) phục vụ truy vết trực tiếp.
+
+\section{Hệ quy tắc nền B0 và cơ chế thực thi cô lập}
+
+Hệ quy tắc \code{B0} sử dụng bộ phân tích tiếng Việt tất định (không dùng LLM) để tách thực thể mã chứng khoán, kỳ báo cáo, chỉ số và phép toán, sau đó chuyển thành cấu trúc \code{Query} đưa vào Bộ thực thi dùng chung với \code{C}. Trong quá trình rà soát GĐ4, TV2 phát hiện mã \code{B0} trên nhánh \code{main} đã có chỉnh sửa nhỏ về ngữ cảnh hỏi lại so với gói đóng băng GĐ3 \code{b0-1.2.zip} (SHA-256 \code{1c20a9fa3ddb5aeffafef48dacb9d32dd828d33e94be6c3fb774f0bda55488cd}).
+
+Để tránh nạp lẫn hai gói cùng tên \code{fin\_assistant} trong một tiến trình Python, nhóm bổ sung trình chạy cô lập \code{scripts/b0\_frozen.py} (chạy tiến trình con bằng cờ \code{-E -P} trên Python 3.11+ hoặc \code{-E} trên Python 3.10, kiểm cứng SHA-256 và khẳng định mô-đun nạp từ đúng tệp ZIP) và tích hợp tham số bắt buộc \code{--b0-zip} vào \code{scripts/tv4\_blind.py} cho cả hai chế độ \code{draft} và \code{live}.
+
+\section{Phương pháp A, B và môi trường Sandbox an toàn}
+
+\begin{itemize}
+    \item \textbf{Phương pháp A (LLM + Pandas trên bảng rộng):} LLM nhận mô tả lược đồ bảng rộng và công thức bằng văn bản, tự sinh mã Python/Pandas trên \code{df} để lọc mã, kỳ và tính toán. Cách này có độ linh hoạt cao nhưng dễ sai khi mô hình nhầm cột, nhầm kỳ hoặc tính sai công thức.
+    \item \textbf{Phương pháp B (LLM + thư viện hàm chuẩn):} LLM vẫn sinh mã Python trong Sandbox nhưng gọi các hàm chỉ đọc của Lớp ngữ nghĩa (\code{get\_metric}, \code{get\_metric\_multi}, \code{rank}, \code{screen}).
+    \item \textbf{Sandbox v1.0:} Thực thi mã AI sinh ra trong tiến trình cô lập có kiểm AST, chặn import nguy hiểm, khóa truy cập mạng/tệp ngoài vùng cho phép và áp giới hạn thời gian. Kiểm thử bảo mật độc lập của TV5 xác nhận \textbf{12/12 ca kiểm thử an toàn và chống hồi quy đều đạt}.
+\end{itemize}
+
+\section{Từ C1 đến C2.1 và kiến trúc phân rã kế hoạch C2.2}
+
+Khác với A và B, nhóm phương pháp \code{C} cấm LLM viết mã tự do; mô hình chỉ sinh biểu diễn trung gian dạng JSON để Bộ thực thi tất định chạy trên Lớp ngữ nghĩa (Bảng~\ref{tab:method-evolution}).
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{L{2.0cm} L{2.8cm} L{3.0cm} X}
+\toprule
+\textbf{Phiên bản} & \textbf{Biểu diễn trung gian} & \textbf{Khả năng biểu đạt} & \textbf{Cơ chế kiểm soát sai âm thầm} \\
+\midrule
+\code{C1} (\code{c-1.0}) & JSON \code{c-query-1.0} & 1 chỉ số, 1 phép (tra cứu, xếp hạng, lọc) & Không biểu đạt được 20/27 câu ghép nhiều bước; dừng báo \code{unsupported}. \\
+\code{C2.1} (\code{v2.1.1}) & Một biểu thức công thức & Cộng, trừ, chia, bình quân nhiều ô & Kiểm cú pháp biểu thức và chia cho 0; chưa có verifier đối chiếu ý định câu hỏi. \\
+\code{C2.2} (\code{f112091}) & Kế hoạch nhiều bước (\code{Sub-query Plan}) & Đồ thị bước \code{Q1..Qk} phụ thuộc nhau & Parser kiểm đồ thị/nhãn kỳ + Verifier 2 tầng (chặn cứng lỗi nghiệp vụ, nhắc 1 lần tín hiệu mềm) + Repair tối đa 3 lượt gọi. \\
+\bottomrule
+\end{tabularx}
+\caption{Tiến hóa kiến trúc của nhóm phương pháp truy vấn có cấu trúc từ C1 đến C2.2.}
+\label{tab:method-evolution}
+\end{table}
+
+Trong \code{C2.2}, mỗi lượt gọi LLM xuất ra một đối tượng JSON gồm hai khối: \code{decomposition} (ý định, mã chứng khoán, danh sách kỳ, phạm vi sở hữu, đơn vị kỳ vọng, danh sách câu hỏi con) và \code{plan} (chuỗi bước \code{lookup/add/subtract/multiply/divide/avg/pct\_change/diff\_pp} hoặc \code{clarify}/\code{unsupported}). Trước khi Executor chạy trên \code{FactStore}, \textbf{Verifier hai tầng} kiểm tra đối chiếu kế hoạch với câu hỏi tiếng Việt:
+\begin{enumerate}
+    \item \textbf{Lỗi cứng (chặn tuyệt đối):} sai mã, thiếu bước nối vào \code{output\_step}, nhầm số dư bảng cân đối \code{nci} với LNST cổ đông không kiểm soát (\code{npat - npat\_parent}), dùng ROE/ROA bình quân khi câu hỏi yêu cầu số dư chốt năm, đảo chiều tử/mẫu trong phép chia ROE, xung đột phạm vi ROE chưa hỏi lại, hoặc lệch đơn vị \code{VND}/\code{pp}/\code{times}.
+    \item \textbf{Tín hiệu mềm (nhắc một lần trong \code{repair}):} các tín hiệu suy từ diễn đạt ngôn ngữ có thể có ngoại lệ; nếu mô hình giữ nguyên kế hoạch ở lượt sau thì cho chạy kèm cờ kiểm toán trong trace.
+\end{enumerate}
+
+Ngoài bốn phương pháp chính, nhóm cũng hoàn tất kiểm tra tích hợp cho hai thí nghiệm phụ \code{B1} (LLM + CSV thô, ghi nhận 9.801 dòng $\approx$ 401.149 token vượt xa cửa sổ 8.192 nên dừng an toàn với mã \code{context\_window\_exceeded}) và \code{D} (Text-to-SQL chỉ đọc trên DuckDB 10.429 facts và 26 công ty); cả hai được tách khỏi ma trận Test mù chính theo quy tắc ưu tiên nguồn lực.

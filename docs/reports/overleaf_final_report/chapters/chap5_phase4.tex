@@ -1,0 +1,73 @@
+\chapter{Cải tiến Giai đoạn 4: Kiến trúc C2.2, kiểm chứng khái quát hóa và Demo M5}
+
+\section{Tiến trình cải tiến C2.2 trên Dev-27 và đối chứng C2.1, B0}
+
+Khắc phục trực tiếp ba nút thắt của GĐ3, nhóm phát triển kiến trúc \code{C2.2} (kế hoạch nhiều bước + Parser + Verifier 2 tầng + Executor có truy vết) trên nền mô hình \code{qwen2.5:7b} Q4\_K\_M (\code{temperature = 0}, \code{context = 8.192}, \code{timeout = 600s}, tối đa 3 lượt gọi mỗi câu) và thiết kế bộ chuẩn mới \textbf{Dev-27} (9 họ $\times$ 3 câu: 23 câu số, 2 câu thiếu dữ liệu, 2 câu hỏi lại ROE) cùng Snapshot v2.0. Trước khi chạy mô hình, TV2 và TV3 xác nhận \textbf{27/27 kế hoạch chuẩn} (và \textbf{81/81 lượt} trên cả câu gốc, Bộ B, Bộ C) đều qua sạch parser, verifier và executor với độ chính xác 100\% theo Gold.
+
+Bảng~\ref{tab:gd4-dev27} và Hình~\ref{fig:gd3-gd4} tổng hợp tiến trình cải tiến \code{C2.2} qua các phiên bản cùng đối chứng trực tiếp với \code{C2.1} và \code{B0} trên cùng Snapshot v2.0, cùng Gold và cùng bộ chấm \code{scripts/score\_phase4.py}.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{L{4.8cm} L{2.4cm} R{1.8cm} R{1.6cm} R{1.8cm} R{1.4cm}}
+\toprule
+\textbf{Tập dữ liệu \& Phiên bản} & \textbf{Hệ thống} & \textbf{Đúng hành vi} & \textbf{Đúng số} & \textbf{Sai âm thầm} & \textbf{Lỗi thực thi} \\
+\midrule
+Dev-27 gốc (đối chứng TV2) & \code{B0} (\code{main}) & 2/27 & 2/23 & 9/27 & 0 \\
+Dev-27 gốc (đối chứng 7B) & \code{C2.1} \code{v2.1.1} & 11/27 & 7/23 & 13/27 & 2 \\
+Dev-27 gốc (\code{v0.7.1}, \code{ctx=6144}) & \code{C2.2} \code{repair} & 18/27 & 14/23 & 5/27 & 4 \\
+Dev-27 gốc (\code{v0.8} r1, \code{6e41af0}) & \code{C2.2} \code{repair} & 20/27 & 16/23 & 3/27 & 4 \\
+Dev-27 gốc (\code{f7a601c}, 2 lượt) & \code{C2.2} \code{repair} & \textbf{21/27} & \textbf{17/23} & \textbf{0/27} & 6 \\
+Dev-27 gốc (\code{f112091}, lượt 1 \& 2) & \code{C2.2} \code{repair} & \textbf{21/27} & \textbf{17/23} & \textbf{0/27} & 6 \\
+Dev-27 gốc (\code{f112091}, suy ra) & \code{C2.2} \code{first\_pass} & 13/27 & 10/23 & 0/27 & -- \\
+\midrule
+Bộ B (diễn đạt lại, \code{v0.8} r1) & \code{C2.2} \code{repair} & 9/27 & 8/23 & 9/27 & 7 \\
+Bộ B (diễn đạt lại, \code{39f264d}) & \code{C2.2} \code{repair} & 13/27 & 10/23 & 7/27 & 7 \\
+Bộ B (đối chứng) & \code{C2.1} / \code{B0} đóng băng & 11/27 / 1/27 & 9/23 / 1/23 & 8/27 / 8/27 & 7 / 0 \\
+Bộ C (diễn đạt lại, \code{f7a601c}) & \code{C2.2} \code{repair} & 16/27 & 14/23 & 2/27 & 9 \\
+\textbf{Bộ D mới chưa lộ (\code{f112091})} & \textbf{\code{C2.2} \code{repair}} & \textbf{19/27} & \textbf{15/23} & \textbf{2/27} & \textbf{6} \\
+Bộ D mới chưa lộ (\code{f112091}, suy ra) & \code{C2.2} \code{first\_pass} & 16/27 & 13/23 & 1/27 & -- \\
+Bộ D (đối chứng TV5 chấm lại) & \code{B0} đóng băng & 3/27 & 3/23 & 7/27 & 0 \\
+\bottomrule
+\end{tabular}
+\caption{Kết quả kiểm định độc lập trên Dev-27 gốc và các bộ diễn đạt lại B, C, D (\code{qwen2.5:7b}, seed 11, Snapshot v2.0, quy tắc \code{accepted\_periods}).}
+\label{tab:gd4-dev27}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/fig_gd3_gd4_results.png}
+    \caption{So sánh tỷ lệ trả lời và sai âm thầm ở GĐ3 (trái) với bước nhảy về đúng hành vi và kiểm soát sai âm thầm của \code{C2.2} ở GĐ4 (phải).}
+    \label{fig:gd3-gd4}
+\end{figure}
+
+Trên Dev-27 gốc tại \code{f112091}, hai lượt chạy độc lập trên cùng máy Lanh (Ollama \code{0.5.7}, CUDA) cho quyết định chấm \textbf{trùng nhau từng byte} (SHA-256 \code{40a1cef8fd94...}, độ dao động = 0): \textbf{21/27 đúng hành vi, 17/23 đúng số và 0/27 sai âm thầm}. So với \code{C2.1} trên cùng Gold, \code{C2.2} tăng ròng $+10$ câu đúng hành vi, $+10$ câu đúng số (khoảng tin cậy Bootstrap 95\% từ $+18$ đến $+68$ điểm \%) và giảm $13$ ca sai âm thầm (CI 95\% từ $-70$ đến $-26$ điểm \%).
+
+\section{Kiểm chứng khái quát hóa trên Bộ B, C và Bộ D chưa lộ}
+
+Một đóng góp quan trọng về mặt phương pháp của GĐ4 là việc thiết kế các bộ câu hỏi diễn đạt lại hoàn toàn mới để phát hiện hiện tượng quá khớp (overfitting) vào bộ Dev gốc. Ở phiên bản \code{v0.8} r1, khi chuyển từ Dev-27 gốc sang Bộ B, điểm \code{C2.2} tụt mạnh từ 20/27 xuống 9/27 (9 sai âm thầm), thấp hơn cả \code{C2.1} (11/27). Nguyên nhân chính gồm việc lỗi mềm \code{ownership\_scope\_conflict} thả qua các ca hỏi lại ROE (\code{D425}, \code{D426}) và verifier phụ thuộc quá nhiều vào cụm từ cụ thể của Dev gốc.
+
+Sau ba vòng chỉnh sửa tập trung vào cấu trúc nghiệp vụ thay vì từ khóa cục bộ (chuyển xung đột ROE về chặn cứng tại \code{39f264d}, bảo toàn ý định kỳ qua lượt sửa tại \code{f7a601c}, sửa nhận diện số dư chốt năm, cụm từ loại trừ phạm vi cổ đông và thứ tự phép chia ROE tại \code{21bb369}--\code{f112091}), khả năng khái quát hóa tăng đều đặn qua từng bộ diễn đạt độc lập (Hình~\ref{fig:dev38-para}): \textbf{Bộ B 9/27 $\to$ 13/27}, \textbf{Bộ C 16/27}, và trên \textbf{Bộ D hoàn toàn chưa từng lộ} (\code{dev27-d-private.zip}, SHA-256 \code{a3bfab98...}, độ giống tối đa 0,680 so với tất cả các bộ trước), \code{C2.2} tại \code{f112091} đạt \textbf{19/27 đúng hành vi, 15/23 đúng số và 2/27 sai âm thầm} (44 lượt gọi; \code{first\_pass} suy ra đạt 16/27, chỉ 1 sai âm thầm). Mức giảm giữa Dev-27 gốc (21/27) và Bộ D (19/27) là \textbf{đúng 2 câu}, đạt ngưỡng không giảm rõ ($\le 2$ câu) của cổng Dev. Hai ca sai âm thầm còn lại trên Bộ D gồm \code{D403} (đảo chiều trừ điểm phần trăm $+3,30$ so với $-3,30$) và \code{D415} (dùng lặp cùng cặp chỉ tiêu ở tử và mẫu cho ra 1,0 lần thay vì 1,3006 lần).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/fig_dev38_and_paraphrase.png}
+    \caption{Tiến trình cải thiện khả năng khái quát hóa khi đổi cách diễn đạt (trái) và kiểm tra hồi quy trên Dev-38 nguồn \code{pdf-candidate} (phải).}
+    \label{fig:dev38-para}
+\end{figure}
+
+\section{Kiểm tra hồi quy Dev-38 và ảnh hưởng của môi trường runtime}
+
+Trên tập \textbf{Dev-38} (nguồn \code{pdf-candidate}), \code{C2.2} tại \code{f112091} đạt \textbf{33/38 đúng hành vi, 5/38 sai âm thầm và 0/38 lỗi thực thi} theo Gold lịch sử (vượt xa \code{C2.1} 12/38, 13 sai âm thầm và tăng $+1$ câu so với \code{39f264d} 32/38). Cả 5 ca lệch đều đúng giá trị số nhưng ghi kỳ \code{FY2024} thay vì \code{TTM@2024-12-31} (\code{D2R01, D2R03, D2R05, D2R07, D2R09}). Sau khi TV5 xác minh 5 ca này dùng cùng ô nguồn và duyệt chính sách kỳ hai nhãn \code{["TTM@2024-12-31", "FY2024"]} cho đúng 5 ID trên, \code{C2.2} đạt \textbf{38/38 đúng hành vi, 0/38 sai âm thầm} (\code{first\_pass} đạt 29/38, 0 sai âm thầm).
+
+Ngoài ra, phép đối chứng giữa hai máy chạy ở vòng r2 (\code{2f13aac}: 21/27 trên máy Lanh so với 17/27 trên máy Hiền) kèm gói probe \code{D414/D418} chứng minh một phát hiện kỹ thuật quan trọng cho khả năng tái lập: dù hai máy dùng \textbf{trùng model manifest digest} (\code{845dbda0...}), \textbf{trùng blob trọng số} (\code{2bada8a7...}) và \textbf{trùng từng byte HTTP request}, phản hồi đầu tiên vẫn khác nhau do khác biệt phiên bản Ollama (\code{0.5.7} CUDA \code{batch=512, VRAM 3,44 GB} so với \code{0.40.26} CPU \code{batch=1024, VRAM 0}). Vì vậy, mọi biên bản khóa thí nghiệm đều bắt buộc ghi cứng phiên bản Ollama, runner phần cứng và tham số chạy.
+
+\section{Trạng thái khóa và vận hành phiên mù 36 câu GĐ4}
+
+Sau khi kiểm định độc lập toàn bộ bốn gói \code{f112091} xác nhận đạt đủ tiêu chí cổng Dev (phiếu \code{tv5-gd4-f112091-independent-check-20261229.md}), cả năm thành viên đã ký biên bản phê duyệt mở phiên mù 36 câu ngày 29/12/2026 (\code{docs/qa/phase4-blind-gate-decision-20261229.md}, commit \code{122ed00}). Hồ sơ khóa \code{lock.approved.json} được lập trên bản clone sạch \code{core.autocrlf=false} tại đúng \code{f112091} với toàn bộ mã băm đã khớp: \code{TV4\_LOCK\_SHA256 = 160162cf...}, \code{scorer\_sha256 = d09cf986...} (toàn LF), \code{b0-1.2.zip = 1c20a9fa...}, \code{gold\_sha256 = c9079b54...}, và \code{Snapshot v2.0 = 9e299c28...}. Phiên mù 252 lượt (\code{36 B0 đóng băng + 108 C2.1 + 108 C2.2} qua 3 seed \code{11, 22, 33}) được kích hoạt và theo dõi theo đúng giao thức niêm phong; bảng tổng hợp số liệu phiên mù chính thức và khoảng tin cậy Bootstrap 2.000 lần theo 9 họ sẽ được cập nhật nguyên vẹn ngay khi phiên chạy hoàn tất và qua bước \code{verify} của bộ chấm.
+
+\section{Ứng dụng Demo truy vết nguồn (Mục tiêu M5) và tái lập}
+
+Nhằm đáp ứng Mục tiêu M5, TV3 xây dựng ứng dụng Demo tương tác bằng Streamlit (\code{scripts/demo\_m5\_app.py}, \code{src/fin\_assistant/c22/demo\_service.py}). Với mỗi câu hỏi tiếng Việt, giao diện hiển thị đồng bộ năm thành phần minh bạch: (1) câu hiểu lại của hệ thống (kỳ, mã, chỉ số, phạm vi sở hữu), (2) kết quả số kèm kỳ và phiên bản báo cáo, (3) công thức tính toán áp dụng, (4) cảnh báo định vị cụ thể kèm khuyến cáo miễn trừ trách nhiệm đầu tư, và (5) bảng truy vết ngược về mã báo cáo nguồn, giá trị ô gốc cùng tọa độ trang/dòng PDF khi nạp tệp CSV đối chiếu của TV1/TV5.
+
+Demo hỗ trợ chế độ xuất JSON tái lập (lưu câu hỏi, phương pháp, kế hoạch, mã băm Snapshot/cấu hình và trace) và đi kèm kịch bản tái lập tự động \code{scripts/run\_phase4\_reproduce.py}. Tại mốc chốt \code{f112091}, bộ kiểm thử tự động toàn dự án đạt \textbf{991 test Python đạt} (gồm 2/2 test gói \code{b0-1.2.zip} thật và 81/81 kế hoạch chuẩn) cùng 22 test giao thức Node đạt.

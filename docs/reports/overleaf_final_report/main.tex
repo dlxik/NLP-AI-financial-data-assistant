@@ -1,0 +1,164 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+% ====== Gói tiếng Việt & mã hóa (tương thích pdfLaTeX trên Overleaf) ======
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+
+% ====== Bố cục trang & giãn dòng ======
+\usepackage[a4paper, top=2.5cm, bottom=2.5cm, left=3.0cm, right=2.5cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.25}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{1.2em}
+
+% ====== Bảng biểu, hình vẽ, toán học & liên kết ======
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{longtable}
+\usepackage{amsmath,amssymb}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=black,
+    urlcolor=blue!60!black,
+    pdftitle={Trợ lý Hỏi Đáp Dữ liệu Tài chính Tiếng Việt (VN30)},
+    pdfauthor={Nhóm NLP - UET VNU}
+}
+
+% ====== Tiêu đề chương & đầu trang giống phong cách báo cáo mẫu ======
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\nouppercase{\leftmark}}
+\fancyhead[R]{\small Trợ lý hỏi đáp dữ liệu tài chính tiếng Việt (VN30)}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\setlength{\headheight}{15pt}
+
+\fancypagestyle{plain}{
+    \fancyhf{}
+    \fancyfoot[C]{\thepage}
+    \renewcommand{\headrulewidth}{0pt}
+}
+
+\captionsetup{
+    font=small,
+    labelfont=bf,
+    justification=justified,
+    singlelinecheck=false
+}
+
+\renewcommand{\chaptername}{Chương}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\listtablename}{Danh sách bảng}
+\renewcommand{\listfigurename}{Danh sách hình vẽ}
+\renewcommand{\bibname}{Tài liệu tham khảo}
+
+% ====== Tiện ích định dạng ======
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+
+\begin{document}
+
+% =========================================================================
+% TRANG BÌA (phong cách chuẩn Viện Trí tuệ Nhân tạo - UET - VNU)
+% =========================================================================
+\begin{titlepage}
+    \centering
+    \vspace*{0.5cm}
+    {\large \textbf{ĐẠI HỌC QUỐC GIA HÀ NỘI}\par}
+    \vspace{0.25cm}
+    {\large \textbf{TRƯỜNG ĐẠI HỌC CÔNG NGHỆ}\par}
+    \vspace{0.25cm}
+    {\normalsize VIỆN TRÍ TUỆ NHÂN TẠO\par}
+
+    \vspace{1.2cm}
+    \includegraphics[width=3.2cm]{images/logo_uet_ai.png}\par
+
+    \vspace{1.2cm}
+    {\LARGE \textbf{BÁO CÁO KỸ THUẬT}\par}
+
+    \vspace{0.9cm}
+    {\Large \textbf{Trợ lý Hỏi Đáp Dữ liệu Tài chính Tiếng Việt}\\[0.25cm]
+    \textbf{trên Báo cáo Tài chính Doanh nghiệp VN30}\par}
+
+    \vspace{0.6cm}
+    {\normalsize Thiết kế lớp ngữ nghĩa tài chính, kiểm soát sai âm thầm, đối chứng các phương pháp LLM\\
+    và truy vết nguồn dữ liệu theo giao thức đánh giá tách biệt\par}
+
+    \vspace{1.0cm}
+    \noindent\rule{\textwidth}{0.6pt}
+    \vspace{0.8cm}
+
+    \begin{tabular}{L{4.8cm} L{8.5cm}}
+        \textbf{Học phần} & Xử lý ngôn ngữ tự nhiên \\[0.35cm]
+        \textbf{Sinh viên thực hiện}
+        & Lê Hồng Phương Chi -- 24022270 (TV1: Dữ liệu \& ETL) \\[0.15cm]
+        & Nguyễn Thị Thu Cúc -- 24022273 (TV2: Lớp ngữ nghĩa, B0 \& C) \\[0.15cm]
+        & Nguyễn Thị Lan Anh -- 24022256 (TV3: LLM Pipeline, Sandbox \& Demo) \\[0.15cm]
+        & Nguyễn Thị Hiền -- 24022321 (TV4: Benchmark \& Test Keeper) \\[0.15cm]
+        & Linh -- 24022387 (TV5: Kiểm toán, Bộ chấm \& Thống kê) \\ % TODO: điền họ tên đầy đủ của TV5 (Linh)
+    \end{tabular}
+
+    \vfill
+    {\normalsize Hà Nội, Tháng 12 năm 2026\par}
+\end{titlepage}
+
+% =========================================================================
+% PHẦN MỞ ĐẦU (Đánh số trang La Mã: i, ii, iii, ...)
+% =========================================================================
+\pagenumbering{roman}
+
+\chapter*{Tóm tắt}
+\addcontentsline{toc}{chapter}{Tóm tắt}
+
+Nghiên cứu xây dựng và đánh giá có kiểm soát một hệ thống hỏi đáp tiếng Việt trên dữ liệu báo cáo tài chính doanh nghiệp Việt Nam thuộc rổ VN30, tập trung vào bài toán suy luận nhiều bước và phòng chống lỗi \emph{sai âm thầm} (hệ thống trả ra con số có vẻ hợp lệ nhưng sai kỳ báo cáo, sai đơn vị, sai phạm vi sở hữu cổ đông hoặc sai phiên bản nguồn mà không kèm cảnh báo định vị cụ thể). Toàn bộ quy trình được tổ chức theo mô hình tách biệt năm vai trò độc lập nhằm chống rò rỉ dữ liệu giữa khâu xây dựng kho dữ liệu, thiết kế lớp ngữ nghĩa, tối ưu mô hình ngôn ngữ lớn (LLM), giữ kín bộ kiểm tra (Test) và kiểm toán chấm điểm.
+
+Trên nền tảng kho dữ liệu chuẩn hóa gồm 26 mã VN30 đủ điều kiện (15 doanh nghiệp phi tài chính, 11 ngân hàng; giai đoạn 2020Q1--2026Q3; 9.582 dòng bảng dài ở Snapshot v1.0 và 9.578 dòng ở Snapshot v2.0), nhóm thực hiện kiểm toán phân tầng 100 giá trị đối chiếu báo cáo PDF gốc (95/100 khớp ban đầu, 96/100 sau giải trình 5 ca ngoại lệ) và xác minh đầy đủ 52 báo cáo nguồn (38 tệp PDF duy nhất). Lớp ngữ nghĩa tài chính (Semantic Layer v1.0) chuẩn hóa 14 chỉ số chính thức cùng 2 chỉ số phụ với hệ quy tắc R1--R14 và T1--T8 cho các tình huống số liệu khó (quý đơn lẻ so với lũy kế, ngân hàng không có doanh thu thuần, vốn chủ âm, mẫu số gần không). Bộ chuẩn đánh giá gồm 30 câu Pilot, 38 câu Dev GĐ2, 42 câu Test ghép GĐ3 (độ đồng thuận liên người gán nhãn Cohen's $\kappa = 0,8843$), 27 câu Dev GĐ4 cùng bốn bộ diễn đạt lại (A, B, C, D) và 36 câu giữ riêng GĐ4.
+
+Thí nghiệm mù Giai đoạn 3 (798 lượt chạy trên 42 câu Test ghép với \code{qwen2.5:3b}, 3 seed) cho thấy cả bốn hệ thống B0, A, B, C1 đều đạt 0\% đúng toàn diện, đồng thời phơi bày phát hiện cốt lõi: cơ chế tự sửa lỗi kỹ thuật ở nhánh A (LLM sinh mã Pandas) đẩy tỷ lệ trả lời từ 23,8\% lên 95,2\%, nhưng kéo tỷ lệ \emph{sai âm thầm} tăng tương ứng lên 95,2\%. Chẩn đoán độc lập 16 ca lỗi chỉ ra ba nguyên nhân gốc gồm giới hạn biểu đạt câu ghép của C1 (không biểu đạt được 20/27 cấu trúc câu ghép), mất ngữ cảnh mã--kỳ khi hỏi làm rõ, và lệch phiên bản báo cáo nguồn (6/14 khớp trên Snapshot v1.0 so với 14/14 trên ô nguồn niêm phong).
+
+Ở Giai đoạn 4, nhóm thiết kế kiến trúc phân rã kế hoạch nhiều bước có bộ kiểm tra nghiệp vụ hai tầng trước thực thi (\code{C2.2}) kết hợp mô hình \code{qwen2.5:7b}. Tại mã chốt \code{f112091} đã được kiểm định độc lập, \code{C2.2} đạt ổn định 21/27 đúng hành vi, 17/23 đúng số và 0/27 sai âm thầm trên cả hai lượt Dev-27 gốc (vượt xa \code{C2.1} 11/27, 13 sai âm thầm và \code{B0} 2/27, 9 sai âm thầm), đạt 19/27 đúng hành vi (15/23 đúng số, 2/27 sai âm thầm; giảm đúng 2 câu, đạt ngưỡng khái quát hóa) trên bộ 27 câu diễn đạt mới chưa từng lộ (Bộ D), và đạt 33/38 trên Dev-38 \code{pdf-candidate} theo Gold lịch sử (38/38, 0 sai âm thầm theo chính sách kỳ ROE 5 ID đã duyệt). Song song, nhóm hoàn thiện giao diện Demo truy vết đến trang/dòng PDF gốc (Mục tiêu M5), gói B0 đóng băng cô lập và kịch bản tái lập với 991 kiểm thử tự động đạt.
+
+Nội dung báo cáo được tổ chức thành sáu chương. Chương 1 trình bày bối cảnh, bốn bẫy tài chính đặc thù, đối chiếu công trình liên quan và mô hình tách vai. Chương 2 mô tả kho dữ liệu VN30, kiểm toán nguồn, thiết kế benchmark và hợp đồng đánh giá. Chương 3 trình bày chi tiết Lớp ngữ nghĩa, Sandbox và các phương pháp B0, A, B, C1, C2.1, C2.2. Chương 4 báo cáo kết quả và chẩn đoán thí nghiệm mù GĐ3. Chương 5 trình bày tiến trình cải tiến C2.2 ở GĐ4, kết quả kiểm chứng Bộ D, trạng thái khóa phiên mù 36 câu và Demo M5. Chương 6 đối chiếu 5 mục tiêu M1--M5, thảo luận giới hạn và kết luận.
+
+\clearpage
+\tableofcontents
+\clearpage
+\listoftables
+\clearpage
+\listoffigures
+\clearpage
+
+% =========================================================================
+% NỘI DUNG CHÍNH (Đánh số trang Ả Rập: 1, 2, 3, ...)
+% =========================================================================
+\pagenumbering{arabic}
+
+\input{chapters/chap1_intro}
+\input{chapters/chap2_data}
+\input{chapters/chap3_methods}
+\input{chapters/chap4_phase3}
+\input{chapters/chap5_phase4}
+\input{chapters/chap6_conclusion}
+
+% =========================================================================
+% TÀI LIỆU THAM KHẢO
+% =========================================================================
+\clearpage
+\bibliographystyle{plain}
+\addcontentsline{toc}{chapter}{Tài liệu tham khảo}
+\bibliography{references}
+
+\end{document}

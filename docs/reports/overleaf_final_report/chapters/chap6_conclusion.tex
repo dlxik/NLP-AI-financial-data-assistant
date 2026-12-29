@@ -1,0 +1,41 @@
+\chapter{Thảo luận, giới hạn và kết luận}
+
+\section{Đối chiếu mức độ hoàn thành năm mục tiêu M1--M5}
+
+Bảng~\ref{tab:m1-m5} tổng hợp mức độ hoàn thành của dự án đối chiếu trực tiếp với năm mục tiêu nghiệm thu đã đề ra trong Đề cương.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{L{1.8cm} L{4.6cm} X}
+\toprule
+\textbf{Mục tiêu} & \textbf{Yêu cầu nghiệm thu} & \textbf{Mức độ hoàn thành và bằng chứng kiểm chứng} \\
+\midrule
+\textbf{M1} (Dữ liệu) & Kho VN30 $\ge 5$ năm + kiểm toán $\ge 100$ giá trị phân tầng. & \textbf{Đạt.} 26 mã VN30 (2020Q1--2026Q3), Snapshot v1.0/v2.0/v3.0 có SHA-256; kiểm toán 100 mẫu (96/100 đạt, 4 ngoại lệ minh bạch); 52/52 báo cáo nguồn xác minh. \\
+\textbf{M2} (Chỉ số) & 10--15 chỉ số chuẩn hóa kèm kiểm thử ca khó. & \textbf{Đạt.} 14 chỉ số chính thức + 2 chỉ số phụ, quy tắc R1--R14 và T1--T8, kiểm toán lược đồ \code{semantic\_schema\_audit\_v1}, 991 test tự động đạt. \\
+\textbf{M3} (Benchmark) & $\ge 100$ câu, tách Test khóa, Gold độc lập, có Cohen's $\kappa$. & \textbf{Đạt.} 30 Pilot + 38 Dev + 42 Test GĐ3 ($\kappa = 0,8843$) + 27 Dev GĐ4 (4 bộ diễn đạt A/B/C/D) + 36 câu giữ riêng GĐ4 (TV4--TV5 khớp 36/36 nhãn, 30/30 số). \\
+\textbf{M4} (Thực nghiệm) & So sánh có kiểm soát B0/A/B/C đủ 4 đại lượng, Bootstrap \& phân tích lỗi. & \textbf{Đạt phần GĐ3 \& cổng Dev GĐ4; đang hoàn tất phiên mù GĐ4.} Đã có bảng GĐ3 (798 lượt), chẩn đoán 16 ca lỗi, vòng GĐ4 \code{f112091} đạt cổng (Dev-27 21/27, Bộ D 19/27, Dev-38 33/38--38/38) và đã khóa mở phiên mù 252 lượt. \\
+\textbf{M5} (Demo \& Tái lập) & Demo truy vết ô gốc đầy đủ 5 yếu tố; tái lập độc lập. & \textbf{Đạt phần xây dựng.} Demo Streamlit hiển thị câu hiểu lại, công thức, cảnh báo, disclaimer và truy vết trang/dòng PDF; đã có script \code{run\_phase4\_reproduce.py} và kiểm định 991 test. \\
+\bottomrule
+\end{tabularx}
+\caption{Đối chiếu mức độ hoàn thành năm mục tiêu nghiệm thu M1--M5 của dự án.}
+\label{tab:m1-m5}
+\end{table}
+
+\section{Các giới hạn khoa học và kỹ thuật cần ghi nhận}
+
+Nhằm bảo đảm tính trung thực khoa học, báo cáo công khai sáu giới hạn chính của nghiên cứu hiện tại:
+\begin{enumerate}
+    \item \textbf{Phạm vi doanh nghiệp và họ câu:} Kho dữ liệu giới hạn ở 26 mã VN30 đủ điều kiện (không bao gồm chứng khoán, bảo hiểm) và bộ câu hỏi GĐ4 tập trung vào 9 họ nhiệm vụ ghép đã thiết kế; kết quả chưa suy rộng cho doanh nghiệp ngoài mẫu hoặc loại câu ngoài 9 họ.
+    \item \textbf{Giới hạn dữ liệu và nguồn ngoại lệ:} Snapshot v1.0/v2.0 chưa có trường \code{total\_liabilities} cho 11 ngân hàng do giới hạn danh mục ETL v1.0; 2 ô \code{CTG FY2022} trong câu \code{H432} mang cờ \code{source\_unverified} do khác biệt giữa báo cáo gốc 2022 và cột so sánh 2023.
+    \item \textbf{Độ trung thực diễn giải (\code{faithfulness}):} Chưa thực hiện thí nghiệm hoán đổi giá trị giữa hai thực thể nên chỉ số \code{faithfulness} giữ trạng thái \code{N/A}.
+    \item \textbf{Tách đóng góp thành phần (ablation):} So sánh giữa \code{C2.1} và \code{C2.2} là so sánh hai hệ thống hoàn chỉnh (khác nhau đồng thời về prompt, định dạng phân rã và verifier); cần chạy thực nghiệm loại bỏ từng thành phần trên cùng mốc mã để tách tác dụng nhân quả riêng lẻ.
+    \item \textbf{Phụ thuộc môi trường runtime LLM:} Thí nghiệm probe hai máy cho thấy khác biệt phiên bản Ollama và phần cứng CPU/CUDA có thể làm thay đổi phản hồi đầu dù cùng model digest và \code{temperature = 0}.
+    \item \textbf{Chưa có khảo sát người dùng thực tế cho RQ3:} Do bỏ bước khảo sát ngoài, nghiên cứu đánh giá câu mơ hồ dựa trên khả năng phát hiện mơ hồ và tránh hỏi thừa thay vì ý định xác nhận từ người dùng thật.
+\end{enumerate}
+
+\section{Kết luận và hướng phát triển}
+
+Dự án đã xây dựng thành công một hệ thống trợ lý hỏi đáp dữ liệu tài chính tiếng Việt trên kho BCTC VN30 có khả năng kiểm soát chặt chẽ ngữ nghĩa kế toán và truy vết xuống tận ô số trên báo cáo PDF gốc. Kết quả thực nghiệm xuyên suốt bốn giai đoạn khẳng định hai luận điểm cốt lõi: (i) giao cho LLM tự sinh mã xử lý bảng kèm vòng tự sửa lỗi lập trình (\code{A}) dễ gây bùng nổ \emph{sai âm thầm} (95,2\% trên 42 câu ghép GĐ3), và (ii) tách bước lập kế hoạch nhiều bước khỏi bước tính toán tất định trên Lớp ngữ nghĩa kết hợp bộ kiểm tra nghiệp vụ hai tầng (\code{C2.2}) giúp nâng độ đúng hành vi trên Dev-27 lên 21/27 (0 sai âm thầm), duy trì 19/27 trên bộ diễn đạt hoàn toàn mới chưa từng lộ (Bộ D) và đạt 38/38 (0 sai âm thầm) trên Dev-38 theo chính sách kỳ ROE đã duyệt.
+
+Trong hướng phát triển tiếp theo, nhóm đề xuất ba ưu tiên: (1) hoàn thiện bộ định tuyến kết hợp \code{B0} cho câu tra cứu đơn giản với \code{C2.2} cho câu ghép nhằm tối ưu độ trễ thực thi, (2) mở rộng thử nghiệm ablation và phép thử hoán đổi thực thể để đo tường minh \code{faithfulness}, và (3) mở rộng danh mục dữ liệu ngân hàng (\code{total\_liabilities}) cùng cơ chế quản lý đa phiên bản báo cáo tự động ở Snapshot thế hệ kế tiếp.

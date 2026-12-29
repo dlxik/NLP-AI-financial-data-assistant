@@ -1,0 +1,47 @@
+\chapter{Thực nghiệm Giai đoạn 3: Thí nghiệm mù 798 lượt trên 42 câu Test ghép}
+
+\section{Thiết lập thí nghiệm mù Giai đoạn 3}
+
+Thí nghiệm chính Giai đoạn 3 đánh giá đồng thời bốn hệ thống \code{B0}, \code{A}, \code{B} và \code{C1} trên tập \textbf{42 câu Test ghép phức hợp} đã niêm phong cùng Snapshot v1.0. Ba phương pháp LLM sử dụng chung mô hình cục bộ \code{qwen2.5:3b} (\code{temperature = 0}, cửa sổ ngữ cảnh 8.192 token, tối đa 1.024 token đầu ra, tối đa 3 lượt gọi khi bật chế độ tự sửa), chạy lặp độc lập trên \textbf{3 seed} (\code{11, 22, 33}) và \textbf{2 chế độ} (\emph{lần đầu} \code{first\_pass} và \emph{tự sửa} \code{repair}). Tổng quy mô phiên chạy mù đạt:
+\begin{equation}
+    42 \times (1_{\text{B0}} + 3_{\text{LLM}} \times 3_{\text{seed}} \times 2_{\text{chế độ}}) = 798 \text{ lượt chạy.}
+\end{equation}
+
+Runner GĐ3 chỉ nhận lịch chạy và danh sách câu hỏi, tuyệt đối không tiếp cận đáp án Gold. Toàn bộ log thô thu được (372 lượt xuất được đầu ra, 426 lượt lỗi thực thi) được TV5 chấm độc lập theo quy ước \code{Scorer v1.2} đã được bốn bên ký duyệt và TV4 tái lập khớp hoàn toàn mã kiểm chứng tệp.
+
+\section{Bảng kết quả chính thức trên 42 câu Test ghép}
+
+Bảng~\ref{tab:gd3-results} trình bày kết quả chính thức trung bình qua ba seed trên tập 42 câu Test ghép GĐ3 (công bố nội bộ ngày 15/12/2026).
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{L{3.2cm} R{2.4cm} R{2.6cm} R{2.4cm} R{2.6cm}}
+\toprule
+\textbf{Hệ thống \& Chế độ} & \textbf{Tỷ lệ trả lời ($A/N$)} & \textbf{Sai trong đã trả lời ($W/A$)} & \textbf{Đúng toàn bộ ($(A-W)/N$)} & \textbf{Sai âm thầm ($S_{\text{silent}}/N$)} \\
+\midrule
+\code{B0} $\cdot$ lần đầu & 14,3\% & 100,0\% & \textbf{0,0\%} & 14,3\% \\
+\code{A} $\cdot$ lần đầu & 23,8\% & 100,0\% & \textbf{0,0\%} & 23,8\% \\
+\code{A} $\cdot$ được sửa & \textbf{95,2\%} & 100,0\% & \textbf{0,0\%} & \textbf{95,2\%} \\
+\code{B} $\cdot$ lần đầu & 0,0\% & N/A & \textbf{0,0\%} & 0,0\% \\
+\code{B} $\cdot$ được sửa & 2,4\% & 100,0\% & \textbf{0,0\%} & 2,4\% \\
+\code{C1} $\cdot$ lần đầu & 14,3\% & 100,0\% & \textbf{0,0\%} & 14,3\% \\
+\code{C1} $\cdot$ được sửa & 14,3\% & 100,0\% & \textbf{0,0\%} & 14,3\% \\
+\bottomrule
+\end{tabular}
+\caption{Kết quả chính thức thí nghiệm mù Giai đoạn 3 trên 42 câu Test ghép (\code{qwen2.5:3b}, 3 seed, \code{Scorer v1.2}).}
+\label{tab:gd3-results}
+\end{table}
+
+\section{Chẩn đoán bốn cơ chế thất bại cốt lõi}
+
+Mặc dù cả bốn hệ thống đều đạt 0\% đúng toàn diện trên tập 42 câu ghép phức hợp ở GĐ3, phân tích định lượng kết hợp rà soát chẩn đoán độc lập \textbf{16 ca lỗi mẫu} (14 ca số học và 2 ca hỏi lại ROE) đã làm lộ rõ bốn cơ chế thất bại có giá trị khoa học cao:
+
+\begin{enumerate}
+    \item \textbf{Hiện tượng ``bùng nổ sai âm thầm'' ở nhánh A:} Ở lượt đầu, A chỉ chạy qua Sandbox ở trung bình 10/42 câu (23,8\%). Khi bật vòng tự sửa nhận thông báo lỗi kỹ thuật Python, A vá thành công lỗi lập trình để nâng tỷ lệ xuất đáp án lên tới \textbf{40/42 câu mỗi seed (95,2\%)}. Tuy nhiên, cả 40/42 đáp án đó đều sai bản chất tài chính (sai kỳ, sai đơn vị hoặc sai công thức), đẩy tỷ lệ sai âm thầm từ 23,8\% lên \textbf{95,2\%}. Điều này chứng minh vòng tự sửa ở mức mã lập trình không những không cải thiện độ đúng tài chính mà còn che lấp lỗi dưới dạng con số trông hợp lệ.
+    \item \textbf{Nghẽn giao diện thư viện ở nhánh B:} Mô hình kích thước nhỏ \code{qwen2.5:3b} gặp khó khăn đồng thời trong việc gọi đúng chữ ký hàm Lớp ngữ nghĩa và viết logic ghép nhiều bước bằng Python, dẫn đến tỷ lệ trả lời chỉ đạt 0\% (lần đầu) và 2,4\% (sau sửa). Trên tập Dev-38, phân tích lỗi cũng cho thấy A đạt 0/38 (38 sai âm thầm) còn B chỉ đạt 2/38 (25 sai âm thầm, 9 lỗi thực thi).
+    \item \textbf{Giới hạn biểu đạt của ngôn ngữ \code{C1}:} Ở chế độ tự sửa, 126/126 lượt của \code{C1} không còn lỗi thực thi, nhưng 108/126 lượt mô hình tự báo \code{unsupported} và chỉ 18/126 lượt (14,3\%) trả ra số. Kiểm tra trên 27 câu ghép GĐ4 bằng truy vấn chuẩn của con người xác nhận \code{c-query-1.0} \textbf{không thể biểu đạt 20/27 cấu trúc câu ghép} (7 câu ghép hai chỉ tiêu cùng kỳ, 2 câu cộng dồn nhiều năm, 6 câu biến động đại lượng tự ghép, 5 câu so sánh hai chỉ số dẫn xuất) vì thiếu khái niệm bước trung gian.
+    \item \textbf{Tác động của lệch phiên bản dữ liệu và mất ngữ cảnh hỏi lại:} Khi Hiền và Linh tính lại 14 ca số học chẩn đoán trực tiếp từ các ô nguồn niêm phong, kết quả khớp Gold \textbf{14/14 ca}; nhưng khi chạy đúng công thức đó trên Snapshot v1.0, chỉ \textbf{6/14 ca khớp}, 7/14 lệch ngoài dung sai và 1/14 thiếu ô do khác biệt giữa báo cáo quý công bố ban đầu và số kiểm toán/trình bày lại. Ở 2 ca hỏi lại phạm vi ROE, \code{C1} đưa đúng hai lựa chọn nhưng đánh mất mã chứng khoán và kỳ báo cáo nên vẫn bị trừ điểm hành vi.
+\end{enumerate}
+
+Các phát hiện chẩn đoán này là cơ sở trực tiếp để nhóm thiết kế vòng cải tiến Giai đoạn 4: giữ nguyên điểm GĐ3 đã niêm phong, chuyển sang Snapshot v2.0 cho thí nghiệm nghiên cứu GĐ4, nâng mô hình lên \code{qwen2.5:7b}, và xây dựng kiến trúc phân rã kế hoạch có kiểm chứng nghiệp vụ \code{C2.2}.

@@ -1,0 +1,71 @@
+\chapter{Dữ liệu VN30, kiểm toán nguồn và quy trình chống rò rỉ}
+
+\section{Danh mục VN30 đủ điều kiện và mô hình dữ liệu}
+
+Từ danh mục VN30 tại ngày chốt 27/11/2026, TV1 rà soát cấu trúc báo cáo tài chính và chốt \textbf{26 mã đủ điều kiện} gồm \textbf{15 doanh nghiệp phi tài chính} và \textbf{11 ngân hàng}; các doanh nghiệp thuộc nhóm chứng khoán và bảo hiểm bị loại do có hệ thống mẫu biểu kế toán đặc thù khác biệt hoàn toàn. Dữ liệu phủ giai đoạn từ \code{2020Q1} đến \code{2026Q3} cùng các kỳ năm tài chính \code{FY2020--FY2025}.
+
+Kho dữ liệu chuẩn hóa được tổ chức theo ba lớp tách biệt (Bảng~\ref{tab:snapshots}): (i) bảng thô \code{raw\_statements} phục vụ thí nghiệm phụ \code{B1}, (ii) bảng dài \code{fact\_financials} khóa cứng lược đồ với khóa tổ hợp \code{(ticker, fiscal\_year, fiscal\_quarter, period\_type, item\_code, consolidation\_scope, report\_version, as\_of\_date)} và giá trị nguyên \code{int64} đơn vị VND, và (iii) bảng rộng \code{fact\_financials\_wide} sinh tất định từ bảng dài cho nhánh \code{A} và DuckDB (\code{D}). Các dòng dẫn xuất như \code{equity\_parent = equity\_total - nci} và \code{total\_operating\_income} đều bắt buộc ghi nguồn gốc trong trường \code{derived\_from}.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{L{1.6cm} L{2.8cm} R{2.2cm} R{2.0cm} X}
+\toprule
+\textbf{Phiên bản} & \textbf{Vai trò} & \textbf{Bảng dài} & \textbf{Bảng rộng} & \textbf{Mã băm SHA-256 \& Ghi chú} \\
+\midrule
+v1.0 & Frozen baseline (GĐ2--GĐ3) & 9.582 dòng & 858 dòng & \code{f883d64e...}; đóng băng cứng cho toàn bộ thí nghiệm mù GĐ3. \\
+v2.0 & Snapshot đối chứng GĐ4 & 9.578 dòng & 868 dòng & \code{9e299c28...} (long), \code{99fd77b1...} (wide); áp cách ly (quarantine) 3 ô lỗi phát hiện qua kiểm toán (GVR 2020Q2 \code{nci}, GAS 2023Q2 \code{ocf}, BID FY2024 \code{toi}). \\
+v3.0 & Gói phát hành B1/D & 9.801 thô / 10.429 DuckDB & -- & Manifest \code{c0b85a81...}; xuất thêm CSV thô B1 và CSDL DuckDB cho D. \\
+\bottomrule
+\end{tabularx}
+\caption{Tổng hợp ba phiên bản Snapshot dữ liệu VN30 và kiểm soát toàn vẹn bằng SHA-256.}
+\label{tab:snapshots}
+\end{table}
+
+\section{Kiểm toán 100 mẫu phân tầng và hồ sơ 52 báo cáo nguồn}
+
+Để bảo đảm độ tin cậy số liệu trước khi huấn luyện/đánh giá, TV5 thực hiện kiểm toán độc lập \textbf{100 giá trị lấy mẫu phân tầng} từ Snapshot v1.0 đối chiếu trực tiếp với báo cáo tài chính PDF gốc theo bốn trục: ngành (phi tài chính/ngân hàng), loại báo cáo (BS/IS/CF), loại kỳ (quý/YTD) và loại giá trị (gốc/dẫn xuất). Kết quả kiểm toán ban đầu ghi nhận \textbf{95/100 khớp hoàn toàn} với báo cáo PDF gốc; sau khi rà soát bổ sung phụ lục 5 ca ngoại lệ (\code{tv1\_locator\_reconciliation\_v0.1.json}), số dòng đạt điều chỉnh lên \textbf{96/100} (100/100 có tọa độ \code{pdf\_page}, 90/100 có số trang in \code{printed\_page}), với 4 ca gắn cờ minh bạch: 1 ca chênh 1 VND làm tròn nguồn thứ cấp (\code{POW-024}), 2 ca lệch phiên bản báo cáo (\code{BID-049}, \code{GVR-095}) và 1 ca thiếu PDF nhà phát hành (\code{GAS-054}).
+
+Đối với tập 36 câu giữ riêng GĐ4, TV1 và TV5 hoàn tất đối chiếu toàn bộ \textbf{52 mã báo cáo nguồn} (\code{52/52 source\_report\_id} được xác minh trên 38 tệp PDF duy nhất có mã băm SHA-256, 0 \code{source\_unverified} ở mức báo cáo). Năm ô biên còn lại đã được chốt minh bạch mà không sửa Snapshot/Gold khóa:
+\begin{itemize}
+    \item \textbf{H416 (3 ô STB):} hai ô \code{nci} (2022Q4, 2023Q4) dùng quy ước ``-'' = 0 và ô \code{net\_income\_parent} FY2023 khớp Thuyết minh 24 trang 70 được chốt trạng thái \code{accepted\_with\_evidence}.
+    \item \textbf{H432 (2 ô CTG FY2022):} Snapshot khớp cột so sánh năm 2022 trong BCTC 2023 thay vì BCTC gốc 2022; hai ô được gắn cờ \code{source\_unverified (version/source mismatch)} và giữ trong mẫu 36 câu để chấm có điều kiện theo Snapshot/Gold khóa.
+    \item \textbf{Giới hạn ETL ngân hàng:} 6 ô \code{total\_liabilities} của các ngân hàng (\code{HDB}, \code{VPB}, \code{MBB} giai đoạn 2022--2025) không có trong Snapshot khóa do giới hạn danh mục ngân hàng v1.0, được ghi nhận công khai thay vì nội suy.
+\end{itemize}
+
+\section{Thiết kế bộ chuẩn Benchmark và kiểm soát rò rỉ}
+
+Bộ câu hỏi tiếng Việt được TV4 thiết kế có hệ thống theo họ nhiệm vụ và tính đáp án Gold độc lập từ BCTC gốc (tuyệt đối không chạy mã của TV2), kèm đánh giá đồng thuận độc lập của TV5 đạt \textbf{Cohen's $\kappa = 0,8843$}. Nhằm chống rò rỉ dữ liệu và đánh giá chính xác khả năng khái quát hóa khi đổi cách diễn đạt, toàn bộ bộ chuẩn được tách bạch thành các tập riêng biệt (Bảng~\ref{tab:benchmarks}).
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{L{3.2cm} R{1.4cm} L{3.0cm} X}
+\toprule
+\textbf{Tập dữ liệu} & \textbf{Số câu} & \textbf{Phạm vi sử dụng} & \textbf{Đặc điểm thiết kế \& Kiểm soát rò rỉ} \\
+\midrule
+Pilot (GĐ1) & 30 & Công khai (5 mã) & 3 đại lượng nền, câu ngân hàng và cặp đối lập đầu tiên. \\
+Dev-38 (GĐ2) & 38 & Công khai (tối ưu) & Câu tra cứu, tỷ lệ chuẩn; dùng kiểm hồi quy GĐ4 với nguồn \code{pdf-candidate}. \\
+Test chính GĐ3 & 42 & Niêm phong GĐ3 & 9 họ câu ghép phức hợp; chạy mù 798 lượt, mở bảng điểm ngày 15/12/2026. \\
+Dev-27 gốc (GĐ4) & 27 & Công khai (9 họ $\times$ 3) & 23 câu số, 2 câu thiếu dữ liệu (\code{D409}, \code{D424}), 2 câu hỏi lại ROE (\code{D425}, \code{D426}). \\
+Bộ diễn đạt A, B, C & 27 $\times$ 3 & Kiểm tra vòng sửa & Giữ nguyên 27 ID và Gold; Bộ B và Bộ C đã mở log rà lỗi nên được đánh dấu đã lộ. \\
+Bộ D (\code{dev27-d-private}) & 27 & Giữ kín tới \code{f112091} & 27 câu diễn đạt mới hoàn toàn (độ giống tối đa 0,680 so với gốc/A/B/C), SHA-256 \code{a3bfab98...}. \\
+Holdout GĐ4 (v1.1) & 36 & Niêm phong phiên mù & 9 họ $\times$ 4 câu (30 số, 3 thiếu dữ liệu, 3 hỏi lại, 6 cặp đối lập); TV4--TV5 khớp 36/36 nhãn và 30/30 số. \\
+\bottomrule
+\end{tabularx}
+\caption{Cấu trúc các tập Benchmark và cơ chế tách biệt chống rò rỉ qua bốn giai đoạn.}
+\label{tab:benchmarks}
+\end{table}
+
+\section{Hợp đồng đầu ra thống nhất và giao thức chấm 4 đại lượng}
+
+Mọi hệ thống đều phải xuất đầu ra theo \textbf{Output Contract v0.1}, gồm 1 trong 6 trạng thái nghiệp vụ bắt buộc (\code{ok}, \code{empty\_valid}, \code{missing\_data}, \code{not\_meaningful}, \code{needs\_clarification}, \code{not\_applicable}), kèm giá trị, đơn vị (\code{VND}, \code{ratio}, \code{pp}, \code{times}), nhãn kỳ, công thức, tọa độ nguồn và cảnh báo định vị cụ thể. Cảnh báo chung chung không nêu rõ mã/kỳ/ô bị ảnh hưởng bị bộ chấm loại bỏ.
+
+Bộ chấm tự động (\code{scorer v1.2} và \code{scripts/score\_phase4.py}) công bố đồng thời bốn đại lượng trên mẫu số toàn phần $N$ (mọi lượt lỗi cú pháp, hết giờ hoặc vi phạm Output Contract đều nằm trong $N$):
+\begin{equation}
+    \text{Tỷ lệ trả lời} = \frac{A}{N}, \quad
+    \text{Tỷ lệ sai trong lượt đã trả lời} = \frac{W}{A}, \quad
+    \text{Đúng toàn bộ} = \frac{A - W}{N}, \quad
+    \text{Sai âm thầm} = \frac{S_{\text{silent}}}{N},
+\end{equation}
+trong đó $A$ là số lượt trả ra \code{ok} hoặc \code{empty\_valid}, $W$ là số lượt sai trong $A$, và $S_{\text{silent}}$ là số lượt trả sai mà không có cảnh báo đúng mã và định vị theo Gold. Ngoài ra, chỉ số \emph{Đúng hành vi} (\code{behavior\_correct}) đánh giá sự khớp toàn diện trên cả các ca hỏi lại, báo thiếu dữ liệu và từ chối đúng. Sai khác giữa hai phương pháp được ước lượng bằng \textbf{Bootstrap 2.000 lần lấy mẫu lại theo cụm họ câu} (dùng chung mẫu lấy lại cho các phương pháp, tuyệt đối không gộp 3 seed thành mẫu độc lập để chạy kiểm định McNemar \cite{dror2018hitchhiker}). Trước khi đưa vào sử dụng, bộ chấm đã vượt qua bài kiểm tra ``tấn công bộ chấm'' với bốn kịch bản đánh tráo kỳ, hoán đổi mã, gắn cảnh báo chung và luôn hỏi lại.

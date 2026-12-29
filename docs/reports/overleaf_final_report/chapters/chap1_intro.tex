@@ -1,0 +1,62 @@
+\chapter{Giới thiệu và bối cảnh bài toán}
+
+\section{Đặt vấn đề và câu hỏi nghiên cứu}
+
+Trong phân tích tài chính doanh nghiệp, người dùng thường đặt các câu hỏi tiếng Việt ngắn gọn nhưng đòi hỏi suy luận định lượng nhiều bước trên báo cáo tài chính (BCTC), chẳng hạn so sánh tốc độ tăng trưởng lợi nhuận giữa cổ đông công ty mẹ và toàn tập đoàn, tính chênh lệch điểm phần trăm giữa ROE và ROA, hoặc bóc tách đóng góp của cổ đông không kiểm soát vào biến động lợi nhuận. Khi giao trực tiếp các câu hỏi này cho mô hình ngôn ngữ lớn (LLM), thách thức lớn nhất không nằm ở khả năng tạo câu trả lời trôi chảy, mà nằm ở nguy cơ \emph{sai âm thầm} (silent wrong): hệ thống xuất ra một con số trông hoàn toàn hợp lý nhưng sai kỳ báo cáo, sai đơn vị, sai phạm vi hợp nhất hoặc sai công thức mà không đưa ra bất kỳ cảnh báo nào.
+
+Từ bối cảnh đó, đề tài xác định câu hỏi nghiên cứu trung tâm như sau: \emph{Trên kho báo cáo tài chính chuẩn hóa của doanh nghiệp Việt Nam (rổ VN30), việc tổ chức trợ lý hỏi đáp theo hướng (i) hệ quy tắc nền (\code{B0}), (ii) LLM tự viết mã xử lý bảng (\code{A}), (iii) LLM viết mã gọi thư viện hàm tài chính chuẩn hóa (\code{B}), hay (iv) LLM lập truy vấn/kế hoạch có cấu trúc kèm bộ kiểm tra nghiệp vụ (\code{C1}, \code{C2.1}, \code{C2.2}) ảnh hưởng ra sao đến tỷ lệ trả lời, tỷ lệ đúng hành vi và đặc biệt là tỷ lệ sai âm thầm?} Trong suốt bốn giai đoạn triển khai, mọi kết quả âm tính (kể cả mức 0\% đúng toàn diện ở thí nghiệm mù Giai đoạn 3) đều được ghi nhận trung thực và phân tích định lượng nhằm tránh thiên lệch chọn lọc kết quả.
+
+\section{Bốn ``bẫy tài chính'' đặc thù trên báo cáo Việt Nam}
+
+Khác với bài toán hỏi đáp văn bản tổng quát, dữ liệu BCTC doanh nghiệp Việt Nam chịu sự điều chỉnh đồng thời của hệ thống Chuẩn mực Kế toán Việt Nam (VAS), các Thông tư của Bộ Tài chính và chế độ báo cáo riêng của Ngân hàng Nhà nước. Kết hợp cơ sở pháp lý kế toán Việt Nam với các nghiên cứu phân loại lỗi suy luận tài chính quốc tế, đề tài hệ thống hóa bốn nhóm bẫy ngữ nghĩa dễ khiến LLM trả lời sai âm thầm:
+
+\begin{enumerate}
+    \item \textbf{Bẫy đơn vị (\% tương đối so với điểm phần trăm \code{pp} và số lần \code{times}):} Khi biên lợi nhuận tăng từ 20\% lên 25\%, chênh lệch tuyệt đối là $+5$ điểm phần trăm ($0,05$ theo thang phân số \code{pp}), trong khi tốc độ tăng tương đối là $+25\%$ ($0,25$ theo \code{ratio}). Ngoài ra, tỷ số ``gấp mấy lần'' giữa hai chỉ tiêu phải mang đơn vị \code{times} thay vì \code{ratio}. Các nghiên cứu trên TAT-QA \cite{zhu2021tatqa}, FinQA \cite{chen2021finqa} và BizBench \cite{krumdick2024bizbench} đều chỉ ra nhầm lẫn thang đo và đơn vị (\emph{scale/unit errors}) là một trong những nguồn lỗi phổ biến nhất của LLM trên câu hỏi tài chính.
+    \item \textbf{Bẫy kỳ báo cáo (Quý đơn lẻ \code{Q} so với lũy kế \code{YTD} và năm tài chính \code{FY}):} Theo \textbf{Chuẩn mực Kế toán Việt Nam VAS 27} (\emph{Báo cáo tài chính giữa niên độ}) \cite{vas27} và \textbf{Thông tư 200/2014/TT-BTC} \cite{tt200}, báo cáo quý Việt Nam trình bày song song số phát sinh trong quý và số lũy kế từ đầu năm. Với doanh thu ba quý đầu lần lượt là 100, 120 và 180 tỷ VND, doanh thu riêng quý 3 là 180 tỷ, còn lũy kế 9 tháng (\code{9M}) là 400 tỷ. Tương tự, số dư cuối năm trên bảng cân đối kế toán (\code{2024Q4} hoặc \code{2024-12-31}) khác bản chất với dòng phát sinh cả năm (\code{FY2024}) trên báo cáo kết quả kinh doanh.
+    \item \textbf{Bẫy đặc thù ngành và phạm vi sở hữu:} Theo \textbf{Thông tư 49/2014/TT-NHNN} \cite{tt49} về chế độ báo cáo tài chính đối với các tổ chức tín dụng, ngân hàng không có dòng ``Doanh thu thuần'' mà sử dụng \emph{Thu nhập lãi thuần} (\code{bank\_nii}) và các khoản thu nhập hoạt động khác (\code{bank\_toi}); do đó hệ thống bắt buộc phải \emph{hỏi làm rõ} thay vì tự ý thay thế \cite{dong2025practiq,kamath2020selective}. Đồng thời, theo \textbf{Thông tư 202/2014/TT-BTC} \cite{tt202} hướng dẫn lập BCTC hợp nhất, lợi nhuận và vốn chủ phải tách bạch giữa \emph{cổ đông công ty mẹ} (Mã số 61, VCSH trừ Mã số 429) với \emph{toàn tập đoàn} (Mã số 60, Mã số 400). Các ca mẫu số bằng 0, vốn chủ âm hoặc thiếu vốn đầu kỳ phải trả trạng thái \code{not\_meaningful} hoặc \code{missing\_data}.
+    \item \textbf{Bẫy phiên bản báo cáo (\code{report\_version}) và thời điểm hỏi (\code{as\_of\_date}):} Theo \textbf{VAS 29} (\emph{Thay đổi chính sách kế toán, ước tính kế toán và các sai sót}) \cite{vas29} và \textbf{Thông tư 96/2020/TT-BTC} (Khoản 5 Điều 14 về công bố thông tin trên thị trường chứng khoán) \cite{tt96}, doanh nghiệp niêm yết công bố báo cáo quý ban đầu, sau đó có thể điều chỉnh số liệu sau soát xét/kiểm toán hoặc điều chỉnh hồi tố cột so sánh năm trước. Cùng một công thức đúng chạy trên hai phiên bản báo cáo khác nhau sẽ cho hai kết quả khác nhau; do đó hệ thống bắt buộc phải khóa dữ liệu theo ngày hỏi và lưu vết mã báo cáo nguồn (\code{source\_report\_id}).
+\end{enumerate}
+
+\section{Đối chiếu công trình liên quan và sản phẩm thị trường}
+
+Hướng tiếp cận của đề tài kế thừa và mở rộng nhiều công trình quốc tế và trong nước về suy luận định lượng tài chính. \textbf{Program of Thoughts (PoT)} \cite{chen2022pot} tách bước lập luận khỏi bước tính toán bằng cách giao phép tính cho trình thông dịch mã; tuy nhiên thực nghiệm nhánh A của nhóm cho thấy sinh mã chạy được trong Python vẫn dễ dẫn tới sai âm thầm hàng loạt nếu mô hình chọn sai dòng dữ liệu hoặc sai đơn vị. Các bộ chuẩn \textbf{FinQA} \cite{chen2021finqa}, \textbf{TAT-QA} \cite{zhu2021tatqa}, \textbf{DocFinQA} \cite{reddy2024docfinqa} và \textbf{BizBench} \cite{krumdick2024bizbench} đánh giá suy luận số trên bảng và văn bản tài chính tiếng Anh, nhấn mạnh việc tách kỹ năng đọc dữ liệu, chọn công thức và sinh chương trình.
+
+Ở bối cảnh tiếng Việt, \textbf{ViNumQA} \cite{le2025vinumqa} cung cấp 4.074 bộ câu hỏi--chương trình--đáp án suy luận số, trong khi \textbf{FinStat2SQL} \cite{nguyen2025finstat2sql} phát triển tuyến Text-to-SQL theo chuẩn BCTC Việt Nam (đạt 61,33\% trên thiết lập tinh chỉnh mô hình 7B riêng của bài). Về xử lý câu hỏi mơ hồ và từ chối có chọn lọc, \textbf{PRACTIQ} \cite{dong2025practiq} và \textbf{Selective QA} \cite{kamath2020selective} đặt nền móng cho việc tách độ phủ khỏi rủi ro trả sai. \textbf{MAO-ARAG} \cite{chen2025maoarag} gợi mở hướng điều phối đa mô-đun theo độ phức tạp câu hỏi. Bảng~\ref{tab:market-comparison} tóm tắt điểm bổ sung của nguyên mẫu nhóm so với hai sản phẩm thương mại tham khảo là FiinTrade và AlphaSense (chỉ đối chiếu theo mô tả công khai, không chạy tập Test trên sản phẩm thương mại).
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{L{3.0cm} L{5.2cm} X}
+\toprule
+\textbf{Hệ thống} & \textbf{Khả năng chính đã biết} & \textbf{Đóng góp riêng của đề tài nhóm} \\
+\midrule
+FiinTrade (Việt Nam) & Tra cứu bảng chỉ số tài chính doanh nghiệp và so sánh ngành. & Khảo sát trực tiếp bước chuyển câu hỏi tiếng Việt tự nhiên sang phép tính nhiều bước, kiểm kỳ, phạm vi cổ đông và hành vi hỏi lại khi mơ hồ. \\
+AlphaSense (Gen. Search) & Hỏi đáp tổng hợp trên kho tài liệu nghiên cứu và mở trích dẫn trang nguồn. & Nối khâu kiểm chứng xuống tận từng ô số đầu vào, công thức toán học, nhãn kỳ và so khớp dung sai chuẩn hóa cho câu hỏi định lượng. \\
+Nguyên mẫu nhóm (VN30) & Chạy đối chứng nhiều kiến trúc trên cùng Snapshot khóa và Hợp đồng đầu ra. & Cô lập lỗi hiểu câu, lỗi dữ liệu và lỗi thực thi; đo đồng thời 4 đại lượng kèm tỷ lệ sai âm thầm và truy vết trực tiếp về ô PDF gốc. \\
+\bottomrule
+\end{tabularx}
+\caption{Đối chiếu phạm vi nghiên cứu của đề tài với một số hệ thống tham khảo trên thị trường.}
+\label{tab:market-comparison}
+\end{table}
+
+\section{Phân tách năm vai trò độc lập và phạm vi báo cáo}
+
+Để bảo đảm tính khách quan phương pháp luận (người viết bộ hàm không viết đáp án chuẩn, người giữ Test tách khỏi người tối ưu mô hình, người kiểm toán chấm độc lập), dự án được chia thành năm vai trò cố định xuyên suốt bốn giai đoạn như trình bày ở Bảng~\ref{tab:roles}.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{L{1.2cm} L{3.6cm} X}
+\toprule
+\textbf{Mã} & \textbf{Thành viên \& Vai trò} & \textbf{Trọng tâm trách nhiệm độc lập} \\
+\midrule
+TV1 & Lê Hồng Phương Chi (Data \& ETL) & Rà danh mục VN30, xây schema \code{fact\_financials}, quy đổi YTD$\to$Q, quản lý \code{as\_of\_date}/\code{report\_version}, đóng băng Snapshot và hồ sơ 52 báo cáo gốc. \\
+TV2 & Nguyễn Thị Thu Cúc (Semantic, B0 \& C) & Đặc tả quy tắc số liệu khó và thời gian, xây Lớp ngữ nghĩa 16 chỉ số, bộ thực thi dùng chung, hệ quy tắc \code{B0}, ngôn ngữ \code{C}/\code{C2.1} và rà soát bộ thực thi \code{C2.2}. \\
+TV3 & Nguyễn Thị Lan Anh (LLM, Sandbox \& Demo) & Hạ tầng gọi LLM, Sandbox cô lập, phương pháp \code{A}, \code{B}, thí nghiệm phụ \code{B1}/\code{D}, nguyên mẫu \code{C2.2} (parser/verifier/repair), Demo truy vết M5 và script tái lập. \\
+TV4 & Nguyễn Thị Hiền (Benchmark \& Test Keeper) & Thiết kế họ câu, cặp đối lập và các bộ diễn đạt lại; giữ kín tập Test chính và 36 câu giữ riêng GĐ4; tính Gold độc lập từ BCTC gốc; vận hành runner phiên mù. \\
+TV5 & Linh (Evaluation, QA \& Auditor) & Bộ chấm 4 đại lượng và \code{score\_phase4.py}, kiểm toán phân tầng 100 giá trị, tính Cohen's $\kappa$, kiểm thử bảo mật Sandbox, chấm độc lập, Bootstrap 2.000 lần và tái lập sạch. \\
+\bottomrule
+\end{tabularx}
+\caption{Phân công năm vai trò tách biệt độc lập xuyên suốt bốn giai đoạn dự án.}
+\label{tab:roles}
+\end{table}
